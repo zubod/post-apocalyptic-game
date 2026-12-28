@@ -78,11 +78,13 @@ function interact(){if($('dialog').classList.contains('show'))return;const m=map
  const n=nearestNode();if(n){state[n.type]+=n.amount;const a=n.amount;n.amount=0;updateUI();save();say('Найдено: '+({wood:'доски',scrap:'металлолом',food:'еда',water:'вода'}[n.type])+' ×'+a);return}
  if(scene==='bunker'&&Math.abs(player.x-1235)<85){changeScene('street',100);return}
  if(scene==='street'){
+  if(Math.abs(player.x-100)<85){changeScene('bunker',1130);return}
   if(Math.abs(player.x-345)<105){if(searched.house){say('В доме больше нечего найти');return}searched.house=true;state.food+=1;state.scrap+=1;updateUI();save();say('Осмотр дома: найдены еда и металл');return}
   if(Math.abs(player.x-900)<115){if(searched.station){say('Заправка уже обследована');return}searched.station=true;state.water+=2;state.scrap+=1;updateUI();save();say('На заправке найдены вода и металлолом');return}
   if(Math.abs(player.x-1545)<125){changeScene('market',95);return}
   say('Ищи укрытия и осматривай здания');return}
  if(scene==='market'){
+  if(Math.abs(player.x-70)<75){changeScene('street',1575);return}
   if(Math.abs(player.x-survivor.x)<80&&!survivor.recruited){dialog('Мира · выжившая','«Я укрылась здесь, потому что на улице опасно. Ты пришёл из бункера? Могу ли я тебе доверять?»',[
    {label:'Рассказать о бункере',primary:true,action:()=>dialog('Мира','«Хочу увидеть это убежище. Пойдём вместе». Мира присоединится к тебе.',[{label:'Пригласить её',primary:true,action:()=>{survivor.recruited=true;save();say('Мира присоединилась к тебе')}} ,{label:'Пока нет'}])},
    {label:'Уйти'}]);return}

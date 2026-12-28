@@ -20,7 +20,7 @@ const maps={
  street:{w:2300,h:640,ground:470,build:false,title:'НАРУЖНЫЙ МИР · УЛИЦА',hint:'На улице нельзя строить. Осматривай небольшие здания и ищи входы в крупные.',spawn:150,blocks:[]},
  market:{w:1120,h:640,ground:470,build:true,title:'СТАРЫЙ МАГАЗИН · ИНТЕРЬЕР',hint:'Внутри можно обыскивать помещения и взаимодействовать с теми, кто укрылся здесь.',spawn:120,blocks:[]}
 };
-const TILE=32,BCOLS=48,BROWS=72;
+const BCOLS=48,BROWS=72;
 const bunkerGrid=Array.from({length:BROWS},()=>Array(BCOLS).fill(null));
 const bunkerBack=Array.from({length:BROWS},()=>Array(BCOLS).fill(false));
 function rng(seed){let n=seed>>>0;return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296}}

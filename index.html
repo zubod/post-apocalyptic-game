@@ -24,6 +24,7 @@ const BCOLS=48,BROWS=72;
 const bunkerGrid=Array.from({length:BROWS},()=>Array(BCOLS).fill(null));
 const bunkerBack=Array.from({length:BROWS},()=>Array(BCOLS).fill(false));
 function rng(seed){let n=seed>>>0;return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296}}
+function bunkerBiomeAt(x,y){if(y>=36&&x>=32)return 'КАМЕНИСТЫЕ РАЗЛОМЫ';if(x>=16&&x<32)return 'ВЛАЖНЫЕ ПЕЩЕРЫ';return 'СУХИЕ ТОННЕЛИ'}
 function generateBunker(){
  const random=rng(281228);
  for(let y=5;y<BROWS;y++)for(let x=0;x<BCOLS;x++){bunkerBack[y][x]=true;if(y>=15)bunkerGrid[y][x]=y<25?'earth':y<38?'clay':'stone'}
@@ -34,7 +35,7 @@ function generateBunker(){
  for(let x=4;x<44;x++){let y=19+Math.round(Math.sin(x*.42)*2);if(x%2===0){bunkerGrid[y][x]=null;bunkerGrid[y+1][x]=null}}
  for(let x=5;x<42;x+=5){let y=31+Math.round(Math.sin(x*.31)*3);bunkerGrid[y][x]=null;bunkerGrid[y+1][x]=null}
  for(const [a,b,y] of [[22,28,29],[30,35,44],[13,19,53]])for(let x=a;x<=b;x++)if(!bunkerGrid[y][x])bunkerGrid[y][x]='water';
- for(let y=19;y<BROWS-3;y++)for(let x=1;x<BCOLS-1;x++)if(bunkerGrid[y][x]&&bunkerGrid[y][x]!=='water'){let r=random();if(y<25&&r>.994)bunkerGrid[y][x]='copper';else if(y<38&&r>.986)bunkerGrid[y][x]=r>.996?'iron':'copper';else if(y>=38&&r>.974)bunkerGrid[y][x]=r>.991?'iron':'copper'}
+ for(let y=19;y<BROWS-3;y++)for(let x=1;x<BCOLS-1;x++)if(bunkerGrid[y][x]&&bunkerGrid[y][x]!=='water'){let r=random(),biome=bunkerBiomeAt(x,y);if(y<25&&biome==='СУХИЕ ТОННЕЛИ'&&r>.99)bunkerGrid[y][x]='copper';else if(y>=25&&y<38&&biome==='ВЛАЖНЫЕ ПЕЩЕРЫ'&&r>.982)bunkerGrid[y][x]=r>.997?'iron':'copper';else if(y>=38&&biome==='КАМЕНИСТЫЕ РАЗЛОМЫ'&&r>.972)bunkerGrid[y][x]=r>.988?'iron':'copper';else if(y>=38&&r>.997)bunkerGrid[y][x]='iron'}
  for(const [x,y,t] of [[8,22,'copper'],[9,22,'copper'],[29,32,'copper'],[30,32,'copper'],[35,43,'iron'],[36,43,'iron'],[18,50,'iron']])if(bunkerGrid[y][x]!==null)bunkerGrid[y][x]=t;
 }
 generateBunker();
@@ -62,7 +63,7 @@ function drawBunker(m,sx,sy){
   const colors={earth:['#73583e','#8d6a48'],clay:['#8c5944','#ad7355'],stone:['#626a68','#7b8580'],copper:['#735a45','#b97943'],iron:['#525b62','#a1a8a7']};const [base,light]=colors[type]||colors.earth;rect(px,py,TILE,TILE,base);rect(px+2,py+2,TILE-4,TILE-4,light);line(px+3,py+10,px+12,py+7,'#0003');line(px+18,py+24,px+28,py+20,'#0004');if(type==='copper'||type==='iron'){ctx.fillStyle=type==='copper'?'#d18a4d':'#c3c9c6';ctx.beginPath();ctx.arc(px+16,py+16,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff7';ctx.fillRect(px+13,py+12,3,2)}
  }
  for(const x of [6,17,29]){const px=sx(x*TILE),py=sy(6*TILE);rect(px+8,py+4,16,5,'#c9ad76');const glow=ctx.createRadialGradient(px+16,py+12,1,px+16,py+12,65);glow.addColorStop(0,'#d7ad6e35');glow.addColorStop(1,'#d7ad6e00');ctx.fillStyle=glow;ctx.fillRect(px-50,py-45,132,132)}
- const hx=sx(1200),hy=sy(7*TILE);rect(hx,hy,76,8,'#777d70');rect(hx+8,hy-8,60,8,'#b1a17f');rect(hx+27,hy-22,22,14,'#26383a');ctx.fillStyle='#e2bc7d';ctx.font='11px system-ui';ctx.fillText('ВЫХОД · E',hx+5,hy-30);const depth=player.y+player.h;ctx.fillStyle='#d7c6a2';ctx.font='10px system-ui';ctx.fillText('СЛОЙ: '+(depth<TILE*25?'ЗЕМЛЯ':depth<TILE*38?'ГЛИНА':'КАМЕНЬ'),12,H-18);
+ const hx=sx(1200),hy=sy(7*TILE);rect(hx,hy,76,8,'#777d70');rect(hx+8,hy-8,60,8,'#b1a17f');rect(hx+27,hy-22,22,14,'#26383a');ctx.fillStyle='#e2bc7d';ctx.font='11px system-ui';ctx.fillText('ВЫХОД · E',hx+5,hy-30);const depth=player.y+player.h,tx=Math.max(0,Math.min(BCOLS-1,Math.floor((player.x+player.w/2)/TILE))),ty=Math.max(0,Math.min(BROWS-1,Math.floor(depth/TILE)));ctx.fillStyle='#d7c6a2';ctx.font='10px system-ui';ctx.fillText('СЛОЙ: '+(depth<TILE*25?'ЗЕМЛЯ':depth<TILE*38?'ГЛИНА':'КАМЕНЬ')+' · '+bunkerBiomeAt(tx,ty),12,H-18);
 }
 function drawStreet(m,sx){const g=m.ground;const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,'#243b40');sky.addColorStop(1,'#899080');ctx.fillStyle=sky;ctx.fillRect(0,0,W,g);ctx.fillStyle='#4b5143';ctx.fillRect(0,g,W,H-g);rect(0,g+12,W,8,'#66604b');const bunker=sx(100);rect(bunker-24,g-54,52,54,'#424b46');rect(bunker-30,g-61,64,9,'#817d6a');rect(bunker-15,g-47,34,40,'#1d292a');rect(bunker-11,g-42,26,32,'#56665b');rect(bunker+8,g-29,3,3,'#d7bd83');ctx.fillStyle='#e0c18c';ctx.font='11px system-ui';ctx.fillText('ВХОД В БУНКЕР · E',bunker-39,g-70);
  for(let i=0;i<12;i++){let x=((i*190-camera*.18)%(W+200)+W+200)%(W+200)-70,bh=65+i*11%90;rect(x,g-bh-22,58,bh,'#344347');rect(x+10,g-bh+2,8,11,'#aa9872');rect(x+32,g-bh+20,8,10,'#aa9872')}

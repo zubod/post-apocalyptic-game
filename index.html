@@ -36,7 +36,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <canvas id="world" aria-label="Игровой мир"></canvas>
 <div class="top">
  <div class="brand"><b>ПЕПЕЛ</b><small>ПРОТОТИП · ДЕНЬ 01</small></div>
- <div class="stats"><span>🪵 <strong id="wood">0</strong></span><span>⚙ <strong id="scrap">0</strong></span><span>🥫 <strong id="food">0</strong></span><span>🏠 <strong id="shelter">Укрытие</strong></span></div>
+ <div class="stats"><span>🪵 <strong id="wood">0</strong></span><span>⚙ <strong id="scrap">0</strong></span><span>🥫 <strong id="food">0</strong></span><span>💧 <strong id="water">0</strong></span><span>🏠 <strong id="shelter">Укрытие</strong></span></div>
 </div>
 <div class="hint" id="hint">Исследуй окрестности · найди ресурсы и людей</div>
 <div class="toast" id="toast"></div>
@@ -63,16 +63,18 @@ const $=id=>document.getElementById(id);
 let W=960,H=540,dpr=1,camera=0,last=0,toastTimer=0,buildMode=false,buildType='wall',groundY=430,lastSave=0;
 const worldW=2400,tile=32;
 const player={x:170,y:groundY-48,w:25,h:46,vx:0,vy:0,onGround:false,face:1};
-const state={wood:3,scrap:1,food:0,built:0,recruited:false,day:1};
+const state={wood:3,scrap:1,food:0,water:0,built:0,recruited:false,day:1};
 const SAVE_KEY='pepel-survival-save-v1';
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,playerX:player.x,wood:state.wood,scrap:state.scrap,food:state.food,built:state.built,recruited:survivor.recruited,blocks,nodes:nodes.map(n=>n.amount)}));}catch(e){}}
-function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const s=JSON.parse(raw);if(!s||s.version!==1)return;player.x=Math.max(15,Math.min(worldW-player.w,Number(s.playerX)||170));for(const k of ['wood','scrap','food','built'])if(Number.isFinite(s[k]))state[k]=Math.max(0,s[k]);if(Array.isArray(s.blocks))blocks=s.blocks.filter(b=>b&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&['wall','floor','scrap'].includes(b.type)).slice(0,250);if(Array.isArray(s.nodes))nodes.forEach((n,i)=>{if(Number.isFinite(s.nodes[i]))n.amount=Math.max(0,s.nodes[i])});survivor.recruited=!!s.recruited;}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,playerX:player.x,wood:state.wood,scrap:state.scrap,food:state.food,water:state.water,built:state.built,recruited:survivor.recruited,blocks,nodes:nodes.map(n=>n.amount)}));}catch(e){}}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const s=JSON.parse(raw);if(!s||s.version!==1)return;player.x=Math.max(15,Math.min(worldW-player.w,Number(s.playerX)||170));for(const k of ['wood','scrap','food','water','built'])if(Number.isFinite(s[k]))state[k]=Math.max(0,s[k]);if(Array.isArray(s.blocks))blocks=s.blocks.filter(b=>b&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&['wall','floor','scrap'].includes(b.type)).slice(0,250);if(Array.isArray(s.nodes))nodes.forEach((n,i)=>{if(Number.isFinite(s.nodes[i]))n.amount=Math.max(0,s.nodes[i])});survivor.recruited=!!s.recruited;}catch(e){}}
 const nodes=[
  {x:370,y:groundY-16,type:'wood',amount:3,label:'Доски'},
  {x:630,y:groundY-16,type:'scrap',amount:2,label:'Металлолом'},
  {x:840,y:groundY-16,type:'food',amount:2,label:'Консервы'},
  {x:1260,y:groundY-16,type:'wood',amount:4,label:'Обломки дерева'},
- {x:1530,y:groundY-16,type:'scrap',amount:3,label:'Металлолом'}
+ {x:1530,y:groundY-16,type:'scrap',amount:3,label:'Металлолом'},
+ {x:1810,y:groundY-16,type:'water',amount:2,label:'Бутылки воды'},
+ {x:2110,y:groundY-16,type:'food',amount:3,label:'Запасы в магазине'}
 ];
 const survivor={x:1060,y:groundY-48,w:25,h:46,name:'Мира',met:false,invited:false};
 let blocks=[];
@@ -80,7 +82,7 @@ const keys={left:false,right:false,jump:false};
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;groundY=Math.max(260,Math.min(H-110,H*.72));player.y=groundY-player.h;survivor.y=groundY-survivor.h;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 function say(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
-function updateUI(){$('wood').textContent=state.wood;$('scrap').textContent=state.scrap;$('food').textContent=state.food;$('shelter').textContent=state.built>=3?'Улучшено':'Укрытие'}
+function updateUI(){$('wood').textContent=state.wood;$('scrap').textContent=state.scrap;$('food').textContent=state.food;$('water').textContent=state.water;$('shelter').textContent=state.built>=3?'Улучшено':'Укрытие'}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function line(x,y,x2,y2,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
 function draw(){
@@ -89,11 +91,17 @@ function draw(){
  // sun and distant ruined skyline
  ctx.fillStyle='#d5b98b';ctx.beginPath();ctx.arc(W*.78,H*.19,27,0,Math.PI*2);ctx.fill();
  for(let i=0;i<16;i++){let x=((i*173-camera*.22)%(W+250)+W+250)%(W+250)-80;let bh=70+(i*37%100);rect(x,groundY-bh-30,55,bh,'#344448');rect(x+8,groundY-bh-18,7,9,'#b59d73');rect(x+29,groundY-bh+8,8,10,'#b59d73');}
+ // drifting clouds, distant birds and layered atmospheric haze
+ const cloudShift=(camera*.10)% (W+260);
+ for(let i=0;i<5;i++){const cx=((i*245-cloudShift+W+260)%(W+260))-80,cy=65+(i%3)*34;ctx.fillStyle='#d2d3bd18';ctx.beginPath();ctx.ellipse(cx,cy,48,10,0,0,Math.PI*2);ctx.ellipse(cx+22,cy-5,25,11,0,0,Math.PI*2);ctx.fill();}
+ for(let i=0;i<4;i++){const bx=((i*310-camera*.34)%(W+80)+W+80)%(W+80)-30,by=120+(i%2)*37;line(bx,by,bx+8,by-4,'#293a3a99',1);line(bx+8,by-4,bx+16,by,'#293a3a99',1)}
  // haze
  rect(0,groundY-22,W,22,'#9b9b7c22');
  // ground layers
  rect(0,groundY,W,H-groundY,'#4c5141');rect(0,groundY+13,W,7,'#67634b');
  for(let x=-((camera%64));x<W+64;x+=64){rect(x,groundY+28,31,5,'#3b4439');rect(x+34,groundY+61,24,4,'#59604a');}
+ // distant ridge and broken power lines
+ for(let i=0;i<7;i++){const x=((i*190-camera*.16)%(W+200)+W+200)%(W+200)-70;line(x,groundY-48,x,groundY-125,'#39443d',3);line(x-8,groundY-125,x+8,groundY-125,'#39443d',3);if(i<6)line(x,groundY-119,x+190,groundY-119,'#3b484477',1)}
  // hills / dead trees
  for(let i=0;i<10;i++){let x=sx(i*270+80);if(x>-100&&x<W+100){line(x,groundY,x-12,groundY-72,'#343f39',5);line(x-8,groundY-38,x+20,groundY-64,'#343f39',4);line(x-8,groundY-38,x-29,groundY-60,'#343f39',4);}}
  // bunker base at x 90..300
@@ -101,16 +109,25 @@ function draw(){
  rect(bx+80,groundY-69,70,69,'#202e30');rect(bx+91,groundY-60,48,60,'#182326');rect(bx+105,groundY-54,18,54,'#987d59');
  rect(bx+14,groundY-120,205,15,'#74786a');rect(bx+26,groundY-137,45,17,'#545d56');rect(bx+162,groundY-137,43,17,'#545d56');
  line(bx+18,groundY-103,bx+216,groundY-103,'#a1a18a',2);
+ // abandoned pickup and roadside debris
+ const tx=sx(480);rect(tx,groundY-38,96,26,'#59645e');rect(tx+12,groundY-55,48,20,'#66716a');rect(tx+18,groundY-51,18,12,'#9a9b83');rect(tx+58,groundY-32,32,14,'#7b6248');ctx.fillStyle='#202a29';ctx.beginPath();ctx.arc(tx+22,groundY-8,9,0,Math.PI*2);ctx.arc(tx+77,groundY-8,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#85877a';ctx.beginPath();ctx.arc(tx+22,groundY-8,4,0,Math.PI*2);ctx.arc(tx+77,groundY-8,4,0,Math.PI*2);ctx.fill();
  // ruin at 700
  const rx=sx(710);rect(rx,groundY-112,145,112,'#5b5e55');rect(rx+18,groundY-91,38,43,'#253438');rect(rx+80,groundY-83,46,83,'#2d3939');rect(rx+5,groundY-120,151,12,'#858170');line(rx+12,groundY-110,rx+134,groundY-30,'#3e4946',4);
+ // collapsed shop farther down the road
+ const shop=sx(1740);rect(shop,groundY-98,132,98,'#555d55');rect(shop+13,groundY-79,43,36,'#28383a');rect(shop+72,groundY-72,47,72,'#303b39');rect(shop-5,groundY-108,146,12,'#797967');line(shop+7,groundY-98,shop+122,groundY-24,'#353f3b',5);rect(shop+18,groundY-28,28,8,'#8d7658');
+ // small field camp with a warm lantern
+ const camp=sx(1380);rect(camp,groundY-4,78,4,'#363e35');line(camp+12,groundY-4,camp+34,groundY-58,'#554a39',3);line(camp+65,groundY-4,camp+44,groundY-58,'#554a39',3);line(camp+34,groundY-58,camp+44,groundY-58,'#554a39',3);rect(camp+37,groundY-52,6,9,'#d7a45d');ctx.fillStyle='#d7a45d22';ctx.beginPath();ctx.arc(camp+40,groundY-47,27,0,Math.PI*2);ctx.fill();
  // blocks player placed
  for(const b of blocks){const x=sx(b.x);rect(x,b.y, b.w,b.h,b.type==='scrap'?'#777d78':b.type==='floor'?'#8a765a':'#777b6d');rect(x+3,b.y+3,b.w-6,b.h-6,b.type==='scrap'?'#a1a69b':'#9a947d');if(b.type==='wall'){line(x+4,b.y+15,x+28,b.y+15,'#6b6b5c');line(x+16,b.y+3,x+16,b.y+15,'#6b6b5c')}}
  // collectible piles
- for(const n of nodes){if(n.amount<=0)continue;const x=sx(n.x);if(x<-60||x>W+60)continue;if(n.type==='wood'){rect(x-15,groundY-13,31,10,'#8e6845');rect(x-9,groundY-19,25,7,'#b58a5c');line(x-10,groundY-19,x+12,groundY-12,'#654c37',2)}else if(n.type==='scrap'){rect(x-14,groundY-16,27,14,'#727e7a');rect(x-8,groundY-23,13,9,'#a1a69a');line(x-12,groundY-7,x+12,groundY-7,'#303c3b',2)}else{rect(x-11,groundY-20,21,18,'#8b7654');rect(x-8,groundY-17,15,12,'#b5a27c');rect(x-4,groundY-22,8,3,'#b4b7a5')}}
+ for(const n of nodes){if(n.amount<=0)continue;const x=sx(n.x);if(x<-60||x>W+60)continue;if(n.type==='wood'){rect(x-15,groundY-13,31,10,'#8e6845');rect(x-9,groundY-19,25,7,'#b58a5c');line(x-10,groundY-19,x+12,groundY-12,'#654c37',2)}else if(n.type==='scrap'){rect(x-14,groundY-16,27,14,'#727e7a');rect(x-8,groundY-23,13,9,'#a1a69a');line(x-12,groundY-7,x+12,groundY-7,'#303c3b',2)}else{if(n.type==='water'){rect(x-10,groundY-21,8,19,'#527c80');rect(x+2,groundY-17,8,15,'#527c80');rect(x-9,groundY-18,6,12,'#91b9b3');rect(x+3,groundY-14,6,8,'#91b9b3')}else{rect(x-11,groundY-20,21,18,'#8b7654');rect(x-8,groundY-17,15,12,'#b5a27c');rect(x-4,groundY-22,8,3,'#b4b7a5')}}}
  // survivor
  drawPerson(sx(survivor.x),survivor.y,'#b3a17b','#33474a',survivor.name);
  // player
  drawPerson(sx(player.x),player.y,'#d0b48a','#31484b','');
+ // subtle foreground grass tufts and drifting ash
+ for(let i=0;i<42;i++){const x=((i*79-camera*.72)%(W+40)+W+40)%(W+40)-20,y=groundY+3+(i*29%Math.max(20,H-groundY-8));line(x,y,x-3,y-7,'#a4a17a66',1);line(x,y,x+3,y-5,'#a4a17a55',1)}
+ for(let i=0;i<16;i++){const x=((i*97-camera*.13)%(W+30)+W+30)%(W+30)-15,y=80+(i*61%Math.max(80,groundY-100))+Math.sin(performance.now()/950+i)*5;ctx.fillStyle='#d7d0b888';ctx.fillRect(x,y,2,2)}
  // proximity marker
  const near=Math.abs(player.x-survivor.x)<75;
  if(near&&!survivor.recruited){ctx.fillStyle='#f0d7a2';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('МИРА  ·  E',sx(survivor.x+12),survivor.y-13)}
@@ -130,7 +147,7 @@ function loop(t){const dt=Math.min((t-last)/1000||0,.032);last=t;
 requestAnimationFrame(loop);
 function nearestNode(){return nodes.find(n=>n.amount>0&&Math.abs(player.x-n.x)<48)}
 function interact(){if($('dialog').classList.contains('show'))return;
- const n=nearestNode();if(n){state[n.type]+=n.amount;const a=n.amount;n.amount=0;updateUI();saveGame();say('Собрано: '+(n.type==='wood'?'доски':n.type==='scrap'?'металлолом':'консервы')+' ×'+a);return}
+ const n=nearestNode();if(n){state[n.type]+=n.amount;const a=n.amount;n.amount=0;updateUI();saveGame();say('Собрано: '+(n.type==='wood'?'доски':n.type==='scrap'?'металлолом':n.type==='water'?'воду':'консервы')+' ×'+a);return}
  if(Math.abs(player.x-survivor.x)<82&&!survivor.recruited){openSurvivor();return}
  if(Math.abs(player.x-190)<120){say('Бункер: здесь можно строить и обустраивать убежище.');return}
  say('Поблизости ничего интересного. Ищи ресурсы дальше.')}

@@ -56,7 +56,7 @@ function drawStreet(m,sx){const g=m.ground;const sky=ctx.createLinearGradient(0,
  for(let i=0;i<7;i++){const x=2000+i*sx(43);rect(x,g-12,26,10,'#77776a');}
 }
 function drawMarket(m,sx){const g=m.ground;rect(0,0,W,H,'#202a2c');rect(0,g,W,H-g,'#41433b');rect(0,g-190,W,14,'#5e6257');for(let x=0;x<W;x+=128){rect(x,g-176,6,176,'#596057');rect(x+6,g-170,116,5,'#777969')}
- rect(sx(70),g-110,210,110,'#514d40');rect(sx(80),g-122,190,12,'#8b8068');for(let x=92;x<270;x+=55){rect(x-sx,g-100,38,34,'#887450');rect(x-sx+5,g-94,28,23,'#b19b6f')}
+ rect(sx(70),g-110,210,110,'#514d40');rect(sx(80),g-122,190,12,'#8b8068');for(let x=92;x<270;x+=55){rect(sx(x),g-100,38,34,'#887450');rect(sx(x+5),g-94,28,23,'#b19b6f')}
  rect(sx(350),g-80,125,80,'#4a554f');rect(sx(360),g-90,105,10,'#85836e');rect(sx(390),g-72,40,70,'#283536');
  rect(sx(620),g-132,180,132,'#514e42');rect(sx(628),g-144,164,12,'#88816b');for(let x=640;x<780;x+=48){rect(x-sx,g-120,32,36,'#8d744e');rect(x-sx+4,g-115,24,26,'#b49d70')}
  person(sx(survivor.x),g-survivorH(),'#b6a17e',survivor.recruited?'Мира':'?');

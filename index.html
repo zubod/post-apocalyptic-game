@@ -39,30 +39,30 @@ function drawBunker(m,sx){const g=m.ground;rect(0,0,W,H,'#151e22');rect(0,g,W,H-
  rect(0,g-205,W,18,'#55584e');for(let x=0;x<W;x+=96){rect(x,g-187,5,187,'#55584e');rect(x+6,g-184,84,5,'#394442')}
  for(let x=0;x<W;x+=160){rect(x+18,g-168,70,3,'#9b8b68');rect(x+28,g-162,5,10,'#d7ad6e')}
  // rooms / initial bunker dressing
- rect(65-sx,g-140,235,140,'#263436');rect(70-sx,g-145,225,8,'#77796a');rect(330-sx,g-125,170,125,'#283638');rect(335-sx,g-130,160,7,'#77796a');
- rect(95-sx,g-55,90,55,'#5d584a');rect(105-sx,g-67,70,12,'#8e8067');rect(380-sx,g-90,44,90,'#46534d');rect(385-sx,g-84,34,80,'#202d2e');
- rect(620-sx,g-80,80,80,'#3f4b47');rect(628-sx,g-92,64,12,'#7d7a68');rect(650-sx,g-72,20,45,'#d5a35f');
+ rect(sx(65),g-140,235,140,'#263436');rect(sx(70),g-145,225,8,'#77796a');rect(sx(330),g-125,170,125,'#283638');rect(sx(335),g-130,160,7,'#77796a');
+ rect(sx(95),g-55,90,55,'#5d584a');rect(sx(105),g-67,70,12,'#8e8067');rect(sx(380),g-90,44,90,'#46534d');rect(sx(385),g-84,34,80,'#202d2e');
+ rect(sx(620),g-80,80,80,'#3f4b47');rect(sx(628),g-92,64,12,'#7d7a68');rect(sx(650),g-72,20,45,'#d5a35f');
  // hatch at far right
- rect(1190-sx,g-18,90,18,'#747467');rect(1202-sx,g-38,66,20,'#8e8a77');rect(1220-sx,g-66,30,28,'#242f30');ctx.fillStyle='#e2bc7d';ctx.font='12px system-ui';ctx.fillText('ВЫХОД ↑',1198-sx,g-82);
+ rect(sx(1190),g-18,90,18,'#747467');rect(sx(1202),g-38,66,20,'#8e8a77');rect(sx(1220),g-66,30,28,'#242f30');ctx.fillStyle='#e2bc7d';ctx.font='12px system-ui';ctx.fillText('ВЫХОД ↑',sx(1198),g-82);
 }
 function drawStreet(m,sx){const g=m.ground;const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,'#243b40');sky.addColorStop(1,'#899080');ctx.fillStyle=sky;ctx.fillRect(0,0,W,g);ctx.fillStyle='#4b5143';ctx.fillRect(0,g,W,H-g);rect(0,g+12,W,8,'#66604b');
  for(let i=0;i<12;i++){let x=((i*190-camera*.18)%(W+200)+W+200)%(W+200)-70,bh=65+i*11%90;rect(x,g-bh-22,58,bh,'#344347');rect(x+10,g-bh+2,8,11,'#aa9872');rect(x+32,g-bh+20,8,10,'#aa9872')}
  // small house, gas station and large market with distinct inspection prompts
- const house=280-sx;rect(house,g-105,135,105,'#626458');rect(house-8,g-114,151,12,'#827d69');rect(house+18,g-75,35,34,'#293b3b');rect(house+78,g-65,38,65,'#303b39');ctx.fillStyle='#e0c18c';ctx.font='11px system-ui';ctx.fillText('ДОМ · ОСМОТР',house+8,g-124);
- const station=830-sx;rect(station,g-92,160,92,'#65685c');rect(station-8,g-102,176,12,'#89836f');rect(station+18,g-75,120,26,'#2c3b3b');rect(station+54,g-22,38,22,'#4b5048');rect(station+110,g-22,32,22,'#4b5048');ctx.fillStyle='#e0c18c';ctx.fillText('ЗАПРАВКА · ОСМОТР',station+4,g-112);
+ const house=sx(280);rect(house,g-105,135,105,'#626458');rect(house-8,g-114,151,12,'#827d69');rect(house+18,g-75,35,34,'#293b3b');rect(house+78,g-65,38,65,'#303b39');ctx.fillStyle='#e0c18c';ctx.font='11px system-ui';ctx.fillText('ДОМ · ОСМОТР',house+8,g-124);
+ const station=sx(830);rect(station,g-92,160,92,'#65685c');rect(station-8,g-102,176,12,'#89836f');rect(station+18,g-75,120,26,'#2c3b3b');rect(station+54,g-22,38,22,'#4b5048');rect(station+110,g-22,32,22,'#4b5048');ctx.fillStyle='#e0c18c';ctx.fillText('ЗАПРАВКА · ОСМОТР',station+4,g-112);
  // large shop is a location entrance
- const shop=1470-sx;rect(shop,g-128,190,128,'#555e56');rect(shop-8,g-138,206,12,'#817d6a');rect(shop+18,g-102,68,58,'#283a3b');rect(shop+108,g-98,58,98,'#303c3a');rect(shop+87,g-31,20,31,'#9c8058');ctx.fillStyle='#e0c18c';ctx.fillText('СТАРЫЙ МАГАЗИН · ВХОД',shop-2,g-148);
+ const shop=sx(1470);rect(shop,g-128,190,128,'#555e56');rect(shop-8,g-138,206,12,'#817d6a');rect(shop+18,g-102,68,58,'#283a3b');rect(shop+108,g-98,58,98,'#303c3a');rect(shop+87,g-31,20,31,'#9c8058');ctx.fillStyle='#e0c18c';ctx.fillText('СТАРЫЙ МАГАЗИН · ВХОД',shop-2,g-148);
  // debris / wreck
- for(let i=0;i<7;i++){const x=2000+i*43-sx;rect(x,g-12,26,10,'#77776a');}
+ for(let i=0;i<7;i++){const x=2000+i*sx(43);rect(x,g-12,26,10,'#77776a');}
 }
 function drawMarket(m,sx){const g=m.ground;rect(0,0,W,H,'#202a2c');rect(0,g,W,H-g,'#41433b');rect(0,g-190,W,14,'#5e6257');for(let x=0;x<W;x+=128){rect(x,g-176,6,176,'#596057');rect(x+6,g-170,116,5,'#777969')}
- rect(70-sx,g-110,210,110,'#514d40');rect(80-sx,g-122,190,12,'#8b8068');for(let x=92;x<270;x+=55){rect(x-sx,g-100,38,34,'#887450');rect(x-sx+5,g-94,28,23,'#b19b6f')}
- rect(350-sx,g-80,125,80,'#4a554f');rect(360-sx,g-90,105,10,'#85836e');rect(390-sx,g-72,40,70,'#283536');
- rect(620-sx,g-132,180,132,'#514e42');rect(628-sx,g-144,164,12,'#88816b');for(let x=640;x<780;x+=48){rect(x-sx,g-120,32,36,'#8d744e');rect(x-sx+4,g-115,24,26,'#b49d70')}
+ rect(sx(70),g-110,210,110,'#514d40');rect(sx(80),g-122,190,12,'#8b8068');for(let x=92;x<270;x+=55){rect(x-sx,g-100,38,34,'#887450');rect(x-sx+5,g-94,28,23,'#b19b6f')}
+ rect(sx(350),g-80,125,80,'#4a554f');rect(sx(360),g-90,105,10,'#85836e');rect(sx(390),g-72,40,70,'#283536');
+ rect(sx(620),g-132,180,132,'#514e42');rect(sx(628),g-144,164,12,'#88816b');for(let x=640;x<780;x+=48){rect(x-sx,g-120,32,36,'#8d744e');rect(x-sx+4,g-115,24,26,'#b49d70')}
  person(sx(survivor.x),g-survivorH(),'#b6a17e',survivor.recruited?'Мира':'?');
 }
 function survivorH(){return 42}
-function drawBlocks(m,sx){for(const b of m.blocks){const x=b.x-sx;if(x<-40||x>W+40)continue;const col=b.type==='door'?'#765b3e':b.type==='floor'?'#8a765a':'#777b6d';rect(x,b.y,b.w,b.h,col);rect(x+3,b.y+3,b.w-6,b.h-6,b.type==='door'?'#9b7850':b.type==='wall'?'#98927d':'#aa9879');if(b.type==='wall'){line(x+3,b.y+15,x+29,b.y+15,'#68685b');line(x+16,b.y+3,x+16,b.y+15,'#68685b')}}}
+function drawBlocks(m,sx){for(const b of m.blocks){const x=b.x-sx(0);if(x<-40||x>W+40)continue;const col=b.type==='door'?'#765b3e':b.type==='floor'?'#8a765a':'#777b6d';rect(x,b.y,b.w,b.h,col);rect(x+3,b.y+3,b.w-6,b.h-6,b.type==='door'?'#9b7850':b.type==='wall'?'#98927d':'#aa9879');if(b.type==='wall'){line(x+3,b.y+15,x+29,b.y+15,'#68685b');line(x+16,b.y+3,x+16,b.y+15,'#68685b')}}}
 function draw(){const m=maps[scene],sx=x=>x-camera;ctx.clearRect(0,0,W,H);if(scene==='bunker')drawBunker(m,sx);else if(scene==='street')drawStreet(m,sx);else drawMarket(m,sx);drawBlocks(m,sx);
  for(const n of nodes){if(n.scene!==scene||n.amount<=0)continue;const x=sx(n.x);if(x<-30||x>W+30)continue;const y=m.ground-18;rect(x-12,y,24,17,n.type==='wood'?'#9b744c':n.type==='scrap'?'#79817a':n.type==='water'?'#557f82':'#8c7654');rect(x-8,y+3,16,9,'#b29a70')}
  person(sx(player.x),player.y,'#d1b48a');if(scene==='street'){ctx.fillStyle='#f0d7a2';ctx.font='11px system-ui';ctx.fillText('E: осмотреть',sx(345),m.ground-132);ctx.fillText('E: осмотреть',sx(895),m.ground-120);ctx.fillText('E: войти',sx(1530),m.ground-156)}}

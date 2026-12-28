@@ -23,7 +23,7 @@ class PlayerSimulationTests(unittest.TestCase):
 
     def test_clamps_left_edge_to_gameplay_margin(self):
         result = step_player(
-            PlayerState(x=12, y=428), PlayerInput(axis=-1), self.rules, 1 / 60
+            PlayerState(x=9, y=428), PlayerInput(axis=-1), self.rules, 1 / 60
         )
         self.assertEqual(result.x, 8)
 

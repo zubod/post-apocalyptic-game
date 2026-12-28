@@ -38,3 +38,13 @@ jobs:
           Path("/tmp/game-inline.js").write_text(match.group(1), encoding="utf-8")
           PY
           node --check /tmp/game-inline.js
+
+      - name: Package browser test build
+        run: zip -j pepel-game-html.zip index.html
+      - name: Upload browser test archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: pepel-game-html
+          path: pepel-game-html.zip
+          if-no-files-found: error
+          retention-days: 7

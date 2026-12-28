@@ -123,7 +123,9 @@ function loop(t){const dt=Math.min((t-last)/1000||0,.032);last=t;
  if(keys.jump&&player.onGround){player.vy=-430;player.onGround=false}
  player.vy+=1050*dt;player.y+=player.vy*dt;
  if(player.y+player.h>=groundY){player.y=groundY-player.h;player.vy=0;player.onGround=true}
+ if(survivor.recruited){const target=Math.max(20,Math.min(worldW-survivor.w,player.x-(player.face||1)*48));const dx=target-survivor.x;survivor.x+=Math.sign(dx)*Math.min(Math.abs(dx),125*dt);survivor.y=groundY-survivor.h;}
  camera=Math.max(0,Math.min(worldW-W,player.x-W*.42));
+ if(t-lastSave>5000){saveGame();lastSave=t;}
  draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function nearestNode(){return nodes.find(n=>n.amount>0&&Math.abs(player.x-n.x)<48)}
@@ -147,7 +149,7 @@ bindHold('left','left');bindHold('right','right');bindHold('jump','jump');
 $('interact').onclick=interact;
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.jump=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='b')setBuild(!buildMode)});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.jump=false});
-updateUI();
+loadGame();updateUI();
 })();
 </script>
 </body>

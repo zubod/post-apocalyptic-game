@@ -60,10 +60,13 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 (function(){
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=960,H=540,dpr=1,camera=0,last=0,toastTimer=0,buildMode=false,buildType='wall',groundY=430;
+let W=960,H=540,dpr=1,camera=0,last=0,toastTimer=0,buildMode=false,buildType='wall',groundY=430,lastSave=0;
 const worldW=2400,tile=32;
 const player={x:170,y:groundY-48,w:25,h:46,vx:0,vy:0,onGround:false,face:1};
 const state={wood:3,scrap:1,food:0,built:0,recruited:false,day:1};
+const SAVE_KEY='pepel-survival-save-v1';
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,playerX:player.x,wood:state.wood,scrap:state.scrap,food:state.food,built:state.built,recruited:survivor.recruited,blocks,nodes:nodes.map(n=>n.amount)}));}catch(e){}}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const s=JSON.parse(raw);if(!s||s.version!==1)return;player.x=Math.max(15,Math.min(worldW-player.w,Number(s.playerX)||170));for(const k of ['wood','scrap','food','built'])if(Number.isFinite(s[k]))state[k]=Math.max(0,s[k]);if(Array.isArray(s.blocks))blocks=s.blocks.filter(b=>b&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&['wall','floor','scrap'].includes(b.type)).slice(0,250);if(Array.isArray(s.nodes))nodes.forEach((n,i)=>{if(Number.isFinite(s.nodes[i]))n.amount=Math.max(0,s.nodes[i])});survivor.recruited=!!s.recruited;}catch(e){}}
 const nodes=[
  {x:370,y:groundY-16,type:'wood',amount:3,label:'Доски'},
  {x:630,y:groundY-16,type:'scrap',amount:2,label:'Металлолом'},
@@ -125,20 +128,20 @@ function loop(t){const dt=Math.min((t-last)/1000||0,.032);last=t;
 requestAnimationFrame(loop);
 function nearestNode(){return nodes.find(n=>n.amount>0&&Math.abs(player.x-n.x)<48)}
 function interact(){if($('dialog').classList.contains('show'))return;
- const n=nearestNode();if(n){state[n.type]+=n.amount;const a=n.amount;n.amount=0;updateUI();say('Собрано: '+(n.type==='wood'?'доски':n.type==='scrap'?'металлолом':'консервы')+' ×'+a);return}
+ const n=nearestNode();if(n){state[n.type]+=n.amount;const a=n.amount;n.amount=0;updateUI();saveGame();say('Собрано: '+(n.type==='wood'?'доски':n.type==='scrap'?'металлолом':'консервы')+' ×'+a);return}
  if(Math.abs(player.x-survivor.x)<82&&!survivor.recruited){openSurvivor();return}
  if(Math.abs(player.x-190)<120){say('Бункер: здесь можно строить и обустраивать убежище.');return}
  say('Поблизости ничего интересного. Ищи ресурсы дальше.')}
 function openSurvivor(){survivor.met=true;$('dialogTitle').textContent='Мира · выжившая';$('dialogText').textContent='«Я уже несколько дней иду одна. У тебя есть убежище? Не хочу снова оказаться под открытым небом». Расскажи о своём бункере и предложи ей присоединиться.';$('dialogButtons').innerHTML='<button id="tell" class="primary">Пригласить в бункер</button><button id="close">Позже</button>';$('dialog').classList.add('show');$('tell').onclick=invite;$('close').onclick=closeDialog}
 function closeDialog(){$('dialog').classList.remove('show')}
-function invite(){if(state.built>=3){survivor.recruited=true;$('dialogTitle').textContent='Мира согласилась';$('dialogText').textContent='«Ладно. Пойдём вместе. Помогу чем смогу». Мира присоединяется к твоему убежищу. Это первый шаг к маленькому поселению.';$('dialogButtons').innerHTML='<button class="primary" id="ok">Хорошо</button>';$('ok').onclick=closeDialog;say('Мира теперь живёт в бункере');}else{$('dialogTitle').textContent='Мира пока не готова';$('dialogText').textContent='«Спасибо, но здесь пока слишком открыто. Укрепи убежище и сделай его безопаснее. Тогда поговорим снова». Построй ещё несколько элементов бункера и попробуй снова.';$('dialogButtons').innerHTML='<button class="primary" id="ok">Понятно</button>';$('ok').onclick=closeDialog}}
+function invite(){if(state.built>=3){survivor.recruited=true;saveGame();$('dialogTitle').textContent='Мира согласилась';$('dialogText').textContent='«Ладно. Пойдём вместе. Помогу чем смогу». Мира присоединяется к твоему убежищу. Это первый шаг к маленькому поселению.';$('dialogButtons').innerHTML='<button class="primary" id="ok">Хорошо</button>';$('ok').onclick=closeDialog;say('Мира теперь живёт в бункере');}else{$('dialogTitle').textContent='Мира пока не готова';$('dialogText').textContent='«Спасибо, но здесь пока слишком открыто. Укрепи убежище и сделай его безопаснее. Тогда поговорим снова». Построй ещё несколько элементов бункера и попробуй снова.';$('dialogButtons').innerHTML='<button class="primary" id="ok">Понятно</button>';$('ok').onclick=closeDialog}}
 function setBuild(on){buildMode=on;$('buildToggle').classList.toggle('active',on);$('buildbar').classList.toggle('show',on);$('hint').textContent=on?'Выбери материал и нажми на место рядом с бункером':'Исследуй окрестности · найди ресурсы и людей'}
 $('buildToggle').onclick=()=>setBuild(!buildMode);
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{buildType=b.dataset.build;say('Выбрано: '+b.textContent)});
 canvas.addEventListener('pointerdown',e=>{if(!buildMode)return;const r=canvas.getBoundingClientRect(),wx=e.clientX-r.left+camera,wy=e.clientY-r.top;const gx=Math.floor(wx/tile)*tile,gy=Math.floor(wy/tile)*tile;if(gx<60||gx>520||gy<groundY-170||gy>groundY-10){say('Строй рядом с бункером');return}
  let cost=buildType==='scrap'?2:buildType==='floor'?1:2;let resource=buildType==='scrap'?'scrap':'wood';if(state[resource]<cost){say('Не хватает ресурсов');return}
  if(blocks.some(b=>Math.abs(b.x-gx)<5&&Math.abs(b.y-gy)<5)){say('Это место занято');return}
- state[resource]-=cost;blocks.push({x:gx,y:gy,w:32,h:32,type:buildType});state.built++;updateUI();say('Постройка добавлена');});
+ state[resource]-=cost;blocks.push({x:gx,y:gy,w:32,h:32,type:buildType});state.built++;updateUI();saveGame();say('Постройка добавлена');});
 function bindHold(id,key){const el=$(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
 bindHold('left','left');bindHold('right','right');bindHold('jump','jump');
 $('interact').onclick=interact;

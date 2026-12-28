@@ -105,7 +105,7 @@ function drawBunker(m,sx,sy,time=0){
  for(let i=0;i<18;i++){const dx=((i*83+time*.012)%(W+40))-20,dy=(i*47+Math.sin(time*.001+i)*14)%(H*.78);ctx.fillStyle=`rgba(210,195,160,${.08+(i%4)*.025})`;ctx.fillRect(dx,dy,2,2)}
  const hx=sx(1200),hy=sy(7*TILE);rect(hx,hy,76,8,'#777d70');rect(hx+8,hy-8,60,8,'#b1a17f');rect(hx+27,hy-22,22,14,'#26383a');ctx.fillStyle='#e2bc7d';ctx.font='11px system-ui';ctx.fillText('ВЫХОД · E',hx+5,hy-30);const depth=player.y+player.h,tx=Math.max(0,Math.min(BCOLS-1,Math.floor((player.x+player.w/2)/TILE))),ty=Math.max(0,Math.min(BROWS-1,Math.floor(depth/TILE)));ctx.fillStyle='#d7c6a2';ctx.font='10px system-ui';ctx.fillText('СЛОЙ: '+(depth<TILE*25?'ЗЕМЛЯ':depth<TILE*38?'ГЛИНА':'КАМЕНЬ')+' · '+bunkerBiomeAt(tx,ty),12,H-18);
 }
-function drawStreet(m,sx){
+function drawStreet(m,sx,time=0){
  const g=m.ground,pal=visualProfile?.street||{};
  const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,pal.sky_top||'#172b35');sky.addColorStop(.58,'#526568');sky.addColorStop(1,pal.haze||'#b0a58b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,g);
  // Рассеянный свет, облака и дальний силуэт города.
@@ -120,7 +120,12 @@ function drawStreet(m,sx){
  for(let i=0;i<18;i++){const x=((i*119-camera*.7)%(W+60)+W+60)%(W+60)-30,y=g+18+(i*31)%(H-g-20);line(x,y,x+8+(i%4)*4,y+2+(i%3)*3,'#b5a88a30',1);if(i%3===0)rect(x+12,y+5,3,2,'#171f20')}
  for(let i=0;i<11;i++){const x=((i*137-camera*.6)%(W+80)+W+80)%(W+80)-40;const h=5+i%4*3;line(x,g+9,x-3,g+9-h,'#9b9b70',1);line(x,g+9,x+4,g+9-h*.7,'#a4a17a',1)}
  // Разбросанные обломки, арматура и небольшие лужи.
- for(let i=0;i<10;i++){const x=((i*173-camera*.82)%(W+50)+W+50)%(W+50)-25,y=g+18+(i*17)%(H-g-24);if(i%3===0){ctx.fillStyle='#253b3c99';ctx.beginPath();ctx.ellipse(x,y,13,3,0,0,Math.PI*2);ctx.fill();line(x-8,y-1,x+7,y-1,'#91aaa077')}else{rect(x,y,8+i%4*3,3,'#777567');line(x,y,x+8,y-3,'#b1a58c',1)}}
+ for(let i=0;i<10;i++){const x=((i*173-camera*.82)%(W+50)+W+50)%(W+50)-25,y=g+18+(i*17)%(H-g-24);if(i%3===0){ctx.fillStyle='#253b3c99';ctx.beginPath();ctx.ellipse(x,y,13,3,0,0,Math.PI*2);ctx.fill();line(x-8,y-1,x+7,y-1,'#91aaa077')}else{rect(x,y,8+i%4*3,3,'#777567');line(x,y,x+8,y-3,'#b1a58c',1)}} 
+ // Глубокие трещины, дорожная разметка и дым над кварталом.
+ for(let i=0;i<9;i++){const x=((i*211-camera*.92)%(W+100)+W+100)%(W+100)-50,y=g+28+(i*43)%(H-g-35);line(x,y,x+9,y+7,'#171f1d99',1.4);line(x+9,y+7,x+15,y+4,'#171f1d88',1);if(i%2===0)rect(x+17,y+10,4,2,'#b8aa8a44')}
+ for(let i=0;i<5;i++){const x=((i*247-camera*.2)%(W+260)+W+260)%(W+260)-100,base=g-100-(i*17%70);for(let k=0;k<4;k++){const drift=Math.sin(time*.00035+k+i)*9+k*5,rad=8+k*5,alpha=.055-k*.009;ctx.fillStyle='rgba(35,43,42,'+alpha+')';ctx.beginPath();ctx.ellipse(x+drift,base-k*22,rad,rad*1.35,-.18,0,Math.PI*2);ctx.fill()}}
+ for(let i=0;i<12;i++){const x=((i*97-camera*.78)%(W+60)+W+60)%(W+60)-30,y=g+H*.13+(i*29)%(H-g-20);ctx.fillStyle=i%3===0?'#9b8b6b':'#242d2a';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+5+i%4*2,y-3-i%3*2);ctx.lineTo(x+13,y+2);ctx.closePath();ctx.fill()}
+ 
  const bunker=sx(100);rect(bunker-31,g-57,65,57,'#303a39');rect(bunker-36,g-64,75,10,'#8a8069');rect(bunker-24,g-52,51,48,'#182326');rect(bunker-18,g-47,39,39,'#526158');rect(bunker-15,g-44,33,4,'#a1a18a');for(let k=0;k<4;k++)line(bunker-12+k*9,g-40,bunker-12+k*9,g-12,'#273536',2);rect(bunker+9,g-27,4,4,'#e4c487');ctx.fillStyle='#e7d0a6';ctx.font='10px system-ui';ctx.fillText('УКРЫТИЕ · E',bunker-32,g-73);
  // Разрушенные здания вдоль дороги.
  for(let i=0;i<12;i++){const x=((i*190-camera*.18)%(W+200)+W+200)%(W+200)-70,bh=65+i*11%90;rect(x,g-bh-22,58,bh,'#344347');rect(x+4,g-bh-18,50,bh-4,'#46534f');rect(x-4,g-bh-25,66,7,'#202d30');for(let wy=g-bh+7;wy<g-28;wy+=23){rect(x+10,wy,11,13,'#17272a');rect(x+33,wy+4,10,12,'#17272a');if((i+wy)%2===0)line(x+11,wy+1,x+19,wy+11,'#9b85645a',1)}line(x+6,g-bh+20,x+19,g-bh+30,'#1b2728',2);rect(x+22,g-bh-9,14,4,'#887d67')}
@@ -136,7 +141,7 @@ function drawPuppy(x,y,time=0,label='Тихий шорох'){const wag=Math.sin(
 function drawMarket(m,sx,time=0){const g=m.ground;rect(0,0,W,H,'#202a2c');rect(0,g,W,H-g,'#41433b');rect(0,g-190,W,14,'#5e6257');for(let x=0;x<W;x+=128){rect(x,g-176,6,176,'#596057');rect(x+6,g-170,116,5,'#777969')}
  rect(sx(70),g-110,210,110,'#514d40');rect(sx(80),g-122,190,12,'#8b8068');for(let x=92;x<270;x+=55){rect(sx(x),g-100,38,34,'#887450');rect(sx(x+5),g-94,28,23,'#b19b6f')}
  rect(sx(350),g-80,125,80,'#4a554f');rect(sx(360),g-90,105,10,'#85836e');rect(sx(390),g-72,40,70,'#283536');
- rect(sx(620),g-132,180,132,'#514e42');rect(sx(628),g-144,164,12,'#88816b');for(let x=640;x<780;x+=48){rect(x-sx,g-120,32,36,'#8d744e');rect(x-sx+4,g-115,24,26,'#b49d70')}
+ rect(sx(620),g-132,180,132,'#514e42');rect(sx(628),g-144,164,12,'#88816b');for(let x=640;x<780;x+=48){rect(sx(x),g-120,32,36,'#8d744e');rect(sx(x+4),g-115,24,26,'#b49d70')}
  person(sx(survivor.x),g-survivorH(),'#b6a17e',survivor.recruited?'МИРА':'МИРА · 16',time);if(quest.started&&!quest.dogFound)drawPuppy(sx(318),g,time);else if(quest.dogFound)drawPuppy(sx(survivor.x+32),g,time,'Щенок');
 }
 function drawGallery(m,sx){const g=m.ground,bg=ctx.createLinearGradient(0,0,0,g);bg.addColorStop(0,'#303638');bg.addColorStop(1,'#555047');ctx.fillStyle=bg;ctx.fillRect(0,0,W,g);rect(0,g,W,H-g,'#38372f');rect(0,g-12,W,12,'#81765f');for(let xx=30;xx<W;xx+=210){rect(xx,55,3,g-67,'#807965');rect(xx+4,55,2,g-67,'#1a2324')}
@@ -184,7 +189,7 @@ function drawHero(x,y,t){
  if(miningMode&&mineSwing>0){const p=1-mineSwing/.35,a=-1.05+p*2.15;ctx.save();ctx.translate(18,18);ctx.rotate(a);ctx.strokeStyle='#514a3e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-24);ctx.stroke();ctx.strokeStyle='#c4c0aa';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-22);ctx.lineTo(9,-22);ctx.stroke();ctx.strokeStyle='#f0e2c5';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-7,-23);ctx.lineTo(7,-23);ctx.stroke();ctx.restore();ctx.strokeStyle='#e6d1a2';ctx.globalAlpha=.5*(1-p);ctx.lineWidth=2;ctx.beginPath();ctx.arc(18,18,29,-1.2,.6);ctx.stroke();ctx.globalAlpha=1}
  ctx.restore()
 }
-function draw(time=0){const m=maps[scene],sx=x=>x-camera,sy=y=>y-cameraY;ctx.clearRect(0,0,W,H);if(scene==='bunker')drawBunker(m,sx,sy,time);else if(scene==='street')drawStreet(m,sx);else if(scene==='gallery')drawGallery(m,sx);else drawMarket(m,sx,time);drawBlocks(m,sx,sy,time);
+function draw(time=0){const m=maps[scene],sx=x=>x-camera,sy=y=>y-cameraY;ctx.clearRect(0,0,W,H);if(scene==='bunker')drawBunker(m,sx,sy,time);else if(scene==='street')drawStreet(m,sx,time);else if(scene==='gallery')drawGallery(m,sx);else drawMarket(m,sx,time);drawBlocks(m,sx,sy,time);
  for(const n of nodes){if(n.scene!==scene||n.amount<=0)continue;const x=sx(n.x);if(x<-30||x>W+30)continue;const y=m.ground-18;rect(x-12,y,24,17,n.type==='wood'?'#9b744c':n.type==='scrap'?'#79817a':n.type==='water'?'#557f82':'#8c7654');rect(x-8,y+3,16,9,'#b29a70')}
  drawHero(sx(player.x),sy(player.y),time);if(survivor.recruited&&scene!=='market'){const fy=scene==='bunker'?sy(player.y+player.h)-survivorH():m.ground-survivorH();person(sx(survivor.x),fy,'#b6a17e','МИРА',time);if(quest.dogFound){const dx=sx(survivor.x+27);ctx.fillStyle='#b88a5c';ctx.beginPath();ctx.ellipse(dx,fy+2,10,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5b18a';ctx.beginPath();ctx.arc(dx+8,fy-3,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#282522';ctx.fillRect(dx+10,fy-4,2,2)}}if(scene==='street'){ctx.fillStyle='#f0d7a2';ctx.font='11px system-ui';ctx.fillText('E: осмотреть',sx(345),m.ground-132);ctx.fillText('E: осмотреть',sx(895),m.ground-120);ctx.fillText('E: войти',sx(1530),m.ground-156);ctx.fillText('E: галерея',sx(2220),m.ground-153)}
  for(let i=0;i<26;i++){const px=((i*137+time*.012*(i%3+1))%(W+30))-15,py=((i*71+time*.019*(i%4+1))%(H+20))-10;ctx.fillStyle=`rgba(220,210,180,${.07+(i%4)*.025})`;ctx.beginPath();ctx.arc(px,py,1+(i%3)*.45,0,Math.PI*2);ctx.fill()}

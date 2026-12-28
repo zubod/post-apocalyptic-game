@@ -21,6 +21,19 @@ class PlayerSimulationTests(unittest.TestCase):
         )
         self.assertEqual(result.x, 978)
 
+    def test_clamps_left_edge_to_gameplay_margin(self):
+        result = step_player(
+            PlayerState(x=12, y=428), PlayerInput(axis=-1), self.rules, 1 / 60
+        )
+        self.assertEqual(result.x, 8)
+
+    def test_rejects_too_narrow_world(self):
+        with self.assertRaises(ValueError):
+            step_player(
+                PlayerState(x=10, y=428), PlayerInput(),
+                WorldRules(width=25), 1 / 60
+            )
+
     def test_jump_leaves_ground(self):
         result = step_player(
             PlayerState(x=100, y=428, on_ground=True),

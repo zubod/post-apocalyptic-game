@@ -262,6 +262,6 @@ document.querySelectorAll('.quick-slot[data-slot]').forEach(el=>el.onclick=()=>{
 $('inventoryToggle').onclick=()=>{$('inventoryPanel').classList.toggle('show');renderInventory()};$('inventoryClose').onclick=()=>$('inventoryPanel').classList.remove('show');$('questToggle').onclick=()=>{$('questPanel').classList.toggle('show');updateQuestUI()};$('questClose').onclick=()=>$('questPanel').classList.remove('show');$('interact').onclick=interact;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='a'||e.key==='ArrowLeft')keys.left=true;if(k==='d'||e.key==='ArrowRight')keys.right=true;if(k==='w'||e.key==='ArrowUp'||e.key===' ')keys.jump=true;if(k==='e')interact();if(k==='b')setBuild(!buildMode)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='a'||e.key==='ArrowLeft')keys.left=false;if(k==='d'||e.key==='ArrowRight')keys.right=false;if(k==='w'||e.key==='ArrowUp'||e.key===' ')keys.jump=false});
-load();updateUI();refreshAudioButtons();probePython();addEventListener('pagehide',save);setInterval(save,5000);
+load();updateUI();refreshAudioButtons();probePython();addEventListener('pagehide',save);setInterval(save,5000);requestAnimationFrame(loop);
 })();
 </script></body></html>

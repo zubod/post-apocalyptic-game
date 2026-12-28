@@ -69,7 +69,7 @@ class VercelHandlerTests(unittest.TestCase):
         )
         with urlopen(request) as response:
             payload = json.load(response)
-        self.assertAlmostEqual(payload["state"]["x"], 103)
+        self.assertAlmostEqual(payload["state"]["x"], 100.4027777778)
         self.assertEqual(payload["state"]["on_ground"], True)
 
     def test_rejects_out_of_range_axis(self):

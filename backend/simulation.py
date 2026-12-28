@@ -60,7 +60,7 @@ def step_player(
     dt = min(max(dt, 0.0), 0.05)
     axis = min(max(controls.axis, -1.0), 1.0)
     vx = axis * rules.speed
-    x = min(max(state.x + vx * dt, 0.0), rules.width - rules.player_width)
+    x = min(max(state.x + vx * dt, 8.0), rules.width - rules.player_width)
 
     vy = state.vy
     on_ground = state.on_ground

@@ -6,7 +6,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from backend.vercel_handlers import HealthHandler, RulesHandler, SimulationHandler
+from backend.vercel_handlers import HealthHandler, RulesHandler, SimulationHandler, VisualsHandler
 
 
 class VercelHandlerTests(unittest.TestCase):
@@ -19,6 +19,7 @@ class VercelHandlerTests(unittest.TestCase):
             ("health", HealthHandler),
             ("rules", RulesHandler),
             ("step", SimulationHandler),
+            ("visuals", VisualsHandler),
         ):
             server = HTTPServer(("127.0.0.1", 0), handler)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -45,6 +46,13 @@ class VercelHandlerTests(unittest.TestCase):
         with urlopen(self.urls["rules"]) as response:
             payload = json.load(response)
         self.assertEqual(payload["simulation"], "player-ground-physics")
+
+    def test_visual_profile(self):
+        with urlopen(self.urls["visuals"]) as response:
+            payload = json.load(response)
+        self.assertEqual(payload["version"], "0.2.0")
+        self.assertIn("quartz", payload["materials"])
+        self.assertEqual(payload["rendering"]["parallax_layers"], 3)
 
     def test_simulation_step(self):
         body = {

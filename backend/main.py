@@ -44,13 +44,13 @@ class RulesInput(StrictModel):
 class StepRequest(StrictModel):
     state: StateInput
     controls: ControlsInput
-    rules: RulesInput = RulesInput()
+    rules: RulesInput = Field(default_factory=RulesInput)
     dt: float = Field(default=1 / 60, ge=0.0, le=1.0)
 
 
 @app.get("/health")
 def health():
-    return {"ok": True, "service": "pepел-game-api", "api_version": "0.1.0"}
+    return {"ok": True, "service": "pepel-game-api", "api_version": "0.1.0"}
 
 
 @app.get("/rules")

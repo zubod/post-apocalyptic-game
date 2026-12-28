@@ -12,8 +12,8 @@ class PlayerSimulationTests(unittest.TestCase):
         result = step_player(
             PlayerState(x=100, y=428), PlayerInput(axis=1), self.rules, 1 / 60
         )
-        self.assertAlmostEqual(result.x, 103)
-        self.assertEqual(result.vx, 180)
+        self.assertAlmostEqual(result.x, 100 + (1450 / 60) / 60)
+        self.assertAlmostEqual(result.vx, 1450 / 60)
 
     def test_clamps_world_edge(self):
         result = step_player(

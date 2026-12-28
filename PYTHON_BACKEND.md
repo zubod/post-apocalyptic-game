@@ -8,21 +8,32 @@ gameplay API.
 
 - `backend/simulation.py`: deterministic horizontal movement and ground/jump
   physics, with a 50 ms maximum simulation step.
-- `backend/main.py`: FastAPI health, rules, and simulation endpoints.
-- `backend/test_simulation.py`: standard-library regression tests.
+- `backend/main.py`: FastAPI app for local development.
+- `backend/vercel_handlers.py`: dependency-free HTTP handlers for Vercel.
+- `api/health.py`, `api/rules.py`, `api/simulate/step.py`: Vercel file-based
+  Python Functions at `/api/health`, `/api/rules`, and
+  `/api/simulate/step`.
+- `backend/test_simulation.py` and `backend/test_vercel_handlers.py`:
+  simulation and HTTP regression tests.
 
-This is a foundation, not a completed migration. The existing browser client is
-not yet calling this API. Its terrain collision, bunker tile mining, building,
-NPC behavior, audio, rendering, and localStorage save remain unchanged and
-browser-owned for now.
+The browser now probes the same-origin Python health/rules endpoints and runs
+low-frequency movement parity checks in shadow mode while outdoors. Python
+results are compared with the browser's local calculation; they do not control
+the character yet. If the API is missing or unreachable (including when the
+HTML is opened directly as a local file), the game remains fully playable in
+local JavaScript mode.
+
+Terrain collision, bunker tile mining, building, NPC behavior, audio, rendering,
+and localStorage saves remain browser-owned for now. This is intentionally not
+a completed migration.
 
 ## Run locally
 
 Python 3.10+ is recommended.
 
 ```bash
-python -m pip install -r requirements.txt
-python -m unittest backend.test_simulation -v
+python -m pip install -r backend/requirements.txt
+python -m unittest discover -s backend -p 'test_*.py' -v
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -47,13 +58,11 @@ Example request:
 
 ## Next migration steps
 
-1. Run the tests and verify the API locally.
-2. Add the Python API route to the Vercel deployment without changing the
-   existing static game route.
-3. Add a feature-flagged browser adapter and compare server results against the
-   current JavaScript movement for identical inputs.
-4. Move terrain collision and interaction rules only after parity tests pass.
-5. Choose durable storage before moving saves or NPC/world state server-side.
+1. Publish a Preview and verify all three `/api/*` endpoints on the deployed
+   origin.
+2. Collect shadow parity results from real iPhone browser sessions.
+3. Move terrain collision and interaction rules only after parity tests pass.
+4. Choose durable storage before moving saves or NPC/world state server-side.
    Do not rely on process memory for persistent player saves on serverless hosts.
 
 No production deployment or `main` changes are part of this foundation commit.

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111a1d">
+<title>Пепел — игровой прототип</title>
+<style>
+:root{color-scheme:dark;--panel:rgba(13,23,26,.88);--line:rgba(196,218,197,.18);--text:#e8eddf;--muted:#a9b5a7;--accent:#d4a96b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191b;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+#game{position:relative;width:100%;height:100%;min-height:320px;background:#192628;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.brand,.stats,.hint,.panel,.controls button,.buildbar{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}
+.brand{padding:9px 12px;border-radius:12px;min-width:120px}.brand b{display:block;letter-spacing:.18em;font-size:12px;color:#e3c18f}.brand small{font-size:10px;color:var(--muted)}
+.stats{padding:8px 10px;border-radius:12px;display:flex;gap:12px;font-size:12px;flex-wrap:wrap;justify-content:flex-end}.stats span{white-space:nowrap}.stats strong{color:#f1d2a3;font-weight:650}
+.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.controls{display:flex;gap:8px;pointer-events:auto}.controls button{width:56px;height:56px;border-radius:15px;color:var(--text);font-size:22px;font-weight:700;touch-action:none}
+.controls button:active,.controls button.active{background:#b88b55aa;transform:translateY(1px)}
+.actions{display:flex;gap:7px;pointer-events:auto;align-items:flex-end}.actions button,.buildbar button,.panel button{border:1px solid var(--line);border-radius:11px;background:#26383a;color:var(--text);padding:11px 13px;font-size:12px;font-weight:650}
+.actions .primary,.panel .primary{background:#a87943;color:#171b18;border-color:#c49a63}
+#buildToggle.active{background:#a87943;color:#171b18}
+.buildbar{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none;gap:6px;padding:7px;border-radius:13px;pointer-events:auto;white-space:nowrap}
+.buildbar.show{display:flex}.buildbar button{padding:9px 10px}
+.hint{position:absolute;left:50%;top:76px;transform:translateX(-50%);border-radius:99px;padding:7px 12px;font-size:11px;color:#d4d9ca;white-space:nowrap;pointer-events:none}
+.panel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));padding:18px;border-radius:18px;pointer-events:auto}
+.panel.show{display:block}.panel h2{margin:0 0 7px;font-size:19px}.panel p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}.panel .row{display:flex;gap:8px}.panel .row button{flex:1}
+.toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);padding:9px 13px;border-radius:10px;background:#111d1feF;border:1px solid var(--line);font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1}
+.mobile-note{position:absolute;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));font-size:10px;color:#d0d5c7aa;pointer-events:none}
+@media(min-width:800px){.controls button{width:52px;height:48px}.bottom{bottom:18px}.hint{top:84px}}
+@media(max-width:520px){.stats{gap:7px;font-size:10px;padding:7px}.brand{padding:8px 10px}.brand b{font-size:11px}.controls button{width:49px;height:52px}.actions button{padding:10px 11px}.hint{top:72px;font-size:10px}.mobile-note{display:none}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="world" aria-label="Игровой мир"></canvas>
+<div class="top">
+ <div class="brand"><b>ПЕПЕЛ</b><small>ПРОТОТИП · ДЕНЬ 01</small></div>
+ <div class="stats"><span>🪵 <strong id="wood">0</strong></span><span>⚙ <strong id="scrap">0</strong></span><span>🥫 <strong id="food">0</strong></span><span>🏠 <strong id="shelter">Укрытие</strong></span></div>
+</div>
+<div class="hint" id="hint">Исследуй окрестности · найди ресурсы и людей</div>
+<div class="toast" id="toast"></div>
+<div class="bottom">
+ <div class="controls">
+  <button id="left" aria-label="Влево">◀</button><button id="right" aria-label="Вправо">▶</button><button id="jump" aria-label="Прыжок">⬆</button>
+ </div>
+ <div class="actions">
+  <button id="interact" class="primary">Действие</button>
+  <button id="buildToggle">Строить</button>
+ </div>
+</div>
+<div class="buildbar" id="buildbar"><button data-build="wall">🧱 Стена · 2🪵</button><button data-build="floor">▰ Пол · 1🪵</button><button data-build="scrap">▣ Лист · 2⚙</button></div>
+<div class="mobile-note">WASD / стрелки · E — действие · B — строительство</div>
+<div class="panel" id="dialog">
+ <h2 id="dialogTitle">Выживший</h2><p id="dialogText"></p>
+ <div class="row" id="dialogButtons"></div>
+</div>
+</div>
+<script>
+(function(){
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=960,H=540,dpr=1,camera=0,last=0,toastTimer=0,buildMode=false,buildType='wall';
+const worldW=2400,groundY=430,tile=32;
+const player={x:170,y:groundY-48,w:25,h:46,vx:0,vy:0,onGround:false,face:1};
+const state={wood:3,scrap:1,food:0,built:0,recruited:false,day:1};
+const nodes=[
+ {x:370,y:groundY-16,type:'wood',amount:3,label:'Доски'},
+ {x:630,y:groundY-16,type:'scrap',amount:2,label:'Металлолом'},
+ {x:840,y:groundY-16,type:'food',amount:2,label:'Консервы'},
+ {x:1260,y:groundY-16,type:'wood',amount:4,label:'Обломки дерева'},
+ {x:1530,y:groundY-16,type:'scrap',amount:3,label:'Металлолом'}
+];
+const survivor={x:1060,y:groundY-48,w:25,h:46,name:'Мира',met:false,invited:false};
+let blocks=[];
+const keys={left:false,right:false,jump:false};
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function say(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function updateUI(){$('wood').textContent=state.wood;$('scrap').textContent=state.scrap;$('food').textContent=state.food;$('shelter').textContent=state.built>=3?'Улучшено':'Укрытие'}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function line(x,y,x2,y2,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
+function draw(){
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#243b40');sky.addColorStop(.58,'#788477');sky.addColorStop(1,'#b49a72');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const sx=x=>x-camera;
+ // sun and distant ruined skyline
+ ctx.fillStyle='#d5b98b';ctx.beginPath();ctx.arc(W*.78,H*.19,27,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<16;i++){let x=((i*173-camera*.22)%(W+250)+W+250)%(W+250)-80;let bh=70+(i*37%100);rect(x,groundY-bh-30,55,bh,'#344448');rect(x+8,groundY-bh-18,7,9,'#b59d73');rect(x+29,groundY-bh+8,8,10,'#b59d73');}
+ // haze
+ rect(0,groundY-22,W,22,'#9b9b7c22');
+ // ground layers
+ rect(0,groundY,W,H-groundY,'#4c5141');rect(0,groundY+13,W,7,'#67634b');
+ for(let x=-((camera%64));x<W+64;x+=64){rect(x,groundY+28,31,5,'#3b4439');rect(x+34,groundY+61,24,4,'#59604a');}
+ // hills / dead trees
+ for(let i=0;i<10;i++){let x=sx(i*270+80);if(x>-100&&x<W+100){line(x,groundY,x-12,groundY-72,'#343f39',5);line(x-8,groundY-38,x+20,groundY-64,'#343f39',4);line(x-8,groundY-38,x-29,groundY-60,'#343f39',4);}}
+ // bunker base at x 90..300
+ const bx=sx(75);rect(bx,groundY-105,235,105,'#65665a');rect(bx+8,groundY-97,219,97,'#414d4a');rect(bx+22,groundY-82,190,10,'#879080');
+ rect(bx+80,groundY-69,70,69,'#202e30');rect(bx+91,groundY-60,48,60,'#182326');rect(bx+105,groundY-54,18,54,'#987d59');
+ rect(bx+14,groundY-120,205,15,'#74786a');rect(bx+26,groundY-137,45,17,'#545d56');rect(bx+162,groundY-137,43,17,'#545d56');
+ line(bx+18,groundY-103,bx+216,groundY-103,'#a1a18a',2);
+ // ruin at 700
+ const rx=sx(710);rect(rx,groundY-112,145,112,'#5b5e55');rect(rx+18,groundY-91,38,43,'#253438');rect(rx+80,groundY-83,46,83,'#2d3939');rect(rx+5,groundY-120,151,12,'#858170');line(rx+12,groundY-110,rx+134,groundY-30,'#3e4946',4);
+ // blocks player placed
+ for(const b of blocks){const x=sx(b.x);rect(x,b.y, b.w,b.h,b.type==='scrap'?'#777d78':b.type==='floor'?'#8a765a':'#777b6d');rect(x+3,b.y+3,b.w-6,b.h-6,b.type==='scrap'?'#a1a69b':'#9a947d');if(b.type==='wall'){line(x+4,b.y+15,x+28,b.y+15,'#6b6b5c');line(x+16,b.y+3,x+16,b.y+15,'#6b6b5c')}}
+ // collectible piles
+ for(const n of nodes){if(n.amount<=0)continue;const x=sx(n.x);if(x<-60||x>W+60)continue;if(n.type==='wood'){rect(x-15,groundY-13,31,10,'#8e6845');rect(x-9,groundY-19,25,7,'#b58a5c');line(x-10,groundY-19,x+12,groundY-12,'#654c37',2)}else if(n.type==='scrap'){rect(x-14,groundY-16,27,14,'#727e7a');rect(x-8,groundY-23,13,9,'#a1a69a');line(x-12,groundY-7,x+12,groundY-7,'#303c3b',2)}else{rect(x-11,groundY-20,21,18,'#8b7654');rect(x-8,groundY-17,15,12,'#b5a27c');rect(x-4,groundY-22,8,3,'#b4b7a5')}}
+ // survivor
+ drawPerson(sx(survivor.x),survivor.y,'#b3a17b','#33474a',survivor.name);
+ // player
+ drawPerson(sx(player.x),player.y,'#d0b48a','#31484b','');
+ // proximity marker
+ const near=Math.abs(player.x-survivor.x)<75;
+ if(near&&!survivor.recruited){ctx.fillStyle='#f0d7a2';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('МИРА  ·  E',sx(survivor.x+12),survivor.y-13)}
+ if(buildMode){ctx.fillStyle='#e8d1a0';ctx.font='12px system-ui';ctx.fillText('РЕЖИМ СТРОИТЕЛЬСТВА · нажми на место',14,H-92)}
+}
+function drawPerson(x,y,shirt,pants,label){rect(x+6,y+14,14,22,shirt);rect(x+7,y+3,13,13,'#c59b75');rect(x+5,y,17,7,'#3b3931');rect(x+5,y+35,7,11,pants);rect(x+15,y+35,7,11,pants);rect(x+19,y+18,4,15,shirt);rect(x+10,y+8,2,2,'#262b28');if(label){ctx.fillStyle='#e4d8b8';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(label,x+12,y-8)}}
+function loop(t){const dt=Math.min((t-last)/1000||0,.032);last=t;
+ player.vx=0;if(keys.left){player.vx=-185;player.face=-1}if(keys.right){player.vx=185;player.face=1}
+ player.x=Math.max(15,Math.min(worldW-player.w,player.x+player.vx*dt));
+ if(keys.jump&&player.onGround){player.vy=-430;player.onGround=false}
+ player.vy+=1050*dt;player.y+=player.vy*dt;
+ if(player.y+player.h>=groundY){player.y=groundY-player.h;player.vy=0;player.onGround=true}
+ camera=Math.max(0,Math.min(worldW-W,player.x-W*.42));
+ draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function nearestNode(){return nodes.find(n=>n.amount>0&&Math.abs(player.x-n.x)<48)}
+function interact(){if($('dialog').classList.contains('show'))return;
+ const n=nearestNode();if(n){state[n.type]+=n.amount;const a=n.amount;n.amount=0;updateUI();say('Собрано: '+(n.type==='wood'?'доски':n.type==='scrap'?'металлолом':'консервы')+' ×'+a);return}
+ if(Math.abs(player.x-survivor.x)<82&&!survivor.recruited){openSurvivor();return}
+ if(Math.abs(player.x-190)<120){say('Бункер: здесь можно строить и обустраивать убежище.');return}
+ say('Поблизости ничего интересного. Ищи ресурсы дальше.')}
+function openSurvivor(){survivor.met=true;$('dialogTitle').textContent='Мира · выжившая';$('dialogText').textContent='«Я уже несколько дней иду одна. У тебя есть убежище? Не хочу снова оказаться под открытым небом». Расскажи о своём бункере и предложи ей присоединиться.';$('dialogButtons').innerHTML='<button id="tell" class="primary">Пригласить в бункер</button><button id="close">Позже</button>';$('dialog').classList.add('show');$('tell').onclick=invite;$('close').onclick=closeDialog}
+function closeDialog(){$('dialog').classList.remove('show')}
+function invite(){if(state.built>=3){survivor.recruited=true;$('dialogTitle').textContent='Мира согласилась';$('dialogText').textContent='«Ладно. Пойдём вместе. Помогу чем смогу». Мира присоединяется к твоему убежищу. Это первый шаг к маленькому поселению.';$('dialogButtons').innerHTML='<button class="primary" id="ok">Хорошо</button>';$('ok').onclick=closeDialog;say('Мира теперь живёт в бункере');}else{$('dialogTitle').textContent='Мира пока не готова';$('dialogText').textContent='«Спасибо, но здесь пока слишком открыто. Укрепи убежище и сделай его безопаснее. Тогда поговорим снова». Построй ещё несколько элементов бункера и попробуй снова.';$('dialogButtons').innerHTML='<button class="primary" id="ok">Понятно</button>';$('ok').onclick=closeDialog}}
+function setBuild(on){buildMode=on;$('buildToggle').classList.toggle('active',on);$('buildbar').classList.toggle('show',on);$('hint').textContent=on?'Выбери материал и нажми на место рядом с бункером':'Исследуй окрестности · найди ресурсы и людей'}
+$('buildToggle').onclick=()=>setBuild(!buildMode);
+document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{buildType=b.dataset.build;say('Выбрано: '+b.textContent)});
+canvas.addEventListener('pointerdown',e=>{if(!buildMode)return;const r=canvas.getBoundingClientRect(),wx=e.clientX-r.left+camera,wy=e.clientY-r.top;const gx=Math.floor(wx/tile)*tile,gy=Math.floor(wy/tile)*tile;if(gx<60||gx>520||gy<groundY-170||gy>groundY-10){say('Строй рядом с бункером');return}
+ let cost=buildType==='scrap'?2:buildType==='floor'?1:2;let resource=buildType==='scrap'?'scrap':'wood';if(state[resource]<cost){say('Не хватает ресурсов');return}
+ if(blocks.some(b=>Math.abs(b.x-gx)<5&&Math.abs(b.y-gy)<5)){say('Это место занято');return}
+ state[resource]-=cost;blocks.push({x:gx,y:gy,w:32,h:32,type:buildType});state.built++;updateUI();say('Постройка добавлена');});
+function bindHold(id,key){const el=$(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
+bindHold('left','left');bindHold('right','right');bindHold('jump','jump');
+$('interact').onclick=interact;
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.jump=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='b')setBuild(!buildMode)});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.jump=false});
+updateUI();
+})();
+</script>
+</body>
+</html>

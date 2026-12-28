@@ -10,13 +10,14 @@ gameplay API.
   physics, with a 50 ms maximum simulation step.
 - `backend/main.py`: FastAPI app for local development.
 - `backend/vercel_handlers.py`: dependency-free HTTP handlers for Vercel.
-- `api/health.py`, `api/rules.py`, `api/simulate/step.py`: Vercel file-based
-  Python Functions at `/api/health`, `/api/rules`, and
-  `/api/simulate/step`.
+- `backend/visuals.py`: shared environment palette, material colors, and rendering profile used by the browser renderer.
+- `api/health.py`, `api/rules.py`, `api/simulate/step.py`, and `api/visuals.py`: Vercel file-based
+  Python Functions at `/api/health`, `/api/rules`, `/api/simulate/step`, and
+  `/api/visuals`.
 - `backend/test_simulation.py` and `backend/test_vercel_handlers.py`:
   simulation and HTTP regression tests.
 
-The browser now probes the same-origin Python health/rules endpoints and runs
+The browser now probes the same-origin Python health/rules/visual-profile endpoints and runs
 low-frequency movement parity checks in shadow mode while outdoors. Python
 results are compared with the browser's local calculation; they do not control
 the character yet. If the API is missing or unreachable (including when the
@@ -44,6 +45,7 @@ Then open `http://127.0.0.1:8000/docs` to inspect the API.
 - `GET /health`
 - `GET /rules`
 - `POST /simulate/step`
+- `GET /visuals` — shared color palette and renderer settings
 
 Example request:
 

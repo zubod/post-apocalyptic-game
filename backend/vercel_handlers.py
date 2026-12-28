@@ -38,6 +38,12 @@ class RulesHandler(BaseHTTPRequestHandler):
         })
 
 
+class VisualsHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        from backend.visuals import get_visual_profile
+        _send_json(self, 200, get_visual_profile())
+
+
 class SimulationHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
@@ -100,3 +106,4 @@ class SimulationHandler(BaseHTTPRequestHandler):
 handler_health = HealthHandler
 handler_rules = RulesHandler
 handler_simulation = SimulationHandler
+handler_visuals = VisualsHandler

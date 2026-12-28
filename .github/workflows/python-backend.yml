@@ -16,9 +16,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Run simulation tests
-        run: python -m unittest backend.test_simulation -v
-      - name: Compile Python modules
-        run: python -m compileall -q backend
+      - name: Install local backend dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Run Python API and simulation tests
+        run: python -m unittest discover -s backend -p 'test_*.py' -v
+      - name: Compile Python API modules
+        run: python -m compileall -q backend api
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check browser JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r"<script>(.*?)</script>", html, re.S)
+          if not match:
+              raise SystemExit("Inline game script not found")
+          Path("/tmp/game-inline.js").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/game-inline.js

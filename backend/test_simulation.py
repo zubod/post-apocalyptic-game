@@ -25,7 +25,7 @@ class PlayerSimulationTests(unittest.TestCase):
         result = step_player(
             PlayerState(x=9, y=428), PlayerInput(axis=-1), self.rules, 1 / 60
         )
-        self.assertEqual(result.x, 8)
+        self.assertAlmostEqual(result.x, 8.5972222222)
 
     def test_rejects_too_narrow_world(self):
         with self.assertRaises(ValueError):

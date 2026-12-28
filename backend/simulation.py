@@ -30,6 +30,8 @@ class WorldRules:
     player_width: float = 22.0
     player_height: float = 42.0
     speed: float = 180.0
+    acceleration: float = 1450.0
+    friction: float = 1850.0
     gravity: float = 1050.0
     jump_velocity: float = -410.0
 
@@ -51,7 +53,7 @@ def step_player(
     if not _finite(
         state.x, state.y, state.vx, state.vy, controls.axis, dt,
         rules.width, rules.ground_y, rules.player_width, rules.player_height,
-        rules.speed, rules.gravity, rules.jump_velocity,
+        rules.speed, rules.acceleration, rules.friction, rules.gravity, rules.jump_velocity,
     ):
         raise ValueError("Simulation values must be finite")
     if rules.width <= rules.player_width + 8.0 or rules.player_height <= 0:
@@ -59,7 +61,12 @@ def step_player(
 
     dt = min(max(dt, 0.0), 0.05)
     axis = min(max(controls.axis, -1.0), 1.0)
-    vx = axis * rules.speed
+    if axis:
+        vx = state.vx + axis * rules.acceleration * dt
+        vx = min(max(vx, -rules.speed), rules.speed)
+    else:
+        drag = rules.friction * dt
+        vx = 0.0 if abs(state.vx) <= drag else state.vx - math.copysign(drag, state.vx)
     x = min(max(state.x + vx * dt, 8.0), rules.width - rules.player_width)
 
     vy = state.vy

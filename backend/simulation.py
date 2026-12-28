@@ -54,7 +54,7 @@ def step_player(
         rules.speed, rules.gravity, rules.jump_velocity,
     ):
         raise ValueError("Simulation values must be finite")
-    if rules.width <= rules.player_width or rules.player_height <= 0:
+    if rules.width <= rules.player_width + 8.0 or rules.player_height <= 0:
         raise ValueError("Invalid world dimensions")
 
     dt = min(max(dt, 0.0), 0.05)

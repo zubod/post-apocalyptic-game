@@ -558,7 +558,7 @@ function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.4
 
 const abilityCatalog={
  mage:[
- {id:'M-01',name:'Огненный шар',source:'Стандартная',cd:7,desc:'Снаряд взрывается, оставляя огонь на 3 сек.; замедление 30%, горение до 4 уровней.',type:'fireball',damage:26,range:10,radius:1.24},
+ {id:'M-01',name:'Огненный шар',source:'Стандартная',cd:7,desc:'Снаряд наносит прямой урон и оставляет ограниченное горение до 4 уровней.',type:'fireball',damage:26,range:10,radius:1.24},
  {id:'M-02',name:'Лунный резонанс',source:'PvE-разблокировка',cd:10,desc:'Кольцевая волна после предупреждения: урон и замедление; по контролируемым целям — доп. урон.',type:'moon',damage:27,range:7.5,radius:4.2},
  {id:'M-03',name:'Разлом тишины',source:'Стандартная',cd:9,desc:'Линейная волна наносит урон и прерывает подготовку навыка.',type:'rift',damage:31,range:9},
  {id:'M-04',name:'Зеркальный шаг',source:'Стандартная',cd:12,desc:'Рывок назад/в сторону; копия замедляет первого приблизившегося врага.',type:'mirror',damage:0,range:4},
@@ -566,7 +566,7 @@ const abilityCatalog={
  {id:'M-06',name:'Похититель искр',source:'PvE-разблокировка',cd:13,desc:'Связь с первым врагом: часть нанесённого урона лечит мага.',type:'spark',damage:18,range:8},
  {id:'M-07',name:'Ледяная комета',source:'Новая карта',cd:13,desc:'Комета взрывается в выбранной точке, наносит урон и замораживает врагов на короткое время.',type:'frost',damage:25,range:9,radius:2.3},
  {id:'M-08',name:'Гравитационный колодец',source:'Новая карта',cd:16,desc:'Поле притягивает врагов к центру, замедляет и наносит небольшой повторный урон.',type:'gravity',damage:5,range:8,radius:3.2},
- {id:'M-09',name:'Цепной разряд',source:'Новая карта',cd:12,desc:'Молния перескакивает между тремя врагами; каждый следующий получает меньше урона.',type:'chainbolt',damage:30,range:9}
+ {id:'M-09',name:'Цепной разряд',source:'Новая карта',cd:12,desc:'Молния перескакивает между тремя врагами; каждый следующий получает меньше урона.',type:'chainbolt',damage:24,range:9}
  ],
  fighter:[
  {id:'F-01',name:'Кровавый раскол',source:'PvE-разблокировка',cd:9,desc:'Рубящий удар по дуге, кровотечение; попадание по 2+ героям даёт щит.',type:'blood',damage:34,range:4.2},
@@ -575,18 +575,18 @@ const abilityCatalog={
  {id:'F-04',name:'Цепь палача',source:'PvE-разблокировка',cd:12,desc:'Цепь замедляет и подтягивает первого врага на небольшое расстояние.',type:'chain',damage:25,range:8},
  {id:'F-05',name:'Землетряс',source:'Стандартная',cd:9,desc:'Конусная волна: урон и замедление, сильнее в центре.',type:'quake',damage:31,range:5.5},
  {id:'F-06',name:'Последний рубеж',source:'PvE-разблокировка',cd:16,desc:'На 3 сек. перенаправляет часть урона союзнику; затем даёт щит.',type:'bulwark',damage:0,range:7},
- {id:'F-07',name:'Вихрь клейма',source:'Новая карта',cd:15,desc:'Боец три секунды раскручивает оружие: широкая дуга наносит непрерывный урон две секунды и замедляет врагов.',type:'fan',damage:8,range:4.2},
+ {id:'F-07',name:'Вихрь клейма',source:'Новая карта',cd:15,desc:'Боец три секунды раскручивает оружие: широкая дуга наносит непрерывный урон две секунды и замедляет врагов.',type:'fan',damage:6,range:4.2},
  {id:'F-08',name:'Охотничий выпад',source:'Новая карта',cd:13,desc:'Автоматически бросается к ближайшему врагу в радиусе 7, наносит удар и кратко оглушает.',type:'huntdash',damage:34,range:7},
  {id:'F-09',name:'Громовой захват',source:'Новая карта',cd:16,desc:'Удар о землю оцепеняет врагов в широкой ближней области и наносит урон.',type:'thundergrip',damage:27,range:4.8,radius:3.4}
  ],
  archer:[
- {id:'A-01',name:'Пронзающая тень',source:'PvE-разблокировка',cd:8,desc:'Стрела поражает две цели по линии; отмеченная первая цель получает бонус.',type:'pierce',damage:34,range:12},
+ {id:'A-01',name:'Пронзающая тень',source:'PvE-разблокировка',cd:8,desc:'Стрела поражает две цели по линии; отмеченная первая цель получает бонус.',type:'pierce',damage:29,range:12},
  {id:'A-02',name:'Ловчая сеть',source:'Стандартная',cd:12,desc:'Видимая ловушка: урон и сильное замедление первого наступившего врага.',type:'net',damage:18,range:6},
- {id:'A-03',name:'Отступающий выстрел',source:'Стандартная',cd:10,desc:'Шаг назад и веер стрел с уроном и коротким замедлением.',type:'retreat',damage:28,range:5},
+ {id:'A-03',name:'Отступающий выстрел',source:'Стандартная',cd:10,desc:'Шаг назад и веер стрел с уроном и коротким замедлением.',type:'retreat',damage:25,range:5},
  {id:'A-04',name:'Метка добычи',source:'Стандартная',cd:11,desc:'Следующие 4 базовые атаки по цели получают +20% урона.',type:'mark',damage:0,range:10},
  {id:'A-05',name:'Град осколков',source:'PvE-разблокировка',cd:14,desc:'Три волны стрел по зоне; можно покинуть область между залпами.',type:'shards',damage:12,range:10,radius:2.8},
  {id:'A-06',name:'Соколиный рывок',source:'PvE-разблокировка',cd:13,desc:'Рывок и разведка области на 4 сек.; раскрывает врагов.',type:'falcon',damage:0,range:4},
- {id:'A-07',name:'Рикошетный залп',source:'Новая карта',cd:11,desc:'Стрела перескакивает между тремя врагами; каждый рикошет слабее предыдущего.',type:'ricochet',damage:28,range:10},
+ {id:'A-07',name:'Рикошетный залп',source:'Новая карта',cd:11,desc:'Стрела перескакивает между тремя врагами; каждый рикошет слабее предыдущего.',type:'ricochet',damage:24,range:10},
  {id:'A-08',name:'Призрачный шаг',source:'Новая карта',cd:14,desc:'Стрелок совершает рывок в выбранном направлении и скрывается в тени на 1,2 секунды.',type:'ghoststep',damage:0,range:4.5},
  {id:'A-09',name:'Рассекающий залп',source:'Новая карта',cd:12,desc:'Три быстрые волны стрел проходят по широкой линии, нанося урон с каждым импульсом.',type:'volley',damage:14,range:10}
  ]
@@ -674,12 +674,12 @@ function castAbility(slotIndex=0){
  case 'blood':for(const e of nearestFront)if(inFront(e,4.2,1.35)){damageBot(e,a.damage);e.userData.bleedUntil=clock.elapsedTime+2.4;hit++}if(hit>=2)playerShield+=18;break;
  case 'ram':{const ox=player.position.clone();movePlayerBy(Math.sin(face)*2.5,-Math.cos(face)*2.5);const e=nearestFront[0];if(e&&e.position.distanceTo(player.position)<3.2){damageBot(e,a.damage);const push=new T.Vector3(Math.sin(face)*1.2,0,-Math.cos(face)*1.2);e.position.add(push);e.position.x=T.MathUtils.clamp(e.position.x,-10,10);e.position.z=T.MathUtils.clamp(e.position.z,-50,50);hit++}break}
  case 'iron':ironGuard=2.5;playerShield+=8;break;
- case 'chain':{const e=nearestFront[0];if(e&&!(guardians.some(g=>g.userData.alive)&&((player.position.z<-29&&e.position.z>-29)||(player.position.z>-29&&e.position.z<-29)))){visualBeam(player.position,e.position,0xc6a16c,.28);damageBot(e,a.damage);e.position.lerp(player.position,.28);e.userData.slowUntil=clock.elapsedTime+1.5;e.userData.slowFactor=.55;hit++}break}
- case 'quake':for(const e of nearestFront)if(inFront(e,5.5,1.15)){const d=e.position.distanceTo(player.position);damageBot(e,a.damage*(1-.35*d/5.5));e.userData.slowUntil=clock.elapsedTime+1.3;e.userData.slowFactor=.65;hit++}break;
+ case 'chain':{const e=nearestFront[0];if(e&&!(guardians.some(g=>g.userData.alive)&&((player.position.z<-29&&e.position.z>-29)||(player.position.z>-29&&e.position.z<-29)))){visualBeam(player.position,e.position,0xc6a16c,.28);damageBot(e,a.damage);moveActor(e,(player.position.x-e.position.x)*.28,(player.position.z-e.position.z)*.28,.45);applyControl(e,'slow',1.5,.55);hit++}break}
+ case 'quake':for(const e of nearestFront)if(inFront(e,5.5,1.15)){const d=e.position.distanceTo(player.position);damageBot(e,a.damage*(1-.35*d/5.5));applyControl(e,'slow',1.3,.65);hit++}break;
  case 'bulwark':bulwarkUntil=clock.elapsedTime+3;bulwarkShieldPending=24;break;
- case 'pierce':{const lineTargets=nearestFront.filter(e=>Math.abs((e.position.x-player.position.x)*Math.cos(face)+(e.position.z-player.position.z)*Math.sin(face))<.85).slice(0,2);for(const e of lineTargets){damageBot(e,a.damage*(hit?0.65:1),e===markedTarget?'mark':null);hit++}break}
+ case 'pierce':{const lineTargets=nearestFront.filter(e=>Math.abs((e.position.x-player.position.x)*Math.cos(face)+(e.position.z-player.position.z)*Math.sin(face))<.85).slice(0,2);for(const e of lineTargets){damageBot(e,a.damage*(hit?0.58:1),e===markedTarget?'mark':null);hit++}break}
  case 'net':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,1.5,0xd7bd75,5);skillEffects.push({kind:'net',time:5,armedAt:clock.elapsedTime+.22,x,z,r:1.5,damage:a.damage});break}
- case 'retreat':movePlayerBy(-Math.sin(face)*2,Math.cos(face)*2);for(const e of nearestFront)if(inFront(e,5,1.2)){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+.8;e.userData.slowFactor=.7;hit++}break;
+ case 'retreat':movePlayerBy(-Math.sin(face)*2,Math.cos(face)*2);for(const e of nearestFront)if(inFront(e,5,1.2)){damageBot(e,a.damage);applyControl(e,'slow',.8,.7);hit++}break;
  case 'mark':{markedTarget=nearestFront[0];markShots=markedTarget?4:0;break}
  case 'shards':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0xb8a7df,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.5,delay:.45+n*.5,kind:'shards',x,z,r:a.radius,damage:a.damage});break}
  case 'falcon':{const origin=player.position.clone();visualZone(origin.x,origin.z,2.1,0x9bd5ed,1.1);movePlayerBy(Math.sin(face)*a.range,-Math.cos(face)*a.range);for(const e of foes)if(e.position.distanceTo(origin)<9){e.userData.revealedUntil=clock.elapsedTime+4;hit++}break}
@@ -693,7 +693,7 @@ function disposeObject3D(root){if(!root)return;root.traverse(o=>{if(o.geometry)o
 function detonateFireball(x,z,damage,radius){
  visualZone(x,z,radius,0xff783d,3);
  for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-x,enemy.position.z-z)<=radius){
-  damageBot(enemy,damage);enemy.userData.slowUntil=clock.elapsedTime+3;enemy.userData.slowFactor=.7;
+  damageBot(enemy,damage);applyControl(enemy,'slow',3,.7);
   const old=burning.find(v=>v.enemy===enemy&&v.expires>clock.elapsedTime);
   if(old){old.zoneX=x;old.zoneZ=z;old.zoneRadius=radius;old.zoneUntil=clock.elapsedTime+3;old.left=false;old.expires=clock.elapsedTime+4.5}
   else burning.push({enemy,stacks:1,next:clock.elapsedTime+.3,nextStack:clock.elapsedTime+.5,expires:clock.elapsedTime+4.5,zoneUntil:clock.elapsedTime+3,zoneX:x,zoneZ:z,zoneRadius:radius,left:false});
@@ -702,15 +702,15 @@ function detonateFireball(x,z,damage,radius){
 function updateSkillEffects(dt){
  const now=clock.elapsedTime;
  for(let i=skillProjectiles.length-1;i>=0;i--){
-  const p=skillProjectiles[i],step=p.speed*dt,oldZ=p.mesh.position.z,nextZ=oldZ+p.dir.z*step;p.mesh.position.addScaledVector(p.dir,step);p.travel+=step;p.mesh.rotation.x+=dt*8;p.mesh.rotation.z+=dt*6;
+  const p=skillProjectiles[i],step=p.speed*dt,oldX=p.mesh.position.x,oldZ=p.mesh.position.z,nextZ=oldZ+p.dir.z*step;p.mesh.position.addScaledVector(p.dir,step);p.travel+=step;p.mesh.rotation.x+=dt*8;p.mesh.rotation.z+=dt*6;
   const impact=liveEnemies().some(enemy=>Math.hypot(enemy.position.x-p.mesh.position.x,enemy.position.z-p.mesh.position.z)<.72);
-  const wallImpact=blockedByGate(oldZ,nextZ)||Math.abs(p.mesh.position.x)>10||Math.abs(p.mesh.position.z)>50;
-  if(impact||wallImpact||p.travel>=p.max){if(wallImpact)p.mesh.position.z=oldZ;detonateFireball(p.mesh.position.x,p.mesh.position.z,p.damage,p.radius);scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}
+  const wallImpact=blockedByGate(oldZ,nextZ)||blockedByWall(p.mesh.position.x,p.mesh.position.z,.12)||Math.abs(p.mesh.position.x)>10||Math.abs(p.mesh.position.z)>50;
+  if(impact||wallImpact||p.travel>=p.max){if(wallImpact){p.mesh.position.x=oldX;p.mesh.position.z=oldZ}detonateFireball(p.mesh.position.x,p.mesh.position.z,p.damage,p.radius);scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}
  }
  for(const e of skillEffects){
   e.time-=dt;
   if(e.kind==='moon'&&!e.triggered&&e.time<=0){
-   e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?12:0));enemy.userData.slowUntil=now+1.6;enemy.userData.slowFactor=.72}
+   e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?8:0));applyControl(enemy,'slow',1.6,.72)}
   }
   if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);applyControl(enemy,'freeze',.95)}}
  if(e.kind==='gravity'&&now>=e.nextTick){e.nextTick+=.28;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const dx=e.x-enemy.position.x,dz=e.z-enemy.position.z,d=Math.hypot(dx,dz)||1;moveActor(enemy,dx/d*.34,dz/d*.34,.45);applyControl(enemy,'slow',.42,.48);damageBot(enemy,e.damage)}}
@@ -724,9 +724,9 @@ function updateSkillEffects(dt){
   if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}if(e.mesh){scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }
  skillEffects=skillEffects.filter(e=>e.time>0);
- for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,3);if((b.userData.slowUntil||0)<=now)b.userData.slowFactor=1;}
+ for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,2);if((b.userData.slowUntil||0)<=now)b.userData.slowFactor=1;}
  if(sparkTarget&&(!sparkTarget.userData.alive||sparkTarget.userData.sparkUntil<=now||sparkTarget.position.distanceTo(player.position)>8))sparkTarget=null;
- for(const x of burning){if(!x.enemy.userData.alive){x.expires=0;continue}const inside=now<x.zoneUntil&&Math.hypot(x.enemy.position.x-x.zoneX,x.enemy.position.z-x.zoneZ)<=x.zoneRadius;if(inside&&x.stacks<4&&now>=x.nextStack){x.stacks++;x.nextStack+=.5}if(now>=x.next&&now<x.expires){damageBot(x.enemy,Math.max(1,Math.round(maxHp*.015*x.stacks)));x.next=now+.3}if(!inside&&!x.left){x.left=true;x.expires=now+1.5}}
+ for(const x of burning){if(!x.enemy.userData.alive){x.expires=0;continue}const inside=now<x.zoneUntil&&Math.hypot(x.enemy.position.x-x.zoneX,x.enemy.position.z-x.zoneZ)<=x.zoneRadius;if(inside&&x.stacks<4&&now>=x.nextStack){x.stacks++;x.nextStack+=.5}if(now>=x.next&&now<x.expires){damageBot(x.enemy,Math.max(1,Math.round(maxHp*.006*x.stacks)));x.next=now+.3}if(!inside&&!x.left){x.left=true;x.expires=now+1.5}}
  burning=burning.filter(x=>x.expires>now);
  abilityCooldowns=abilityCooldowns.map(value=>Math.max(0,value-dt));scd=abilityCooldowns[0]||0;renderAbilityButtons();
 }

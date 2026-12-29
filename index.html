@@ -773,7 +773,7 @@ function skill(){
  say(count?classConfig.skillName+' · ПОРАЖЕНО ЦЕЛЕЙ: '+count:classConfig.skillName+' · ВОЛНА РАЗОШЛАСЬ');ui()
 }
 function beginSkillAim(e,slotIndex=0){
- const ability=abilitySlots[slotIndex];if(!ability||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
+ const ability=abilitySlots[slotIndex];if(!ability||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen||aiming)return;
  e.preventDefault();aiming=true;aimCancelled=false;aimingSlot=slotIndex;aimPointer=e.pointerId;const rect=$(['skill','skill2','skill3','skill4'][slotIndex]).getBoundingClientRect();aimOrigin={x:rect.left+rect.width/2,y:rect.top+rect.height/2};$(['skill','skill2','skill3','skill4'][slotIndex]).setPointerCapture(e.pointerId);updateSkillAim(e);
 }
 let aimOrigin={x:0,y:0};
@@ -799,7 +799,7 @@ function updateSkillAim(e){
   const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(-dir.z,dir.x));aimFan.position.set(player.position.x,.105,player.position.z);aimFan.quaternion.copy(yaw).multiply(tilt);
   aimFan.visible=true;aimRing.visible=false;aimArrow.visible=false;return;
  }
- const clamped=Math.min(maxRange,Math.max(2,2.2+Math.min(1,drag/72)*(maxRange-2.2)));
+ const clamped=drag<=7?maxRange:Math.min(maxRange,Math.max(2,2.2+Math.min(1,drag/72)*(maxRange-2.2)));
  aimPoint=new T.Vector3(player.position.x+dir.x*clamped,0,player.position.z+dir.z*clamped);
  aimRing.position.set(aimPoint.x,.12,aimPoint.z);aimRing.scale.setScalar(ability.radius||1.35);aimRing.visible=true;
  aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(dir);aimArrow.setLength(clamped,.75,.38);aimArrow.visible=true;aimFan.visible=false;
@@ -812,8 +812,8 @@ function finishSkillAim(e){
  aimPoint=null;aimOrigin={x:0,y:0};
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
-function requiresSkillAim(a){return !!a&&['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type)}
-function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
+function requiresSkillAim(a){return !!a}
+function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;

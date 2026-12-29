@@ -94,9 +94,13 @@ window.addEventListener('unhandledrejection',e=>{
   $('teamMeta').textContent='Вы и '+(window.__ASHVEIL_MENU.teamSize-1)+' союзника против '+window.__ASHVEIL_MENU.teamSize+' противников. Боты сражаются автоматически.';
  }));
  $('start').addEventListener('click',()=>{
-  if(!window.__ASHVEIL_READY){
-   window.__ASHVEIL_SHOW_BOOT_ERROR(window.__ASHVEIL_BOOT_ERROR||'игровой модуль ещё выполняет запуск; если сообщение не исчезнет, проверьте соединение и перезагрузите страницу');
+  if(typeof window.__ASHVEIL_START_MATCH==='function'){
+   window.__ASHVEIL_START_MATCH();
+   return;
   }
+  window.__ASHVEIL_MENU.startRequested=true;
+  if(window.__ASHVEIL_BOOT_ERROR)window.__ASHVEIL_SHOW_BOOT_ERROR(window.__ASHVEIL_BOOT_ERROR);
+  else $('msg').textContent='ЗАПУСК АРЕНЫ…';
  });
 })();
 </script>
@@ -772,7 +776,41 @@ $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=
 function requiresSkillAim(a){return !!a&&['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type)}
 function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimOrigin={x:0,y:0};aimRing.visible=false;aimArrow.visible=false}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
-$('start').onclick=()=>{if(matchMode==='pve'){startPveExpedition()}else{spawnSquads();$('objective').textContent='ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ';$('modeTitle').textContent='ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ';$('treebar').parentElement.classList.remove('hide');$('objectiveText').textContent='СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ';document.querySelector('.plantLegend').classList.remove('hide');document.querySelector('.hazardLegend').classList.remove('hide');$('gold').parentElement.classList.remove('hide');$('pveHud').classList.add('hide');$('shopOpen').classList.remove('hide');$('gearHud').classList.remove('hide');$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;$('cover').classList.add('hide');abilityDraft();say('ВЫБЕРИ ОДНУ ИЗ ТРЁХ КАРТ НАВЫКА')}};
+function startMatchFromMenu(){
+ if(active||choiceActive)return;
+ matchMode=window.__ASHVEIL_MENU?.mode||matchMode;
+ matchTeamSize=window.__ASHVEIL_MENU?.teamSize||matchTeamSize;
+ const menuClass=window.__ASHVEIL_MENU?.classKey;
+ if(menuClass&&classData[menuClass]&&menuClass!==selectedClass)selectClass(menuClass);
+ $('start').disabled=true;
+ try{
+  if(matchMode==='pve'){startPveExpedition()}
+  else{
+   spawnSquads();
+   $('objective').textContent='ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ';
+   $('modeTitle').textContent='ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ';
+   $('treebar').parentElement.classList.remove('hide');
+   $('objectiveText').textContent='СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ';
+   document.querySelector('.plantLegend').classList.remove('hide');
+   document.querySelector('.hazardLegend').classList.remove('hide');
+   $('gold').parentElement.classList.remove('hide');
+   $('pveHud').classList.add('hide');
+   $('shopOpen').classList.remove('hide');
+   $('gearHud').classList.remove('hide');
+   $('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;
+   $('cover').classList.add('hide');
+   abilityDraft();
+   say('ВЫБЕРИ ОДНУ ИЗ ТРЁХ КАРТ НАВЫКА');
+  }
+ }catch(error){
+  $('start').disabled=false;
+  window.__ASHVEIL_SHOW_BOOT_ERROR('Не удалось начать матч: '+(error?.message||error));
+  console.error('ASHVEIL start match failed',error);
+ }
+}
+window.__ASHVEIL_START_MATCH=startMatchFromMenu;
+$('start').onclick=startMatchFromMenu;
+if(window.__ASHVEIL_MENU?.startRequested){window.__ASHVEIL_MENU.startRequested=false;startMatchFromMenu()}
 const joy=$('joy'),stick=$('stick');let pid=null;function joymove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,39/(Math.hypot(dx,dy)||1));move.x=dx*k/39;move.y=dy*k/39;stick.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}joy.onpointerdown=e=>{e.preventDefault();pid=e.pointerId;joy.setPointerCapture(pid);joymove(e)};joy.onpointermove=e=>{if(e.pointerId===pid)joymove(e)};function end(e){if(e.pointerId!==pid)return;pid=null;move.x=move.y=0;stick.style.transform='translate(0,0)'}joy.onpointerup=end;joy.onpointercancel=end;
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyJ')attack();if(e.code==='ShiftLeft')dash();if(e.code==='KeyK')skill();if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1});addEventListener('keyup',e=>{if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
 function blockedByGate(oldZ,newZ){if(oldZ>-29&&newZ<=-29&&guardians.some(g=>g.userData.alive))return true;if(oldZ<29&&newZ>=29&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<28)return true;return false}

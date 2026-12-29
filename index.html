@@ -117,6 +117,9 @@ function spawnBotProjectile(bot,target){
 }
 function spawnSquads(){teamAllies.forEach(o=>scene.remove(o));teamEnemies.forEach(o=>scene.remove(o));teamAllies=[];teamEnemies=[];for(let n=0;n<matchTeamSize-1;n++){teamAllies.push(makeSquadBot('ally',n));teamEnemies.push(makeSquadBot('enemy',n))}}
 function applyBotDamage(target,damage,team){
+ if(target!==player&&target?.userData?.team==='ally'&&bulwarkUntil>clock.elapsedTime&&target.position.distanceTo(player.position)<=7){
+  const redirected=Math.min(Math.round(damage*.25),Math.max(0,hp-25));hp-=redirected;damage-=redirected;
+ }
  if(target===player){if(team==='enemy'&&dodgeT<=0){const raw=Math.round(damage*(classConfig.damageReduction||1));const absorbed=Math.min(playerShield,raw);playerShield-=absorbed;const dmg=raw-absorbed;hp=Math.max(0,hp-dmg);say('УДАР ПРОТИВНИКА · −'+dmg+' HP');if(hp<=0){respawnPlayerAtBase();say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}ui()}return}
  if(target===enemyTree){treeHp=Math.max(0,treeHp-damage);if(treeHp<=0){matchWon=true;say('ВРАЖЕСКОЕ ДРЕВО ПОВЕРЖЕНО · ПОБЕДА')}ui();return}
  if(target.userData&&typeof target.userData.hp==='number'){target.userData.hp-=damage;if(target.userData.hp<=0&&target.userData.alive){target.userData.alive=false;target.visible=false;target.userData.respawnAt=clock.elapsedTime+7}}
@@ -415,13 +418,13 @@ function attack(){
  const treeTarget=player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive);
  const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1)*(enemyBot&&enemyBot===markedTarget&&markShots>0?1.2:1));
  if(enemyBot&&enemyBot===markedTarget&&markShots>0&&--markShots<=0)markedTarget=null;
- if(enemyBot){enemyBot.userData.hp-=damage;spawnBasicAttackVfx(enemyBot);say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+'ПРОТИВНИК · '+damage+' УРОНА · '+Math.max(0,enemyBot.userData.hp)+' HP');if(enemyBot.userData.hp<=0){enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}}
+ if(enemyBot){enemyBot.userData.hp-=damage;if(enemyBot===sparkTarget&&enemyBot.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(damage*.2)));spawnBasicAttackVfx(enemyBot);say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+'ПРОТИВНИК · '+damage+' УРОНА · '+Math.max(0,enemyBot.userData.hp)+' HP');if(enemyBot.userData.hp<=0){enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}}
  else if(guard){guard.userData.hp-=damage;spawnBasicAttackVfx(guard);say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+classConfig.name.toUpperCase()+' · '+damage+' УРОНА СТРАЖУ · '+Math.max(0,guard.userData.hp)+' HP');if(guard.userData.hp<=0){guard.userData.alive=false;guard.visible=false;reward(90);say('СТРАЖ ВОРОТ ПОВЕРЖЕН')}}
  else if(plant){const plantDamage=critical?2:1;plant.userData.hp-=plantDamage;spawnBasicAttackVfx(plant);if(plant.userData.hp<=0)harvestPlant(plant);else say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+(plant.userData.rare?'РЕДКОЕ · ':'')+'РАСТЕНИЕ ПОВРЕЖДЕНО · '+plant.userData.hp+'/'+plant.userData.maxHp+' HP')}
  else if(treeTarget){const treeDamage=selectedClass==='mage'?5:selectedClass==='fighter'?8:11;treeHp=Math.max(0,treeHp-treeDamage);spawnBasicAttackVfx(enemyTree);say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}}
  else say('НЕТ ЦЕЛИ В ДОСЯГАЕМОСТИ');ui();
 }
-function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.42;const nx=player.position.x+Math.sin(face)*3,nz=player.position.z-Math.cos(face)*3;if(!(nz<-29&&guardians.some(g=>g.userData.alive))){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-50,50)}say('РЫВОК')}
+function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.42;movePlayerBy(Math.sin(face)*3,-Math.cos(face)*3);say('РЫВОК')}
 
 const abilityCatalog={
  mage:[
@@ -462,6 +465,12 @@ function liveEnemies(){return teamEnemies.filter(e=>e.userData.alive&&e.visible)
 function inFront(enemy,range,halfAngle=.9){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range||d<.01)return false;const dot=(dx*Math.sin(face)+(-dz)*Math.cos(face))/d;return dot>=Math.cos(halfAngle)}
 function damageBot(enemy,amount,effect){if(!enemy?.userData.alive)return 0;let dmg=Math.max(1,Math.round(amount));if(effect==='mark'&&enemy===markedTarget)dmg=Math.round(dmg*1.2);enemy.userData.hp-=dmg;if(enemy.userData.hp<=0){enemy.userData.alive=false;enemy.visible=false;enemy.userData.respawnAt=clock.elapsedTime+7;reward(24)}return dmg}
 function visualZone(x,z,r,color,duration){const mesh=new T.Mesh(new T.CircleGeometry(r,28),new T.MeshBasicMaterial({color,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.07,z);scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh}
+function movePlayerBy(dx,dz){
+ const oldZ=player.position.z,nx=T.MathUtils.clamp(player.position.x+dx,-10,10),nz=T.MathUtils.clamp(oldZ+dz,-50,50);
+ if(blockedByGate(oldZ,nz)){say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ');return false}
+ player.position.x=nx;player.position.z=nz;return true;
+}
+let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0;
 function castAbility(){
  const a=activeAbility;if(!a||abilityCooldown>0||!active||choiceActive||shopOpen)return;
  // Карта имеет фиксированную ориентацию: север (-Z) всегда ведёт к вражеской базе.
@@ -478,21 +487,21 @@ function castAbility(){
  case 'fireball':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0xff783d,3);for(const e of foes)if(e.position.distanceTo(new T.Vector3(x,0,z))<=a.radius){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+3;e.userData.slowFactor=.7;{const old=burning.find(v=>v.enemy===e&&v.expires>clock.elapsedTime);if(old){old.zoneX=x;old.zoneZ=z;old.zoneRadius=a.radius;old.zoneUntil=clock.elapsedTime+3;old.left=false;old.expires=clock.elapsedTime+4.5}else burning.push({enemy:e,stacks:1,next:clock.elapsedTime+.3,nextStack:clock.elapsedTime+.5,expires:clock.elapsedTime+4.5,zoneUntil:clock.elapsedTime+3,zoneX:x,zoneZ:z,zoneRadius:a.radius,left:false})};hit++}break}
  case 'moon':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x9b8cff,.7);for(const e of foes)if(e.position.distanceTo(new T.Vector3(x,0,z))<=a.radius){damageBot(e,a.damage+(e.userData.slowUntil>clock.elapsedTime?12:0));e.userData.slowUntil=clock.elapsedTime+1.6;e.userData.slowFactor=.72;hit++}break}
  case 'rift':for(const e of nearestFront){if(Math.abs((e.position.x-player.position.x)*Math.cos(face)+(e.position.z-player.position.z)*Math.sin(face))<1.6){damageBot(e,a.damage);e.userData.interruptUntil=clock.elapsedTime+.8;hit++}}break;
- case 'mirror':{player.position.x-=Math.sin(face)*a.range;player.position.z+=Math.cos(face)*a.range;visualZone(player.position.x+Math.sin(face)*1.5,player.position.z-Math.cos(face)*1.5,1.7,0x8bc4e0,1.5);break}
+ case 'mirror':{const ox=player.position.x,oz=player.position.z;movePlayerBy(Math.sin(face)*a.range,-Math.cos(face)*a.range);visualZone(ox,oz,1.7,0x8bc4e0,1.5);break}
  case 'storm':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8daeff,1.2);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.55,delay:.45+n*.55,kind:'storm',x,z,r:a.radius,damage:a.damage});break}
- case 'spark':{const e=nearestFront[0];if(e){damageBot(e,a.damage);e.userData.sparkUntil=clock.elapsedTime+4;hit++}break}
+ case 'spark':{const e=nearestFront.sort((x,y)=>x.position.distanceToSquared(player.position)-y.position.distanceToSquared(player.position))[0];if(e){damageBot(e,a.damage);e.userData.sparkUntil=clock.elapsedTime+4;sparkTarget=e;hit++}break}
  case 'blood':for(const e of nearestFront)if(inFront(e,4.2,1.35)){damageBot(e,a.damage);e.userData.bleedUntil=clock.elapsedTime+2.4;hit++}if(hit>=2)playerShield+=18;break;
- case 'ram':{player.position.x+=Math.sin(face)*2.5;player.position.z-=Math.cos(face)*2.5;const e=nearestFront[0];if(e&&e.position.distanceTo(player.position)<3.2){damageBot(e,a.damage);e.position.x+=Math.sin(face)*1.2;e.position.z-=Math.cos(face)*1.2;hit++}break}
+ case 'ram':{const ox=player.position.clone();movePlayerBy(Math.sin(face)*2.5,-Math.cos(face)*2.5);const e=nearestFront[0];if(e&&e.position.distanceTo(player.position)<3.2){damageBot(e,a.damage);const push=new T.Vector3(Math.sin(face)*1.2,0,-Math.cos(face)*1.2);e.position.add(push);e.position.x=T.MathUtils.clamp(e.position.x,-10,10);e.position.z=T.MathUtils.clamp(e.position.z,-50,50);hit++}break}
  case 'iron':ironGuard=2.5;playerShield+=8;break;
- case 'chain':{const e=nearestFront[0];if(e){damageBot(e,a.damage);e.position.lerp(player.position,.28);e.userData.slowUntil=clock.elapsedTime+1.5;e.userData.slowFactor=.55;hit++}break}
+ case 'chain':{const e=nearestFront[0];if(e&&!(guardians.some(g=>g.userData.alive)&&((player.position.z<-29&&e.position.z>-29)||(player.position.z>-29&&e.position.z<-29)))){damageBot(e,a.damage);e.position.lerp(player.position,.28);e.userData.slowUntil=clock.elapsedTime+1.5;e.userData.slowFactor=.55;hit++}break}
  case 'quake':for(const e of nearestFront)if(inFront(e,5.5,1.15)){const d=e.position.distanceTo(player.position);damageBot(e,a.damage*(1-.35*d/5.5));e.userData.slowUntil=clock.elapsedTime+1.3;e.userData.slowFactor=.65;hit++}break;
- case 'bulwark':ironGuard=3;playerShield+=24;break;
+ case 'bulwark':bulwarkUntil=clock.elapsedTime+3;bulwarkShieldPending=24;break;
  case 'pierce':for(const e of nearestFront.slice(0,2)){damageBot(e,a.damage*(hit?0.65:1),e===markedTarget?'mark':null);hit++}break;
  case 'net':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,1.5,0xd7bd75,5);skillEffects.push({kind:'net',time:5,armedAt:clock.elapsedTime+.22,x,z,r:1.5,damage:a.damage});break}
- case 'retreat':player.position.x-=Math.sin(face)*2;player.position.z+=Math.cos(face)*2;for(const e of nearestFront)if(inFront(e,5,1.2)){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+.8;e.userData.slowFactor=.7;hit++}break;
+ case 'retreat':movePlayerBy(-Math.sin(face)*2,Math.cos(face)*2);for(const e of nearestFront)if(inFront(e,5,1.2)){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+.8;e.userData.slowFactor=.7;hit++}break;
  case 'mark':{markedTarget=nearestFront[0];markShots=markedTarget?4:0;break}
  case 'shards':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0xb8a7df,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.5,delay:.45+n*.5,kind:'shards',x,z,r:a.radius,damage:a.damage});break}
- case 'falcon':player.position.x+=Math.sin(face)*a.range;player.position.z-=Math.cos(face)*a.range;for(const e of foes)if(e.position.distanceTo(player.position)<9){e.userData.revealedUntil=clock.elapsedTime+4;hit++}break;
+ case 'falcon':movePlayerBy(Math.sin(face)*a.range,-Math.cos(face)*a.range);for(const e of foes)if(e.position.distanceTo(player.position)<9){e.userData.revealedUntil=clock.elapsedTime+4;hit++}break;
  }
  say(a.name.toUpperCase()+' · '+(hit?'ПОПАДАНИЙ: '+hit:'АКТИВАЦИЯ'));ui();
 }
@@ -512,7 +521,8 @@ function updateSkillEffects(dt){
   if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}if(e.mesh){scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }
  skillEffects=skillEffects.filter(e=>e.time>0);
- for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,3);if(b.userData.sparkUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2)) {const heal=4;hp=Math.min(maxHp,hp+heal)}}
+ for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,3)}
+ if(sparkTarget&&(!sparkTarget.userData.alive||sparkTarget.userData.sparkUntil<=now))sparkTarget=null;
  for(const x of burning){if(!x.enemy.userData.alive){x.expires=0;continue}const inside=now<x.zoneUntil&&Math.hypot(x.enemy.position.x-x.zoneX,x.enemy.position.z-x.zoneZ)<=x.zoneRadius;if(inside&&x.stacks<4&&now>=x.nextStack){x.stacks++;x.nextStack+=.5}if(now>=x.next&&now<x.expires){damageBot(x.enemy,Math.max(1,Math.round(maxHp*.015*x.stacks)));x.next=now+.3}if(!inside&&!x.left){x.left=true;x.expires=now+1.5}}
  burning=burning.filter(x=>x.expires>now);
  abilityCooldown=Math.max(0,abilityCooldown-dt);scd=abilityCooldown;
@@ -561,8 +571,21 @@ $('start').onclick=()=>{if(matchMode==='pve'){startPveExpedition()}else{spawnSqu
 const joy=$('joy'),stick=$('stick');let pid=null;function joymove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,39/(Math.hypot(dx,dy)||1));move.x=dx*k/39;move.y=dy*k/39;stick.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}joy.onpointerdown=e=>{e.preventDefault();pid=e.pointerId;joy.setPointerCapture(pid);joymove(e)};joy.onpointermove=e=>{if(e.pointerId===pid)joymove(e)};function end(e){if(e.pointerId!==pid)return;pid=null;move.x=move.y=0;stick.style.transform='translate(0,0)'}joy.onpointerup=end;joy.onpointercancel=end;
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyJ')attack();if(e.code==='ShiftLeft')dash();if(e.code==='KeyK')skill();if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1});addEventListener('keyup',e=>{if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
 function blockedByGate(oldZ,newZ){if(oldZ>-29&&newZ<=-29&&guardians.some(g=>g.userData.alive))return true;if(oldZ<29&&newZ>=29&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<28)return true;return false}
+function animateBotModels(dt){
+ for(const model of [...teamAllies,...teamEnemies]){
+  const an=model.userData?.anim;if(!an||!model.visible)continue;
+  const u=model.userData,px=u.animX??model.position.x,pz=u.animZ??model.position.z,walking=Math.hypot(model.position.x-px,model.position.z-pz)>.001;
+  u.animX=model.position.x;u.animZ=model.position.z;u.animPhase=(u.animPhase||0)+dt*(walking?10:2.1);
+  const stride=walking?Math.sin(u.animPhase):0,breath=Math.sin(clock.elapsedTime*2.1+(u.team==='enemy'?1:0))*.014;
+  an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.025:0);
+  an.torso.rotation.x=walking?Math.sin(u.animPhase)*.035:0;
+  an.arms[0].rotation.x=-stride*.55;an.arms[1].rotation.x=stride*.55;
+  an.legs[0].rotation.x=stride*.68;an.legs[1].rotation.x=-stride*.68;
+  for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;
+ }
+}
 const clock=new T.Clock();let attackAnim=0,castAnim=0,frameFaults=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
-if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt)}updateBasicVfx(dt);const mag=Math.hypot(move.x,move.y);if(mag>.08){const target=Math.atan2(move.x,-move.y);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);const speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1)*Math.min(1,mag),oldZ=player.position.z,nx=player.position.x+Math.sin(target)*speed*dt,nz=player.position.z-Math.cos(target)*speed*dt;if(!blockedByGate(oldZ,nz)){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-50,50)}else{player.position.x=T.MathUtils.clamp(nx,-2.1,2.1);say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ')}} 
+if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);const mag=Math.hypot(move.x,move.y);if(mag>.08){const target=Math.atan2(move.x,-move.y);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);const speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1)*Math.min(1,mag),oldZ=player.position.z,nx=player.position.x+Math.sin(target)*speed*dt,nz=player.position.z-Math.cos(target)*speed*dt;if(!blockedByGate(oldZ,nz)){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-50,50)}else{player.position.x=T.MathUtils.clamp(nx,-2.1,2.1);say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ')}} 
 for(const g of guardians)if(g.userData.alive){
  const u=g.userData,dx=player.position.x-g.position.x,dz=player.position.z-g.position.z,d=Math.hypot(dx,dz);
  if(d<9)g.rotation.y=Math.atan2(dx,dz);

@@ -307,7 +307,7 @@ function updateHealthBar(entry,value,max){
  const ratio=T.MathUtils.clamp((Number(value)||0)/Math.max(1,Number(max)||1),0,1);
  entry.fill.scale.x=ratio;entry.fill.position.x=-(entry.width-.025)*(1-ratio)/2;
  entry.group.visible=entry.target.visible!==false&&entry.target.userData.alive!==false;
- entry.group.quaternion.copy(camera.quaternion);
+ const parentQ=new T.Quaternion();entry.target.getWorldQuaternion(parentQ);entry.group.quaternion.copy(parentQ.invert().multiply(camera.quaternion));
 }
 function showDamageNumber(target,amount,received=false){
  if(!target||!Number.isFinite(amount)||amount<=0)return;

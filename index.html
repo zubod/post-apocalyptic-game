@@ -57,6 +57,21 @@
 <script>
 /* Keep the menu interactive if the 3D module/CDN/WebGL fails to initialize. */
 window.__ASHVEIL_MENU={mode:'arena',classKey:'fighter',teamSize:3};
+window.__ASHVEIL_READY=false;
+window.__ASHVEIL_BOOT_ERROR='';
+window.__ASHVEIL_SHOW_BOOT_ERROR=(reason)=>{
+ const msg=document.getElementById('msg');
+ const detail=String(reason||'неизвестная ошибка').slice(0,180);
+ window.__ASHVEIL_BOOT_ERROR=detail;
+ msg.textContent='НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D: '+detail;
+ msg.style.top='auto';msg.style.bottom='8px';msg.style.padding='10px';msg.style.background='#281b1bef';msg.style.zIndex='100';
+};
+window.addEventListener('error',e=>{
+ if(!window.__ASHVEIL_READY)window.__ASHVEIL_SHOW_BOOT_ERROR(e.message||'ошибка загрузки игрового модуля');
+});
+window.addEventListener('unhandledrejection',e=>{
+ if(!window.__ASHVEIL_READY)window.__ASHVEIL_SHOW_BOOT_ERROR(e.reason?.message||e.reason||'ошибка загрузки игрового модуля');
+});
 (()=>{
  const $=id=>document.getElementById(id);
  document.querySelectorAll('.modeChoice').forEach(b=>b.addEventListener('click',()=>{
@@ -79,14 +94,24 @@ window.__ASHVEIL_MENU={mode:'arena',classKey:'fighter',teamSize:3};
  }));
  $('start').addEventListener('click',()=>{
   if(!window.__ASHVEIL_READY){
-   const msg=$('msg');msg.textContent='3D-МОДУЛЬ ЕЩЁ НЕ ЗАГРУЗИЛСЯ. ПРОВЕРЬТЕ СОЕДИНЕНИЕ И ПЕРЕЗАГРУЗИТЕ СТРАНИЦУ.';
-   msg.style.top='auto';msg.style.bottom='8px';msg.style.padding='10px';msg.style.background='#281b1bef';msg.style.zIndex='100';
+   window.__ASHVEIL_SHOW_BOOT_ERROR(window.__ASHVEIL_BOOT_ERROR||'игровой модуль ещё выполняет запуск; если сообщение не исчезнет, проверьте соединение и перезагрузите страницу');
   }
  });
 })();
 </script>
 <script type="module">
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let T;
+try{
+ T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+}catch(jsdelivrError){
+ console.warn('ASHVEIL: jsDelivr unavailable, trying unpkg',jsdelivrError);
+ try{T=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}
+ catch(unpkgError){
+  const reason='Three.js CDN недоступны: '+(unpkgError?.message||jsdelivrError?.message||'ошибка сети');
+  window.__ASHVEIL_SHOW_BOOT_ERROR(reason);
+  throw unpkgError;
+ }
+}
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
 const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(firstRendererError){console.warn('ASHVEIL: retrying WebGL with mobile-safe settings',firstRendererError);renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default'})}renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);

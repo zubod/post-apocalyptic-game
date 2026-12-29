@@ -30,7 +30,7 @@
 .upgradeRarity{font-size:9px;letter-spacing:.12em;color:#d4a9ff}
 @media(max-width:420px){.upgradePanel{padding:14px}.upgradeChoices{gap:6px}.upgradeChoice{padding:9px 6px;min-height:155px}.upgradeChoice b{font-size:10px}.upgradeChoice small{font-size:9px}}
 
-</style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ<div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button></div></div><div class="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · атака · рывок · Эхо</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act" id="skill">ЭХО</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><h1>ASHVEIL</h1><b>ОСАДА ДВУХ ДРЕВ</b><p>Две укреплённые базы разделены единственной дорогой. Вражеские ворота закрыты частоколом, а проход удерживают два огромных стража. Пока оба не падут, путь к вражескому древу закрыт.</p><p>Это развиваемый офлайн-прототип. Выбери боевой стиль перед матчем.</p><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ПЯТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Каждую часть тела можно купить один раз за матч. Ассортимент одинаков для всех классов.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><p id="upgradeSubtitle">Выбери одну карту улучшения</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
+</style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ<div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button><div id="gearHud" class="muted">СНАРЯЖЕНИЕ · 0/6</div></div></div><div class="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · атака · рывок · Эхо</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act" id="skill">ЭХО</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><h1>ASHVEIL</h1><b>ОСАДА ДВУХ ДРЕВ</b><p>Две укреплённые базы разделены единственной дорогой. Вражеские ворота закрыты частоколом, а проход удерживают два огромных стража. Пока оба не падут, путь к вражескому древу закрыт.</p><p>Это развиваемый офлайн-прототип. Выбери боевой стиль перед матчем.</p><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ШЕСТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Каждую часть тела можно купить один раз за матч. Ассортимент одинаков для всех классов.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><p id="upgradeSubtitle">Выбери одну карту улучшения</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,100);
@@ -74,9 +74,32 @@ function hero(color,scale=1){
   const grip=new T.Mesh(new T.CylinderGeometry(.045,.045,.38,7),metal);grip.position.set(.65,1.25,0);g.add(grip);
  }
  const ring=new T.Mesh(new T.RingGeometry(.58,.68,24),new T.MeshBasicMaterial({color,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
+ g.userData.gear=new T.Group();g.add(g.userData.gear);
  g.scale.setScalar(scale);scene.add(g);return g
 }
 let player=hero(0x914e49);player.position.set(0,0,18);
+function addEquipmentVisual(id){
+ const group=player.userData.gear;if(!group||group.getObjectByName(id))return;
+ const metal=new T.MeshStandardMaterial({color:0x9b8060,metalness:.72,roughness:.35});
+ const dark=new T.MeshStandardMaterial({color:0x44343b,metalness:.45,roughness:.55});
+ let mesh;
+ if(id==='cuirass'){
+  mesh=new T.Mesh(new T.BoxGeometry(.82,.66,.2),metal);mesh.position.set(0,1.2,-.39);mesh.name=id;group.add(mesh);
+  const crest=new T.Mesh(new T.OctahedronGeometry(.15),dark);crest.position.set(0,1.22,-.52);group.add(crest);
+ }else if(id==='greaves'){
+  for(const x of [-.22,.22]){mesh=new T.Mesh(new T.CapsuleGeometry(.19,.42,3,7),metal);mesh.position.set(x,.34,0);mesh.name=id+'-'+x;group.add(mesh)}
+ }else if(id==='gauntlets'){
+  for(const x of [-.52,.52]){mesh=new T.Mesh(new T.SphereGeometry(.2,10,8),metal);mesh.position.set(x,1.18,-.04);mesh.name=id+'-'+x;group.add(mesh)}
+ }else if(id==='visor'){
+  mesh=new T.Mesh(new T.BoxGeometry(.58,.13,.42),metal);mesh.position.set(0,2.03,-.08);mesh.name=id;group.add(mesh);
+  const gem=new T.Mesh(new T.OctahedronGeometry(.1),new T.MeshStandardMaterial({color:0xd9a75e,emissive:0x75451b,emissiveIntensity:1.2}));gem.position.set(0,2.1,-.28);group.add(gem);
+ }else if(id==='sigil'){
+  mesh=new T.Mesh(new T.OctahedronGeometry(.19),new T.MeshStandardMaterial({color:0x6bbbc7,emissive:0x1b8499,emissiveIntensity:1.7}));mesh.position.set(0,2.34,-.12);mesh.name=id;group.add(mesh);
+ }else if(id==='heart'){
+  mesh=new T.Mesh(new T.SphereGeometry(.18,12,10),new T.MeshStandardMaterial({color:0xd35d64,emissive:0x8e1725,emissiveIntensity:1.4}));mesh.position.set(0,1.24,-.49);mesh.name=id;group.add(mesh);
+ }
+}
+
 function guardian(x,z,team){
  const g=new T.Group(),armor=mat(team==='enemy'?0x332b43:0x4c4437),trim=mat(team==='enemy'?0x9476c6:0xb78b50),skin=mat(0x756b70);
  const torso=new T.Mesh(new T.BoxGeometry(1.65,2.2,1.1),armor);torso.position.y=2.35;g.add(torso);
@@ -159,7 +182,7 @@ function selectClass(key){
 }
 document.querySelectorAll('.classChoice').forEach(b=>b.addEventListener('click',()=>selectClass(b.dataset.class)));
 const $=id=>document.getElementById(id);function say(s){$('msg').textContent=s;msgT=2.5}
-function ui(){$('gold').textContent=gold;$('hptext').textContent='❤ '+Math.ceil(hp)+' / '+maxHp;$('hpbar').style.width=(hp/maxHp*100)+'%';if($('shopGold'))$('shopGold').textContent=gold;$('treebar').style.width=treeHp+'%';$('lvl').textContent='УРОВЕНЬ '+level+' · '+xp+' XP';const guards=guardians.filter(g=>g.userData.alive).length;$('objectiveText').textContent=guards?'СТРАЖИ ВОРОТ: '+guards+'/2':'ВОРОТА ОТКРЫТЫ · ДРЕВО: '+Math.ceil(treeHp)+'%'}
+function ui(){$('gold').textContent=gold;$('hptext').textContent='❤ '+Math.ceil(hp)+' / '+maxHp;$('hpbar').style.width=(hp/maxHp*100)+'%';if($('shopGold'))$('shopGold').textContent=gold;if($('gearHud'))$('gearHud').textContent='СНАРЯЖЕНИЕ · '+Object.keys(equipment).length+'/6';$('treebar').style.width=treeHp+'%';$('lvl').textContent='УРОВЕНЬ '+level+' · '+xp+' XP';const guards=guardians.filter(g=>g.userData.alive).length;$('objectiveText').textContent=guards?'СТРАЖИ ВОРОТ: '+guards+'/2':'ВОРОТА ОТКРЫТЫ · ДРЕВО: '+Math.ceil(treeHp)+'%'}
 const shopCatalog=[
  {id:'cuirass',slot:'ТОРС',name:'Кираса из чёрного железа',cost:55,desc:'Снижает весь входящий урон на 12%.',apply(){classConfig.damageReduction=Math.max(.45,classConfig.damageReduction*.88)}},
  {id:'greaves',slot:'НОГИ',name:'Сапоги следопыта',cost:45,desc:'Увеличивают скорость передвижения на 15%.',apply(){equipmentMoveSpeed*=1.15}},
@@ -176,7 +199,7 @@ function renderShop(){
   const title=document.createElement('strong');title.textContent=item.name;
   const desc=document.createElement('small');desc.textContent=item.desc;
   const btn=document.createElement('button');btn.className='shopBuy';btn.textContent=owned?'УЖЕ КУПЛЕНО':('КУПИТЬ · '+item.cost+' ◈');btn.disabled=owned||!canBuy;
-  btn.addEventListener('click',()=>{if(!active||!shopOpen||equipment[item.id]||gold<item.cost)return;gold-=item.cost;equipment[item.id]=true;item.apply();say('ЭКИПИРОВАНО · '+item.name.toUpperCase());renderShop();ui()});
+  btn.addEventListener('click',()=>{if(!active||!shopOpen||equipment[item.id]||gold<item.cost)return;gold-=item.cost;equipment[item.id]=true;item.apply();addEquipmentVisual(item.id);say('ЭКИПИРОВАНО · '+item.name.toUpperCase());renderShop();ui()});
   card.append(slot,title,desc,btn);host.appendChild(card)
  }
 }

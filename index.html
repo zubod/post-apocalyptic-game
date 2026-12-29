@@ -115,7 +115,7 @@ function spawnBotProjectile(bot,target){
  const mesh=new T.Mesh(new T.IcosahedronGeometry(u.classKey==='mage'?.22:.12,1),new T.MeshBasicMaterial({color,transparent:true,opacity:.95}));mesh.position.copy(origin);scene.add(mesh);
  botProjectiles.push({mesh,target,team:u.team,source:bot,damage:u.attackDamage,speed:u.classKey==='mage'?12:17,life:2.2,dir:target.position.clone().sub(origin).normalize()});
 }
-function spawnSquads(){teamAllies.forEach(o=>scene.remove(o));teamEnemies.forEach(o=>scene.remove(o));teamAllies=[];teamEnemies=[];for(let n=0;n<matchTeamSize-1;n++){teamAllies.push(makeSquadBot('ally',n));teamEnemies.push(makeSquadBot('enemy',n))}}
+function spawnSquads(){teamAllies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamEnemies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamAllies=[];teamEnemies=[];for(let n=0;n<matchTeamSize-1;n++){teamAllies.push(makeSquadBot('ally',n));teamEnemies.push(makeSquadBot('enemy',n))}}
 function applyBotDamage(target,damage,team,source=null){
  if(target!==player&&target?.userData?.team==='ally'&&bulwarkUntil>clock.elapsedTime&&target.position.distanceTo(player.position)<=7){
   const redirected=Math.min(Math.round(damage*.25),Math.max(0,hp-25));hp-=redirected;if(redirected>0)showDamageNumber(player,redirected,true);damage-=redirected;
@@ -302,6 +302,12 @@ function addHealthBar(target,{color=0x65d28a,width=.92,height=2.55}={}){
  const fill=new T.Mesh(new T.PlaneGeometry(width-.025,.055),new T.MeshBasicMaterial({color,transparent:true,opacity:.98,depthWrite:false,side:T.DoubleSide}));
  back.position.z=-.002;fill.position.z=.006;fill.position.x=-(.025)/2;group.add(back,fill);
  const entry={target,group,fill,width};hpBars.push(entry);target.userData.hpBar=entry;return entry;
+}
+function removeHealthBar(target){
+ const entry=target?.userData?.hpBar;if(!entry)return;
+ if(entry.group.parent)entry.group.parent.remove(entry.group);
+ entry.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});
+ const i=hpBars.indexOf(entry);if(i>=0)hpBars.splice(i,1);delete target.userData.hpBar;
 }
 function updateHealthBar(entry,value,max){
  const ratio=T.MathUtils.clamp((Number(value)||0)/Math.max(1,Number(max)||1),0,1);
@@ -706,7 +712,7 @@ for(const h of hazards){
 for(const p of plants)if(!p.userData.alive&&clock.elapsedTime>=p.userData.respawnAt){
  const nextTier=Math.min(3,p.userData.tier+1),nextType=(p.userData.typeIndex+1+nextTier)%plantTypes.length;
  const replacement=createPlant(p.userData.x,p.userData.z,nextTier,nextType);
- const index=plants.indexOf(p);if(index>=0)plants[index]=replacement;scene.remove(p);disposeObject3D(p);
+ const index=plants.indexOf(p);if(index>=0)plants[index]=replacement;removeHealthBar(p);scene.remove(p);disposeObject3D(p);
  say((replacement.userData.rare?'РЕДКИЙ ЦВЕТ · ':'')+'ПРОРОСЛО РАСТЕНИЕ · СТУПЕНЬ '+(nextTier+1));
 }
 for(const p of plants)if(p.userData.alive){

@@ -559,7 +559,7 @@ function spawnBasicAttackVfx(target){
  scene.add(mesh);basicVfx.push({mesh,target,life:selectedClass==='fighter'?.22:.5,max:selectedClass==='fighter'?.22:.5});
 }
 function attack(){
- if(!active||cd>0||matchWon||choiceActive||shopOpen)return;
+ if(!active||cd>0||matchWon||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil)return;
  player.userData.revealedUntil=clock.elapsedTime+2.2;
  cd=(selectedClass==='archer'?.36:selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);attackAnim=.42;
  basicCombo++;const critical=selectedClass==='archer'&&basicCombo%3===0;
@@ -575,7 +575,7 @@ function attack(){
  else if(treeTarget){const treeDamage=selectedClass==='mage'?5:selectedClass==='fighter'?8:11;treeHp=Math.max(0,treeHp-treeDamage);spawnBasicAttackVfx(enemyTree);say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}}
  else say('НЕТ ЦЕЛИ В ДОСЯГАЕМОСТИ');ui();
 }
-function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.42;movePlayerBy(Math.sin(face)*3,-Math.cos(face)*3);say('РЫВОК')}
+function dash(){if(!active||dcd>0||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil)return;dcd=3;dodgeT=.42;movePlayerBy(Math.sin(face)*3,-Math.cos(face)*3);say('РЫВОК')}
 
 const abilityCatalog={
  mage:[
@@ -655,7 +655,7 @@ function resolvePlayerContacts(){
  }
  player.position.x=T.MathUtils.clamp(player.position.x,-10,10);player.position.z=T.MathUtils.clamp(player.position.z,-50,50);
 }
-let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0,fanAnimUntil=0;
+let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0,fanAnimUntil=0,fanCastUntil=0,fanLockedYaw=0;
 function applyControl(enemy,kind,duration,slow=.7){
  if(!enemy?.userData?.alive)return;
  const u=enemy.userData,now=clock.elapsedTime;
@@ -668,6 +668,7 @@ function applyControl(enemy,kind,duration,slow=.7){
  ring.rotation.x=Math.PI/2;ring.position.set(enemy.position.x,.16,enemy.position.z);scene.add(ring);skillEffects.push({mesh:ring,time:Math.min(actual,.9),max:Math.min(actual,.9)});
 }
 function castAbility(slotIndex=0){
+ if(clock.elapsedTime<fanCastUntil)return;
  const a=abilitySlots[slotIndex];if(!a||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
  // Карта имеет фиксированную ориентацию: север (-Z) всегда ведёт к вражеской базе.
  const dir=aimPoint?new T.Vector3(aimPoint.x-player.position.x,0,aimPoint.z-player.position.z):new T.Vector3(0,0,-1);
@@ -689,7 +690,7 @@ function castAbility(slotIndex=0){
  case 'frost':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8eddf3,.75);skillEffects.push({kind:'frost',time:.42,x,z,r:a.radius,damage:a.damage});break}
  case 'gravity':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8272bd,1.45);skillEffects.push({kind:'gravity',time:1.35,max:1.35,nextTick:clock.elapsedTime+.05,x,z,r:a.radius,damage:a.damage});break}
  case 'chainbolt':{let last=player.position.clone(),pool=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position)),cur=pool.shift(),dmg=a.damage;for(let n=0;n<3&&cur;n++){visualBeam(last,cur.position,0x9bdcff,.22);damageBot(cur,dmg);if(n===0)applyControl(cur,'stun',.28);hit++;last=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.4).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.72)}break}
- case 'fan':{const mesh=new T.Mesh(new T.CircleGeometry(a.range,40,-Math.PI/3,Math.PI*2/3),new T.MeshBasicMaterial({color:0xc17b62,transparent:true,opacity:.32,side:T.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(0,.075,0);player.add(mesh);skillEffects.push({kind:'fan',mesh,time:2,max:2,nextTick:clock.elapsedTime+.05,dirLocal:dir.clone().applyAxisAngle(new T.Vector3(0,1,0),-player.rotation.y),range:a.range,damage:a.damage});castAnim=3;fanAnimUntil=clock.elapsedTime+3;break}
+ case 'fan':{const mesh=new T.Mesh(new T.CircleGeometry(a.range,40,-Math.PI/3,Math.PI*2/3),new T.MeshBasicMaterial({color:0xc17b62,transparent:true,opacity:.32,side:T.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(0,.075,0);player.add(mesh);fanLockedYaw=face;fanCastUntil=clock.elapsedTime+2;skillEffects.push({kind:'fan',mesh,time:2,max:2,nextTick:clock.elapsedTime+.05,dirLocal:dir.clone().applyAxisAngle(new T.Vector3(0,1,0),-fanLockedYaw),range:a.range,damage:a.damage});castAnim=2;fanAnimUntil=fanCastUntil;break}
  case 'huntdash':{const target=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position))[0];if(target){const delta=target.position.clone().sub(player.position);delta.y=0;const dist=delta.length(),step=Math.max(0,dist-1.25);if(dist>.01){delta.normalize();movePlayerBy(delta.x*Math.min(step,5.5),delta.z*Math.min(step,5.5));face=Math.atan2(delta.x,-delta.z);player.rotation.y=face}if(target.position.distanceTo(player.position)<=2.2){damageBot(target,a.damage);applyControl(target,'stun',.58);hit++}}break}
  case 'thundergrip':{visualZone(player.position.x,player.position.z,a.radius,0xd7b16e,.5);for(const e of foes){if(e.position.distanceTo(player.position)<=a.radius&&inFront(e,a.radius,1.45)){damageBot(e,a.damage);applyControl(e,'stun',.72);hit++}}break}
  case 'ricochet':{let pool=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position)),cur=pool.shift(),dmg=a.damage,origin=player.position.clone();for(let n=0;n<3&&cur;n++){visualBeam(origin,cur.position,0xb7d8a1,.2);damageBot(cur,dmg);hit++;origin=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.6).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.7)}break}
@@ -738,7 +739,7 @@ function updateSkillEffects(dt){
   }
   if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);applyControl(enemy,'freeze',.95)}}
  if(e.kind==='gravity'&&now>=e.nextTick){e.nextTick+=.28;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const dx=e.x-enemy.position.x,dz=e.z-enemy.position.z,d=Math.hypot(dx,dz)||1;moveActor(enemy,dx/d*.34,dz/d*.34,.45);applyControl(enemy,'slow',.42,.48);damageBot(enemy,e.damage)}}
- if(e.kind==='fan'&&now>=e.nextTick){e.nextTick+=.25;const dir=e.dirLocal.clone().applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y),origin=player.position;for(const enemy of liveEnemies()){const dx=enemy.position.x-origin.x,dz=enemy.position.z-origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*dir.x+dz*dir.z)/d:0;if(d<=e.range&&dot>=Math.cos(Math.PI/3)){damageBot(enemy,e.damage);applyControl(enemy,'slow',.42,.68)}}}
+ if(e.kind==='fan'&&now>=e.nextTick){e.nextTick+=.25;const dir=e.dirLocal.clone().applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y),origin=player.position;for(const enemy of liveEnemies()){const dx=enemy.position.x-origin.x,dz=enemy.position.z-origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*dir.x+dz*dir.z)/d:0;if(d<=e.range&&dot>=Math.cos(Math.PI/3)){damageBot(enemy,e.damage);applyControl(enemy,'slow',.42,.7)}}}
  if(e.kind==='volley'&&e.time<=0){const end=e.origin.clone().addScaledVector(e.dir,e.range);visualBeam(e.origin,end,0xb7d8a1,.22);for(const enemy of liveEnemies()){const dx=enemy.position.x-e.origin.x,dz=enemy.position.z-e.origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dir.x+dz*e.dir.z)/d:0;if(d<=e.range&&dot>.88&&Math.abs(dx*e.dir.z-dz*e.dir.x)<1.45)damageBot(enemy,e.damage)}}
  if(e.kind==='net'&&!e.triggered&&now>=(e.armedAt||0)){
    const target=liveEnemies().find(b=>Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r);
@@ -786,7 +787,7 @@ function updateSkillAim(e){
  const ability=abilitySlots[aimingSlot],maxRange=ability.range||6;
  if(ability.type==='fan'){
   aimPoint=new T.Vector3(player.position.x+dir.x*maxRange,0,player.position.z+dir.z*maxRange);
-  const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(dir.x,-dir.z));aimFan.position.set(player.position.x,.105,player.position.z);aimFan.quaternion.copy(yaw).multiply(tilt);
+  const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(-dir.z,dir.x));aimFan.position.set(player.position.x,.105,player.position.z);aimFan.quaternion.copy(yaw).multiply(tilt);
   aimFan.visible=true;aimRing.visible=false;aimArrow.visible=false;return;
  }
  const clamped=Math.min(maxRange,Math.max(2,2.2+Math.min(1,drag/72)*(maxRange-2.2)));
@@ -803,7 +804,7 @@ function finishSkillAim(e){
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
 function requiresSkillAim(a){return !!a&&['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type)}
-function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
+function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;
@@ -860,11 +861,11 @@ function animateBotModels(dt){
 }
 const clock=new T.Clock();let attackAnim=0,castAnim=0,skillAnimType='',frameFaults=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);updateCombatOverlays(dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
 if(active&&!matchWon&&!choiceActive&&!shopOpen){updatePlayerShadowVisual();if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI):0,slash=cast*(['fan','blood','quake','thundergrip','ram','chain','huntdash','retreat'].includes(skillAnimType)?1.12:0),thrust=cast*(['fireball','pierce','net','shards','volley','ricochet','chainbolt'].includes(skillAnimType)?.82:0),raise=cast*(['moon','storm','frost','gravity','rift','bulwark'].includes(skillAnimType)?.76:0),fan=clock.elapsedTime<fanAnimUntil?Math.sin(clock.elapsedTime*19)*.95:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-slash-thrust*.35-raise+fan;an.arms[1].rotation.x=stride*.65+atk*.42+slash*.52-thrust*.7-raise*.25-fan*.7;if(an.weapon){an.weapon.rotation.x=-atk*.7-slash*.8-thrust*.48-raise*.3+stride*.12+fan*.35;an.weapon.rotation.z=fan*Math.sin(clock.elapsedTime*19)*.82;}an.arms[0].rotation.z=-fan*.62;an.arms[1].rotation.z=fan*.48;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);
- const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1);
+ const fanCasting=clock.elapsedTime<fanCastUntil;if(fanCasting){face=fanLockedYaw;player.rotation.y=fanLockedYaw;}const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1)*(fanCasting?.5:1);
  moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);
  moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt);
  if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){
-  const target=Math.atan2(moveVelocityX,-moveVelocityZ);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);
+  const target=Math.atan2(moveVelocityX,-moveVelocityZ);if(!fanCasting){face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);}
   movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts();
  }else{moveVelocityX=0;moveVelocityZ=0} 
 for(const g of guardians)if(g.userData.alive){

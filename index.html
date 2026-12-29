@@ -497,7 +497,7 @@ function castAbility(){
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
  case 'fireball':{const mesh=new T.Mesh(new T.SphereGeometry(.34,14,12),new T.MeshStandardMaterial({color:0xff9a42,emissive:0xd83d18,emissiveIntensity:1.35,roughness:.35}));mesh.position.set(player.position.x,1.05,player.position.z);scene.add(mesh);skillProjectiles.push({mesh,dir:dir.clone(),speed:15,travel:0,max:a.range,damage:a.damage,radius:a.radius});break}
- case 'moon':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,.7,0x9b8cff);skillEffects.push({kind:'moon',time:.38,x,z,r:a.radius,damage:a.damage});break}
+ case 'moon':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x9b8cff,.7);skillEffects.push({kind:'moon',time:.38,x,z,r:a.radius,damage:a.damage});break}
  case 'rift':for(const e of nearestFront){if(Math.abs((e.position.x-player.position.x)*Math.cos(face)+(e.position.z-player.position.z)*Math.sin(face))<1.6){damageBot(e,a.damage);e.userData.interruptUntil=clock.elapsedTime+.8;hit++}}break;
  case 'mirror':{const ox=player.position.x,oz=player.position.z;movePlayerBy(Math.sin(face)*a.range,-Math.cos(face)*a.range);visualZone(ox,oz,1.7,0x8bc4e0,1.5);break}
  case 'storm':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8daeff,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.55,delay:.45+n*.55,kind:'storm',x,z,r:a.radius,damage:a.damage});break}

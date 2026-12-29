@@ -36,7 +36,7 @@
 
 
 /* ASHVEIL MOBA skill layout: attack anchor with a MLBB-like skill arc */
-.actions{position:relative;width:236px;height:150px;display:block;pointer-events:none;flex:0 0 236px}
+.actions{position:relative;width:250px;height:178px;display:block;pointer-events:none;flex:0 0 250px}
 .actions .act{position:absolute;pointer-events:auto;box-shadow:0 3px 12px #0009}
 #hit{right:0;bottom:0;width:70px;height:70px;font-size:10px;z-index:2}
 #skill,#skill2,#skill3,#skill4{width:49px;height:49px;border-color:#78b9d1;background:radial-gradient(#426b83,#18242c);font-size:7px;line-height:1.05;padding:3px;white-space:normal}
@@ -56,7 +56,7 @@
 .draftCard b{display:block;margin:7px 0;color:#e6c88f;font-size:12px;letter-spacing:.04em}
 .draftCard small{display:block;color:#c6b8a5;font-size:10px;line-height:1.4}
 .draftCard .rarity{color:#d7b6f0;font-size:8px;letter-spacing:.12em}
-@media(max-width:420px){.actions{width:236px;height:150px;flex-basis:236px}#hit{width:66px;height:66px}#skill,#skill2,#skill3,#skill4{width:46px;height:46px}#skill{right:72px;bottom:74px}#skill2{right:124px;bottom:47px}#skill3{right:126px;bottom:0}#skill4{right:72px;bottom:0}#dash{right:190px;width:44px;height:44px}.draftPanel{padding:12px}.draftCards{gap:6px}.draftCard{padding:9px 6px;min-height:115px}.draftCard b{font-size:10px}.draftCard small{font-size:9px}}
+@media(max-width:420px){.actions{width:250px;height:178px;flex-basis:250px}#hit{width:66px;height:66px}#skill,#skill2,#skill3,#skill4{width:46px;height:46px}#skill{right:130px;bottom:0}#skill2{right:176px;bottom:49px}#skill3{right:132px;bottom:96px}#skill4{right:76px;bottom:117px}#dash{right:190px;width:44px;height:44px}.draftPanel{padding:12px}.draftCards{gap:6px}.draftCard{padding:9px 6px;min-height:115px}.draftCard b{font-size:10px}.draftCard small{font-size:9px}}
 </style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center"><span id="modeTitle">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ</span><div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button><div id="gearHud" class="muted">СНАРЯЖЕНИЕ · 0/6</div><div id="pveHud" class="pveHud hide">ЭССЕНЦИЯ · 0 · КАРТЫ · 0</div></div></div><div class="objective" id="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · атака · до 4 навыков · рывок · тёмные укрытия</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act hide" id="skill">НАВЫК 1</button><button class="act hide" id="skill2">НАВЫК 2</button><button class="act hide" id="skill3">НАВЫК 3</button><button class="act hide" id="skill4">НАВЫК 4</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><b>ОСАДА ДВУХ ДРЕВ</b><p>Выбери режим, класс и размер команды.</p><b>РЕЖИМ</b><div class="modePick"><button class="modeChoice active" data-mode="arena">АРЕНА · PvP БОТЫ</button><button class="modeChoice" data-mode="pve">ЭКСПЕДИЦИЯ · PvE</button></div><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><div id="teamSettings"><b>ФОРМАТ МАТЧА</b><div class="teamPick"><button class="teamChoice active" data-team="3">3 × 3</button><button class="teamChoice" data-team="4">4 × 4</button><button class="teamChoice" data-team="5">5 × 5</button></div><div class="muted" id="teamMeta">Вы и 2 союзника против 3 противников. Боты сражаются автоматически.</div></div><div class="classMeta" id="modeMeta">Командная осада · офлайн-боты · матчевое развитие.</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ШЕСТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Снаряжение и классовые улучшения характеристик покупаются здесь; каждый предмет доступен один раз за матч.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="abilityDraft" class="hide"><div class="draftPanel"><h2>ВЫБЕРИ КАРТУ НАВЫКА</h2><p>Выбери первую активную способность. Новые кнопки навыков можно получить на уровнях 4, 8 и 10.</p><div id="draftCards" class="draftCards"></div></div></div><button id="upgradeToggle" class="hide" aria-label="Доступны новые активные способности"><span class="cardGlyph" aria-hidden="true"></span><small>НАВЫКИ</small><span class="upgradeCount" id="upgradeCount">0</span></button><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><div class="upgradeHead"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><button class="upgradeClose" id="upgradeClose">СВЕРНУТЬ</button></div><p id="upgradeSubtitle">Выбери новую активную способность</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
 <script>
 /* Keep the menu interactive if the 3D module/CDN/WebGL fails to initialize. */
@@ -661,7 +661,7 @@ function castAbility(slotIndex=0){
  if(directional){face=Math.atan2(dir.x,-dir.z);player.rotation.y=face}
  const castDist=Math.min(a.range||6,aimPoint?Math.hypot(aimPoint.x-player.position.x,aimPoint.z-player.position.z):(a.range||6));
  const castPoint=new T.Vector3(player.position.x+dir.x*castDist,0,player.position.z+dir.z*castDist);
- abilityCooldowns[slotIndex]=a.cd;castAnim=.62;player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
+ abilityCooldowns[slotIndex]=a.cd;castAnim=.62;attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
  const nearestFront=foes.filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
@@ -751,31 +751,45 @@ function skill(){
 }
 function beginSkillAim(e,slotIndex=0){
  const ability=abilitySlots[slotIndex];if(!ability||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
- e.preventDefault();aiming=true;aimingSlot=slotIndex;aimPointer=e.pointerId;const rect=$(['skill','skill2','skill3','skill4'][slotIndex]).getBoundingClientRect();aimOrigin={x:rect.left+rect.width/2,y:rect.top+rect.height/2};$(['skill','skill2','skill3','skill4'][slotIndex]).setPointerCapture(e.pointerId);updateSkillAim(e);
+ e.preventDefault();aiming=true;aimCancelled=false;aimingSlot=slotIndex;aimPointer=e.pointerId;const rect=$(['skill','skill2','skill3','skill4'][slotIndex]).getBoundingClientRect();aimOrigin={x:rect.left+rect.width/2,y:rect.top+rect.height/2};$(['skill','skill2','skill3','skill4'][slotIndex]).setPointerCapture(e.pointerId);updateSkillAim(e);
 }
 let aimOrigin={x:0,y:0};
 const aimRing=new T.Mesh(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({color:0xff443d,transparent:true,opacity:.24,side:T.DoubleSide,depthWrite:false}));
 aimRing.rotation.x=-Math.PI/2;aimRing.position.y=.12;aimRing.visible=false;scene.add(aimRing);
 const aimArrow=new T.ArrowHelper(new T.Vector3(0,0,-1),new T.Vector3(),1,0xff5148,.75,.38);
 aimArrow.line.material.transparent=true;aimArrow.line.material.opacity=.52;aimArrow.cone.material.transparent=true;aimArrow.cone.material.opacity=.62;aimArrow.visible=false;scene.add(aimArrow);
+let aimCancelled=false;
+const aimFan=new T.Mesh(new T.CircleGeometry(4.2,40,-Math.PI/3,Math.PI*2/3),new T.MeshBasicMaterial({color:0xc17b62,transparent:true,opacity:.27,side:T.DoubleSide,depthWrite:false}));
+aimFan.rotation.x=-Math.PI/2;aimFan.position.y=.105;aimFan.visible=false;scene.add(aimFan);
+function hideAimPreview(){aimRing.visible=false;aimArrow.visible=false;aimFan.visible=false}
 function updateSkillAim(e){
  if(!aiming||e.pointerId!==aimPointer)return;
- // Жест задаёт мировое направление карты, а не локальный поворот модели героя.
- // Вверх экрана = -Z (к вражеской базе), вниз = +Z (к нашей базе).
  const sx=e.clientX-aimOrigin.x,sy=e.clientY-aimOrigin.y,drag=Math.hypot(sx,sy);
+ aimCancelled=drag>138;
+ if(aimCancelled){hideAimPreview();return}
  const dir=drag>7?new T.Vector3(sx,0,sy).normalize():new T.Vector3(0,0,-1);
- const activeAbility=abilitySlots[aimingSlot],maxRange=activeAbility.range||6,clamped=Math.min(maxRange,Math.max(2,2.2+Math.min(1,drag/72)*(maxRange-2.2)));
+ const ability=abilitySlots[aimingSlot],maxRange=ability.range||6;
+ if(ability.type==='fan'){
+  aimPoint=new T.Vector3(player.position.x+dir.x*maxRange,0,player.position.z+dir.z*maxRange);
+  aimFan.position.set(player.position.x,.105,player.position.z);
+  aimFan.rotation.set(-Math.PI/2,Math.atan2(dir.x,-dir.z)+Math.PI/2,0);
+  aimFan.visible=true;aimRing.visible=false;aimArrow.visible=false;return;
+ }
+ const clamped=Math.min(maxRange,Math.max(2,2.2+Math.min(1,drag/72)*(maxRange-2.2)));
  aimPoint=new T.Vector3(player.position.x+dir.x*clamped,0,player.position.z+dir.z*clamped);
- aimRing.position.set(aimPoint.x,.12,aimPoint.z);aimRing.scale.setScalar(abilitySlots[aimingSlot].radius||1.35);aimRing.visible=true;
- aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(dir);aimArrow.setLength(clamped,.75,.38);aimArrow.visible=true;
+ aimRing.position.set(aimPoint.x,.12,aimPoint.z);aimRing.scale.setScalar(ability.radius||1.35);aimRing.visible=true;
+ aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(dir);aimArrow.setLength(clamped,.75,.38);aimArrow.visible=true;aimFan.visible=false;
 }
 function finishSkillAim(e){
  if(!aiming||e.pointerId!==aimPointer)return;
- updateSkillAim(e);const slot=aimingSlot;aiming=false;aimPointer=null;aimRing.visible=false;aimArrow.visible=false;castAbility(slot);aimPoint=null;aimOrigin={x:0,y:0};
+ updateSkillAim(e);const slot=aimingSlot,cancelled=aimCancelled;
+ aiming=false;aimPointer=null;hideAimPreview();aimCancelled=false;
+ if(!cancelled)castAbility(slot);
+ aimPoint=null;aimOrigin={x:0,y:0};
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
 function requiresSkillAim(a){return !!a&&['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type)}
-function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimOrigin={x:0,y:0};aimRing.visible=false;aimArrow.visible=false}}}
+function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;

@@ -54,10 +54,41 @@
 .draftCard .rarity{color:#d7b6f0;font-size:8px;letter-spacing:.12em}
 @media(max-width:420px){.actions{width:205px;height:132px}#hit{width:66px;height:66px}#skill{right:72px;bottom:45px;width:58px;height:58px}#dash{right:105px;width:48px;height:48px}.draftPanel{padding:12px}.draftCards{gap:6px}.draftCard{padding:9px 6px;min-height:178px}.draftCard b{font-size:10px}.draftCard small{font-size:9px}}
 </style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center"><span id="modeTitle">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ</span><div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button><div id="gearHud" class="muted">СНАРЯЖЕНИЕ · 0/6</div><div id="pveHud" class="pveHud hide">ЭССЕНЦИЯ · 0 · КАРТЫ · 0</div></div></div><div class="objective" id="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · базовая атака · выбранный навык · рывок</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act" id="skill">ЭХО</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><b>ОСАДА ДВУХ ДРЕВ</b><p>Выбери режим, класс и размер команды.</p><b>РЕЖИМ</b><div class="modePick"><button class="modeChoice active" data-mode="arena">АРЕНА · PvP БОТЫ</button><button class="modeChoice" data-mode="pve">ЭКСПЕДИЦИЯ · PvE</button></div><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><div id="teamSettings"><b>ФОРМАТ МАТЧА</b><div class="teamPick"><button class="teamChoice active" data-team="3">3 × 3</button><button class="teamChoice" data-team="4">4 × 4</button><button class="teamChoice" data-team="5">5 × 5</button></div><div class="muted" id="teamMeta">Вы и 2 союзника против 3 противников. Боты сражаются автоматически.</div></div><div class="classMeta" id="modeMeta">Командная осада · офлайн-боты · матчевое развитие.</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ШЕСТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Каждую часть тела можно купить один раз за матч. Ассортимент одинаков для всех классов.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="abilityDraft" class="hide"><div class="draftPanel"><h2>ВЫБЕРИ КАРТУ НАВЫКА</h2><p>Одна способность на этот матч. Все три предложения доступны в текущей коллекции.</p><div id="draftCards" class="draftCards"></div></div></div><button id="upgradeToggle" class="hide" aria-label="Доступны карты улучшения"><span class="cardGlyph" aria-hidden="true"></span><small>КАРТЫ</small><span class="upgradeCount" id="upgradeCount">0</span></button><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><div class="upgradeHead"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><button class="upgradeClose" id="upgradeClose">СВЕРНУТЬ</button></div><p id="upgradeSubtitle">Выбери одну карту улучшения</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
+<script>
+/* Keep the menu interactive if the 3D module/CDN/WebGL fails to initialize. */
+window.__ASHVEIL_MENU={mode:'arena',classKey:'fighter',teamSize:3};
+(()=>{
+ const $=id=>document.getElementById(id);
+ document.querySelectorAll('.modeChoice').forEach(b=>b.addEventListener('click',()=>{
+  window.__ASHVEIL_MENU.mode=b.dataset.mode;
+  document.querySelectorAll('.modeChoice').forEach(x=>x.classList.toggle('active',x===b));
+  $('teamSettings').classList.toggle('hide',b.dataset.mode==='pve');
+  $('modeMeta').textContent=b.dataset.mode==='pve'?'Одиночная экспедиция · самостоятельные чудовища · отдельная коллекция карт и эссенции.':'Командная осада · офлайн-боты · матчевое развитие.';
+  $('start').textContent=b.dataset.mode==='pve'?'НАЧАТЬ ЭКСПЕДИЦИЮ':'ВОЙТИ НА АРЕНУ';
+ }));
+ document.querySelectorAll('.classChoice').forEach(b=>b.addEventListener('click',()=>{
+  window.__ASHVEIL_MENU.classKey=b.dataset.class;
+  document.querySelectorAll('.classChoice').forEach(x=>x.classList.toggle('active',x===b));
+  const labels={fighter:'Короткая дистанция · стойкость и мощь · Пассив: Несокрушимость',mage:'Дальняя магия · урон по области · Пассив: Резонанс',archer:'Дальний бой · точность и темп · Пассив: Метка охотника'};
+  $('classMeta').textContent=labels[b.dataset.class];
+ }));
+ document.querySelectorAll('.teamChoice').forEach(b=>b.addEventListener('click',()=>{
+  window.__ASHVEIL_MENU.teamSize=Number(b.dataset.team);
+  document.querySelectorAll('.teamChoice').forEach(x=>x.classList.toggle('active',x===b));
+  $('teamMeta').textContent='Вы и '+(window.__ASHVEIL_MENU.teamSize-1)+' союзника против '+window.__ASHVEIL_MENU.teamSize+' противников. Боты сражаются автоматически.';
+ }));
+ $('start').addEventListener('click',()=>{
+  if(!window.__ASHVEIL_READY){
+   const msg=$('msg');msg.textContent='3D-МОДУЛЬ ЕЩЁ НЕ ЗАГРУЗИЛСЯ. ПРОВЕРЬТЕ СОЕДИНЕНИЕ И ПЕРЕЗАГРУЗИТЕ СТРАНИЦУ.';
+   msg.style.top='auto';msg.style.bottom='8px';msg.style.padding='10px';msg.style.background='#281b1bef';msg.style.zIndex='100';
+  }
+ });
+})();
+</script>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
-const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(firstRendererError){console.warn('ASHVEIL: retrying WebGL with mobile-safe settings',firstRendererError);renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default'})}renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function box(parent,x,y,z,w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
 const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x34302c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -81,7 +112,7 @@ function base(z,team){const g=new T.Group();scene.add(g);const ally=team==='ally
 base(42,'ally');base(-42,'enemy');
 function tree(x,z,color){const g=new T.Group();g.position.set(x,0,z);let trunk=new T.Mesh(new T.CylinderGeometry(.6,1,4.5,9),mat(0x765044));trunk.position.y=2.25;g.add(trunk);for(let i=0;i<7;i++){let crown=new T.Mesh(new T.IcosahedronGeometry(1.65,1),mat(color));crown.position.set(Math.sin(i*2.1)*.85,3.1+i*.42,Math.cos(i*2.1)*.85);crown.castShadow=true;g.add(crown)}const light=new T.PointLight(color,2.5,12);light.position.y=4.5;g.add(light);scene.add(g);return g}
 tree(0,43,0xb58a4b);const enemyTree=tree(0,-43,0x8663ba);
-let selectedClass='fighter',moveVelocityX=0,moveVelocityZ=0;
+let selectedClass=window.__ASHVEIL_MENU?.classKey||'fighter',moveVelocityX=0,moveVelocityZ=0;
 function hero(color,scale=1){
  const g=new T.Group(),armor=mat(color),skin=mat(0xbca18a),metal=mat(0xb7b9bf),arms=[],legs=[];
  const torso=new T.Mesh(new T.CapsuleGeometry(.43,.8,4,8),armor);torso.position.y=1.05;g.add(torso);
@@ -280,7 +311,7 @@ function createHazard(x,z,kind,phase){
 }
 createHazard(-6.3,-7,'spores',0.4);createHazard(6.3,-1,'roots',3.1);
 createHazard(-6.3,6,'roots',5.2);createHazard(6.3,10,'spores',1.8);
-let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=0,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},matchTeamSize=3,teamAllies=[],teamEnemies=[],matchMode='arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
+let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=0,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},matchTeamSize=window.__ASHVEIL_MENU?.teamSize||3,teamAllies=[],teamEnemies=[],matchMode=window.__ASHVEIL_MENU?.mode||'arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
 const classData={
  fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · средний урон · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:24,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
  mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · слабая базовая атака · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:13,skillRange:8,skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
@@ -726,5 +757,5 @@ for(const p of plants)if(p.userData.alive){
 updateCombatIndicators();camera.position.lerp(new T.Vector3(player.position.x,19,player.position.z+29),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,0,player.position.z-5);renderer.render(scene,camera);
 }catch(err){frameFaults++;if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('ВОССТАНОВЛЕНИЕ ЦИКЛА ИГРЫ')}if(frameFaults>8){active=false;say('ОШИБКА ИГРОВОГО ЦИКЛА · ПЕРЕЗАГРУЗИ МАТЧ')}}}
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;say('ГРАФИЧЕСКИЙ КОНТЕКСТ ПОТЕРЯН · ПЕРЕЗАГРУЗИ СТРАНИЦУ')});
-frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=innerWidth>700});ui();
+frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.shadowMap.enabled=innerWidth>700});ui();window.__ASHVEIL_READY=true;document.getElementById('msg').textContent='';
 </script></body></html>

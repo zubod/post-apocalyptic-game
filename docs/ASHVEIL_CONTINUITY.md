@@ -889,3 +889,5 @@
 - Изменения в `index.html`: `91bfb09fc8bc65a24155493f304582c9b41ab4e9` и `d74b0bc1777c8edd08c93d7e66969c13fb8be5e0`. PvE-системы и Production не изменялись.
 - README: `${ur.result.commit_sha}`. Render staging: https://ashveil-pvp-preview.onrender.com (автодеплой ветки `ashveil-moba`).
 - Следующая проверка: на iPhone проверить очередность четырёх слотов, отмену отведением пальца, направление/ширину веера и отсутствие расхода КД при отмене.
+
+- Дополнение этапа 29: добавлены разные позы/траектории рук и оружия по типу способности — рубящие/вращательные (fan, blood, quake, melee), выпады/выстрелы (fireball, pierce, net, shards, volley, ricochet, chainbolt), поднятие рук для магических зон (moon, storm, frost, gravity, rift, bulwark). Это общие анимационные семейства, а не 27 полностью уникальных скелетных анимаций. Коммит: `59241c66de1de9271fa2f0038d1f0e14c39d0b3b`; синтаксис ES-модуля — PASS.

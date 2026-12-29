@@ -54,7 +54,7 @@
 .draftCard small{display:block;color:#c6b8a5;font-size:10px;line-height:1.4}
 .draftCard .rarity{color:#d7b6f0;font-size:8px;letter-spacing:.12em}
 @media(max-width:420px){.actions{width:224px;height:142px}#hit{width:66px;height:66px}#skill,#skill2,#skill3,#skill4{bottom:84px;width:48px;height:48px}#skill{right:168px}#skill2{right:112px}#skill3{right:56px}#skill4{right:0}#dash{right:105px;width:48px;height:48px}.draftPanel{padding:12px}.draftCards{gap:6px}.draftCard{padding:9px 6px;min-height:178px}.draftCard b{font-size:10px}.draftCard small{font-size:9px}}
-</style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center"><span id="modeTitle">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ</span><div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button><div id="gearHud" class="muted">СНАРЯЖЕНИЕ · 0/6</div><div id="pveHud" class="pveHud hide">ЭССЕНЦИЯ · 0 · КАРТЫ · 0</div></div></div><div class="objective" id="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · базовая атака · выбранный навык · рывок</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act hide" id="skill">НАВЫК 1</button><button class="act hide" id="skill2">НАВЫК 2</button><button class="act hide" id="skill3">НАВЫК 3</button><button class="act hide" id="skill4">НАВЫК 4</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><b>ОСАДА ДВУХ ДРЕВ</b><p>Выбери режим, класс и размер команды.</p><b>РЕЖИМ</b><div class="modePick"><button class="modeChoice active" data-mode="arena">АРЕНА · PvP БОТЫ</button><button class="modeChoice" data-mode="pve">ЭКСПЕДИЦИЯ · PvE</button></div><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><div id="teamSettings"><b>ФОРМАТ МАТЧА</b><div class="teamPick"><button class="teamChoice active" data-team="3">3 × 3</button><button class="teamChoice" data-team="4">4 × 4</button><button class="teamChoice" data-team="5">5 × 5</button></div><div class="muted" id="teamMeta">Вы и 2 союзника против 3 противников. Боты сражаются автоматически.</div></div><div class="classMeta" id="modeMeta">Командная осада · офлайн-боты · матчевое развитие.</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ШЕСТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Снаряжение и классовые улучшения характеристик покупаются здесь; каждый предмет доступен один раз за матч.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="abilityDraft" class="hide"><div class="draftPanel"><h2>ВЫБЕРИ КАРТУ НАВЫКА</h2><p>Выбери первую активную способность. Новые кнопки навыков можно получить на уровнях 4, 8 и 10.</p><div id="draftCards" class="draftCards"></div></div></div><button id="upgradeToggle" class="hide" aria-label="Доступны новые активные способности"><span class="cardGlyph" aria-hidden="true"></span><small>НАВЫКИ</small><span class="upgradeCount" id="upgradeCount">0</span></button><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><div class="upgradeHead"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><button class="upgradeClose" id="upgradeClose">СВЕРНУТЬ</button></div><p id="upgradeSubtitle">Выбери новую активную способность</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
+</style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center"><span id="modeTitle">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ</span><div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button><div id="gearHud" class="muted">СНАРЯЖЕНИЕ · 0/6</div><div id="pveHud" class="pveHud hide">ЭССЕНЦИЯ · 0 · КАРТЫ · 0</div></div></div><div class="objective" id="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · атака · до 4 навыков · рывок · тёмные укрытия</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act hide" id="skill">НАВЫК 1</button><button class="act hide" id="skill2">НАВЫК 2</button><button class="act hide" id="skill3">НАВЫК 3</button><button class="act hide" id="skill4">НАВЫК 4</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><b>ОСАДА ДВУХ ДРЕВ</b><p>Выбери режим, класс и размер команды.</p><b>РЕЖИМ</b><div class="modePick"><button class="modeChoice active" data-mode="arena">АРЕНА · PvP БОТЫ</button><button class="modeChoice" data-mode="pve">ЭКСПЕДИЦИЯ · PvE</button></div><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><div id="teamSettings"><b>ФОРМАТ МАТЧА</b><div class="teamPick"><button class="teamChoice active" data-team="3">3 × 3</button><button class="teamChoice" data-team="4">4 × 4</button><button class="teamChoice" data-team="5">5 × 5</button></div><div class="muted" id="teamMeta">Вы и 2 союзника против 3 противников. Боты сражаются автоматически.</div></div><div class="classMeta" id="modeMeta">Командная осада · офлайн-боты · матчевое развитие.</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ШЕСТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Снаряжение и классовые улучшения характеристик покупаются здесь; каждый предмет доступен один раз за матч.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="abilityDraft" class="hide"><div class="draftPanel"><h2>ВЫБЕРИ КАРТУ НАВЫКА</h2><p>Выбери первую активную способность. Новые кнопки навыков можно получить на уровнях 4, 8 и 10.</p><div id="draftCards" class="draftCards"></div></div></div><button id="upgradeToggle" class="hide" aria-label="Доступны новые активные способности"><span class="cardGlyph" aria-hidden="true"></span><small>НАВЫКИ</small><span class="upgradeCount" id="upgradeCount">0</span></button><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><div class="upgradeHead"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><button class="upgradeClose" id="upgradeClose">СВЕРНУТЬ</button></div><p id="upgradeSubtitle">Выбери новую активную способность</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
 <script>
 /* Keep the menu interactive if the 3D module/CDN/WebGL fails to initialize. */
 window.__ASHVEIL_MENU={mode:'arena',classKey:'fighter',teamSize:3};
@@ -119,6 +119,26 @@ scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.Directiona
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function box(parent,x,y,z,w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
 const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x34302c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const grid=new T.GridHelper(90,95,0x665b4c,0x49423b);grid.position.y=.02;grid.material.transparent=true;grid.material.opacity=.11;scene.add(grid);
+const arenaWalls=[];
+function addArenaWall(x,z,w,d,h=2.35){const mesh=box(null,x,h/2,z,w,h,d,0x514b50),cap=box(null,x,h+.09,z,w+.12,.18,d+.12,0x81766d);arenaWalls.push({x,z,hw:w/2,hd:d/2,mesh,cap});return mesh}
+addArenaWall(-5.1,-17,2.7,1.35);addArenaWall(5.1,-17,2.7,1.35);addArenaWall(-5.1,17,2.7,1.35);addArenaWall(5.1,17,2.7,1.35);addArenaWall(0,-5.8,2,1.8);addArenaWall(0,5.8,2,1.8);
+function blockedByWall(x,z,r=.48){return arenaWalls.some(w=>Math.abs(x-w.x)<w.hw+r&&Math.abs(z-w.z)<w.hd+r)}
+function moveActor(actor,dx,dz,r=.46){
+ const ox=actor.position.x,oz=actor.position.z,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.22)),sx=dx/steps,sz=dz/steps;let moved=false;
+ for(let i=0;i<steps;i++){const nx=T.MathUtils.clamp(actor.position.x+sx,-10,10),nz=T.MathUtils.clamp(actor.position.z+sz,-50,50);let x=actor.position.x,z=actor.position.z;if(!blockedByWall(nx,z,r))x=nx;if(!blockedByWall(x,nz,r))z=nz;if(Math.hypot(x-actor.position.x,z-actor.position.z)>.0001)moved=true;actor.position.x=x;actor.position.z=z}
+ return moved&&Math.hypot(actor.position.x-ox,actor.position.z-oz)>.001
+}
+const darkZones=[];
+function addDarkPatch(x,z,r=2.25){const g=new T.Group();g.position.set(x,.035,z);const shade=new T.Mesh(new T.CircleGeometry(r,36),new T.MeshBasicMaterial({color:0x090d12,transparent:true,opacity:.76,side:T.DoubleSide,depthWrite:false}));shade.rotation.x=-Math.PI/2;g.add(shade);for(let i=0;i<9;i++){const a=i*2.399,rr=r*(.25+(i%3)*.17),bush=new T.Mesh(new T.IcosahedronGeometry(.38+(i%3)*.1,1),mat(i%2?0x18251e:0x101b19));bush.position.set(Math.cos(a)*rr,.28,Math.sin(a)*rr);bush.scale.y=.72;g.add(bush)}scene.add(g);darkZones.push({x,z,r,group:g})}
+addDarkPatch(-7.35,-10.5);addDarkPatch(7.35,10.5);addDarkPatch(-7.35,27);addDarkPatch(7.35,-27);
+function darkZoneAt(x,z){return darkZones.findIndex(p=>Math.hypot(x-p.x,z-p.z)<=p.r)}
+function playerHiddenFrom(enemy){
+ const now=clock.elapsedTime,zone=darkZoneAt(player.position.x,player.position.z);
+ if((player.userData.revealedUntil||0)>now)return false;
+ if(zone>=0)return darkZoneAt(enemy.position.x,enemy.position.z)!==zone;
+ return (player.userData.shadowmeldUntil||0)>now;
+}
+
 function wall(x,z,w,d,c=0x59483c,h=2.8){box(null,x,h/2,z,w,h,d,c);for(let xx=x-w/2+.5;xx<x+w/2;xx+=1.25)box(null,xx,h+.18,z,.34,.36,d+.12,0x887052)}
 function base(z,team){const g=new T.Group();scene.add(g);const ally=team==='ally',c=ally?0x66513b:0x493d59,glow=ally?0xb78a4c:0x9272c7;
  // inner courtyard and central keep
@@ -200,8 +220,9 @@ function updateSquads(dt){
   const foes=alive(u.team==='ally'?teamEnemies:teamAllies);
   let targets=foes.slice();
   if(u.team==='enemy'){
+   // Враг не получает цель игрока, пока тот скрыт в другой тёмной зоне.
    // Защитники реагируют на вторжение к крепости, но не бросают ворота ради далёкой погони.
-   if(player.position.z<-24)targets.push(player);
+   if(player.position.z<-24&&!playerHiddenFrom(bot))targets.push(player);
    for(const ally of alive(teamAllies))if(ally.position.z<-23)targets.push(ally);
   }
   if(u.team==='ally'&&!targets.length){
@@ -222,12 +243,13 @@ function updateSquads(dt){
    target={position:anchor};defend=true;
   }
   if(!target)continue;
+  if(clock.elapsedTime<(u.hardCCUntil||0))continue;
   const distance=bot.position.distanceTo(target.position),range=u.attackRange;
   const desired=defend?2.2:(u.classKey==='fighter'?Math.max(1.7,range*.72):range*.78);
   if(distance>desired){
    const dx=target.position.x-bot.position.x,dz=target.position.z-bot.position.z;
-   const step=Math.min((u.classKey==='fighter'?2.65:2.25)*dt,Math.max(0,distance-desired));
-   if(distance>.001){bot.position.x+=dx/distance*step;bot.position.z+=dz/distance*step;bot.rotation.y=Math.atan2(dx,dz)}
+   const slow=clock.elapsedTime<(u.slowUntil||0)?(u.slowFactor||.7):1;const step=Math.min((u.classKey==='fighter'?2.65:2.25)*dt*slow,Math.max(0,distance-desired));
+   if(distance>.001){moveActor(bot,dx/distance*step,dz/distance*step,.48);bot.rotation.y=Math.atan2(dx,dz)}
   }else if(!defend){
    u.botCd-=dt;
    if(u.botCd<=0){
@@ -336,8 +358,7 @@ function createHazard(x,z,kind,phase){
  g.userData={kind,radius,phase,ground,ring,glow,cycle:-1,active:false};
  scene.add(g);hazards.push(g);return g;
 }
-createHazard(-6.3,-7,'spores',0.4);createHazard(6.3,-1,'roots',3.1);
-createHazard(-6.3,6,'roots',5.2);createHazard(6.3,10,'spores',1.8);
+// Старые шипованные/циклические ловушки удалены из PvP-арены.
 let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=0,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},shopPurchases={},matchTeamSize=window.__ASHVEIL_MENU?.teamSize||3,teamAllies=[],teamEnemies=[],matchMode=window.__ASHVEIL_MENU?.mode||'arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
 const classData={
  fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · средний урон · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:24,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
@@ -518,6 +539,7 @@ function spawnBasicAttackVfx(target){
 }
 function attack(){
  if(!active||cd>0||matchWon||choiceActive||shopOpen)return;
+ player.userData.revealedUntil=clock.elapsedTime+2.2;
  cd=(selectedClass==='archer'?.36:selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);attackAnim=.42;
  basicCombo++;const critical=selectedClass==='archer'&&basicCombo%3===0;
  const pveTarget=nearest(pveEnemies,classConfig.range);
@@ -537,27 +559,36 @@ function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.4
 const abilityCatalog={
  mage:[
  {id:'M-01',name:'Огненный шар',source:'Стандартная',cd:7,desc:'Снаряд взрывается, оставляя огонь на 3 сек.; замедление 30%, горение до 4 уровней.',type:'fireball',damage:26,range:10,radius:1.24},
- {id:'M-02',name:'Лунный резонанс',source:'PvE-разблокировка',cd:10,desc:'Кольцевая волна после предупреждения: урон и замедление; по контролируемым целям — доп. урон.',type:'moon',damage:34,range:7.5,radius:5},
- {id:'M-03',name:'Разлом тишины',source:'Стандартная',cd:9,desc:'Линейная волна наносит урон и прерывает подготовку навыка.',type:'rift',damage:42,range:9},
+ {id:'M-02',name:'Лунный резонанс',source:'PvE-разблокировка',cd:10,desc:'Кольцевая волна после предупреждения: урон и замедление; по контролируемым целям — доп. урон.',type:'moon',damage:27,range:7.5,radius:4.2},
+ {id:'M-03',name:'Разлом тишины',source:'Стандартная',cd:9,desc:'Линейная волна наносит урон и прерывает подготовку навыка.',type:'rift',damage:31,range:9},
  {id:'M-04',name:'Зеркальный шаг',source:'Стандартная',cd:12,desc:'Рывок назад/в сторону; копия замедляет первого приблизившегося врага.',type:'mirror',damage:0,range:4},
- {id:'M-05',name:'Грозовая печать',source:'PvE-разблокировка',cd:14,desc:'Три удара молнии по отмеченной области; каждый удар можно избежать.',type:'storm',damage:22,range:9,radius:3},
- {id:'M-06',name:'Похититель искр',source:'PvE-разблокировка',cd:13,desc:'Связь с первым врагом: часть нанесённого урона лечит мага.',type:'spark',damage:18,range:8}
+ {id:'M-05',name:'Грозовая печать',source:'PvE-разблокировка',cd:14,desc:'Три удара молнии по отмеченной области; каждый удар можно избежать.',type:'storm',damage:13,range:9,radius:2.8},
+ {id:'M-06',name:'Похититель искр',source:'PvE-разблокировка',cd:13,desc:'Связь с первым врагом: часть нанесённого урона лечит мага.',type:'spark',damage:18,range:8},
+ {id:'M-07',name:'Ледяная комета',source:'Новая карта',cd:13,desc:'Комета взрывается в выбранной точке, наносит урон и замораживает врагов на короткое время.',type:'frost',damage:25,range:9,radius:2.3},
+ {id:'M-08',name:'Гравитационный колодец',source:'Новая карта',cd:16,desc:'Поле притягивает врагов к центру, замедляет и наносит небольшой повторный урон.',type:'gravity',damage:5,range:8,radius:3.2},
+ {id:'M-09',name:'Цепной разряд',source:'Новая карта',cd:12,desc:'Молния перескакивает между тремя врагами; каждый следующий получает меньше урона.',type:'chainbolt',damage:30,range:9}
  ],
  fighter:[
- {id:'F-01',name:'Кровавый раскол',source:'PvE-разблокировка',cd:9,desc:'Рубящий удар по дуге, кровотечение; попадание по 2+ героям даёт щит.',type:'blood',damage:48,range:4.2},
- {id:'F-02',name:'Таран бастиона',source:'Стандартная',cd:10,desc:'Короткий рывок, урон и отталкивание первого врага.',type:'ram',damage:42,range:5},
+ {id:'F-01',name:'Кровавый раскол',source:'PvE-разблокировка',cd:9,desc:'Рубящий удар по дуге, кровотечение; попадание по 2+ героям даёт щит.',type:'blood',damage:34,range:4.2},
+ {id:'F-02',name:'Таран бастиона',source:'Стандартная',cd:10,desc:'Короткий рывок, урон и отталкивание первого врага.',type:'ram',damage:32,range:5},
  {id:'F-03',name:'Железная стойка',source:'Стандартная',cd:14,desc:'На 2,5 сек. снижает фронтальный урон на 45% и сопротивляется отталкиванию.',type:'iron',damage:0,range:0},
- {id:'F-04',name:'Цепь палача',source:'PvE-разблокировка',cd:12,desc:'Цепь замедляет и подтягивает первого врага на небольшое расстояние.',type:'chain',damage:30,range:8},
- {id:'F-05',name:'Землетряс',source:'Стандартная',cd:9,desc:'Конусная волна: урон и замедление, сильнее в центре.',type:'quake',damage:44,range:5.5},
- {id:'F-06',name:'Последний рубеж',source:'PvE-разблокировка',cd:16,desc:'На 3 сек. перенаправляет часть урона союзнику; затем даёт щит.',type:'bulwark',damage:0,range:7}
+ {id:'F-04',name:'Цепь палача',source:'PvE-разблокировка',cd:12,desc:'Цепь замедляет и подтягивает первого врага на небольшое расстояние.',type:'chain',damage:25,range:8},
+ {id:'F-05',name:'Землетряс',source:'Стандартная',cd:9,desc:'Конусная волна: урон и замедление, сильнее в центре.',type:'quake',damage:31,range:5.5},
+ {id:'F-06',name:'Последний рубеж',source:'PvE-разблокировка',cd:16,desc:'На 3 сек. перенаправляет часть урона союзнику; затем даёт щит.',type:'bulwark',damage:0,range:7},
+ {id:'F-07',name:'Вихрь клейма',source:'Новая карта',cd:15,desc:'Боец три секунды раскручивает оружие: широкая дуга наносит непрерывный урон две секунды и замедляет врагов.',type:'fan',damage:8,range:4.2},
+ {id:'F-08',name:'Охотничий выпад',source:'Новая карта',cd:13,desc:'Автоматически бросается к ближайшему врагу в радиусе 7, наносит удар и кратко оглушает.',type:'huntdash',damage:34,range:7},
+ {id:'F-09',name:'Громовой захват',source:'Новая карта',cd:16,desc:'Удар о землю оцепеняет врагов в широкой ближней области и наносит урон.',type:'thundergrip',damage:27,range:4.8,radius:3.4}
  ],
  archer:[
- {id:'A-01',name:'Пронзающая тень',source:'PvE-разблокировка',cd:8,desc:'Стрела поражает две цели по линии; отмеченная первая цель получает бонус.',type:'pierce',damage:44,range:12},
+ {id:'A-01',name:'Пронзающая тень',source:'PvE-разблокировка',cd:8,desc:'Стрела поражает две цели по линии; отмеченная первая цель получает бонус.',type:'pierce',damage:34,range:12},
  {id:'A-02',name:'Ловчая сеть',source:'Стандартная',cd:12,desc:'Видимая ловушка: урон и сильное замедление первого наступившего врага.',type:'net',damage:18,range:6},
- {id:'A-03',name:'Отступающий выстрел',source:'Стандартная',cd:10,desc:'Шаг назад и веер стрел с уроном и коротким замедлением.',type:'retreat',damage:36,range:5},
+ {id:'A-03',name:'Отступающий выстрел',source:'Стандартная',cd:10,desc:'Шаг назад и веер стрел с уроном и коротким замедлением.',type:'retreat',damage:28,range:5},
  {id:'A-04',name:'Метка добычи',source:'Стандартная',cd:11,desc:'Следующие 4 базовые атаки по цели получают +20% урона.',type:'mark',damage:0,range:10},
- {id:'A-05',name:'Град осколков',source:'PvE-разблокировка',cd:14,desc:'Три волны стрел по зоне; можно покинуть область между залпами.',type:'shards',damage:18,range:10,radius:3.2},
- {id:'A-06',name:'Соколиный рывок',source:'PvE-разблокировка',cd:13,desc:'Рывок и разведка области на 4 сек.; раскрывает врагов.',type:'falcon',damage:0,range:4}
+ {id:'A-05',name:'Град осколков',source:'PvE-разблокировка',cd:14,desc:'Три волны стрел по зоне; можно покинуть область между залпами.',type:'shards',damage:12,range:10,radius:2.8},
+ {id:'A-06',name:'Соколиный рывок',source:'PvE-разблокировка',cd:13,desc:'Рывок и разведка области на 4 сек.; раскрывает врагов.',type:'falcon',damage:0,range:4},
+ {id:'A-07',name:'Рикошетный залп',source:'Новая карта',cd:11,desc:'Стрела перескакивает между тремя врагами; каждый рикошет слабее предыдущего.',type:'ricochet',damage:28,range:10},
+ {id:'A-08',name:'Призрачный шаг',source:'Новая карта',cd:14,desc:'Стрелок совершает рывок в выбранном направлении и скрывается в тени на 1,2 секунды.',type:'ghoststep',damage:0,range:4.5},
+ {id:'A-09',name:'Рассекающий залп',source:'Новая карта',cd:12,desc:'Три быстрые волны стрел проходят по широкой линии, нанося урон с каждым импульсом.',type:'volley',damage:14,range:10}
  ]
 };
 let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[];
@@ -587,11 +618,7 @@ function visualBeam(from,to,color,duration=.24){
  const mesh=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color,transparent:true,opacity:.9}));
  scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh;
 }
-function movePlayerBy(dx,dz){
- const oldZ=player.position.z,nx=T.MathUtils.clamp(player.position.x+dx,-10,10),nz=T.MathUtils.clamp(oldZ+dz,-50,50);
- if(blockedByGate(oldZ,nz)){say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ');return false}
- player.position.x=nx;player.position.z=nz;return true;
-}
+function movePlayerBy(dx,dz){const oldZ=player.position.z,nz=T.MathUtils.clamp(oldZ+dz,-50,50);if(blockedByGate(oldZ,nz)){say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ');return false}return moveActor(player,dx,dz,.48)}
 function resolvePlayerContacts(){
  const bodies=[...teamAllies,...teamEnemies].filter(b=>b.userData.alive&&b.visible);
  for(const body of bodies){
@@ -604,17 +631,28 @@ function resolvePlayerContacts(){
  }
  player.position.x=T.MathUtils.clamp(player.position.x,-10,10);player.position.z=T.MathUtils.clamp(player.position.z,-50,50);
 }
-let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0;
+let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0,fanAnimUntil=0;
+function applyControl(enemy,kind,duration,slow=.7){
+ if(!enemy?.userData?.alive)return;
+ const u=enemy.userData,now=clock.elapsedTime;
+ if(kind==='slow'){u.slowUntil=Math.max(u.slowUntil||0,now+duration);u.slowFactor=Math.min(u.slowFactor||1,slow);return}
+ const resisted=now<(u.controlResistUntil||0),actual=duration*(resisted?0.5:1);
+ u.hardCCUntil=Math.max(u.hardCCUntil||0,now+actual);
+ if(kind==='freeze')u.freezeUntil=Math.max(u.freezeUntil||0,now+actual);else u.stunUntil=Math.max(u.stunUntil||0,now+actual);
+ u.controlResistUntil=now+3.2;
+ const ring=new T.Mesh(new T.TorusGeometry(.62,.07,6,24),new T.MeshBasicMaterial({color:kind==='freeze'?0x8feaff:0xffd27a,transparent:true,opacity:.8}));
+ ring.rotation.x=Math.PI/2;ring.position.set(enemy.position.x,.16,enemy.position.z);scene.add(ring);skillEffects.push({mesh:ring,time:Math.min(actual,.9),max:Math.min(actual,.9)});
+}
 function castAbility(slotIndex=0){
  const a=abilitySlots[slotIndex];if(!a||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
  // Карта имеет фиксированную ориентацию: север (-Z) всегда ведёт к вражеской базе.
  const dir=aimPoint?new T.Vector3(aimPoint.x-player.position.x,0,aimPoint.z-player.position.z):new T.Vector3(0,0,-1);
  if(dir.lengthSq()<.0001)dir.set(0,0,-1);dir.normalize();
- const directional=['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon'].includes(a.type);
+ const directional=['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type);
  if(directional){face=Math.atan2(dir.x,-dir.z);player.rotation.y=face}
  const castDist=Math.min(a.range||6,aimPoint?Math.hypot(aimPoint.x-player.position.x,aimPoint.z-player.position.z):(a.range||6));
  const castPoint=new T.Vector3(player.position.x+dir.x*castDist,0,player.position.z+dir.z*castDist);
- abilityCooldowns[slotIndex]=a.cd;castAnim=.62;const foes=liveEnemies();let hit=0;
+ abilityCooldowns[slotIndex]=a.cd;castAnim=.62;player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
  const nearestFront=foes.filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
@@ -624,6 +662,15 @@ function castAbility(slotIndex=0){
  case 'mirror':{const ox=player.position.x,oz=player.position.z;movePlayerBy(Math.sin(face)*a.range,-Math.cos(face)*a.range);visualZone(ox,oz,1.7,0x8bc4e0,1.5);break}
  case 'storm':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8daeff,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.55,delay:.45+n*.55,kind:'storm',x,z,r:a.radius,damage:a.damage});break}
  case 'spark':{const e=nearestFront.sort((x,y)=>x.position.distanceToSquared(player.position)-y.position.distanceToSquared(player.position))[0];if(e){damageBot(e,a.damage);e.userData.sparkUntil=clock.elapsedTime+4;sparkTarget=e;hit++}break}
+ case 'frost':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8eddf3,.75);skillEffects.push({kind:'frost',time:.42,x,z,r:a.radius,damage:a.damage});break}
+ case 'gravity':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8272bd,1.45);skillEffects.push({kind:'gravity',time:1.35,max:1.35,nextTick:clock.elapsedTime+.05,x,z,r:a.radius,damage:a.damage});break}
+ case 'chainbolt':{let last=player.position.clone(),pool=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position)),cur=pool.shift(),dmg=a.damage;for(let n=0;n<3&&cur;n++){visualBeam(last,cur.position,0x9bdcff,.22);damageBot(cur,dmg);if(n===0)applyControl(cur,'stun',.28);hit++;last=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.4).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.72)}break}
+ case 'fan':{visualZone(player.position.x,player.position.z,a.range,0xc17b62,2.1);skillEffects.push({kind:'fan',time:2,max:2,nextTick:clock.elapsedTime+.05,origin:player.position.clone(),dir:dir.clone(),range:a.range,damage:a.damage});castAnim=3;fanAnimUntil=clock.elapsedTime+3;break}
+ case 'huntdash':{const target=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position))[0];if(target){const delta=target.position.clone().sub(player.position);delta.y=0;const dist=delta.length(),step=Math.max(0,dist-1.25);if(dist>.01){delta.normalize();movePlayerBy(delta.x*Math.min(step,5.5),delta.z*Math.min(step,5.5));face=Math.atan2(delta.x,-delta.z);player.rotation.y=face}if(target.position.distanceTo(player.position)<=2.2){damageBot(target,a.damage);applyControl(target,'stun',.58);hit++}}break}
+ case 'thundergrip':{visualZone(player.position.x,player.position.z,a.radius,0xd7b16e,.5);for(const e of foes){if(e.position.distanceTo(player.position)<=a.radius&&inFront(e,a.radius,1.45)){damageBot(e,a.damage);applyControl(e,'stun',.72);hit++}}break}
+ case 'ricochet':{let pool=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position)),cur=pool.shift(),dmg=a.damage,origin=player.position.clone();for(let n=0;n<3&&cur;n++){visualBeam(origin,cur.position,0xb7d8a1,.2);damageBot(cur,dmg);hit++;origin=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.6).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.7)}break}
+ case 'ghoststep':{const ox=player.position.x,oz=player.position.z;movePlayerBy(dir.x*a.range,dir.z*a.range);visualZone(ox,oz,1.25,0x9ba9bd,.8);player.userData.revealedUntil=clock.elapsedTime+.25;player.userData.shadowmeldUntil=clock.elapsedTime+1.2;break}
+ case 'volley':{for(let n=0;n<3;n++)skillEffects.push({kind:'volley',time:.22+n*.22,x:castPoint.x,z:castPoint.z,origin:player.position.clone(),dir:dir.clone(),damage:a.damage,range:a.range});break}
  case 'blood':for(const e of nearestFront)if(inFront(e,4.2,1.35)){damageBot(e,a.damage);e.userData.bleedUntil=clock.elapsedTime+2.4;hit++}if(hit>=2)playerShield+=18;break;
  case 'ram':{const ox=player.position.clone();movePlayerBy(Math.sin(face)*2.5,-Math.cos(face)*2.5);const e=nearestFront[0];if(e&&e.position.distanceTo(player.position)<3.2){damageBot(e,a.damage);const push=new T.Vector3(Math.sin(face)*1.2,0,-Math.cos(face)*1.2);e.position.add(push);e.position.x=T.MathUtils.clamp(e.position.x,-10,10);e.position.z=T.MathUtils.clamp(e.position.z,-50,50);hit++}break}
  case 'iron':ironGuard=2.5;playerShield+=8;break;
@@ -665,15 +712,19 @@ function updateSkillEffects(dt){
   if(e.kind==='moon'&&!e.triggered&&e.time<=0){
    e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?12:0));enemy.userData.slowUntil=now+1.6;enemy.userData.slowFactor=.72}
   }
-  if(e.kind==='net'&&!e.triggered&&now>=(e.armedAt||0)){
+  if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);applyControl(enemy,'freeze',.95)}}
+ if(e.kind==='gravity'&&now>=e.nextTick){e.nextTick+=.28;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const dx=e.x-enemy.position.x,dz=e.z-enemy.position.z,d=Math.hypot(dx,dz)||1;moveActor(enemy,dx/d*.34,dz/d*.34,.45);applyControl(enemy,'slow',.42,.48);damageBot(enemy,e.damage)}}
+ if(e.kind==='fan'&&now>=e.nextTick){e.nextTick+=.25;for(const enemy of liveEnemies()){const dx=enemy.position.x-e.origin.x,dz=enemy.position.z-e.origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dir.x+dz*e.dir.z)/d:0;if(d<=e.range&&dot>=Math.cos(.92)){damageBot(enemy,e.damage);applyControl(enemy,'slow',.42,.68)}}}
+ if(e.kind==='volley'&&e.time<=0){for(const enemy of liveEnemies()){const dx=enemy.position.x-e.origin.x,dz=enemy.position.z-e.origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dir.x+dz*e.dir.z)/d:0;if(d<=e.range&&dot>.88&&Math.abs(dx*e.dir.z-dz*e.dir.x)<1.45)damageBot(enemy,e.damage)}}
+ if(e.kind==='net'&&!e.triggered&&now>=(e.armedAt||0)){
    const target=liveEnemies().find(b=>Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r);
-   if(target){damageBot(target,e.damage);target.userData.slowUntil=now+2.2;target.userData.slowFactor=.35;e.triggered=true;e.time=Math.min(e.time,.16)}
+   if(target){damageBot(target,e.damage);applyControl(target,'slow',2.2,.35);e.triggered=true;e.time=Math.min(e.time,.16)}
   }
   if(e.mesh&&e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;
   if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}if(e.mesh){scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }
  skillEffects=skillEffects.filter(e=>e.time>0);
- for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,3)}
+ for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,3);if((b.userData.slowUntil||0)<=now)b.userData.slowFactor=1;}
  if(sparkTarget&&(!sparkTarget.userData.alive||sparkTarget.userData.sparkUntil<=now||sparkTarget.position.distanceTo(player.position)>8))sparkTarget=null;
  for(const x of burning){if(!x.enemy.userData.alive){x.expires=0;continue}const inside=now<x.zoneUntil&&Math.hypot(x.enemy.position.x-x.zoneX,x.enemy.position.z-x.zoneZ)<=x.zoneRadius;if(inside&&x.stacks<4&&now>=x.nextStack){x.stacks++;x.nextStack+=.5}if(now>=x.next&&now<x.expires){damageBot(x.enemy,Math.max(1,Math.round(maxHp*.015*x.stacks)));x.next=now+.3}if(!inside&&!x.left){x.left=true;x.expires=now+1.5}}
  burning=burning.filter(x=>x.expires>now);
@@ -714,7 +765,7 @@ function finishSkillAim(e){
  updateSkillAim(e);const slot=aimingSlot;aiming=false;aimPointer=null;aimRing.visible=false;aimArrow.visible=false;castAbility(slot);aimPoint=null;aimOrigin={x:0,y:0};
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
-function requiresSkillAim(a){return !!a&&['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon'].includes(a.type)}
+function requiresSkillAim(a){return !!a&&['fireball','moon','rift','mirror','storm','ram','chain','quake','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type)}
 function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimOrigin={x:0,y:0};aimRing.visible=false;aimArrow.visible=false}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 $('start').onclick=()=>{if(matchMode==='pve'){startPveExpedition()}else{spawnSquads();$('objective').textContent='ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ';$('modeTitle').textContent='ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ';$('treebar').parentElement.classList.remove('hide');$('objectiveText').textContent='СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ';document.querySelector('.plantLegend').classList.remove('hide');document.querySelector('.hazardLegend').classList.remove('hide');$('gold').parentElement.classList.remove('hide');$('pveHud').classList.add('hide');$('shopOpen').classList.remove('hide');$('gearHud').classList.remove('hide');$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;$('cover').classList.add('hide');abilityDraft();say('ВЫБЕРИ ОДНУ ИЗ ТРЁХ КАРТ НАВЫКА')}};
@@ -737,7 +788,7 @@ function animateBotModels(dt){
  }
 }
 const clock=new T.Clock();let attackAnim=0,castAnim=0,frameFaults=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);updateCombatOverlays(dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
-if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);
+if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0,fan=clock.elapsedTime<fanAnimUntil?Math.sin(clock.elapsedTime*19)*.95:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast+fan;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35-fan*.7;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12+fan*.35;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);
  const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1);
  moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);
  moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt);

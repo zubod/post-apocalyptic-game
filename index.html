@@ -121,7 +121,7 @@ function applyBotDamage(target,damage,team){
 function updateBotProjectiles(dt){
  for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];p.life-=dt;if(p.life<=0||!p.target||p.target.userData?.alive===false){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   const dest=p.target.position.clone();dest.y=p.target===enemyTree?2.5:1.1;const delta=dest.sub(p.mesh.position),distance=delta.length(),step=p.speed*dt;
-  if(distance<=step+.35){applyBotDamage(p.target,p.damage,p.team);scene.remove(p.mesh);botProjectiles.splice(i,1);continue}
+  if(distance<=step+.35){applyBotDamage(p.target,p.damage,p.team);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   p.dir.copy(delta.normalize());p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
  }
 }
@@ -545,7 +545,7 @@ for(const h of hazards){
  if(live&&u.cycle!==cycle&&player.position.distanceTo(h.position)<u.radius){
   u.cycle=cycle;const hazardDamage=Math.round(9*(classConfig.damageReduction||1));hp=Math.max(0,hp-hazardDamage);
   say(u.kind==='spores'?'ЯДОВИТЫЙ ВЫБРОС · −'+hazardDamage+' HP':'КОРНЕВОЙ ВСПЛЕСК · −'+hazardDamage+' HP');
-  if(hp<=0){player.position.set(0,0,18);hp=maxHp;say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}
+  if(hp<=0){respawnPlayerAtBase();say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}
   ui();
  }
 }

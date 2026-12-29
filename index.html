@@ -57,7 +57,7 @@
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
-const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function box(parent,x,y,z,w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
 const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x34302c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -81,7 +81,7 @@ function base(z,team){const g=new T.Group();scene.add(g);const ally=team==='ally
 base(42,'ally');base(-42,'enemy');
 function tree(x,z,color){const g=new T.Group();g.position.set(x,0,z);let trunk=new T.Mesh(new T.CylinderGeometry(.6,1,4.5,9),mat(0x765044));trunk.position.y=2.25;g.add(trunk);for(let i=0;i<7;i++){let crown=new T.Mesh(new T.IcosahedronGeometry(1.65,1),mat(color));crown.position.set(Math.sin(i*2.1)*.85,3.1+i*.42,Math.cos(i*2.1)*.85);crown.castShadow=true;g.add(crown)}const light=new T.PointLight(color,2.5,12);light.position.y=4.5;g.add(light);scene.add(g);return g}
 tree(0,43,0xb58a4b);const enemyTree=tree(0,-43,0x8663ba);
-let selectedClass='fighter';
+let selectedClass='fighter',moveVelocityX=0,moveVelocityZ=0;
 function hero(color,scale=1){
  const g=new T.Group(),armor=mat(color),skin=mat(0xbca18a),metal=mat(0xb7b9bf),arms=[],legs=[];
  const torso=new T.Mesh(new T.CapsuleGeometry(.43,.8,4,8),armor);torso.position.y=1.05;g.add(torso);
@@ -470,6 +470,18 @@ function movePlayerBy(dx,dz){
  if(blockedByGate(oldZ,nz)){say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ');return false}
  player.position.x=nx;player.position.z=nz;return true;
 }
+function resolvePlayerContacts(){
+ const bodies=[...teamAllies,...teamEnemies].filter(b=>b.userData.alive&&b.visible);
+ for(const body of bodies){
+  const dx=player.position.x-body.position.x,dz=player.position.z-body.position.z,d=Math.hypot(dx,dz),min=1.05;
+  if(d<min&&d>.001){const push=(min-d)*.72;player.position.x+=dx/d*push;player.position.z+=dz/d*push}
+ }
+ for(const guard of guardians)if(guard.userData.alive){
+  const dx=player.position.x-guard.position.x,dz=player.position.z-guard.position.z,d=Math.hypot(dx,dz),min=1.65;
+  if(d<min&&d>.001){const push=(min-d)*.8;player.position.x+=dx/d*push;player.position.z+=dz/d*push}
+ }
+ player.position.x=T.MathUtils.clamp(player.position.x,-10,10);player.position.z=T.MathUtils.clamp(player.position.z,-50,50);
+}
 let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0;
 function castAbility(){
  const a=activeAbility;if(!a||abilityCooldown>0||!active||choiceActive||shopOpen)return;
@@ -581,11 +593,20 @@ function animateBotModels(dt){
   an.torso.rotation.x=walking?Math.sin(u.animPhase)*.035:0;
   an.arms[0].rotation.x=-stride*.55;an.arms[1].rotation.x=stride*.55;
   an.legs[0].rotation.x=stride*.68;an.legs[1].rotation.x=-stride*.68;
+  if(an.weapon)an.weapon.rotation.x=-stride*.14;
+  an.head.rotation.y=Math.sin(clock.elapsedTime*.9+(u.team==='enemy'?1.4:0))*.025;
   for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;
  }
 }
 const clock=new T.Clock();let attackAnim=0,castAnim=0,frameFaults=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
-if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);const mag=Math.hypot(move.x,move.y);if(mag>.08){const target=Math.atan2(move.x,-move.y);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);const speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1)*Math.min(1,mag),oldZ=player.position.z,nx=player.position.x+Math.sin(target)*speed*dt,nz=player.position.z-Math.cos(target)*speed*dt;if(!blockedByGate(oldZ,nz)){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-50,50)}else{player.position.x=T.MathUtils.clamp(nx,-2.1,2.1);say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ')}} 
+if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);
+ const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1);
+ moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);
+ moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt);
+ if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){
+  const target=Math.atan2(moveVelocityX,-moveVelocityZ);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);
+  movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts();
+ }else{moveVelocityX=0;moveVelocityZ=0} 
 for(const g of guardians)if(g.userData.alive){
  const u=g.userData,dx=player.position.x-g.position.x,dz=player.position.z-g.position.z,d=Math.hypot(dx,dz);
  if(d<9)g.rotation.y=Math.atan2(dx,dz);

@@ -383,8 +383,8 @@ function showNextUpgrade(){
  // Level-up choices are optional overlays: the match loop and all controls keep running.
  toggle.classList.remove('hide');$('upgradeCount').textContent=String(pendingChoices.length);
  const tier=pendingChoices[0],pool=upgradePool[selectedClass][tier];
- $('upgradeTitle').textContent='УР. '+tier+' · '+rarityByLevel[tier];
- $('upgradeSubtitle').textContent='Выбери карту когда удобно. Матч продолжается.';
+ $('upgradeTitle').textContent='КАРТА РАЗВИТИЯ · УР. '+tier+' · '+rarityByLevel[tier];
+ $('upgradeSubtitle').textContent='Это улучшение характеристик, не новая активная способность. Матч продолжается.';
  const host=$('upgradeChoices');host.innerHTML='';
  for(const item of pool){const [id,name,desc,stat,value]=item;if(chosenCards.includes(id))continue;
   const btn=document.createElement('button');btn.className='upgradeChoice';btn.innerHTML='<span class="upgradeRarity">'+rarityByLevel[tier]+'</span><b>'+name+'</b><small>'+desc+'</small>';
@@ -497,7 +497,7 @@ function abilityDraft(){
  const picked=[];if(standard.length)picked.push(standard[Math.floor(Math.random()*standard.length)]);
  const rest=pool.filter(a=>!picked.includes(a));while(picked.length<Math.min(3,pool.length)){const n=rest.splice(Math.floor(Math.random()*rest.length),1)[0];if(n)picked.push(n)}
  const host=$('draftCards');host.innerHTML='';
- for(const a of picked){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">УНИКАЛЬНАЯ КАРТА · '+a.source.toUpperCase()+'</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{activeAbility=a;abilityCooldown=0;choiceActive=false;$('skill').textContent=a.name.toUpperCase();$('skill').title=a.desc;$('skill').disabled=false;$('abilityDraft').classList.add('hide');active=true;say('НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
+ for(const a of picked){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">После выбора появится отдельная кнопка навыка · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{activeAbility=a;abilityCooldown=0;choiceActive=false;$('skill').textContent=a.name.toUpperCase();$('skill').title=a.desc;$('skill').disabled=false;$('abilityDraft').classList.add('hide');active=true;say('НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
  $('abilityDraft').classList.remove('hide');active=false;choiceActive=true;
 }
 function liveEnemies(){return teamEnemies.filter(e=>e.userData.alive&&e.visible)}
@@ -660,7 +660,7 @@ function animateBotModels(dt){
   for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;
  }
 }
-const clock=new T.Clock();let attackAnim=0,castAnim=0,frameFaults=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
+const clock=new T.Clock();let attackAnim=0,castAnim=0,frameFaults=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);updateCombatOverlays(dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
 if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*1.05:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.78:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0);an.torso.rotation.x=-cast*.24+(walking?Math.sin(phase)*.045:0);an.head.rotation.x=cast*.12;an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035;an.arms[0].rotation.x=-stride*.65-atk-cast;an.arms[1].rotation.x=stride*.65+atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5+stride*.12;an.legs[0].rotation.x=stride*.72;an.legs[1].rotation.x=-stride*.72;for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);
  const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1);
  moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);

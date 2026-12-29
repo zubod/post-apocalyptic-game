@@ -34,7 +34,7 @@
 
 /* ASHVEIL MOBA skill layout */
 .actions{position:relative;width:224px;height:142px;display:block;pointer-events:none}
-.actions .act{position:absolute;pointer-events:auto;box-shadow:0 3px 12px #0009}
+.actions .act{position:absolute;pointer-events:auto;box-shadow:0 3px 12px #0009}#skill{touch-action:none}
 #hit{right:0;bottom:0;width:72px;height:72px;font-size:10px}
 #skill{right:78px;bottom:49px;width:62px;height:62px;border-color:#78b9d1;background:radial-gradient(#426b83,#18242c);font-size:9px}
 #dash{right:112px;bottom:0;width:52px;height:52px;border-color:#b9a16c;background:radial-gradient(#66543b,#211b1b);font-size:8px}
@@ -53,12 +53,12 @@
 </style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center"><span id="modeTitle">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ</span><div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div><button id="shopOpen" class="shopOpen">МАГАЗИН · B</button><div id="gearHud" class="muted">СНАРЯЖЕНИЕ · 0/6</div><div id="pveHud" class="pveHud hide">ЭССЕНЦИЯ · 0 · КАРТЫ · 0</div></div></div><div class="objective" id="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · базовая атака · выбранный навык · рывок</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act" id="skill">ЭХО</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><h1>ASHVEIL</h1><b>ОСАДА ДВУХ ДРЕВ</b><p>Две укреплённые базы разделены единственной дорогой. Вражеские ворота закрыты частоколом, а проход удерживают два огромных стража. Пока оба не падут, путь к вражескому древу закрыт.</p><p>Это развиваемый офлайн-прототип. Выбери боевой стиль перед матчем.</p><b>РЕЖИМ</b><div class="modePick"><button class="modeChoice active" data-mode="arena">АРЕНА · PvP БОТЫ</button><button class="modeChoice" data-mode="pve">ЭКСПЕДИЦИЯ · PvE</button></div><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><div id="teamSettings"><b>ФОРМАТ МАТЧА</b><div class="teamPick"><button class="teamChoice active" data-team="3">3 × 3</button><button class="teamChoice" data-team="4">4 × 4</button><button class="teamChoice" data-team="5">5 × 5</button></div><div class="muted" id="teamMeta">Вы и 2 союзника против 3 противников. Боты сражаются автоматически.</div></div><div class="classMeta" id="modeMeta">Командная осада · офлайн-боты · матчевое развитие.</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div><div id="shopOverlay" class="hide"><div class="shopPanel"><div class="shopHead"><h2>КУЗНЯ ШЕСТИ ПЕЧАТЕЙ</h2><button id="shopClose">ЗАКРЫТЬ</button></div><div class="shopNote">Матчевое золото: <b id="shopGold">0</b> ◈. Каждую часть тела можно купить один раз за матч. Ассортимент одинаков для всех классов.</div><div class="shopGrid" id="shopGrid"></div></div></div><div id="abilityDraft" class="hide"><div class="draftPanel"><h2>ВЫБЕРИ КАРТУ НАВЫКА</h2><p>Одна способность на этот матч. Все три предложения доступны в текущей коллекции.</p><div id="draftCards" class="draftCards"></div></div></div><div id="upgradeOverlay" class="hide"><div class="upgradePanel"><h2 id="upgradeTitle">НОВЫЙ УРОВЕНЬ</h2><p id="upgradeSubtitle">Выбери одну карту улучшения</p><div class="upgradeChoices" id="upgradeChoices"></div></div></div></div>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,100);
+const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
 const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function box(parent,x,y,z,w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
-const floor=new T.Mesh(new T.PlaneGeometry(100,110),mat(0x34302c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const grid=new T.GridHelper(90,45,0x665b4c,0x49423b);grid.position.y=.02;grid.material.transparent=true;grid.material.opacity=.11;scene.add(grid);
+const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x34302c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new T.GridHelper(90,95,0x665b4c,0x49423b);grid.position.y=.02;grid.material.transparent=true;grid.material.opacity=.11;scene.add(grid);
 function wall(x,z,w,d,c=0x59483c,h=2.8){box(null,x,h/2,z,w,h,d,c);for(let xx=x-w/2+.5;xx<x+w/2;xx+=1.25)box(null,xx,h+.18,z,.34,.36,d+.12,0x887052)}
 function base(z,team){const g=new T.Group();scene.add(g);const ally=team==='ally',c=ally?0x66513b:0x493d59,glow=ally?0xb78a4c:0x9272c7;
  // inner courtyard and central keep
@@ -75,35 +75,35 @@ function base(z,team){const g=new T.Group();scene.add(g);const ally=team==='ally
  box(g,0,1.8,z+(ally?2:-2),5,3.6,4,c);box(g,0,4,z+(ally?2:-2),5.7,.6,4.7,glow);
  for(let x of [-1.6,1.6]){let t=new T.Mesh(new T.ConeGeometry(.8,2,4),mat(c));t.position.set(x,5,z+(ally?2:-2));g.add(t)}
  return g}
-base(24,'ally');base(-24,'enemy');
+base(42,'ally');base(-42,'enemy');
 function tree(x,z,color){const g=new T.Group();g.position.set(x,0,z);let trunk=new T.Mesh(new T.CylinderGeometry(.6,1,4.5,9),mat(0x765044));trunk.position.y=2.25;g.add(trunk);for(let i=0;i<7;i++){let crown=new T.Mesh(new T.IcosahedronGeometry(1.65,1),mat(color));crown.position.set(Math.sin(i*2.1)*.85,3.1+i*.42,Math.cos(i*2.1)*.85);crown.castShadow=true;g.add(crown)}const light=new T.PointLight(color,2.5,12);light.position.y=4.5;g.add(light);scene.add(g);return g}
-tree(0,25,0xb58a4b);const enemyTree=tree(0,-25,0x8663ba);
+tree(0,43,0xb58a4b);const enemyTree=tree(0,-43,0x8663ba);
 let selectedClass='fighter';
 function hero(color,scale=1){
- const g=new T.Group(),armor=mat(color),skin=mat(0xbca18a),metal=mat(0xb7b9bf);
+ const g=new T.Group(),armor=mat(color),skin=mat(0xbca18a),metal=mat(0xb7b9bf),arms=[],legs=[];
  const torso=new T.Mesh(new T.CapsuleGeometry(.43,.8,4,8),armor);torso.position.y=1.05;g.add(torso);
  const head=new T.Mesh(new T.SphereGeometry(.29,12,10),skin);head.position.y=1.95;g.add(head);
- for(let side of [-1,1]){const arm=new T.Mesh(new T.CapsuleGeometry(.13,.5,3,7),armor);arm.position.set(side*.48,1.2,0);arm.rotation.z=side*.16;g.add(arm);const leg=new T.Mesh(new T.CapsuleGeometry(.16,.55,3,7),armor);leg.position.set(side*.22,.4,0);g.add(leg)}
+ for(let side of [-1,1]){const arm=new T.Mesh(new T.CapsuleGeometry(.13,.5,3,7),armor);arm.position.set(side*.48,1.2,0);arm.rotation.z=side*.16;g.add(arm);arms.push(arm);const leg=new T.Mesh(new T.CapsuleGeometry(.16,.55,3,7),armor);leg.position.set(side*.22,.4,0);g.add(leg);legs.push(leg)}
  if(selectedClass==='fighter'){
-  const sword=new T.Mesh(new T.BoxGeometry(.12,.95,.18),metal);sword.position.set(.66,1.05,0);g.add(sword);
+  const sword=new T.Mesh(new T.BoxGeometry(.12,.95,.18),metal);sword.position.set(.66,1.05,0);g.add(sword);g.userData.weapon=sword;
  }else if(selectedClass==='mage'){
   const staff=new T.Mesh(new T.CylinderGeometry(.055,.075,1.8,8),mat(0x806044));staff.position.set(.62,1.05,0);g.add(staff);
-  const orb=new T.Mesh(new T.IcosahedronGeometry(.22,1),mat(0x65b9d1));orb.position.set(.62,2,0);g.add(orb);
+  const orb=new T.Mesh(new T.IcosahedronGeometry(.22,1),mat(0x65b9d1));orb.position.set(.62,2,0);g.add(orb);g.userData.weapon=staff;
  }else{
   const bow=new T.Mesh(new T.TorusGeometry(.48,.055,7,18,Math.PI),mat(0xc69b69));bow.position.set(.65,1.25,0);bow.rotation.z=Math.PI/2;g.add(bow);
-  const grip=new T.Mesh(new T.CylinderGeometry(.045,.045,.38,7),metal);grip.position.set(.65,1.25,0);g.add(grip);
+  const grip=new T.Mesh(new T.CylinderGeometry(.045,.045,.38,7),metal);grip.position.set(.65,1.25,0);g.add(grip);g.userData.weapon=bow;
  }
  const ring=new T.Mesh(new T.RingGeometry(.58,.68,24),new T.MeshBasicMaterial({color,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
- g.userData.gear=new T.Group();g.add(g.userData.gear);
+ g.userData.anim={torso,arms,legs,weapon:g.userData.weapon||null};g.userData.gear=new T.Group();g.add(g.userData.gear);
  g.scale.setScalar(scale);scene.add(g);return g
 }
-let player=hero(0x914e49);player.position.set(0,0,18);
+let player=hero(0x914e49);player.position.set(0,0,28);
 const botProjectiles=[];
 const botRole={fighter:{range:2.9,speed:2.75,damage:15,cooldown:1.25,projectile:false},mage:{range:8.2,speed:2,damage:13,cooldown:1.8,projectile:true,color:0x72c8df},archer:{range:10.5,speed:2.3,damage:11,cooldown:1.45,projectile:true,color:0xd9b477}};
 function makeSquadBot(team,index){
  const keys=['fighter','mage','archer'],key=keys[index%keys.length],old=selectedClass;selectedClass=key;
  const model=hero(team==='ally'?(key==='fighter'?0x668c78:key==='mage'?0x648ca2:0x9b9567):(key==='fighter'?0x9b514d:key==='mage'?0x795b9b:0xa16a4d));selectedClass=old;
- model.scale.setScalar(.82);model.position.set((index-(matchTeamSize-2)/2)*2.7,0,team==='ally'?8+Math.floor(index/3)*2:-8-Math.floor(index/3)*2);
+ model.scale.setScalar(.82);model.position.set((index-(matchTeamSize-2)/2)*2.7,0,team==='ally'?15+Math.floor(index/3)*3:-15-Math.floor(index/3)*3);
  const role=botRole[key];model.userData={...(model.userData||{}),alive:true,hp:100,maxHp:100,team,classKey:key,botCd:.5+index*.18,respawnAt:0,attackDamage:role.damage,attackRange:role.range,attackSpeed:role.cooldown,projectile:role.projectile,projectileColor:role.color||0xb78b50};return model;
 }
 function spawnBotProjectile(bot,target){
@@ -136,8 +136,8 @@ function updateSquads(dt){
   let targets=foes.slice();
   if(u.team==='enemy'){
    // Защитники реагируют на вторжение к крепости, но не бросают ворота ради далёкой погони.
-   if(player.position.z<-8)targets.push(player);
-   for(const ally of alive(teamAllies))if(ally.position.z<-7)targets.push(ally);
+   if(player.position.z<-24)targets.push(player);
+   for(const ally of alive(teamAllies))if(ally.position.z<-23)targets.push(ally);
   }
   if(u.team==='ally'&&!targets.length){
    const livingGuards=guardians.filter(g=>g.userData.alive);
@@ -153,7 +153,7 @@ function updateSquads(dt){
    });
    target=targets[0];
   }else if(u.team==='enemy'){
-   const anchor=new T.Vector3(0,0,-11.5);
+   const anchor=new T.Vector3(0,0,-24);
    target={position:anchor};defend=true;
   }
   if(!target)continue;
@@ -225,8 +225,8 @@ function guardian(x,z,team){
  g.userData={hp:team==='enemy'?520:700,max:team==='enemy'?520:700,alive:true,cd:1.1+Math.random()*.7,team,state:'idle',windup:0,recovery:0,torso,arms,mace,headM,tell,baseMaceY:1.65,baseArmY:2.05,hitFlash:0};
  scene.add(g);return g
 }
-const guardians=[guardian(-1.45,-16,'enemy'),guardian(1.45,-16,'enemy')];
-const alliedGuards=[guardian(-1.45,16,'ally'),guardian(1.45,16,'ally')];alliedGuards.forEach(g=>g.userData.alive=true);
+const guardians=[guardian(-1.45,-30,'enemy'),guardian(1.45,-30,'enemy')];
+const alliedGuards=[guardian(-1.45,30,'ally'),guardian(1.45,30,'ally')];alliedGuards.forEach(g=>g.userData.alive=true);
 const enemies=[]; // Миньоны и обычные вражеские бойцы не используются: контроль линии построен вокруг растений.
 const plants=[];
 const plantTypes=[
@@ -254,11 +254,11 @@ function harvestPlant(p){
  say((p.userData.rare?'РЕДКОЕ РАСТЕНИЕ СОБРАНО · ':'')+p.userData.name+' · +'+gain+' XP');
 }
 for(let i=0;i<16;i++){
- const side=i%2?1:-1,row=Math.floor(i/2),x=side*(2.5+(row%3)*.8),z=-12+row*3.2;
+ const side=i%2?1:-1,row=Math.floor(i/2),x=side*(2.5+(row%3)*.8),z=-24+row*5.2;
  plants.push(createPlant(x,z,0,(row+i)%plantTypes.length));
 }
 // Decorative road stones and forest edge
-for(let i=0;i<42;i++){let side=i%2?1:-1,z=-35+Math.floor(i/2)*1.7,o=new T.Mesh(new T.DodecahedronGeometry(.6+(i%4)*.25),mat(i%3?0x464044:0x51463d));o.position.set(side*(12+(i%3)*1.3),.45,z);o.scale.y=.7;o.castShadow=true;scene.add(o)}
+for(let i=0;i<42;i++){let side=i%2?1:-1,z=-70+Math.floor(i/2)*3.2,o=new T.Mesh(new T.DodecahedronGeometry(.6+(i%4)*.25),mat(i%3?0x464044:0x51463d));o.position.set(side*(12+(i%3)*1.3),.45,z);o.scale.y=.7;o.castShadow=true;scene.add(o)}
 // Neutral ecological hazards: predictable spore vents and root snares, never minions.
 const hazards=[];
 function createHazard(x,z,kind,phase){
@@ -275,9 +275,9 @@ createHazard(-6.3,-7,'spores',0.4);createHazard(6.3,-1,'roots',3.1);
 createHazard(-6.3,6,'roots',5.2);createHazard(6.3,10,'spores',1.8);
 let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=Math.PI,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},matchTeamSize=3,teamAllies=[],teamEnemies=[],matchMode='arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
 const classData={
- fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · сильный удар · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:46,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
- mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · стабильный урон · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:34,skillRange:8,skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
- archer:{name:'Стрелок',color:0x71834d,desc:'Большая дальность · быстрые точные выстрелы',passiveName:'МЕТКА ОХОТНИКА',passiveDesc:'каждая третья атака наносит критический урон',damageReduction:1,range:10,damage:28,skillRange:11,skillDamage:58,skillCooldown:6,skillName:'ЗАЛП'}
+ fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · средний урон · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:24,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
+ mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · слабая базовая атака · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:13,skillRange:8,skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
+ archer:{name:'Стрелок',color:0x71834d,desc:'Большая дальность · сильная базовая атака · быстрые точные выстрелы',passiveName:'МЕТКА ОХОТНИКА',passiveDesc:'каждая третья атака наносит критический урон',damageReduction:1,range:10,damage:31,skillRange:11,skillDamage:58,skillCooldown:6,skillName:'ЗАЛП'}
 };
 let classConfig=classData[selectedClass];
 function selectClass(key){
@@ -355,40 +355,40 @@ function applyUpgrade(stat,value){
  if(stat==='legendaryArcher'){classConfig.damage*=1.22;classConfig.range+=1;return}
 }
 function reward(n){if(matchMode==='pve'){pveEssence+=Math.max(1,Math.ceil(n/20));ui();return}xp+=n;gold+=Math.ceil(n/2);let gained=[];while(xp>=level*35){xp-=level*35;level++;if(rarityByLevel[level]){pendingChoices.push(level);gained.push(level)}}if(gained.length){say('НОВЫЙ УРОВЕНЬ '+level);showNextUpgrade()}ui()}
-function nearest(arr,r){let best=null;for(let o of arr)if(o.userData.alive&&o.position.distanceTo(player.position)<r&&(!best||o.position.distanceTo(player.position)<best.position.distanceTo(player.position)))best=o;return best}
+function nearest(arr,r){let best=null;for(let o of arr)if(o.userData.alive&&o.visible!==false&&o.position.distanceTo(player.position)<r&&(!best||o.position.distanceTo(player.position)<best.position.distanceTo(player.position)))best=o;return best}
 function makePveCreature(x,z,boss=false){const g=new T.Group(),hide=mat(boss?0x49334e:0x4c4938),flesh=mat(boss?0x9a526c:0x7d6850),glow=mat(boss?0xd49b62:0x8caa72);const torso=new T.Mesh(new T.IcosahedronGeometry(boss?1.25:.82,1),hide);torso.position.y=boss?1.65:1.15;torso.scale.set(1,1.15,1.25);g.add(torso);const head=new T.Mesh(new T.SphereGeometry(boss?.62:.42,12,10),flesh);head.position.set(0,boss?2.75:2,-.55);g.add(head);for(const side of [-1,1]){const horn=new T.Mesh(new T.ConeGeometry(boss?.24:.16,boss?.9:.55,6),glow);horn.position.set(side*(boss?.48:.32),boss?3.3:2.4,-.55);horn.rotation.z=side*-.35;g.add(horn);const limb=new T.Mesh(new T.CapsuleGeometry(boss?.25:.18,boss?1.05:.7,3,7),hide);limb.position.set(side*(boss?1.05:.68),.85,.05);limb.rotation.z=side*.28;g.add(limb)}const eyes=new T.Mesh(new T.SphereGeometry(.11,8,8),new T.MeshBasicMaterial({color:0xff7c58}));eyes.position.set(0,boss?2.78:2.03,-.94);g.add(eyes);const ring=new T.Mesh(new T.RingGeometry(boss?1.25:.75,boss?1.4:.88,24),new T.MeshBasicMaterial({color:boss?0xd18cbd:0xc38d5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);g.position.set(x,0,z);g.scale.setScalar(boss?1.35:1);g.userData={alive:true,hp:boss?420:145,maxHp:boss?420:145,damage:boss?22:13,speed:boss?2.15:2.6,cd:1.1+Math.random()*.7,boss};scene.add(g);pveEnemies.push(g);return g}
-function startPveExpedition(){$('modeTitle').textContent='ЭКСПЕДИЦИЯ · ХРАНИТЕЛЬ РОЩИ';$('treebar').parentElement.classList.add('hide');$('objectiveText').textContent='3 ЦЕЛИ · 2 ЧУДОВИЩА И ХРАНИТЕЛЬ';document.querySelector('.plantLegend').classList.add('hide');document.querySelector('.hazardLegend').classList.add('hide');$('gold').parentElement.classList.add('hide');teamAllies.forEach(o=>scene.remove(o));teamEnemies.forEach(o=>scene.remove(o));teamAllies=[];teamEnemies=[];pveEnemies.forEach(o=>scene.remove(o));pveEnemies=[];pveComplete=false;matchWon=false;hp=maxHp;player.position.set(0,0,14);player.rotation.y=Math.PI;for(const g of guardians){g.visible=false;g.userData.alive=false}for(const g of alliedGuards){g.visible=false;g.userData.alive=false}enemyTree.visible=false;for(const p of plants)p.visible=false;for(const h of hazards)h.visible=false;$('objective').textContent='ЭКСПЕДИЦИЯ · ОЧИСТИ РОЩУ ОТ ЧУДОВИЩ';$('pveHud').classList.remove('hide');$('shopOpen').classList.add('hide');$('gearHud').classList.add('hide');$('classHud').textContent=classConfig.name+' · ЭКСПЕДИЦИОНЕР';$('cover').classList.add('hide');makePveCreature(-4,3);makePveCreature(4,-1);makePveCreature(0,-9,true);active=true;ui();say('ЭКСПЕДИЦИЯ НАЧАЛАСЬ · НАЙДИ И ПОБЕДИ ХРАНИТЕЛЯ РОЩИ')}
+function startPveExpedition(){$('modeTitle').textContent='ЭКСПЕДИЦИЯ · ХРАНИТЕЛЬ РОЩИ';$('treebar').parentElement.classList.add('hide');$('objectiveText').textContent='3 ЦЕЛИ · 2 ЧУДОВИЩА И ХРАНИТЕЛЬ';document.querySelector('.plantLegend').classList.add('hide');document.querySelector('.hazardLegend').classList.add('hide');$('gold').parentElement.classList.add('hide');teamAllies.forEach(o=>scene.remove(o));teamEnemies.forEach(o=>scene.remove(o));teamAllies=[];teamEnemies=[];pveEnemies.forEach(o=>scene.remove(o));pveEnemies=[];pveComplete=false;matchWon=false;hp=maxHp;player.position.set(0,0,22);player.rotation.y=Math.PI;for(const g of guardians){g.visible=false;g.userData.alive=false}for(const g of alliedGuards){g.visible=false;g.userData.alive=false}enemyTree.visible=false;for(const p of plants)p.visible=false;for(const h of hazards)h.visible=false;$('objective').textContent='ЭКСПЕДИЦИЯ · ОЧИСТИ РОЩУ ОТ ЧУДОВИЩ';$('pveHud').classList.remove('hide');$('shopOpen').classList.add('hide');$('gearHud').classList.add('hide');$('classHud').textContent=classConfig.name+' · ЭКСПЕДИЦИОНЕР';$('cover').classList.add('hide');makePveCreature(-4,3);makePveCreature(4,-1);makePveCreature(0,-9,true);active=true;ui();say('ЭКСПЕДИЦИЯ НАЧАЛАСЬ · НАЙДИ И ПОБЕДИ ХРАНИТЕЛЯ РОЩИ')}
 function damagePveEnemy(enemy,damage,critical){if(!enemy?.userData.alive)return;const u=enemy.userData;u.hp-=damage;say((critical?'КРИТИЧЕСКИЙ УДАР · ':'')+(u.boss?'ХРАНИТЕЛЬ РОЩИ':'ЧУДОВИЩЕ')+' · −'+damage+' HP');if(u.hp<=0){u.alive=false;enemy.visible=false;pveEssence+=u.boss?20:5;if(pveEnemies.every(e=>!e.userData.alive)&&!pveComplete){pveComplete=true;matchWon=true;const cardNames={fighter:'Карта: Кровавый раскол',mage:'Карта: Лунный резонанс',archer:'Карта: Пронзающая тень'};const card=cardNames[selectedClass];if(!pveCards.includes(card))pveCards.push(card);pveEssence+=30;say('ЭКСПЕДИЦИЯ ЗАВЕРШЕНА · ПОЛУЧЕНА '+card.toUpperCase())}ui()}}
 function updatePveEnemies(dt){for(const enemy of pveEnemies){const u=enemy.userData;if(!u.alive)continue;const dx=player.position.x-enemy.position.x,dz=player.position.z-enemy.position.z,d=Math.hypot(dx,dz);enemy.rotation.y=Math.atan2(dx,dz);if(d>1.8){const step=Math.min(u.speed*dt,d-1.8);enemy.position.x+=dx/(d||1)*step;enemy.position.z+=dz/(d||1)*step}else{u.cd-=dt;if(u.cd<=0){u.cd=u.boss?1.35:1.7;const amount=Math.round(u.damage*(classConfig.damageReduction||1));const incoming=ironGuard>0?amount*.55:amount;const absorbed=Math.min(playerShield,incoming);playerShield-=absorbed;hp=Math.max(0,hp-(incoming-absorbed));say((u.boss?'УДАР ХРАНИТЕЛЯ':'АТАКА ЧУДОВИЩА')+' · −'+amount+' HP');if(hp<=0){hp=maxHp;player.position.set(0,0,14);say('ТЫ ПОВЕРЖЕН · ВОЗВРАЩЕНИЕ К НАЧАЛУ ЭКСПЕДИЦИИ')}ui()}}}}
-function attack(){
- if(!active||cd>0||matchWon||choiceActive||shopOpen)return;cd=(selectedClass==='archer'?.36:selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);
- basicCombo++;
- const critical=selectedClass==='archer'&&basicCombo%3===0;
- const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1)*(enemyBot&&enemyBot===markedTarget&&markShots>0?1.2:1));if(enemyBot&&enemyBot===markedTarget&&markShots>0&&--markShots<=0)markedTarget=null;
- const pveTarget=nearest(pveEnemies,classConfig.range),enemyBot=nearest(teamEnemies,classConfig.range),guard=nearest(guardians,classConfig.range),p=nearest(plants,classConfig.range);
- if(matchMode==='pve'){if(pveTarget)damagePveEnemy(pveTarget,damage,critical);else say('ЧУДОВИЩЕ СЛИШКОМ ДАЛЕКО');ui();return}
- if(enemyBot){
-  enemyBot.userData.hp-=damage;say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+'ПРОТИВНИК · '+damage+' УРОНА · '+Math.max(0,enemyBot.userData.hp)+' HP');
-  if(enemyBot.userData.hp<=0){enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}
-  ui();
- }else if(guard){
-  guard.userData.hp-=damage;
-  say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+classConfig.name.toUpperCase()+' · '+damage+' УРОНА СТРАЖУ · '+Math.max(0,guard.userData.hp)+' HP');
-  if(guard.userData.hp<=0){guard.userData.alive=false;guard.visible=false;reward(90);say('СТРАЖ ВОРОТ ПОВЕРЖЕН')}
-  ui();
- }else if(p){
-  const plantDamage=critical?2:1;p.userData.hp-=plantDamage;
-  if(p.userData.hp<=0)harvestPlant(p);else say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+(p.userData.rare?'РЕДКОЕ · ':'')+'РАСТЕНИЕ ПОВРЕЖДЕНО · '+p.userData.hp+'/'+p.userData.maxHp+' HP');
-  ui();
- }else if(player.position.z<-19&&guardians.every(g=>!g.userData.alive)&&Math.abs(player.position.x)<7){
-  treeHp=Math.max(0,treeHp-(selectedClass==='fighter'?8:selectedClass==='mage'?7:6));say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}
- }else say('НЕТ ЦЕЛИ В ДОСЯГАЕМОСТИ')
+function spawnBasicAttackVfx(target){
+ if(!target)return;const color=selectedClass==='mage'?0x79cfff:selectedClass==='archer'?0xe5c17a:0xd98b75;
+ const geometry=selectedClass==='fighter'?new T.TorusGeometry(.8,.09,7,18,Math.PI*1.15):new T.SphereGeometry(selectedClass==='mage'?.2:.12,10,8);
+ const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));
+ const origin=player.position.clone();origin.y=selectedClass==='fighter'?1.25:1.55;mesh.position.copy(origin);
+ if(selectedClass==='fighter'){mesh.rotation.x=Math.PI/2;mesh.position.add(new T.Vector3(Math.sin(face)*.9,0,-Math.cos(face)*.9))}
+ scene.add(mesh);basicVfx.push({mesh,target,life:selectedClass==='fighter'?.22:.5,max:selectedClass==='fighter'?.22:.5});
 }
-function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.42;const nx=player.position.x+Math.sin(face)*3,nz=player.position.z-Math.cos(face)*3;if(!(nz<-13&&guardians.some(g=>g.userData.alive))){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-31,31)}say('РЫВОК')}
+function attack(){
+ if(!active||cd>0||matchWon||choiceActive||shopOpen)return;
+ cd=(selectedClass==='archer'?.36:selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);attackAnim=.42;
+ basicCombo++;const critical=selectedClass==='archer'&&basicCombo%3===0;
+ const pveTarget=nearest(pveEnemies,classConfig.range);
+ if(matchMode==='pve'){const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1));if(pveTarget){damagePveEnemy(pveTarget,damage,critical);spawnBasicAttackVfx(pveTarget)}else say('ЧУДОВИЩЕ СЛИШКОМ ДАЛЕКО');ui();return}
+ const enemyBot=nearest(teamEnemies,classConfig.range),guard=nearest(guardians,3.8),plant=nearest(plants,1.8);
+ const treeTarget=player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive);
+ const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1)*(enemyBot&&enemyBot===markedTarget&&markShots>0?1.2:1));
+ if(enemyBot&&enemyBot===markedTarget&&markShots>0&&--markShots<=0)markedTarget=null;
+ if(enemyBot){enemyBot.userData.hp-=damage;spawnBasicAttackVfx(enemyBot);say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+'ПРОТИВНИК · '+damage+' УРОНА · '+Math.max(0,enemyBot.userData.hp)+' HP');if(enemyBot.userData.hp<=0){enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}}
+ else if(guard){guard.userData.hp-=damage;spawnBasicAttackVfx(guard);say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+classConfig.name.toUpperCase()+' · '+damage+' УРОНА СТРАЖУ · '+Math.max(0,guard.userData.hp)+' HP');if(guard.userData.hp<=0){guard.userData.alive=false;guard.visible=false;reward(90);say('СТРАЖ ВОРОТ ПОВЕРЖЕН')}}
+ else if(plant){const plantDamage=critical?2:1;plant.userData.hp-=plantDamage;spawnBasicAttackVfx(plant);if(plant.userData.hp<=0)harvestPlant(plant);else say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+(plant.userData.rare?'РЕДКОЕ · ':'')+'РАСТЕНИЕ ПОВРЕЖДЕНО · '+plant.userData.hp+'/'+plant.userData.maxHp+' HP')}
+ else if(treeTarget){const treeDamage=selectedClass==='mage'?5:selectedClass==='fighter'?8:11;treeHp=Math.max(0,treeHp-treeDamage);spawnBasicAttackVfx(enemyTree);say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}}
+ else say('НЕТ ЦЕЛИ В ДОСЯГАЕМОСТИ');ui();
+}
+function dash(){if(!active||dcd>0||choiceActive||shopOpen)return;dcd=3;dodgeT=.42;const nx=player.position.x+Math.sin(face)*3,nz=player.position.z-Math.cos(face)*3;if(!(nz<-29&&guardians.some(g=>g.userData.alive))){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-50,50)}say('РЫВОК')}
 
 const abilityCatalog={
  mage:[
- {id:'M-01',name:'Огненный шар',source:'Стандартная',cd:7,desc:'Снаряд взрывается, оставляя огонь на 3 сек.; замедление 30%, горение до 4 уровней.',type:'fireball',damage:26,range:10,radius:3.1},
+ {id:'M-01',name:'Огненный шар',source:'Стандартная',cd:7,desc:'Снаряд взрывается, оставляя огонь на 3 сек.; замедление 30%, горение до 4 уровней.',type:'fireball',damage:26,range:10,radius:1.24},
  {id:'M-02',name:'Лунный резонанс',source:'PvE-разблокировка',cd:10,desc:'Кольцевая волна после предупреждения: урон и замедление; по контролируемым целям — доп. урон.',type:'moon',damage:34,range:7.5,radius:5},
  {id:'M-03',name:'Разлом тишины',source:'Стандартная',cd:9,desc:'Линейная волна наносит урон и прерывает подготовку навыка.',type:'rift',damage:42,range:9},
  {id:'M-04',name:'Зеркальный шаг',source:'Стандартная',cd:12,desc:'Рывок назад/в сторону; копия замедляет первого приблизившегося врага.',type:'mirror',damage:0,range:4},
@@ -412,7 +412,7 @@ const abilityCatalog={
  {id:'A-06',name:'Соколиный рывок',source:'PvE-разблокировка',cd:13,desc:'Рывок и разведка области на 4 сек.; раскрывает врагов.',type:'falcon',damage:0,range:4}
  ]
 };
-let activeAbility=null,abilityCooldown=0,skillEffects=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0;
+let activeAbility=null,abilityCooldown=0,skillEffects=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[];
 function abilityDraft(){
  const all=abilityCatalog[selectedClass]||[],pool=all.filter(a=>a.source==='Стандартная'||pveCards.some(card=>card.includes(a.name))),standard=pool.filter(a=>a.source==='Стандартная');
  const picked=[];if(standard.length)picked.push(standard[Math.floor(Math.random()*standard.length)]);
@@ -427,15 +427,15 @@ function damageBot(enemy,amount,effect){if(!enemy?.userData.alive)return 0;let d
 function visualZone(x,z,r,color,duration){const mesh=new T.Mesh(new T.CircleGeometry(r,28),new T.MeshBasicMaterial({color,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.07,z);scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh}
 function castAbility(){
  const a=activeAbility;if(!a||abilityCooldown>0||!active||choiceActive||shopOpen)return;
- abilityCooldown=a.cd;const foes=liveEnemies();let hit=0;
+ const aim=aimPoint||new T.Vector3(player.position.x+Math.sin(face)*Math.min(a.range||5,6),0,player.position.z-Math.cos(face)*Math.min(a.range||5,6));const dx=aim.x-player.position.x,dz=aim.z-player.position.z,dist=Math.hypot(dx,dz)||1;face=Math.atan2(dx,-dz);const castDist=Math.min(a.range||6,dist);const castPoint=new T.Vector3(player.position.x+dx/dist*castDist,0,player.position.z+dz/dist*castDist);abilityCooldown=a.cd;castAnim=.62;const foes=liveEnemies();let hit=0;
  const nearestFront=foes.filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
- case 'fireball':{const x=player.position.x+Math.sin(face)*a.range,z=player.position.z-Math.cos(face)*a.range;visualZone(x,z,a.radius,0xff783d,3);for(const e of foes)if(e.position.distanceTo(new T.Vector3(x,0,z))<=a.radius){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+3;e.userData.slowFactor=.7;{const old=burning.find(v=>v.enemy===e&&v.expires>clock.elapsedTime);if(old){old.zoneX=x;old.zoneZ=z;old.zoneRadius=a.radius;old.zoneUntil=clock.elapsedTime+3;old.left=false;old.expires=clock.elapsedTime+4.5}else burning.push({enemy:e,stacks:1,next:clock.elapsedTime+.3,nextStack:clock.elapsedTime+.5,expires:clock.elapsedTime+4.5,zoneUntil:clock.elapsedTime+3,zoneX:x,zoneZ:z,zoneRadius:a.radius,left:false})};hit++}break}
- case 'moon':{const x=player.position.x+Math.sin(face)*Math.min(5,a.range),z=player.position.z-Math.cos(face)*Math.min(5,a.range);visualZone(x,z,a.radius,0x9b8cff,.7);for(const e of foes)if(e.position.distanceTo(new T.Vector3(x,0,z))<=a.radius){damageBot(e,a.damage+(e.userData.slowUntil>clock.elapsedTime?12:0));e.userData.slowUntil=clock.elapsedTime+1.6;e.userData.slowFactor=.72;hit++}break}
+ case 'fireball':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0xff783d,3);for(const e of foes)if(e.position.distanceTo(new T.Vector3(x,0,z))<=a.radius){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+3;e.userData.slowFactor=.7;{const old=burning.find(v=>v.enemy===e&&v.expires>clock.elapsedTime);if(old){old.zoneX=x;old.zoneZ=z;old.zoneRadius=a.radius;old.zoneUntil=clock.elapsedTime+3;old.left=false;old.expires=clock.elapsedTime+4.5}else burning.push({enemy:e,stacks:1,next:clock.elapsedTime+.3,nextStack:clock.elapsedTime+.5,expires:clock.elapsedTime+4.5,zoneUntil:clock.elapsedTime+3,zoneX:x,zoneZ:z,zoneRadius:a.radius,left:false})};hit++}break}
+ case 'moon':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x9b8cff,.7);for(const e of foes)if(e.position.distanceTo(new T.Vector3(x,0,z))<=a.radius){damageBot(e,a.damage+(e.userData.slowUntil>clock.elapsedTime?12:0));e.userData.slowUntil=clock.elapsedTime+1.6;e.userData.slowFactor=.72;hit++}break}
  case 'rift':for(const e of nearestFront){if(Math.abs((e.position.x-player.position.x)*Math.cos(face)+(e.position.z-player.position.z)*Math.sin(face))<1.6){damageBot(e,a.damage);e.userData.interruptUntil=clock.elapsedTime+.8;hit++}}break;
  case 'mirror':{player.position.x-=Math.sin(face)*a.range;player.position.z+=Math.cos(face)*a.range;visualZone(player.position.x+Math.sin(face)*1.5,player.position.z-Math.cos(face)*1.5,1.7,0x8bc4e0,1.5);break}
- case 'storm':{const x=player.position.x+Math.sin(face)*Math.min(6,a.range),z=player.position.z-Math.cos(face)*Math.min(6,a.range);visualZone(x,z,a.radius,0x8daeff,1.2);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.55,delay:.45+n*.55,kind:'storm',x,z,r:a.radius,damage:a.damage});break}
+ case 'storm':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8daeff,1.2);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.55,delay:.45+n*.55,kind:'storm',x,z,r:a.radius,damage:a.damage});break}
  case 'spark':{const e=nearestFront[0];if(e){damageBot(e,a.damage);e.userData.sparkUntil=clock.elapsedTime+4;hit++}break}
  case 'blood':for(const e of nearestFront)if(inFront(e,4.2,1.35)){damageBot(e,a.damage);e.userData.bleedUntil=clock.elapsedTime+2.4;hit++}if(hit>=2)playerShield+=18;break;
  case 'ram':{player.position.x+=Math.sin(face)*2.5;player.position.z-=Math.cos(face)*2.5;const e=nearestFront[0];if(e&&e.position.distanceTo(player.position)<3.2){damageBot(e,a.damage);e.position.x+=Math.sin(face)*1.2;e.position.z-=Math.cos(face)*1.2;hit++}break}
@@ -444,16 +444,17 @@ function castAbility(){
  case 'quake':for(const e of nearestFront)if(inFront(e,5.5,1.15)){const d=e.position.distanceTo(player.position);damageBot(e,a.damage*(1-.35*d/5.5));e.userData.slowUntil=clock.elapsedTime+1.3;e.userData.slowFactor=.65;hit++}break;
  case 'bulwark':ironGuard=3;playerShield+=24;break;
  case 'pierce':for(const e of nearestFront.slice(0,2)){damageBot(e,a.damage*(hit?0.65:1),e===markedTarget?'mark':null);hit++}break;
- case 'net':{const x=player.position.x+Math.sin(face)*Math.min(4,a.range),z=player.position.z-Math.cos(face)*Math.min(4,a.range);visualZone(x,z,1.5,0xd7bd75,5);const e=foes.find(v=>v.position.distanceTo(new T.Vector3(x,0,z))<1.5);if(e){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+2.2;e.userData.slowFactor=.35;hit++}break}
+ case 'net':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,1.5,0xd7bd75,5);const e=foes.find(v=>v.position.distanceTo(new T.Vector3(x,0,z))<1.5);if(e){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+2.2;e.userData.slowFactor=.35;hit++}break}
  case 'retreat':player.position.x-=Math.sin(face)*2;player.position.z+=Math.cos(face)*2;for(const e of nearestFront)if(inFront(e,5,1.2)){damageBot(e,a.damage);e.userData.slowUntil=clock.elapsedTime+.8;e.userData.slowFactor=.7;hit++}break;
  case 'mark':{markedTarget=nearestFront[0];markShots=markedTarget?4:0;break}
- case 'shards':{const x=player.position.x+Math.sin(face)*Math.min(7,a.range),z=player.position.z-Math.cos(face)*Math.min(7,a.range);visualZone(x,z,a.radius,0xb8a7df,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.5,delay:.45+n*.5,kind:'shards',x,z,r:a.radius,damage:a.damage});break}
+ case 'shards':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0xb8a7df,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.5,delay:.45+n*.5,kind:'shards',x,z,r:a.radius,damage:a.damage});break}
  case 'falcon':player.position.x+=Math.sin(face)*a.range;player.position.z-=Math.cos(face)*a.range;for(const e of foes)if(e.position.distanceTo(player.position)<9){e.userData.revealedUntil=clock.elapsedTime+4;hit++}break;
  }
  say(a.name.toUpperCase()+' · '+(hit?'ПОПАДАНИЙ: '+hit:'АКТИВАЦИЯ'));ui();
 }
 function updateSkillEffects(dt){
  const now=clock.elapsedTime;
+ for(let i=basicVfx.length-1;i>=0;i--){const v=basicVfx[i];v.life-=dt;if(v.target&&v.target.visible!==false){const dest=v.target.position.clone();dest.y=1.15;const delta=dest.sub(v.mesh.position),d=delta.length();if(d<.55)v.life=0;else v.mesh.position.addScaledVector(delta.normalize(),Math.min(d,selectedClass==='fighter'?18:22)*dt)}else v.life=0;v.mesh.material.opacity=Math.max(0,v.life/v.max);if(v.life<=0){scene.remove(v.mesh);v.mesh.geometry.dispose();v.mesh.material.dispose();basicVfx.splice(i,1)}}
  for(const e of skillEffects){e.time-=dt;if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}scene.remove(e.mesh||new T.Group());if(e.mesh)e.mesh.geometry.dispose()}}
  skillEffects=skillEffects.filter(e=>e.time>0);
  for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,3);if(b.userData.sparkUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2)) {const heal=4;hp=Math.min(maxHp,hp+heal)}}
@@ -472,12 +473,39 @@ function skill(){
  if(player.position.distanceTo(enemyTree.position)<7&&guardians.every(g=>!g.userData.alive)){treeHp=Math.max(0,treeHp-(selectedClass==='fighter'?16:14));count++}
  say(count?classConfig.skillName+' · ПОРАЖЕНО ЦЕЛЕЙ: '+count:classConfig.skillName+' · ВОЛНА РАЗОШЛАСЬ');ui()
 }
-$('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};$('skill').onpointerdown=e=>{e.preventDefault();skill()};$('start').onclick=()=>{if(matchMode==='pve'){startPveExpedition()}else{spawnSquads();$('objective').textContent='ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ';$('modeTitle').textContent='ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ';$('treebar').parentElement.classList.remove('hide');$('objectiveText').textContent='СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ';document.querySelector('.plantLegend').classList.remove('hide');document.querySelector('.hazardLegend').classList.remove('hide');$('gold').parentElement.classList.remove('hide');$('pveHud').classList.add('hide');$('shopOpen').classList.remove('hide');$('gearHud').classList.remove('hide');$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;$('cover').classList.add('hide');abilityDraft();say('ВЫБЕРИ ОДНУ ИЗ ТРЁХ КАРТ НАВЫКА')}};
+function beginSkillAim(e){
+ if(!activeAbility||abilityCooldown>0||!active||choiceActive||shopOpen)return;
+ e.preventDefault();aiming=true;aimPointer=e.pointerId;$('skill').setPointerCapture(e.pointerId);updateSkillAim(e);
+}
+const aimRay=new T.Raycaster(),aimNdc=new T.Vector2();
+const aimRing=new T.Mesh(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({color:0xff443d,transparent:true,opacity:.24,side:T.DoubleSide,depthWrite:false}));
+aimRing.rotation.x=-Math.PI/2;aimRing.position.y=.12;aimRing.visible=false;scene.add(aimRing);
+const aimArrow=new T.ArrowHelper(new T.Vector3(0,0,-1),new T.Vector3(),1,0xff5148,.75,.38);
+aimArrow.line.material.transparent=true;aimArrow.line.material.opacity=.52;aimArrow.cone.material.transparent=true;aimArrow.cone.material.opacity=.62;aimArrow.visible=false;scene.add(aimArrow);
+function updateSkillAim(e){
+ if(!aiming||e.pointerId!==aimPointer)return;
+ const rect=renderer.domElement.getBoundingClientRect();aimNdc.x=(e.clientX-rect.left)/rect.width*2-1;aimNdc.y=-(e.clientY-rect.top)/rect.height*2+1;
+ aimRay.setFromCamera(aimNdc,camera);const hit=aimRay.intersectObject(floor,false)[0];
+ const point=hit?hit.point.clone():new T.Vector3(player.position.x+Math.sin(face)*7,0,player.position.z-Math.cos(face)*7);
+ const dx=point.x-player.position.x,dz=point.z-player.position.z,dist=Math.hypot(dx,dz)||1,maxRange=activeAbility.range||6,clamped=Math.min(maxRange,Math.max(2,dist));
+ const dir=new T.Vector3(dx/dist,0,dz/dist);aimPoint=new T.Vector3(player.position.x+dir.x*clamped,0,player.position.z+dir.z*clamped);face=Math.atan2(dir.x,-dir.z);player.rotation.y=face;
+ aimRing.position.set(aimPoint.x,.12,aimPoint.z);aimRing.scale.setScalar(activeAbility.radius||1.35);aimRing.visible=true;
+ aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(dir);aimArrow.setLength(clamped,.75,.38);aimArrow.visible=true;
+}
+function finishSkillAim(e){
+ if(!aiming||e.pointerId!==aimPointer)return;
+ updateSkillAim(e);aiming=false;aimPointer=null;aimRing.visible=false;aimArrow.visible=false;castAbility();aimPoint=null;
+}
+$('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
+$('skill').onpointerdown=e=>{if(matchMode==='arena')beginSkillAim(e);else{e.preventDefault();skill()}};
+$('skill').onpointermove=updateSkillAim;$('skill').onpointerup=finishSkillAim;
+$('skill').onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimRing.visible=false;aimArrow.visible=false}};
+$('start').onclick=()=>{if(matchMode==='pve'){startPveExpedition()}else{spawnSquads();$('objective').textContent='ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ';$('modeTitle').textContent='ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ';$('treebar').parentElement.classList.remove('hide');$('objectiveText').textContent='СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ';document.querySelector('.plantLegend').classList.remove('hide');document.querySelector('.hazardLegend').classList.remove('hide');$('gold').parentElement.classList.remove('hide');$('pveHud').classList.add('hide');$('shopOpen').classList.remove('hide');$('gearHud').classList.remove('hide');$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;$('cover').classList.add('hide');abilityDraft();say('ВЫБЕРИ ОДНУ ИЗ ТРЁХ КАРТ НАВЫКА')}};
 const joy=$('joy'),stick=$('stick');let pid=null;function joymove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,39/(Math.hypot(dx,dy)||1));move.x=dx*k/39;move.y=dy*k/39;stick.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}joy.onpointerdown=e=>{e.preventDefault();pid=e.pointerId;joy.setPointerCapture(pid);joymove(e)};joy.onpointermove=e=>{if(e.pointerId===pid)joymove(e)};function end(e){if(e.pointerId!==pid)return;pid=null;move.x=move.y=0;stick.style.transform='translate(0,0)'}joy.onpointerup=end;joy.onpointercancel=end;
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyJ')attack();if(e.code==='ShiftLeft')dash();if(e.code==='KeyK')skill();if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1});addEventListener('keyup',e=>{if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
-function blockedByGate(oldZ,newZ){if(oldZ>-13&&newZ<=-13&&guardians.some(g=>g.userData.alive))return true;if(oldZ<13&&newZ>=13&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<12)return true;return false}
-const clock=new T.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
-if(active&&!matchWon&&!choiceActive&&!shopOpen){if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt)}const mag=Math.hypot(move.x,move.y);if(mag>.08){const target=Math.atan2(move.x,-move.y);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);const speed=6.5*equipmentMoveSpeed*Math.min(1,mag),oldZ=player.position.z,nx=player.position.x+Math.sin(target)*speed*dt,nz=player.position.z-Math.cos(target)*speed*dt;if(!blockedByGate(oldZ,nz)){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-32,32)}else{player.position.x=T.MathUtils.clamp(nx,-2.1,2.1);say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ')}} 
+function blockedByGate(oldZ,newZ){if(oldZ>-29&&newZ<=-29&&guardians.some(g=>g.userData.alive))return true;if(oldZ<29&&newZ>=29&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<28)return true;return false}
+const clock=new T.Clock();let attackAnim=0,castAnim=0;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';
+if(active&&!matchWon&&!choiceActive&&!shopOpen){if(player.userData.anim){const an=player.userData.anim,atk=attackAnim>0?Math.sin((1-attackAnim/.42)*Math.PI)*.95:0,cast=castAnim>0?Math.sin((1-castAnim/.62)*Math.PI)*.7:0;an.torso.rotation.x=-cast*.2;an.arms[0].rotation.x=-atk-cast;an.arms[1].rotation.x=atk*.42-cast*.35;if(an.weapon)an.weapon.rotation.x=-atk*.7-cast*.5;an.legs[0].rotation.x=atk*.22;an.legs[1].rotation.x=-atk*.22;}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt)}const mag=Math.hypot(move.x,move.y);if(mag>.08){const target=Math.atan2(move.x,-move.y);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);const speed=6.5*equipmentMoveSpeed*Math.min(1,mag),oldZ=player.position.z,nx=player.position.x+Math.sin(target)*speed*dt,nz=player.position.z-Math.cos(target)*speed*dt;if(!blockedByGate(oldZ,nz)){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-50,50)}else{player.position.x=T.MathUtils.clamp(nx,-2.1,2.1);say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ')}} 
 for(const g of guardians)if(g.userData.alive){
  const u=g.userData,dx=player.position.x-g.position.x,dz=player.position.z-g.position.z,d=Math.hypot(dx,dz);
  if(d<9)g.rotation.y=Math.atan2(dx,dz);
@@ -526,6 +554,6 @@ for(const p of plants)if(p.userData.alive){
  p.position.y=.035+Math.sin(clock.elapsedTime*2+p.userData.phase)*.025;
 }
 }
-camera.position.lerp(new T.Vector3(player.position.x,17,player.position.z+20),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,0,player.position.z-3);renderer.render(scene,camera)}
+camera.position.lerp(new T.Vector3(player.position.x,19,player.position.z+29),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,0,player.position.z-5);renderer.render(scene,camera)}
 frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});ui();
 </script></body></html>

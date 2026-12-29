@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100e13"><title>ASHVEIL Arena</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15131a;color:#eee;font-family:system-ui}canvas{display:block;touch-action:none}#ui{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;padding:10px;gap:7px}.panel{background:#17151ddd;border:1px solid #806c5266;border-radius:9px;padding:8px 10px;font-size:11px;backdrop-filter:blur(8px)}b{color:#d9bd8c;letter-spacing:.1em}.muted{color:#b4a894;font-size:9px}.bar{height:6px;width:23vw;max-width:145px;background:#423337;border-radius:8px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:#a44d4b;width:100%}.bottom{position:absolute;bottom:13px;left:13px;right:13px;display:flex;justify-content:space-between;align-items:end}.joy{pointer-events:auto;width:122px;height:122px;border-radius:50%;border:1px solid #cbb99b66;background:#cbb99b22;position:relative;touch-action:none}.stick{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#cbb99b99;border:1px solid #fff8}.actions{display:flex;gap:8px;align-items:end;pointer-events:auto}.act{width:57px;height:57px;border-radius:50%;border:1px solid #c8a46c;background:radial-gradient(#72543d,#241c1d);color:#f7e4c4;font-weight:800;font-size:9px;touch-action:manipulation}.act.main{width:68px;height:68px;border-color:#bd6255}.objective{position:absolute;top:78px;left:0;right:0;text-align:center;color:#cbb99b;font-size:10px;letter-spacing:.1em;text-shadow:0 2px 4px #000}.hint{position:absolute;bottom:143px;left:0;right:0;text-align:center;color:#b8aa96;font-size:10px} .plantLegend{position:absolute;top:112px;left:50%;transform:translateX(-50%);padding:5px 9px;border:1px solid #d5b87566;border-radius:7px;background:#17151dcc;color:#dfc995;font-size:9px;white-space:nowrap;letter-spacing:.06em} .hazardLegend{position:absolute;top:139px;left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:6px;background:#24191bdc;border:1px solid #b66b5b66;color:#d9a18b;font-size:8px;white-space:nowrap}#msg{position:absolute;top:25%;left:0;right:0;text-align:center;color:#f2d5a5;text-shadow:0 2px 6px #000;font-size:13px}.cover{pointer-events:auto;position:absolute;inset:0;background:#09080bdd;display:grid;place-items:center;padding:20px}.card{max-width:400px;padding:24px;border:1px solid #8e7654;border-radius:15px;background:#211c22;text-align:center}.card h1{color:#d9bd8c;letter-spacing:.2em}.card p{color:#c3b8a9;font-size:13px;line-height:1.5}.start{background:#704c32;color:#fff0d6;border:1px solid #c8a46c;padding:12px 25px;border-radius:8px;font-weight:bold}.classPick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.classChoice{min-width:0;padding:10px 5px;border:1px solid #79644c;border-radius:9px;background:#30262a;color:#ead8bd;font-size:10px;line-height:1.35}.classChoice.active{border:2px solid #d5b06f;background:#55402e;box-shadow:0 0 15px #d5b06f55}.classChoice strong{display:block;font-size:12px;margin-bottom:4px}.classMeta{min-height:32px;color:#c5b49c;font-size:11px;line-height:1.4;margin-bottom:10px}.classHud{color:#d9bd8c;font-size:9px;letter-spacing:.08em}.hide{display:none!important}
-</style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · ближний бой</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ<div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div></div></div><div class="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · атака · рывок · Эхо</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act" id="skill">ЭХО</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><h1>ASHVEIL</h1><b>ОСАДА ДВУХ ДРЕВ</b><p>Две укреплённые базы разделены единственной дорогой. Вражеские ворота закрыты частоколом, а проход удерживают два огромных стража. Пока оба не падут, путь к вражескому древу закрыт.</p><p>Это развиваемый офлайн-прототип. Выбери боевой стиль перед матчем.</p><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div></div>
+</style></head><body><div id="ui"><div class="top"><div class="panel"><b>ASHVEIL</b><div class="muted">THE SHATTERED GROVE</div><div id="classHud" class="classHud">Боец · Несокрушимость</div><div id="lvl">УРОВЕНЬ 1 · 0 XP</div></div><div class="panel" style="text-align:center">ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ<div class="bar"><i id="treebar"></i></div><div class="muted" id="objectiveText">СТРАЖИ ВОРОТ НЕ ПОВЕРЖЕНЫ</div></div><div class="panel" style="text-align:right"><b>◈ <span id="gold">0</span></b><div id="hptext">❤ 100 / 100</div><div class="bar"><i id="hpbar" style="background:#8aa56b"></i></div></div></div><div class="objective">ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ</div><div id="msg"></div><div class="hint">Джойстик · атака · рывок · Эхо</div><div class="plantLegend">РОСТЕНИЯ: ЗРЕЛОСТЬ · РЕДКИЕ · УСИЛЕНИЕ</div><div class="hazardLegend">ОПАСНЫЕ ЗОНЫ: КРАСНОЕ КОЛЬЦО — СКОРО ВЫБРОС</div><div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="dash">РЫВОК</button><button class="act" id="skill">ЭХО</button><button class="act main" id="hit">УДАР</button></div></div><div class="cover" id="cover"><div class="card"><h1>ASHVEIL</h1><b>ОСАДА ДВУХ ДРЕВ</b><p>Две укреплённые базы разделены единственной дорогой. Вражеские ворота закрыты частоколом, а проход удерживают два огромных стража. Пока оба не падут, путь к вражескому древу закрыт.</p><p>Это развиваемый офлайн-прототип. Выбери боевой стиль перед матчем.</p><div class="classPick"><button class="classChoice active" data-class="fighter"><strong>⚔ БОЕЦ</strong>Ближний бой<br>стойкость и мощь</button><button class="classChoice" data-class="mage"><strong>✧ МАГ</strong>Дальняя магия<br>урон по области</button><button class="classChoice" data-class="archer"><strong>➶ СТРЕЛОК</strong>Дальний бой<br>точность и темп</button></div><div class="classMeta" id="classMeta">Короткая дистанция · сильный удар · широкое Эхо · Пассив: Несокрушимость</div><button class="start" id="start">ВОЙТИ НА АРЕНУ</button></div></div></div>
 <script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,100);
@@ -116,18 +116,18 @@ function createHazard(x,z,kind,phase){
 }
 createHazard(-6.3,-7,'spores',0.4);createHazard(6.3,-1,'roots',3.1);
 createHazard(-6.3,6,'roots',5.2);createHazard(6.3,10,'spores',1.8);
-let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=Math.PI,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false;
+let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=Math.PI,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false,basicCombo=0;
 const classData={
- fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · сильный удар · широкое Эхо',range:3.5,damage:46,skillRange:6,skillDamage:95,skillName:'РАСКОЛ'},
- mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · стабильный урон · большое Эхо',range:7.5,damage:34,skillRange:8,skillDamage:72,skillName:'ВОЛНА'},
- archer:{name:'Стрелок',color:0x71834d,desc:'Большая дальность · быстрые точные выстрелы',range:10,damage:28,skillRange:11,skillDamage:58,skillName:'ЗАЛП'}
+ fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · сильный удар · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:46,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
+ mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · стабильный урон · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:34,skillRange:8,skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
+ archer:{name:'Стрелок',color:0x71834d,desc:'Большая дальность · быстрые точные выстрелы',passiveName:'МЕТКА ОХОТНИКА',passiveDesc:'каждая третья атака наносит критический урон',damageReduction:1,range:10,damage:28,skillRange:11,skillDamage:58,skillCooldown:6,skillName:'ЗАЛП'}
 };
 let classConfig=classData[selectedClass];
 function selectClass(key){
  if(active||!classData[key])return;selectedClass=key;classConfig=classData[key];
  const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);player.position.copy(pos);
  document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('active',b.dataset.class===key));
- $('classMeta').textContent=classConfig.desc;$('classHud').textContent=classConfig.name+' · '+classConfig.desc.split(' · ')[0];ui();
+ $('classMeta').textContent=classConfig.desc+' · Пассив: '+classConfig.passiveName+' — '+classConfig.passiveDesc;$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;ui();
 }
 document.querySelectorAll('.classChoice').forEach(b=>b.addEventListener('click',()=>selectClass(b.dataset.class)));
 const $=id=>document.getElementById(id);function say(s){$('msg').textContent=s;msgT=2.5}
@@ -136,15 +136,18 @@ function reward(n){xp+=n;gold+=Math.ceil(n/2);if(xp>=level*35){xp-=level*35;leve
 function nearest(arr,r){let best=null;for(let o of arr)if(o.userData.alive&&o.position.distanceTo(player.position)<r&&(!best||o.position.distanceTo(player.position)<best.position.distanceTo(player.position)))best=o;return best}
 function attack(){
  if(!active||cd>0||matchWon)return;cd=selectedClass==='archer'?.36:selectedClass==='mage'?.52:.48;
+ basicCombo++;
+ const critical=selectedClass==='archer'&&basicCombo%3===0;
+ const damage=Math.round(classConfig.damage*(critical?1.8:1));
  const guard=nearest(guardians,classConfig.range),p=nearest(plants,classConfig.range);
  if(guard){
-  guard.userData.hp-=classConfig.damage;
-  say(classConfig.name.toUpperCase()+' · '+classConfig.damage+' УРОНА СТРАЖУ · '+Math.max(0,guard.userData.hp)+' HP');
+  guard.userData.hp-=damage;
+  say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+classConfig.name.toUpperCase()+' · '+damage+' УРОНА СТРАЖУ · '+Math.max(0,guard.userData.hp)+' HP');
   if(guard.userData.hp<=0){guard.userData.alive=false;guard.visible=false;reward(90);say('СТРАЖ ВОРОТ ПОВЕРЖЕН')}
   ui();
  }else if(p){
-  p.userData.hp--;
-  if(p.userData.hp<=0)harvestPlant(p);else say((p.userData.rare?'РЕДКОЕ · ':'')+'РАСТЕНИЕ ПОВРЕЖДЕНО · '+p.userData.hp+'/'+p.userData.maxHp+' HP');
+  const plantDamage=critical?2:1;p.userData.hp-=plantDamage;
+  if(p.userData.hp<=0)harvestPlant(p);else say((critical?'КРИТИЧЕСКИЙ ВЫСТРЕЛ · ':'')+(p.userData.rare?'РЕДКОЕ · ':'')+'РАСТЕНИЕ ПОВРЕЖДЕНО · '+p.userData.hp+'/'+p.userData.maxHp+' HP');
   ui();
  }else if(player.position.z<-19&&guardians.every(g=>!g.userData.alive)&&Math.abs(player.position.x)<7){
   treeHp=Math.max(0,treeHp-(selectedClass==='fighter'?8:selectedClass==='mage'?7:6));say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}
@@ -152,7 +155,7 @@ function attack(){
 }
 function dash(){if(!active||dcd>0)return;dcd=3;dodgeT=.42;const nx=player.position.x+Math.sin(face)*3,nz=player.position.z-Math.cos(face)*3;if(!(nz<-13&&guardians.some(g=>g.userData.alive))){player.position.x=T.MathUtils.clamp(nx,-10,10);player.position.z=T.MathUtils.clamp(nz,-31,31)}say('РЫВОК')}
 function skill(){
- if(!active||scd>0)return;scd=6;let count=0;
+ if(!active||scd>0)return;scd=classConfig.skillCooldown;let count=0;
  for(let g of guardians)if(g.userData.alive&&g.position.distanceTo(player.position)<classConfig.skillRange){g.userData.hp-=classConfig.skillDamage;count++;if(g.userData.hp<=0){g.userData.alive=false;g.visible=false;reward(90)}}
  for(let p of plants)if(p.userData.alive&&p.position.distanceTo(player.position)<classConfig.skillRange){p.userData.hp-=2;count++;if(p.userData.hp<=0)harvestPlant(p)}
  if(player.position.distanceTo(enemyTree.position)<7&&guardians.every(g=>!g.userData.alive)){treeHp=Math.max(0,treeHp-(selectedClass==='fighter'?16:14));count++}
@@ -175,7 +178,7 @@ for(const g of guardians)if(g.userData.alive){
   u.mace.rotation.z=-1.05*t;u.arms[1].rotation.x=-.8*t;u.torso.rotation.x=-.08*t;
   u.tell.material.opacity=.5+.35*Math.sin(clock.elapsedTime*18);u.tell.scale.setScalar(.72+.28*t);
   if(u.windup<=0){
-   if(d<4.2){if(dodgeT>0)say('УКЛОНЕНИЕ! УДАР СТРАЖА ПРОМАХНУЛСЯ');else{hp=Math.max(0,hp-18);say('ТЯЖЁЛЫЙ УДАР СТРАЖА · −18 HP');if(hp<=0){player.position.set(0,0,18);hp=100;say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}ui()}}
+   if(d<4.2){if(dodgeT>0)say('УКЛОНЕНИЕ! УДАР СТРАЖА ПРОМАХНУЛСЯ');else{const guardDamage=Math.round(18*(classConfig.damageReduction||1));hp=Math.max(0,hp-guardDamage);say('ТЯЖЁЛЫЙ УДАР СТРАЖА · −'+guardDamage+' HP');if(hp<=0){player.position.set(0,0,18);hp=100;say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}ui()}}
    else say('СТРАЖ ПРОМАХНУЛСЯ');
    u.state='recovery';u.recovery=.62;u.tell.material.opacity=0;
   }
@@ -191,8 +194,8 @@ for(const h of hazards){
  u.ring.scale.setScalar(warning?1.08+Math.sin(clock.elapsedTime*12)*.07:live?1.02:1);
  u.glow.intensity=live?2.4:warning?.8:0;
  if(live&&u.cycle!==cycle&&player.position.distanceTo(h.position)<u.radius){
-  u.cycle=cycle;hp=Math.max(0,hp-9);
-  say(u.kind==='spores'?'ЯДОВИТЫЙ ВЫБРОС · −9 HP':'КОРНИ СХВАТИЛИ ГЕРОЯ · −9 HP');
+  u.cycle=cycle;const hazardDamage=Math.round(9*(classConfig.damageReduction||1));hp=Math.max(0,hp-hazardDamage);
+  say(u.kind==='spores'?'ЯДОВИТЫЙ ВЫБРОС · −'+hazardDamage+' HP':'КОРНЕВОЙ ВСПЛЕСК · −'+hazardDamage+' HP');
   if(hp<=0){player.position.set(0,0,18);hp=100;say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}
   ui();
  }

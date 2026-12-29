@@ -118,7 +118,7 @@ function spawnBotProjectile(bot,target){
 function spawnSquads(){teamAllies.forEach(o=>scene.remove(o));teamEnemies.forEach(o=>scene.remove(o));teamAllies=[];teamEnemies=[];for(let n=0;n<matchTeamSize-1;n++){teamAllies.push(makeSquadBot('ally',n));teamEnemies.push(makeSquadBot('enemy',n))}}
 function applyBotDamage(target,damage,team,source=null){
  if(target!==player&&target?.userData?.team==='ally'&&bulwarkUntil>clock.elapsedTime&&target.position.distanceTo(player.position)<=7){
-  const redirected=Math.min(Math.round(damage*.25),Math.max(0,hp-25));hp-=redirected;damage-=redirected;
+  const redirected=Math.min(Math.round(damage*.25),Math.max(0,hp-25));hp-=redirected;if(redirected>0)showDamageNumber(player,redirected,true);damage-=redirected;
  }
  if(target===player){if(team==='enemy'&&dodgeT<=0){let mitigation=1;if(ironGuard>0&&source){const sx=source.position.x-player.position.x,sz=source.position.z-player.position.z,d=Math.hypot(sx,sz)||1,front=(sx*Math.sin(face)-sz*Math.cos(face))/d;if(front>.34)mitigation=.55}const raw=Math.round(damage*(classConfig.damageReduction||1)*mitigation);const absorbed=Math.min(playerShield,raw);playerShield-=absorbed;const dmg=raw-absorbed;hp=Math.max(0,hp-dmg);if(dmg>0)showDamageNumber(player,dmg,true);if(hp<=0){respawnPlayerAtBase();say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}ui()}return}
  if(target===enemyTree){treeHp=Math.max(0,treeHp-damage);if(treeHp<=0){matchWon=true;say('ВРАЖЕСКОЕ ДРЕВО ПОВЕРЖЕНО · ПОБЕДА')}ui();return}

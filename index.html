@@ -148,17 +148,17 @@ const upgradePool={
  fighter:{
   4:[['iron-vow','Железный обет','+12% к урону базовой атаки','damage',1.12],['deep-stance','Глубокая стойка','+0,8 к дальности атаки','range',.8],['breaker','Крушитель печатей','+15% к урону Раскола','skillDamage',1.15]],
   8:[['war-rhythm','Ритм войны','Перезарядка атаки сокращена на 10%','attackRate',1.1],['thick-hide','Крепкая кожа','Получаемый урон от стражей снижен ещё на 8%','damageReduction',.92],['echo-edge','Грань эха','Дальность Раскола увеличена на 1,2','skillRange',1.2]],
-  10:[['titan-heart','Сердце титана','Урон базовой атаки и Раскола +20%','allDamage',1.2],['last-wall','Последняя стена','Получаемый урон снижен ещё на 15%','damageReduction',.85],['earthshaker','Сотрясатель земли','Радиус Раскола +2, урон +10%','legendarySkill',1]]
+  10:[['titan-heart','Сердце титана','Урон базовой атаки и Раскола +20%','allDamage',1.2],['last-wall','Последняя стена','Получаемый урон снижен ещё на 15%','damageReduction',.85],['earthshaker','Сотрясатель земли','Радиус Раскола +2, урон +10%','earthshaker',1]]
  },
  mage:{
   4:[['bright-core','Яркое ядро','+15% к урону Волны','skillDamage',1.15],['long-current','Дальний поток','Дальность атаки +1,2','range',1.2],['mana-thread','Нить маны','Перезарядка Волны сокращена ещё на 0,5 сек.','skillCooldown',-.5]],
   8:[['arcane-focus','Тайный фокус','+10% к урону базовой атаки','damage',1.1],['wide-pulse','Широкий импульс','Радиус Волны +1,5','skillRange',1.5],['steady-hand','Неподвижная рука','Перезарядка базовой атаки быстрее на 10%','attackRate',1.1]],
-  10:[['starfall','Падение звезды','Урон Волны +25%, радиус +1,5','legendarySkill',1],['living-rune','Живая руна','Урон атаки и Волны +18%','allDamage',1.18],['void-step','Шаг пустоты','Перезарядка Волны сокращена на 1,2 сек.','skillCooldown',-1.2]]
+  10:[['starfall','Падение звезды','Урон Волны +25%, радиус +1,5','starfall',1],['living-rune','Живая руна','Урон атаки и Волны +18%','allDamage',1.18],['void-step','Шаг пустоты','Перезарядка Волны сокращена на 1,2 сек.','skillCooldown',-1.2]]
  },
  archer:{
   4:[['keen-eye','Острый глаз','Дальность атаки +1,5','range',1.5],['barbed-shot','Зазубренная стрела','+15% к урону базовой атаки','damage',1.15],['quick-draw','Быстрая рука','Перезарядка атаки сокращена на 12%','attackRate',1.12]],
   8:[['marked-heart','Верная метка','Критический урон увеличен с ×1,8 до ×2,1','critical',2.1],['piercing-volley','Пробивной залп','+15% к урону Залпа','skillDamage',1.15],['far-sight','Дальний взгляд','Радиус Залпа +1,5','skillRange',1.5]],
-  10:[['deadly-aim','Смертельная точность','Базовый урон +22%, дальность +1','legendaryArcher',1],['storm-string','Тетива бури','Урон Залпа +25%, перезарядка −0,8 сек.','legendarySkill',1],['executioner','Палач','Критический урон ×2,5','critical',2.5]]
+  10:[['deadly-aim','Смертельная точность','Базовый урон +22%, дальность +1','legendaryArcher',1],['storm-string','Тетива бури','Урон Залпа +25%, перезарядка −0,8 сек.','stormstring',1],['executioner','Палач','Критический урон ×2,5','critical',2.5]]
  }
 };
 const rarityByLevel={4:'УНИКАЛЬНАЯ',8:'ОБЫЧНАЯ',10:'ЛЕГЕНДАРНАЯ'};
@@ -180,7 +180,9 @@ function applyUpgrade(stat,value){
  if(stat==='damageReduction'){classConfig.damageReduction=Math.max(.5,classConfig.damageReduction*value);return}
  if(stat==='critical'){classConfig.criticalMultiplier=value;return}
  if(stat==='allDamage'){classConfig.damage*=value;classConfig.skillDamage*=value;return}
- if(stat==='legendarySkill'){classConfig.skillDamage*=1.25;classConfig.skillRange+=1.5;classConfig.skillCooldown=Math.max(2.5,classConfig.skillCooldown-.5);return}
+ if(stat==='earthshaker'){classConfig.skillDamage*=1.1;classConfig.skillRange+=2;return}
+ if(stat==='starfall'){classConfig.skillDamage*=1.25;classConfig.skillRange+=1.5;return}
+ if(stat==='stormstring'){classConfig.skillDamage*=1.25;classConfig.skillCooldown=Math.max(2.5,classConfig.skillCooldown-.8);return}
  if(stat==='legendaryArcher'){classConfig.damage*=1.22;classConfig.range+=1;return}
 }
 function reward(n){xp+=n;gold+=Math.ceil(n/2);let gained=[];while(xp>=level*35){xp-=level*35;level++;if(rarityByLevel[level]){pendingChoices.push(level);gained.push(level)}}if(gained.length){say('НОВЫЙ УРОВЕНЬ '+level);showNextUpgrade()}ui()}

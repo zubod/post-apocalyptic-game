@@ -98,7 +98,7 @@ function hero(color,scale=1){
  g.scale.setScalar(scale);scene.add(g);return g
 }
 function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(model.userData.teamRing){model.userData.teamRing.fill.material.color.setHex(c);model.userData.teamRing.edge.material.color.setHex(c)}}
-let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39);function respawnPlayerAtBase(){player.position.set(0,0,39);face=Math.PI;player.rotation.y=face;hp=maxHp;player.visible=true;}
+let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39);function respawnPlayerAtBase(){player.position.set(0,0,39);face=0;player.rotation.y=face;hp=maxHp;player.visible=true;}
 const botProjectiles=[];
 const botRole={fighter:{range:2.9,speed:2.75,damage:15,cooldown:1.25,projectile:false},mage:{range:8.2,speed:2,damage:13,cooldown:1.8,projectile:true,color:0x72c8df},archer:{range:10.5,speed:2.3,damage:11,cooldown:1.45,projectile:true,color:0xd9b477}};
 function makeSquadBot(team,index){

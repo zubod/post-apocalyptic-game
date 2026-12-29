@@ -105,17 +105,62 @@ function updateBotProjectiles(dt){
  }
 }
 function updateSquads(dt){
- updateBotProjectiles(dt);const alive=list=>list.filter(o=>o.userData.alive);
- for(const bot of [...teamAllies,...teamEnemies]){const u=bot.userData;if(!u.alive){if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;bot.visible=true;bot.position.set((u.team==='ally'?1:-1)*((teamAllies.indexOf(bot)+1)%3)*1.8,0,u.team==='ally'?8:-8)}continue}
-  let targets=alive(u.team==='ally'?teamEnemies:teamAllies);if(u.team==='enemy')targets.push(player);
-  if(!targets.length&&u.team==='ally'){const livingGuards=guardians.filter(g=>g.userData.alive);targets=livingGuards.length?livingGuards:[enemyTree]}
-  if(!targets.length)continue;
-  targets.sort((a,b)=>{const da=bot.position.distanceToSquared(a.position),db=bot.position.distanceToSquared(b.position),priority=o=>o===player?0:o.userData?.team?1:o===enemyTree?3:2;return priority(a)-priority(b)||da-db});
-  const target=targets[0],distance=bot.position.distanceTo(target.position),range=u.attackRange,desired=u.classKey==='fighter'?Math.max(1.7,range*.72):range*.78;
-  if(distance>desired){const dx=target.position.x-bot.position.x,dz=target.position.z-bot.position.z,step=Math.min((u.classKey==='fighter'?2.65:2.25)*dt,Math.max(0,distance-desired));if(distance>.001){bot.position.x+=dx/distance*step;bot.position.z+=dz/distance*step;bot.rotation.y=Math.atan2(dx,dz)}}
-  else{u.botCd-=dt;if(u.botCd<=0){u.botCd=u.attackSpeed;if(u.projectile)spawnBotProjectile(bot,target);else if(distance<=range+.25)applyBotDamage(target,u.attackDamage,u.team)}}
+ updateBotProjectiles(dt);
+ const alive=list=>list.filter(o=>o.userData.alive);
+ const allBots=[...teamAllies,...teamEnemies];
+ for(const bot of allBots){
+  const u=bot.userData;
+  if(!u.alive){if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;bot.visible=true;bot.position.set((u.team==='ally'?1:-1)*((allBots.indexOf(bot)+1)%3)*1.8,0,u.team==='ally'?8:-8)}continue}
+  const friends=u.team==='ally'?teamAllies:teamEnemies;
+  const foes=alive(u.team==='ally'?teamEnemies:teamAllies);
+  let targets=foes.slice();
+  if(u.team==='enemy'){
+   // Защитники реагируют на вторжение к крепости, но не бросают ворота ради далёкой погони.
+   if(player.position.z<-8)targets.push(player);
+   for(const ally of alive(teamAllies))if(ally.position.z<-7)targets.push(ally);
+  }
+  if(u.team==='ally'&&!targets.length){
+   const livingGuards=guardians.filter(g=>g.userData.alive);
+   targets=livingGuards.length?livingGuards:[enemyTree];
+  }
+  // Вражеские герои возвращаются к линии обороны, если угрозы рядом нет.
+  let target=null,defend=false;
+  if(targets.length){
+   targets.sort((a,b)=>{
+    const da=bot.position.distanceToSquared(a.position),db=bot.position.distanceToSquared(b.position);
+    const priority=o=>o===player?0:o.userData?.team?1:o===enemyTree?3:2;
+    return priority(a)-priority(b)||da-db;
+   });
+   target=targets[0];
+  }else if(u.team==='enemy'){
+   const anchor=new T.Vector3(0,0,-11.5);
+   target={position:anchor};defend=true;
+  }
+  if(!target)continue;
+  const distance=bot.position.distanceTo(target.position),range=u.attackRange;
+  const desired=defend?2.2:(u.classKey==='fighter'?Math.max(1.7,range*.72):range*.78);
+  if(distance>desired){
+   const dx=target.position.x-bot.position.x,dz=target.position.z-bot.position.z;
+   const step=Math.min((u.classKey==='fighter'?2.65:2.25)*dt,Math.max(0,distance-desired));
+   if(distance>.001){bot.position.x+=dx/distance*step;bot.position.z+=dz/distance*step;bot.rotation.y=Math.atan2(dx,dz)}
+  }else if(!defend){
+   u.botCd-=dt;
+   if(u.botCd<=0){
+    u.botCd=u.attackSpeed;
+    if(u.projectile)spawnBotProjectile(bot,target);
+    else if(distance<=range+.25)applyBotDamage(target,u.attackDamage,u.team);
+   }
+  }
+  // Лёгкое раздвижение союзников предотвращает полное наложение моделей у прохода.
+  for(const friend of friends){if(friend===bot||!friend.userData.alive)continue;
+   const dx=bot.position.x-friend.position.x,dz=bot.position.z-friend.position.z,d2=dx*dx+dz*dz;
+   if(d2>0&&d2<1.35*1.35){const d=Math.sqrt(d2),push=(1.35-d)*.75*dt;bot.position.x+=dx/d*push;bot.position.z+=dz/d*push}
+  }
+  bot.position.x=T.MathUtils.clamp(bot.position.x,-9.5,9.5);
+  bot.position.z=T.MathUtils.clamp(bot.position.z,-30,30);
  }
 }
+
 document.querySelectorAll('.teamChoice').forEach(button=>button.addEventListener('click',()=>{if(active)return;matchTeamSize=Number(button.dataset.team);document.querySelectorAll('.teamChoice').forEach(b=>b.classList.toggle('active',b===button));$('teamMeta').textContent='Вы и '+(matchTeamSize-1)+' союзника против '+matchTeamSize+' противников. Боты сражаются автоматически.'}));
 
 function addEquipmentVisual(id){

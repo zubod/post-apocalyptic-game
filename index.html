@@ -381,7 +381,7 @@ const botProjectileDelta=new T.Vector3();
 function updateBotProjectiles(dt){
  for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];p.life-=dt;if(p.life<=0||!p.target||p.target.userData?.alive===false){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   const delta=botProjectileDelta.copy(p.target.position);delta.y=p.target===enemyTree?2.5:1.1;if(barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,delta.x,delta.z)){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}delta.sub(p.mesh.position);const distance=delta.length(),step=p.speed*dt;
-  if(distance<=step+.35){spawnCombatImpact(dest,p.mesh.material?.color||0xe7d8bd,p.target===player);applyBotDamage(p.target,p.damage,p.team,p.source);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
+  if(distance<=step+.35){spawnCombatImpact(p.mesh.position,p.mesh.material?.color||0xe7d8bd,p.target===player);applyBotDamage(p.target,p.damage,p.team,p.source);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   p.dir.copy(delta.normalize());p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
  }
 }

@@ -862,10 +862,11 @@ targetFocusRing.rotation.x=-Math.PI/2;targetFocusRing.position.y=.09;targetFocus
 function focusedCombatTarget(){
  if(!active||matchWon)return null;
  if(matchMode==='pve')return nearest(pveEnemies,classConfig.range);
- const foe=nearest(teamEnemies,classConfig.range);if(foe)return foe;
- const guard=nearest(guardians,4.6);if(guard)return guard;
- const plant=nearest(plants,1.8);if(plant)return plant;
- if(player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive))return enemyTree;
+ const clearShot=target=>!arenaWallBlocksPath(player.position.x,player.position.z,target.position.x,target.position.z)&&!barrierBlocksPath(player.position.x,player.position.z,target.position.x,target.position.z);
+ const foe=nearest(teamEnemies.filter(clearShot),classConfig.range);if(foe)return foe;
+ const guard=nearest(guardians.filter(clearShot),4.6);if(guard)return guard;
+ const plant=nearest(plants.filter(clearShot),1.8);if(plant)return plant;
+ if(player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive)&&clearShot(enemyTree))return enemyTree;
  return null;
 }
 function updateCombatIndicators(){

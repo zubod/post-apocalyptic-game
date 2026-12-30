@@ -738,7 +738,7 @@ function updateHealthBar(entry,value,max){
 function showDamageNumber(target,amount,received=false,kind='normal'){
  if(!target||!Number.isFinite(amount)||amount<=0)return;
  const key=received?'player':'target-'+(target.uuid||'unknown');
- const old=damageSprites.find(x=>x.key===key);if(old){if(old.sprite.parent)old.sprite.parent.remove(old.sprite);old.texture?.dispose();old.material?.dispose();damageSprites.splice(damageSprites.indexOf(old),1)}
+ const old=damageSprites.find(x=>x.key===key);if(old){old.amount=(old.amount||0)+Math.round(amount);old.kind=old.kind==='heavy'||kind==='heavy'?'heavy':'normal';const oldCtx=old.canvas.getContext('2d'),heavy=old.kind==='heavy';oldCtx.clearRect(0,0,old.canvas.width,old.canvas.height);oldCtx.font=heavy?'bold 54px Arial':'bold 46px Arial';oldCtx.textAlign='center';oldCtx.textBaseline='middle';oldCtx.lineWidth=heavy?9:7;oldCtx.strokeStyle='rgba(10,8,12,.92)';oldCtx.fillStyle=received?'#ff8b82':heavy?'#ffd18a':'#fff0c9';oldCtx.strokeText(String(old.amount),96,48);oldCtx.fillText(String(old.amount),96,48);old.texture.needsUpdate=true;old.time=.7;old.max=.7;old.sprite.scale.set(received?1.64:heavy?1.82:1.56,received?.82:heavy?.91:.78,1);return}
  const canvas=document.createElement('canvas');canvas.width=192;canvas.height=96;const ctx=canvas.getContext('2d');
  const heavy=kind==='heavy';ctx.font=heavy?'bold 54px Arial':'bold 46px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=heavy?9:7;ctx.strokeStyle='rgba(10,8,12,.92)';ctx.fillStyle=received?'#ff8b82':heavy?'#ffd18a':'#fff0c9';ctx.strokeText(String(Math.round(amount)),96,48);ctx.fillText(String(Math.round(amount)),96,48);
  const texture=new T.CanvasTexture(canvas);texture.minFilter=T.LinearFilter;
@@ -747,7 +747,7 @@ function showDamageNumber(target,amount,received=false,kind='normal'){
  const plantHeight=target.userData?.typeIndex!==undefined?3.45+Math.max(0,target.userData.tier||0)*.45:0;
  const y=received?2.7:Math.max(plantHeight,target.userData?.team?2.45:target.userData?.maxHp?2.05:2.2);
  sprite.position.set(-.42,y,.05);target.add(sprite);
- damageSprites.push({key,target,sprite,texture,material,time:.7,max:.7,baseY:y});
+ damageSprites.push({key,target,sprite,texture,material,canvas,amount:Math.round(amount),kind,time:.7,max:.7,baseY:y});
 }
 function updateCombatOverlays(dt){
  for(const bar of hpBars){

@@ -729,8 +729,8 @@ const abilityCatalog={
  {id:'M-01',name:'Огненный шар',source:'Стандартная',cd:7,desc:'Снаряд наносит прямой урон и оставляет ограниченное горение до 3 уровней.',type:'fireball',damage:26,range:10,radius:1.24},
  {id:'M-02',name:'Лунный резонанс',source:'PvE-разблокировка',cd:10,desc:'Кольцевая волна после предупреждения: умеренный урон и замедление; по контролируемым целям — небольшой бонус.',type:'moon',damage:24,range:7.5,radius:3.8},
  {id:'M-03',name:'Разлом тишины',source:'Стандартная',cd:9,desc:'Линейная волна наносит урон и прерывает подготовку навыка.',type:'rift',damage:31,range:9},
- {id:'M-04',name:'Зеркальный шаг',source:'Стандартная',cd:12,desc:'Рывок назад/в сторону; копия замедляет первого приблизившегося врага.',type:'mirror',damage:0,range:4},
- {id:'M-05',name:'Грозовая печать',source:'PvE-разблокировка',cd:14,desc:'Три предупреждаемых удара молнии по отмеченной области; каждый импульс можно избежать.',type:'storm',damage:11,range:9,radius:2.8},
+ {id:'M-04',name:'Зеркальный шаг',source:'Стандартная',cd:12,desc:'Фаза I: оставляет зеркальную копию в выбранной точке. Фаза II: меняется с ней местами и создаёт импульс замедления вокруг обеих точек.',type:'mirror',damage:0,range:4},
+ {id:'M-05',name:'Грозовая печать',source:'PvE-разблокировка',cd:14,desc:'Фаза I: ставит заряженную печать. Фаза II: вызывает три удара молнии по отмеченной области; если не активировать вовремя, печать разряжается сама.',type:'storm',damage:11,range:9,radius:2.8},
  {id:'M-06',name:'Похититель искр',source:'PvE-разблокировка',cd:13,desc:'Связь с первым врагом: часть нанесённого урона лечит мага.',type:'spark',damage:18,range:8},
  {id:'M-07',name:'Ледяная комета',source:'Новая карта',cd:13,desc:'Комета взрывается в выбранной точке, наносит урон и кратко замораживает врагов.',type:'frost',damage:25,range:9,radius:2.3},
  {id:'M-08',name:'Гравитационный колодец',source:'Новая карта',cd:16,desc:'Короткое поле притягивает врагов к центру и замедляет; до четырёх слабых импульсов урона.',type:'gravity',damage:5,range:8,radius:3.0},
@@ -749,7 +749,7 @@ const abilityCatalog={
  ],
  archer:[
  {id:'A-01',name:'Пронзающая тень',source:'PvE-разблокировка',cd:8,desc:'Стрела поражает две цели по линии; отмеченная первая цель получает бонус.',type:'pierce',damage:29,range:12},
- {id:'A-02',name:'Ловчая сеть',source:'Стандартная',cd:12,desc:'Видимая ловушка: урон и сильное замедление первого наступившего врага.',type:'net',damage:18,range:6},
+ {id:'A-02',name:'Ловчая сеть',source:'Стандартная',cd:12,desc:'Фаза I: устанавливает видимую ловушку. Фаза II: вручную активирует её; если не нажать повторно, ловушка остаётся и срабатывает на первого врага.',type:'net',damage:18,range:6},
  {id:'A-03',name:'Отступающий выстрел',source:'Стандартная',cd:10,desc:'Шаг назад и веер стрел с уроном и коротким замедлением.',type:'retreat',damage:25,range:5},
  {id:'A-04',name:'Метка добычи',source:'Стандартная',cd:11,desc:'Следующие 4 базовые атаки по цели получают +20% урона.',type:'mark',damage:0,range:10},
  {id:'A-05',name:'Град осколков',source:'PvE-разблокировка',cd:14,desc:'Три волны стрел по зоне; можно покинуть область между залпами.',type:'shards',damage:12,range:10,radius:2.8},
@@ -848,8 +848,8 @@ function visualSkillCharge(type,color,duration=.48){
  const marks=new T.Group();for(let i=0;i<4;i++){const tickMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false});tickMat.userData.baseOpacity=.9;const tick=new T.Mesh(new T.BoxGeometry(.075,.035,.28),tickMat);tick.position.set(Math.sin(i*Math.PI/2)*.78,.015,-Math.cos(i*Math.PI/2)*.78);tick.rotation.y=i*Math.PI/2;marks.add(tick)}root.add(marks);
  const coreMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.9,wireframe:true,depthWrite:false});coreMat.userData.baseOpacity=.9;const core=new T.Mesh(new T.OctahedronGeometry(.12,0),coreMat);core.position.y=.58;root.add(core);
  const heavy=['moon','storm','frost','gravity','blood','thundergrip','quake','volley'].includes(type);
- const orbitA=new T.Mesh(new T.TorusGeometry(.48,.026,6,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:heavy?.78:.0,depthWrite:false}));orbitA.rotation.x=Math.PI/2;orbitA.position.y=.62;root.add(orbitA);
- const orbitB=new T.Mesh(new T.TorusGeometry(.62,.022,6,32),new T.MeshBasicMaterial({color,transparent:true,opacity:heavy?.72:.0,depthWrite:false}));orbitB.rotation.set(Math.PI/2,.72,.28);orbitB.position.y=.62;root.add(orbitB);
+ const orbitAMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:heavy?.78:.0,depthWrite:false});orbitAMat.userData.baseOpacity=heavy?.78:0;const orbitA=new T.Mesh(new T.TorusGeometry(.48,.026,6,32),orbitAMat);orbitA.rotation.x=Math.PI/2;orbitA.position.y=.62;root.add(orbitA);
+ const orbitBMat=new T.MeshBasicMaterial({color,transparent:true,opacity:heavy?.72:.0,depthWrite:false});orbitBMat.userData.baseOpacity=heavy?.72:0;const orbitB=new T.Mesh(new T.TorusGeometry(.62,.022,6,32),orbitBMat);orbitB.rotation.set(Math.PI/2,.72,.28);orbitB.position.y=.62;root.add(orbitB);
  root.scale.setScalar(heavy?.82:.68);root.renderOrder=12;scene.add(root);
  skillEffects.push({kind:'skillCharge',mesh:root,time:duration,max:duration,baseScale:heavy?.82:.68,marks,core,orbitA,orbitB,heavy,type});
 }

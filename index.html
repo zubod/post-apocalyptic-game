@@ -673,12 +673,15 @@ function focusedCombatTarget(){
 }
 function updateCombatIndicators(){
  const show=active&&!matchWon;
- // A full-radius circle looked like a giant circular hitbox and obscured the actual target telegraph.
- attackRangeFill.visible=false;attackRangeEdge.visible=false;
+ // Keep the true basic-attack radius visible, but make it a quiet perimeter guide rather than a filled hitbox.
+ attackRangeFill.visible=show;attackRangeEdge.visible=show;
  if(show){
+  const pulse=.5+.5*Math.sin(clock.elapsedTime*1.35);
   attackRangeFill.position.x=player.position.x;attackRangeFill.position.z=player.position.z;
   attackRangeEdge.position.x=player.position.x;attackRangeEdge.position.z=player.position.z;
   attackRangeFill.scale.setScalar(classConfig.range);attackRangeEdge.scale.setScalar(classConfig.range);
+  attackRangeFill.material.opacity=.012+.012*pulse;
+  attackRangeEdge.material.opacity=.2+.12*pulse;
  }
  const target=focusedCombatTarget();targetFocusRing.visible=!!target;
  if(target){

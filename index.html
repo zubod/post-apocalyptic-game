@@ -204,13 +204,14 @@ function addExpandedBarrier(x,z,width=3.2){const g=new T.Group();g.position.set(
 // Expanded arena follows the supplied hand sketch: four diagonal walls,
 // two curved central walls, paired cross-lane wall/barrier groups and stealth pockets.
 function addArenaArc(cx,cz,rx,rz,upper=true){const count=6;for(let i=0;i<count;i++){const a=(i+.5)/count*Math.PI,x=cx+Math.cos(a)*rx,z=cz+(upper?-1:1)*Math.sin(a)*rz,tx=-Math.sin(a)*rx,tz=(upper?-1:1)*Math.cos(a)*rz,len=Math.hypot(tx,tz),angle=Math.atan2(-tz,tx);addArenaWall(x,z,len/count+.22,1.18,2.55,'expanded',angle)}}
-addArenaWall(-7.2,-18.6,22.5,1.35,2.8,'expanded',-2.02);
-addArenaWall(7.2,-18.6,22.5,1.35,2.8,'expanded',-1.12);
-addArenaWall(-7.2,18.6,22.5,1.35,2.8,'expanded',-1.12);
-addArenaWall(7.2,18.6,22.5,1.35,2.8,'expanded',-2.02);
+// Restored to the original Stage 106 layout; only the arena's overall width scale remains expanded.
+addArenaWall(-5.85,-18.6,19.5,1.35,2.8,'expanded',-1.73);
+addArenaWall(5.85,-18.6,19.5,1.35,2.8,'expanded',-1.41);
+addArenaWall(-5.85,18.6,19.5,1.35,2.8,'expanded',-1.41);
+addArenaWall(5.85,18.6,19.5,1.35,2.8,'expanded',-1.73);
 addArenaArc(0,-5.15,3.1,1.35,true);addArenaArc(0,5.15,3.1,1.35,false);
-for(const x of [-9.0,-5.5,5.5,9.0])addArenaWall(x,0,2.25,1.18,2.55,'expanded');
-for(const x of [-8.8,8.8])addExpandedBarrier(x,0,2.4);
+for(const x of [-8.0,-4.0,4.0,8.0])addArenaWall(x,0,2.25,1.18,2.55,'expanded');
+for(const x of [-6.0,6.0])addExpandedBarrier(x,0,1.65);
 for(const [x,z,r] of [[-7.7,-26,2.25],[-5,-10,2.2],[7.7,-26,2.25],[5,-10,2.2],[-7.7,26,2.25],[-5,10,2.2],[7.7,26,2.25],[5,10,2.2],[-8.2,0,2],[8.2,0,2]])addDarkPatch(x,z,r,'expanded');
 function applyArenaMap(key='original'){selectedArenaMap=key==='expanded'?'expanded':'original';arenaMapScale=selectedArenaMap==='expanded'?1.35:1;arenaMapWidthScale=selectedArenaMap==='expanded'?1.5:1;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap;for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[-8.7,-25],[0,-25],[8.7,-25],[-8.7,0],[0,0],[8.7,0],[-8.7,25],[0,25],[8.7,25],[40,-30],[40,-20],[40,-10],[40,0],[40,10],[40,20],[40,30]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=selectedArenaMap==='expanded'?spot[0]:p.userData.baseMapX,pz=selectedArenaMap==='expanded'?spot[1]:p.userData.baseMapZ;p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
 
@@ -261,14 +262,21 @@ function spawnBotProjectile(bot,target){
  botProjectiles.push({mesh,target,team:u.team,source:bot,damage:u.attackDamage,speed:u.classKey==='mage'?12:17,life:2.2,dir:target.position.clone().sub(origin).normalize()});
 }
 function spawnSquads(){
- teamAllies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamEnemies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamAllies=[];teamEnemies=[];
+ for(const o of [...teamAllies,...teamEnemies]){removeHealthBar(o);scene.remove(o)}
+ teamAllies=[];teamEnemies=[];
  const classOrder=['fighter','mage','archer'];
  const allyRoster=matchTeamSize===3?classOrder.filter(key=>key!==selectedClass):classOrder;
  for(let n=0;n<matchTeamSize-1;n++){
-  const allyClass=allyRoster[n%allyRoster.length];
-  teamAllies.push(makeSquadBot('ally',n,allyClass));
-  teamEnemies.push(makeSquadBot('enemy',n));
+  const allyClass=allyRoster[n%allyRoster.length],bot=makeSquadBot('ally',n,allyClass);
+  bot.visible=true;scene.add(bot);teamAllies.push(bot);
  }
+ // The opposing side has the full selected team size: the player is not on that side.
+ for(let n=0;n<matchTeamSize;n++){
+  const bot=makeSquadBot('enemy',n,classOrder[n%classOrder.length]);
+  bot.visible=true;scene.add(bot);teamEnemies.push(bot);
+ }
+ scene.updateMatrixWorld(true);
+ console.info('ASHVEIL squads spawned',{allies:teamAllies.length,enemies:teamEnemies.length,visible:[...teamAllies,...teamEnemies].filter(b=>b.visible&&b.parent===scene).length});
 }
 function applyBotDamage(target,damage,team,source=null){
  if(source?.position&&target?.position&&barrierBlocksPath(source.position.x,source.position.z,target.position.x,target.position.z))return;
@@ -886,7 +894,7 @@ function abilityDraft(){
  const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
  $('abilityDraft').querySelector('.draftPanel p').textContent='ТЕСТОВЫЙ РЕЖИМ: показаны все '+pool.length+' карты этого класса. Выбери любую.';
- for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{spawnSquads();abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();updateDashButton();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
+ for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;spawnSquads();move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();updateDashButton();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
  $('abilityDraft').classList.remove('hide');active=false;choiceActive=true;
 }
 function grantAbility(ability){if(abilitySlots.some(a=>a.id===ability.id)||abilitySlots.length>=4)return;abilitySlots.push(ability);abilityCooldowns.push(0);renderAbilityButtons()}
@@ -1556,7 +1564,6 @@ function startMatchFromMenu(){
  try{
   if(matchMode==='pve'){startPveExpedition()}
   else{
-   spawnSquads();
    $('objective').textContent='ПРОРВИСЬ ЧЕРЕЗ ВОРОТА И УНИЧТОЖЬ ДРЕВО ВОЗРОЖДЕНИЯ';
    $('modeTitle').textContent='ОСАДА ВРАЖЕСКОЙ КРЕПОСТИ';
    $('treebar').parentElement.classList.remove('hide');

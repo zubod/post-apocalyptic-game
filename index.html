@@ -310,6 +310,21 @@ function castBotCard(bot,target,foes,friends=[]){
  const impact=area?target.position:(hits[0]?.position||target.position);visualZone(impact.x,impact.z,radius,color,.38);skillImpactPulse(impact.x,impact.z,color,radius,.28);spawnSkillParticles(impact.x,.6,impact.z,color,7,1,1.25,.32);if(a.type==='net')for(const e of hits)applyControl(e,'slow',1.25,.82);
  return finish();
 }
+function botIncomingThreat(bot,foes){
+ const u=bot.userData;let threat=null,best=Infinity;
+ for(const foe of foes||[]){const e=foe?.userData;if(!e?.alive||e.attackTarget!==bot||!(e.attackWindup>0))continue;const d=bot.position.distanceTo(foe.position);if(d<best){best=d;threat={source:foe,distance:d,remaining:e.attackWindup,kind:'melee'}}}
+ for(const p of botProjectiles){if(p.target!==bot||p.team===u.team)continue;const d=p.mesh.position.distanceTo(bot.position);if(d<best){best=d;threat={source:p.source,distance:d,remaining:Math.max(.08,d/Math.max(1,p.speed)),kind:'projectile'}}}
+ return threat;
+}
+function evadeBotThreat(bot,threat){
+ if(!threat)return false;const u=bot.userData,now=clock.elapsedTime;
+ if(now<(u.botDodgeUntil||0)||now<(u.botDodgeCdUntil||0)||threat.remaining<.12)return false;
+ const dx=bot.position.x-threat.source.position.x,dz=bot.position.z-threat.source.position.z,d=Math.hypot(dx,dz)||1;
+ const side=u.botOrbitSign||(u.botOrbitSign=(u.team==='ally'?1:-1));
+ const sx=(-dz/d)*side,sz=(dx/d)*side,urgency=threat.remaining<.3?1.05:.78,back=u.classKey==='fighter'?.25:.52;
+ moveActor(bot,sx*urgency+dx/d*back,sz*urgency+dz/d*back,u.classKey==='fighter'?.7:.95);
+ u.botDodgeUntil=now+.2;u.botDodgeCdUntil=now+(u.classKey==='fighter'?2.15:1.65);u.botLastEvade=threat.kind;return true;
+}
 function updateSquads(dt){
  updateBotProjectiles(dt);
  const alive=list=>list.filter(o=>o.userData.alive);
@@ -368,6 +383,7 @@ function updateSquads(dt){
    target={position:anchor};defend=true;
   }
   if(!target)continue;
+  const threat=botIncomingThreat(bot,foes);if(!hardControlled&&threat)evadeBotThreat(bot,threat);
   const hardControlled=clock.elapsedTime<(u.hardCCUntil||0);
   u.botAbilityCd=Math.max(0,(u.botAbilityCd||0)-dt);
   if(!hardControlled&&u.botAbilityCd<=0&&target&&!u.attackWindup){
@@ -400,11 +416,11 @@ function updateSquads(dt){
   }
   if(hardControlled)continue;
   const distance=bot.position.distanceTo(target.position),range=u.attackRange;
-  const desired=defend?2.2:(u.classKey==='fighter'?Math.max(1.7,range*.72):range*.78);
+  const desired=defend?2.2:(u.classKey==='fighter'?Math.max(1.7,range*.72):Math.max(range*.82,u.classKey==='mage'?5.4:6.4));
   if(distance>desired){
    const dx=target.position.x-bot.position.x,dz=target.position.z-bot.position.z;
    const slow=clock.elapsedTime<(u.slowUntil||0)?(u.slowFactor||.7):1;const step=Math.min((u.classKey==='fighter'?2.65:2.25)*dt*slow,Math.max(0,distance-desired));
-   if(distance>.001){const spacing=squadSpacingVector(bot,friends);const steerX=dx+spacing.x*2.15,steerZ=dz+spacing.z*2.15;moveBotWithAvoidance(bot,steerX,steerZ,step,target)}
+   if(distance>.001){const spacing=squadSpacingVector(bot,friends);const orbit=u.classKey==='fighter'?0:(u.botOrbitSign||(u.botOrbitSign=1))*.72,od=Math.hypot(dx,dz)||1,ox=-dz/od*orbit,oz=dx/od*orbit;const steerX=dx+spacing.x*2.15+ox,steerZ=dz+spacing.z*2.15+oz;moveBotWithAvoidance(bot,steerX,steerZ,step,target)}
   }else if(!defend){
    u.botCd-=dt;
    if(u.botCd<=0){

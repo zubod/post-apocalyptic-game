@@ -570,8 +570,8 @@ function guardian(x,z,team){
  g.userData={hp:team==='enemy'?520:700,max:team==='enemy'?520:700,maxHp:team==='enemy'?520:700,alive:true,cd:1.1+Math.random()*.7,team,state:'idle',windup:0,recovery:0,torso,arms,mace,headM,tell,baseMaceY:1.65,baseArmY:2.05,hitFlash:0};
  scene.add(g);addHealthBar(g,{color:team==='ally'?0x42d879:0xf05252,width:1.55,height:5.15});return g
 }
-const guardians=[guardian(-1.45,-28.2,'enemy'),guardian(1.45,-28.2,'enemy')];
-const alliedGuards=[guardian(-1.45,28.2,'ally'),guardian(1.45,28.2,'ally')];alliedGuards.forEach(g=>g.userData.alive=true);
+const guardians=[guardian(-1.45,-35.5,'enemy'),guardian(1.45,-35.5,'enemy')];
+const alliedGuards=[guardian(-1.45,35.5,'ally'),guardian(1.45,35.5,'ally')];alliedGuards.forEach(g=>g.userData.alive=true);
 const enemies=[]; // Миньоны и обычные вражеские бойцы не используются: контроль линии построен вокруг растений.
 const plants=[];
 const plantTypes=[

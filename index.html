@@ -794,7 +794,7 @@ function updateSkillAim(e){
  const dir=drag>7?new T.Vector3(sx,0,sy).normalize():new T.Vector3(Math.sin(face),0,-Math.cos(face));
  const ability=abilitySlots[aimingSlot],maxRange=ability.range||6;
  const selfTypes=['iron','spark','mark','bulwark','chainbolt','ricochet','thundergrip','huntdash'];
- if(selfTypes.includes(ability.type)){aimPoint=null;aimRing.position.set(player.position.x,.12,player.position.z);aimRing.scale.setScalar(Math.min(maxRange||3,ability.radius||3));aimRing.visible=true;aimArrow.visible=false;aimFan.visible=false;return}
+ if(selfTypes.includes(ability.type)){aimPoint=null;const radius=ability.type==='iron'?2.1:ability.type==='bulwark'?2.5:ability.type==='thundergrip'?(ability.radius||3.4):Math.max(1,maxRange);aimRing.position.set(player.position.x,.12,player.position.z);aimRing.scale.setScalar(radius);aimRing.visible=true;aimArrow.visible=false;aimFan.visible=false;return}
  if(ability.type==='fan'){
   aimPoint=new T.Vector3(player.position.x+dir.x*maxRange,0,player.position.z+dir.z*maxRange);
   const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(-dir.z,dir.x));aimFan.position.set(player.position.x,.105,player.position.z);aimFan.quaternion.copy(yaw).multiply(tilt);

@@ -764,7 +764,7 @@ function abilityDraft(){
  const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
  $('abilityDraft').querySelector('.draftPanel p').textContent='ТЕСТОВЫЙ РЕЖИМ: показаны все '+pool.length+' карты этого класса. Выбери любую.';
- for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
+ for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();updateDashButton();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
  $('abilityDraft').classList.remove('hide');active=false;choiceActive=true;
 }
 function grantAbility(ability){if(abilitySlots.some(a=>a.id===ability.id)||abilitySlots.length>=4)return;abilitySlots.push(ability);abilityCooldowns.push(0);renderAbilityButtons()}
@@ -775,6 +775,7 @@ function renderAbilityButtons(){
   button.classList.toggle('hide',!ability);if(!ability){button.disabled=true;return}
   const remaining=abilityCooldowns[index]||0,ratio=Math.max(0,Math.min(1,remaining/(ability.cd||1)));button.style.setProperty('--cooldown-fill',(ratio*100).toFixed(1)+'%');button.classList.toggle('cooling',remaining>0);button.textContent=remaining>0?Math.ceil(remaining)+'с':ability.name.split(' ')[0].toUpperCase();button.title=ability.name+' · '+ability.desc;button.disabled=!active||remaining>0;
  });
+ updateDashButton();
 }
 function liveEnemies(){return teamEnemies.filter(e=>e.userData.alive&&e.visible)}
 function inFront(enemy,range,halfAngle=.9){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range||d<.01)return false;const dot=(dx*Math.sin(face)+(-dz)*Math.cos(face))/d;return dot>=Math.cos(halfAngle)}
@@ -1543,7 +1544,7 @@ for(const p of plants)if(p.userData.alive){
 }
 }
 updateCombatIndicators();camera.position.lerp(new T.Vector3(player.position.x,18,player.position.z+20.7),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,.1,player.position.z-2.8);renderer.render(scene,camera);
-}catch(err){frameFaults++;if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('ВОССТАНОВЛЕНИЕ ЦИКЛА ИГРЫ')}if(frameFaults>8){active=false;say('ОШИБКА ИГРОВОГО ЦИКЛА · ПЕРЕЗАГРУЗИ МАТЧ')}}}
+}catch(err){frameFaults++;window.__ASHVEIL_LAST_FRAME_ERROR=String(err?.stack||err?.message||err);if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('СБОЙ ОБНОВЛЕНИЯ · ИГРА ПРОДОЛЖАЕТСЯ')}try{updateDashButton();if(active&&!matchWon&&!choiceActive&&!shopOpen){const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed;moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt);if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){const target=Math.atan2(moveVelocityX,-moveVelocityZ);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts()}else{moveVelocityX=0;moveVelocityZ=0}}updateCombatIndicators();camera.position.lerp(new T.Vector3(player.position.x,18,player.position.z+20.7),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,.1,player.position.z-2.8);renderer.render(scene,camera)}catch(fallbackError){console.error('ASHVEIL fallback frame failed',fallbackError)}}}
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;say('ГРАФИЧЕСКИЙ КОНТЕКСТ ПОТЕРЯН · ПЕРЕЗАГРУЗИ СТРАНИЦУ')});
 frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.shadowMap.enabled=innerWidth>700});ui();window.__ASHVEIL_READY=true;document.getElementById('msg').textContent='';
 </script></body></html>

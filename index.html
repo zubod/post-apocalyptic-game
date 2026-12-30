@@ -794,6 +794,24 @@ function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
  inner.rotation.x=-Math.PI/2;inner.position.set(x,.19,z);inner.scale.setScalar(Math.max(.4,radius*.48));inner.userData.baseScale=inner.scale.x;inner.renderOrder=6;scene.add(inner);
  skillEffects.push({mesh:outer,time:duration,max:duration},{mesh:inner,time:duration*.72,max:duration*.72});
 }
+function spawnSkillParticles(x,y,z,color,count=14,power=2.1,lift=1.6,duration=.58){
+ const positions=new Float32Array(count*3),velocities=new Float32Array(count*3);
+ for(let i=0;i<count;i++){
+  const a=Math.random()*Math.PI*2,r=.12+Math.random()*.42,k=power*(.35+Math.random()*.75);
+  positions[i*3]=Math.cos(a)*r;positions[i*3+1]=Math.random()*.22;positions[i*3+2]=Math.sin(a)*r;
+  velocities[i*3]=Math.cos(a)*k;velocities[i*3+1]=lift*(.45+Math.random()*.85);velocities[i*3+2]=Math.sin(a)*k;
+ }
+ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+ const material=new T.PointsMaterial({color,size:.105,transparent:true,opacity:.95,depthWrite:false,sizeAttenuation:true});
+ const points=new T.Points(geometry,material);points.position.set(x,y,z);points.renderOrder=9;scene.add(points);
+ skillEffects.push({kind:'particles',mesh:points,velocities,time:duration,max:duration});
+}
+function spawnSkillSlashArc(color,radius=1.55,duration=.28){
+ const points=[],side=new T.Vector3(Math.cos(face),0,Math.sin(face)),forward=new T.Vector3(Math.sin(face),0,-Math.cos(face));
+ for(let i=0;i<=18;i++){const a=-1.05+i/18*2.1;points.push(new T.Vector3(player.position.x+forward.x*Math.cos(a)*radius+side.x*Math.sin(a)*radius,1.08,player.position.z+forward.z*Math.cos(a)*radius+side.z*Math.sin(a)*radius))}
+ const mesh=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));
+ scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});
+}
 function movePlayerBy(dx,dz){const oldZ=player.position.z,nz=T.MathUtils.clamp(oldZ+dz,-50,50);if(blockedByGate(oldZ,nz)){say('ПРОХОД ЗАКРЫТ · УБЕЙ СТРАЖЕЙ');return false}return moveActor(player,dx,dz,.48)}
 function resolvePlayerContacts(){
  const bodies=[...teamAllies,...teamEnemies].filter(b=>b.userData.alive&&b.visible);
@@ -862,6 +880,15 @@ function castAbility(slotIndex=0){
  const aimColor=({mage:0x83c9e8,fighter:0xd18a68,archer:0xb8c98c})[selectedClass]||0xcbb58a;
  const selfPreview=['iron','spark','mark','bulwark','chainbolt','ricochet','thundergrip','huntdash'].includes(a.type);
  skillImpactPulse(selfPreview?player.position.x:castPoint.x,selfPreview?player.position.z:castPoint.z,aimColor,selfPreview?2.15:(a.radius||1.35),.42);
+ if(selectedClass==='fighter'){
+  spawnSkillSlashArc(aimColor,a.type==='quake'||a.type==='blood'?2.15:1.55,.3);
+  spawnSkillParticles(player.position.x,1.02,player.position.z,aimColor,12,2.4,1.9,.48);
+ }else if(selectedClass==='mage'){
+  spawnSkillParticles(selfPreview?player.position.x:castPoint.x,.48,selfPreview?player.position.z:castPoint.z,aimColor,20,1.7,2.5,.72);
+ }else{
+  spawnSkillParticles(player.position.x,1.18,player.position.z,aimColor,10,1.6,1.2,.42);
+  if(!selfPreview)visualBeam(player.position,castPoint,aimColor,.18);
+ }
  abilityCooldowns[slotIndex]=a.cd;castAnim=.62;skillAnimType=a.type;attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
  const nearestFront=foes.filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
@@ -906,7 +933,7 @@ function updateBasicVfx(dt){
 }
 function disposeObject3D(root){if(!root)return;root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)m.dispose()}})}
 function detonateFireball(x,z,damage,radius){
- visualZone(x,z,radius,0xff783d,3);
+ visualZone(x,z,radius,0xff783d,3);skillImpactPulse(x,z,0xffa05a,radius,.52);spawnSkillParticles(x,.38,z,0xff873f,24,3.2,2.6,.72);
  for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-x,enemy.position.z-z)<=radius){
   damageBot(enemy,damage);applyControl(enemy,'slow',3,.7);
   const old=burning.find(v=>v.enemy===enemy&&v.expires>clock.elapsedTime);
@@ -925,18 +952,22 @@ function updateSkillEffects(dt){
  for(const e of skillEffects){
   e.time-=dt;
   if(e.kind==='moon'&&!e.triggered&&e.time<=0){
-   e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?8:0));applyControl(enemy,'slow',1.6,.72)}
+   e.triggered=true;skillImpactPulse(e.x,e.z,0xa994ff,e.r,.5);spawnSkillParticles(e.x,.35,e.z,0xb6a6ff,18,2.4,2.1,.62);for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?8:0));applyControl(enemy,'slow',1.6,.72)}
   }
-  if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);applyControl(enemy,'freeze',.95)}}
- if(e.kind==='gravity'&&now>=e.nextTick){e.nextTick+=.28;for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const dx=e.x-enemy.position.x,dz=e.z-enemy.position.z,d=Math.hypot(dx,dz)||1;moveActor(enemy,dx/d*.34,dz/d*.34,.45);applyControl(enemy,'slow',.42,.48);damageBot(enemy,e.damage)}}
+  if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;skillImpactPulse(e.x,e.z,0x8feaff,e.r,.55);spawnSkillParticles(e.x,.3,e.z,0x9feaff,22,2.1,2.8,.72);for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);applyControl(enemy,'freeze',.95)}}
+ if(e.kind==='gravity'&&now>=e.nextTick){e.nextTick+=.28;if(!e.pulseAt||now>=e.pulseAt){e.pulseAt=now+.52;spawnSkillParticles(e.x,.22,e.z,0xa99aff,7,.8,.65,.42)};for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const dx=e.x-enemy.position.x,dz=e.z-enemy.position.z,d=Math.hypot(dx,dz)||1;moveActor(enemy,dx/d*.34,dz/d*.34,.45);applyControl(enemy,'slow',.42,.48);damageBot(enemy,e.damage)}}
  if(e.kind==='fan'&&now>=e.nextTick){e.nextTick+=.25;const dir=e.dirLocal.clone().applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y),origin=player.position;for(const enemy of liveEnemies()){const dx=enemy.position.x-origin.x,dz=enemy.position.z-origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*dir.x+dz*dir.z)/d:0;if(d<=e.range&&dot>=Math.cos(Math.PI/3)){damageBot(enemy,e.damage);applyControl(enemy,'slow',.42,.7)}}}
  if(e.kind==='volley'&&e.time<=0){const end=e.origin.clone().addScaledVector(e.dir,e.range);visualBeam(e.origin,end,0xb7d8a1,.22);for(const enemy of liveEnemies()){const dx=enemy.position.x-e.origin.x,dz=enemy.position.z-e.origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dir.x+dz*e.dir.z)/d:0;if(d<=e.range&&dot>.88&&Math.abs(dx*e.dir.z-dz*e.dir.x)<1.45)damageBot(enemy,e.damage)}}
  if(e.kind==='net'&&!e.triggered&&now>=(e.armedAt||0)){
    const target=liveEnemies().find(b=>Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r);
-   if(target){damageBot(target,e.damage);applyControl(target,'slow',2.2,.35);e.triggered=true;e.time=Math.min(e.time,.16)}
+   if(target){damageBot(target,e.damage);applyControl(target,'slow',2.2,.35);skillImpactPulse(e.x,e.z,0xe3c77d,1.5,.42);spawnSkillParticles(e.x,.3,e.z,0xe3c77d,12,1.4,1.2,.48);e.triggered=true;e.time=Math.min(e.time,.16)}
   }
-  if(e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar((e.mesh.userData.baseScale||1)*(0.86+progress*.18));if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;}
-  if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
+  if(e.kind==='particles'&&e.mesh){
+   const attr=e.mesh.geometry.getAttribute('position'),p=attr.array,v=e.velocities;
+   for(let n=0;n<v.length/3;n++){p[n*3]+=v[n*3]*dt;p[n*3+1]+=v[n*3+1]*dt;p[n*3+2]+=v[n*3+2]*dt;v[n*3+1]-=3.4*dt}
+   attr.needsUpdate=true;e.mesh.material.opacity=.95*T.MathUtils.clamp(e.time/(e.max||.5),0,1);
+  }else if(e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar((e.mesh.userData.baseScale||1)*(0.86+progress*.18));if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;}
+  if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){skillImpactPulse(e.x,e.z,e.kind==='storm'?0x9abaff:0xc2a8ef,e.r,.48);spawnSkillParticles(e.x,.35,e.z,e.kind==='storm'?0x9fc5ff:0xc5a9ed,16,2.2,2.4,.62);for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }
  skillEffects=skillEffects.filter(e=>e.time>0);
  for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,2);if((b.userData.slowUntil||0)<=now)b.userData.slowFactor=1;}

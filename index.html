@@ -280,16 +280,25 @@ function squadTargetAlive(target){
  if(target.userData&&typeof target.userData.alive==='boolean')return target.userData.alive;
  return true;
 }
+const botControlClaims=new WeakMap();
+function botControlAvailable(target,kind,now){
+ if(!target?.userData?.alive)return false;const u=target.userData,claim=botControlClaims.get(target);
+ if(claim&&claim.until>now)return false;
+ if(kind==='stun'||kind==='freeze')return (u.hardCCUntil||0)<=now&&(u.controlResistUntil||0)<=now;
+ return (u.slowUntil||0)<=now+.18;
+}
+function reserveBotControl(target,kind,now){if(target)botControlClaims.set(target,{kind,until:now+.82})}
 function castBotCard(bot,target,foes,friends=[]){
  const u=bot.userData,deck=u.botAbilities||[];if(!deck.length||!target)return false;
  const now=clock.elapsedTime,origin=bot.position.clone(),distance=bot.position.distanceTo(target.position);
+ const controlKind=a=>a.type==='frost'?'freeze':['thundergrip','quake','huntdash','net'].includes(a.type)?'stun':['moon','gravity','storm','shards','fan','volley','chain','retreat','rift'].includes(a.type)?'slow':null;
  const selfTypes=['iron','bulwark','mirror','ghoststep','falcon'],allies=friends.filter(o=>o!==bot&&o.userData?.alive&&o.visible),lowAlly=allies.filter(o=>o.userData.hp<o.userData.maxHp*.78).sort((x,y)=>x.userData.hp/x.userData.maxHp-y.userData.hp/y.userData.maxHp)[0],incoming=!!(u.attackTarget&&u.attackWindup>0);
  const eligible=deck.map((card,offset)=>({card,index:(u.botAbilityIndex+offset)%deck.length})).find(({card})=>{
   const self=selfTypes.includes(card.type),need=card.type==='iron'?u.hp<u.maxHp*.72||incoming:card.type==='ghoststep'||card.type==='mirror'?u.hp<u.maxHp*.62||incoming:card.type==='bulwark'?u.hp<u.maxHp*.8||!!lowAlly||incoming:card.type==='falcon'?!u.botFalconUntil||u.botFalconUntil<now:true;
   return self?need:distance<=Math.max(2,card.range||u.attackRange||3)*1.12;
  });
  if(!eligible)return false;
- const a=eligible.card;u.botAbilityIndex=eligible.index;const range=Math.max(2,a.range||u.attackRange||3);
+ const a=eligible.card;u.botAbilityIndex=eligible.index;const ckForCard=controlKind(a);if(ckForCard&&foes?.length){const alternatives=foes.filter(e=>e?.position&&e.userData?.alive!==false&&e.visible&&botControlAvailable(e,ckForCard,now)).sort((x,y)=>bot.position.distanceTo(x.position)-bot.position.distanceTo(y.position));if(alternatives.length)target=alternatives[0]}const range=Math.max(2,a.range||u.attackRange||3);
  const dx=target.position.x-origin.x,dz=target.position.z-origin.z,dir=new T.Vector3(dx,0,dz);if(dir.lengthSq()<.001)dir.set(0,0,1);dir.normalize();
  const color=u.classKey==='fighter'?0xd18a68:u.classKey==='mage'?0x83c9e8:0xb8c98c,base=Math.max(7,Math.round((a.damage||18)*.62));
  const finish=()=>{audioSfx(({fireball:'fire',storm:'lightning',chainbolt:'lightning',spark:'lightning',thundergrip:'lightning',quake:'heavy',ram:'dash',huntdash:'dash',ghoststep:'dash',retreat:'dash'})[a.type]||(u.classKey==='archer'?'arrow':u.classKey==='mage'?'magic':'heavy'));u.botLastCard=a.id;u.botAbilityCd=Math.max(4.5,a.cd*.78);u.botAbilityIndex=(u.botAbilityIndex+1)%deck.length;return true};
@@ -304,7 +313,7 @@ function castBotCard(bot,target,foes,friends=[]){
  const center=area?target.position:origin;let hits=(foes||[]).filter(e=>{if(!e?.position||e.userData?.alive===false||!e.visible)return false;const x=e.position.x-(lineTypes.includes(a.type)?origin.x:center.x),z=e.position.z-(lineTypes.includes(a.type)?origin.z:center.z),d=Math.hypot(x,z);if(lineTypes.includes(a.type))return d<=range+1.2&&x*dir.x+z*dir.z>0&&Math.abs(x*dir.z-z*dir.x)<(a.type==='volley'?1.05:1.65);return d<=radius});
  if(!hits.includes(target)&&target.userData?.alive!==false)hits.unshift(target);hits=[...new Set(hits)].slice(0,['chainbolt','ricochet','pierce'].includes(a.type)?3:a.type==='storm'||a.type==='shards'||a.type==='volley'?5:4);
  if(!hits.length&&target!==enemyTree)return false;
- for(let index=0;index<hits.length;index++){const e=hits[index],markBonus=u.botMarkUntil>now&&u.botMarkedTarget===e?1.2:1,falloff=['chainbolt','ricochet','pierce'].includes(a.type)?Math.max(.58,1-index*.18):1,dmg=Math.max(1,Math.round(base*markBonus*falloff));applyBotDamage(e,dmg,u.team,bot);if(a.type==='frost')applyControl(e,'freeze',.68);else if(['thundergrip','quake','huntdash','net'].includes(a.type))applyControl(e,'stun',a.type==='net'?.48:.35);else if(area||['chain','retreat','rift'].includes(a.type))applyControl(e,'slow',1,.68);triggerBotHitReaction(e,a.type==='frost'?'freeze':['storm','chainbolt','spark','thundergrip'].includes(a.type)?'electric':dmg>=24?'heavy':'magic',bot)}
+ for(let index=0;index<hits.length;index++){const e=hits[index],markBonus=u.botMarkUntil>now&&u.botMarkedTarget===e?1.2:1,falloff=['chainbolt','ricochet','pierce'].includes(a.type)?Math.max(.58,1-index*.18):1,dmg=Math.max(1,Math.round(base*markBonus*falloff));applyBotDamage(e,dmg,u.team,bot);const ck=controlKind(a);if(ck&&botControlAvailable(e,ck,now)){applyControl(e,ck,ck==='freeze'?.68:ck==='stun'?(a.type==='net'?.48:.35):1,.68);reserveBotControl(e,ck,now)}triggerBotHitReaction(e,a.type==='frost'?'freeze':['storm','chainbolt','spark','thundergrip'].includes(a.type)?'electric':dmg>=24?'heavy':'magic',bot)}
  if(['storm','shards','volley'].includes(a.type)&&hits.length){for(let wave=0;wave<2;wave++){const e=hits[wave%hits.length];if(e.userData?.alive!==false)applyBotDamage(e,Math.max(3,Math.round(base*.28)),u.team,bot)}}
  if(a.type==='gravity')for(const e of hits){const pull=new T.Vector3(bot.position.x-e.position.x,0,bot.position.z-e.position.z);if(pull.lengthSq()>.01){pull.normalize();moveActor(e,pull.x,pull.z,.24)}}
  const impact=area?target.position:(hits[0]?.position||target.position);visualZone(impact.x,impact.z,radius,color,.38);skillImpactPulse(impact.x,impact.z,color,radius,.28);spawnSkillParticles(impact.x,.6,impact.z,color,7,1,1.25,.32);if(a.type==='net')for(const e of hits)applyControl(e,'slow',1.25,.82);

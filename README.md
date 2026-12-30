@@ -26,6 +26,8 @@
 
 ## Управление
 
+- Gate collision thresholds are positioned behind the relocated base guardians, so the old invisible stop line no longer prevents approaching them; the gate still prevents entering the base while its guardians are alive.
+
 - Базовые атаки не выбирают цели за прямыми стенами или энергетическими барьерами; проверка линии атаки учитывает поворот и масштаб стен.
 - Камера отодвинута примерно на 15%; при наведении навыка плавно поворачивается в сторону жеста и возвращается после отпускания.
 

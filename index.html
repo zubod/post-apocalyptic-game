@@ -764,7 +764,7 @@ function abilityDraft(){
  const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
  $('abilityDraft').querySelector('.draftPanel p').textContent='ТЕСТОВЫЙ РЕЖИМ: показаны все '+pool.length+' карты этого класса. Выбери любую.';
- for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{abilitySlots=[a];abilityCooldowns=[0];renderAbilityButtons();choiceActive=false;$('abilityDraft').classList.add('hide');active=true;say('НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
+ for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
  $('abilityDraft').classList.remove('hide');active=false;choiceActive=true;
 }
 function grantAbility(ability){if(abilitySlots.some(a=>a.id===ability.id)||abilitySlots.length>=4)return;abilitySlots.push(ability);abilityCooldowns.push(0);renderAbilityButtons()}

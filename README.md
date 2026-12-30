@@ -579,3 +579,11 @@
 - Nine expanded-map plant positions form three longitudinal lanes: three center, three left, three right. Original-map plant slots and all harvest/regrowth behavior remain intact.
 - Collision, penetration resolution, barrier intersection, and plant regrowth placement account for the non-uniform map scale.
 - Validation: embedded ES module syntax and structural checks passed. No browser/WebGL match or iPhone visual QA was performed.
+
+
+## Stage 109 — base guards and reliable bot spawning
+- Both base guardians were moved from Z ±30 to Z ±28.2, closer to their gate passages.
+- Squad bots now spawn closer to their respective gate lanes; their horizontal placement respects the expanded map width and their models are explicitly made visible.
+- Squad bots are recreated when the player confirms the ability draft and enters the active match, ensuring the teams are present after the pre-match draft screen.
+- The 3v3 ally class-complement rule is preserved. No PvE or combat balance changes.
+- Validation: embedded ES module syntax and structural checks passed. No browser match or iPhone visual QA was performed.

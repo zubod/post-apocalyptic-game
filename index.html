@@ -219,7 +219,7 @@ function hero(color,scale=1){
  g.scale.setScalar(scale);scene.add(g);return g
 }
 function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(model.userData.teamRing){model.userData.teamRing.fill.material.color.setHex(c);model.userData.teamRing.edge.material.color.setHex(c)}}
-let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39);addHealthBar(player,{color:0x42d879,width:1.05,height:2.55});function respawnPlayerAtBase(){player.position.set(0,0,39);face=0;player.rotation.y=face;hp=maxHp;player.visible=true;}
+let playerRespawnUntil=0;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39);addHealthBar(player,{color:0x42d879,width:1.05,height:2.55});function respawnPlayerAtBase(){player.position.set(0,0,39);face=0;player.rotation.y=face;hp=maxHp;player.visible=true;playerRespawnUntil=clock.elapsedTime+1.25;for(const bot of [...teamAllies,...teamEnemies]){const u=bot.userData;if(u.focusTarget===player){u.focusTarget=null;u.focusUntil=0}if(u.attackTarget===player){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null}}for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];if(p.target===player){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1)}}}
 const botProjectiles=[];
 const botRole={fighter:{range:2.9,speed:2.75,damage:15,cooldown:1.25,projectile:false},mage:{range:8.2,speed:2,damage:13,cooldown:1.8,projectile:true,color:0x72c8df},archer:{range:10.5,speed:2.3,damage:11,cooldown:1.45,projectile:true,color:0xd9b477}};
 function makeSquadBot(team,index){
@@ -269,12 +269,14 @@ function updateSquads(dt){
   const u=bot.userData;
   if(!u.alive){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null;if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;bot.visible=true;bot.position.set((u.team==='ally'?1:-1)*((allBots.indexOf(bot)+1)%3)*1.35,0,u.team==='ally'?39:-39)}continue}
   const friends=u.team==='ally'?teamAllies:teamEnemies;
+  if(u.focusTarget&&(u.focusTarget!==player&&u.focusTarget.userData?.alive===false)){u.focusTarget=null;u.focusUntil=0}
+  if(u.attackTarget&&(u.attackTarget!==player&&u.attackTarget.userData?.alive===false)){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null}
   const foes=alive(u.team==='ally'?teamEnemies:teamAllies);
   let targets=foes.slice();
   if(u.team==='enemy'){
    // Враг не получает цель игрока, пока тот скрыт в другой тёмной зоне.
    // Защитники реагируют на вторжение к крепости, но не бросают ворота ради далёкой погони.
-   if((player.position.z<-24||player.position.distanceTo(bot.position)<9)&&!playerHiddenFrom(bot))targets.push(player);
+   if(clock.elapsedTime>=playerRespawnUntil&&(player.position.z<-24||player.position.distanceTo(bot.position)<9)&&!playerHiddenFrom(bot))targets.push(player);
    for(const ally of alive(teamAllies))if(ally.position.z<-23)targets.push(ally);
   }
   if(u.team==='ally'&&!targets.length){

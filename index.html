@@ -783,8 +783,28 @@ function triggerBotHitReaction(enemy,kind='slash',source=null){
  if((u.hitReactUntil||0)>now&&kind!=='freeze'&&kind!=='electric'&&(u.hitReactStrength||0)>=profile.strength)return;
  u.hitReactUntil=now+profile.duration;u.hitReact=profile.duration;u.hitReactDuration=profile.duration;u.hitReactKind=kind;u.hitReactStrength=profile.strength;
  if(source?.position){const dx=enemy.position.x-source.position.x,dz=enemy.position.z-source.position.z,d=Math.hypot(dx,dz)||1;u.hitReactDirX=dx/d;u.hitReactDirZ=dz/d}else{u.hitReactDirX=0;u.hitReactDirZ=1}
- if(kind==='freeze')u.freezeVisualUntil=Math.max(u.freezeVisualUntil||0,now+.42);
- if(kind==='electric')u.shockVisualUntil=now+.3;
+ if(kind==='freeze'){
+  u.freezeVisualUntil=Math.max(u.freezeVisualUntil||0,now+.62);
+  if(matchMode==='arena'){
+   trimSkillVfxBudget('hitConfirm',24,1);
+   const ice=new T.Mesh(new T.OctahedronGeometry(.34,0),new T.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.9,wireframe:true,depthWrite:false}));
+   ice.position.set(enemy.position.x,.92,enemy.position.z);ice.rotation.set(.22,.38,.16);ice.renderOrder=10;scene.add(ice);
+   skillEffects.push({kind:'controlIce',mesh:ice,time:.48,max:.48,baseY:.92,baseScale:.72});
+   skillImpactPulse(enemy.position.x,enemy.position.z,0x9beaff,.92,.3);
+   spawnSkillParticles(enemy.position.x,.65,enemy.position.z,0xa5edff,9,.9,1.35,.42);
+  }
+ }
+ if(kind==='electric'){
+  u.shockVisualUntil=now+.38;
+  if(matchMode==='arena'){
+   trimSkillVfxBudget('hitConfirm',24,1);
+   const spark=new T.Mesh(new T.IcosahedronGeometry(.29,0),new T.MeshBasicMaterial({color:0xffe58b,transparent:true,opacity:.96,wireframe:true,depthWrite:false}));
+   spark.position.set(enemy.position.x,.98,enemy.position.z);spark.renderOrder=10;scene.add(spark);
+   skillEffects.push({kind:'controlElectric',mesh:spark,time:.34,max:.34,baseY:.98,baseScale:.82});
+   skillImpactPulse(enemy.position.x,enemy.position.z,0xffdf83,.72,.26);
+   spawnSkillParticles(enemy.position.x,.78,enemy.position.z,0xffe58b,7,1.45,1.05,.32);
+  }
+ }
  if(kind==='heavy'&&matchMode==='arena'){
   trimSkillVfxBudget('hitConfirm',24,1);
   const ring=new T.Mesh(new T.TorusGeometry(.38,.065,7,28),new T.MeshBasicMaterial({color:0xffc27a,transparent:true,opacity:.96,depthWrite:false}));
@@ -1118,6 +1138,11 @@ function updateSkillEffects(dt){
    const attr=e.mesh.geometry.getAttribute('position'),p=attr.array,v=e.velocities;
    for(let n=0;n<v.length/3;n++){p[n*3]+=v[n*3]*dt;p[n*3+1]+=v[n*3+1]*dt;p[n*3+2]+=v[n*3+2]*dt;v[n*3+1]-=3.4*dt}
    attr.needsUpdate=true;e.mesh.material.opacity=.95*T.MathUtils.clamp(e.time/(e.max||.5),0,1);
+  }else if((e.kind==='controlIce'||e.kind==='controlElectric')&&e.mesh){
+   const progress=1-T.MathUtils.clamp(e.time/(e.max||.4),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.4),0,1);
+   e.mesh.position.y=e.baseY+Math.sin(progress*Math.PI)*.24;
+   e.mesh.rotation.x+=dt*(e.kind==='controlIce'?.8:5.5);e.mesh.rotation.y+=dt*(e.kind==='controlIce'?1.7:7.5);e.mesh.rotation.z+=dt*(e.kind==='controlIce'?.55:4.2);
+   e.mesh.scale.setScalar((e.baseScale||.8)*(1+progress*.65));e.mesh.material.opacity=.92*fade;
   }else if(e.kind==='hitConfirm'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.34),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.34),0,1);
    e.mesh.scale.setScalar((e.baseScale||1)*(1+(e.grow||1.5)*progress));e.mesh.material.opacity=.92*fade;
@@ -1248,8 +1273,8 @@ function animateBotModels(dt){
   u.animX=model.position.x;u.animZ=model.position.z;u.attackAnim=Math.max(0,(u.attackAnim||0)-dt);u.animPhase=(u.animPhase||0)+dt*(walking?10:2.1);
   const stride=walking?Math.sin(u.animPhase):0,at=u.attackAnim>0?Math.min(1,(.46-u.attackAnim)/.46):0,hit=(u.hitReact||0)>0?Math.sin(Math.min(1,u.hitReact/(u.hitReactDuration||.25))*Math.PI):0;u.hitReact=Math.max(0,(u.hitReact||0)-dt);const freezePose=(u.freezeVisualUntil||0)>clock.elapsedTime?1:0,shockPose=(u.shockVisualUntil||0)>clock.elapsedTime?Math.sin(clock.elapsedTime*72)*.5+.5:0,hitSide=u.hitReactDirX||0,hitBack=u.hitReactDirZ||0,hitStrength=u.hitReactStrength||.6,heavyPose=u.hitReactKind==='heavy'?1:0,electricPose=u.hitReactKind==='electric'?1:0;const botActionBlend=1-Math.max(hit*.82,freezePose*.9),attackPrep=(at<.34?Math.sin(at/.34*Math.PI*.5):0)*botActionBlend,attackSnap=(at>=.34&&at<.53?Math.sin((at-.34)/.19*Math.PI):0)*botActionBlend,attackRecover=(at>=.53?1-(at-.53)/.47:0)*botActionBlend,weaponFollow=attackRecover*Math.sin((at-.53)/.47*Math.PI*2),atk=attackPrep*.48+attackSnap+attackRecover*.12;const breath=Math.sin(clock.elapsedTime*2.1+(u.team==='enemy'?1:0))*.014;
   an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.025:0);
-  an.torso.rotation.x=(walking?Math.sin(u.animPhase)*.035:0)+hit*hitBack*(heavyPose?.62:.42)*hitStrength+freezePose*.075-attackPrep*.19+attackSnap*.13+attackRecover*.035-hit*heavyPose*.12;an.torso.rotation.z=hit*hitSide*(heavyPose?.48:.36)*hitStrength+shockPose*.055+electricPose*Math.sin(clock.elapsedTime*58)*.018;
-  an.arms[0].rotation.x=-stride*.55-hit*(.82+hitStrength*.62)-freezePose*.2+shockPose*.22+attackPrep*(u.classKey==='fighter'?.78:.38)-attackSnap*(u.classKey==='fighter'?1.18:.68)+attackRecover*.12-hit*hitSide*.12;an.arms[1].rotation.x=stride*.55+hit*(heavyPose?.58:.42)+freezePose*.2-shockPose*.22-attackPrep*.22+attackSnap*(u.classKey==='fighter'?.42:.82)-attackRecover*.08+hit*hitSide*.1;
+  an.torso.rotation.x=(walking?Math.sin(u.animPhase)*.035:0)+hit*hitBack*(heavyPose?.62:.42)*hitStrength+freezePose*.11-attackPrep*.19+attackSnap*.13+attackRecover*.035-hit*heavyPose*.12;an.torso.rotation.z=hit*hitSide*(heavyPose?.48:.36)*hitStrength+shockPose*.075+electricPose*Math.sin(clock.elapsedTime*58)*.026;
+  an.arms[0].rotation.x=-stride*.55-hit*(.82+hitStrength*.62)-freezePose*.42+shockPose*.38+attackPrep*(u.classKey==='fighter'?.78:.38)-attackSnap*(u.classKey==='fighter'?1.18:.68)+attackRecover*.12-hit*hitSide*.12;an.arms[1].rotation.x=stride*.55+hit*(heavyPose?.58:.42)+freezePose*.42-shockPose*.38-attackPrep*.22+attackSnap*(u.classKey==='fighter'?.42:.82)-attackRecover*.08+hit*hitSide*.1;
   an.legs[0].rotation.x=stride*.68*(1-freezePose*.88)+hit*heavyPose*.22;an.legs[1].rotation.x=-stride*.68*(1-freezePose*.88)-hit*heavyPose*.16;
   if(an.weapon){an.weapon.rotation.x=-stride*.14+attackPrep*(u.classKey==='fighter'?-.62:-.34)+attackSnap*(u.classKey==='fighter'?1.18:.78)-attackRecover*.1+weaponFollow*.28;an.weapon.rotation.z=attackPrep*.12-attackSnap*(u.classKey==='fighter'?.2:.1)+attackRecover*.025+weaponFollow*.12;}
   an.head.rotation.y=Math.sin(clock.elapsedTime*.9+(u.team==='enemy'?1.4:0))*.025+hit*hitSide*.12+shockPose*.045;

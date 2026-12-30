@@ -1099,10 +1099,10 @@ function spawnProjectileWake(projectile){
 }
 function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
  const outer=new T.Mesh(new T.TorusGeometry(.72,.055,7,40),new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));
- outer.rotation.x=-Math.PI/2;outer.position.set(x,.17,z);outer.scale.setScalar(Math.max(.45,radius*.72));outer.userData.baseScale=outer.scale.x;outer.renderOrder=5;scene.add(outer);
+ outer.rotation.x=-Math.PI/2;outer.position.set(x,.17,z);outer.scale.setScalar(Math.max(.45,radius*.72));outer.userData.baseScale=outer.scale.x;outer.userData.baseOpacity=.9;outer.renderOrder=5;scene.add(outer);
  const inner=new T.Mesh(new T.TorusGeometry(.42,.025,6,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.72,depthWrite:false}));
- inner.rotation.x=-Math.PI/2;inner.position.set(x,.19,z);inner.scale.setScalar(Math.max(.4,radius*.48));inner.userData.baseScale=inner.scale.x;inner.renderOrder=6;scene.add(inner);
- skillEffects.push({mesh:outer,time:duration,max:duration},{mesh:inner,time:duration*.72,max:duration*.72});
+ inner.rotation.x=-Math.PI/2;inner.position.set(x,.19,z);inner.scale.setScalar(Math.max(.4,radius*.48));inner.userData.baseScale=inner.scale.x;inner.userData.baseOpacity=.72;inner.renderOrder=6;scene.add(inner);
+ skillEffects.push({kind:'groundPulse',mesh:outer,time:duration,max:duration,baseScale:outer.userData.baseScale,spin:1.15},{kind:'groundPulse',mesh:inner,time:duration*.72,max:duration*.72,baseScale:inner.userData.baseScale,spin:-1.7});
 }
 function trimSkillVfxBudget(kind,maxCount,incoming=1){
  const active=skillEffects.filter(e=>e.kind===kind&&e.time>0);
@@ -1547,6 +1547,7 @@ function updateSkillEffects(dt){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.19),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.19),0,1);
    e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(1+progress*.48);e.mesh.rotation.y+=dt*(5+progress*4);e.mesh.material.opacity=.88*fade*(1-progress*.22);
   }else if(e.kind==='impact'&&e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar(.72+progress*1.35);e.mesh.position.y+=dt*.32;e.mesh.material.opacity=.9*fade*(1-progress*.18);
+  }else if(e.kind==='groundPulse'&&e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.4),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.4),0,1),ease=1-Math.pow(1-progress,2.2);e.mesh.scale.setScalar(e.baseScale*(.72+ease*.62));e.mesh.rotation.z+=dt*(e.spin||1);e.mesh.position.y+=dt*.035;e.mesh.material.opacity=(e.mesh.userData.baseOpacity||.9)*fade*(1-progress*.16);
   }else if(e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar((e.mesh.userData.baseScale||1)*(0.86+progress*.18));if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;}
   if(e.time<=0){if(e.kind==='targetImpact'&&e.mesh?.parent?.userData?.targetImpactEffect===e){e.mesh.parent.userData.targetImpactEffect=null;e.mesh.parent.userData.targetImpactMesh=null}if(e.kind==='storm'||e.kind==='shards'){skillImpactPulse(e.x,e.z,e.kind==='storm'?0x9abaff:0xc2a8ef,e.r,.48);spawnSkillParticles(e.x,.35,e.z,e.kind==='storm'?0x9fc5ff:0xc5a9ed,16,2.2,2.4,.62);for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r){damageBot(b,e.damage,'magic');visualConfirmedSkillHit(b,e.kind==='storm'?0x9fc5ff:0xc5a9ed,1.04,'magic')}}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }

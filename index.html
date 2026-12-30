@@ -1109,7 +1109,9 @@ function castAbility(slotIndex=0){
   }else if(a.type==='storm'){
    visualImpactTelegraph(x,z,a.radius,0x9fc5ff,.7);for(let n=0;n<3;n++)skillEffects.push({time:.12+n*.18,delay:.12+n*.18,kind:'storm',x,z,r:a.radius,damage:a.damage});say('ГРОЗОВАЯ ПЕЧАТЬ · РАЗРЯД ВЫЗВАН');
   }else{
-   const trap=visualImpactTelegraph(x,z,1.5,0xe3c77d,5);skillEffects.push({kind:'net',time:5,armedAt:clock.elapsedTime+.05,x,z,r:1.5,damage:a.damage,telegraph:trap});say('СЕТЬ · ЛОВУШКА АКТИВИРОВАНА');
+   visualImpactTelegraph(x,z,1.5,0xe3c77d,.28);skillImpactPulse(x,z,0xe3c77d,1.5,.42);spawnSkillParticles(x,.32,z,0xe3c77d,16,1.55,1.35,.48);
+   let caught=0;for(const foe of liveEnemies())if(Math.hypot(foe.position.x-x,foe.position.z-z)<=1.5){damageBot(foe,a.damage);applyControl(foe,'slow',2.2,.35);visualConfirmedSkillHit(foe,0xe3c77d,1.08,'bind');caught++}
+   say('СЕТЬ · '+(caught?'ЛОВУШКА АКТИВИРОВАНА · ЦЕЛЕЙ: '+caught:'ЛОВУШКА РАЗРЯЖЕНА'));
   }
   abilityCooldowns[slotIndex]=a.cd;
   if(a.type==='storm'){castLockUntil=clock.elapsedTime+1.12;skillAnimWindup=.46;skillAnimRecover=.82;castAnim=1.12;skillAnimElapsed=0;skillAnimDuration=1.12;skillAnimType='storm';visualSkillCharge('storm',0x9fc5ff,.72)}

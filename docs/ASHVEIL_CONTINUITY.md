@@ -1756,3 +1756,5 @@
 - Проверка: синтаксис ES-модуля через V8 — PASS; структурные проверки выбора карты, масштаба, симметричных координат, теневых зон, коллизий стен и блокировки атак/снарядов — PASS.
 - Ограничение проверки: полноценный браузерный/WebGL матч и тест на iPhone не выполнялись; визуальная проходимость и расположение объектов требуют игрового прогона.
 - Публикация: отдельный Preview будет создан на ветке ashveil-development; Production и ashveil-moba не изменялись.
+
+- Preview: Render static site `ashveil-expanded-map-preview`, branch `ashveil-development`, URL https://ashveil-expanded-map-preview.onrender.com. Первый deploy `dep-dcqkr0ijnfac73frd3qg` завершился со статусом `live` на коммите `4e89155a6561cb92ea8449ded6df4acf028b1e0b`. Auto Deploy выключен; основная служба `ashveil-pvp-preview` и ветка `ashveil-moba` не затронуты.

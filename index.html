@@ -779,9 +779,9 @@ function inFront(enemy,range,halfAngle=.9){const dx=enemy.position.x-player.posi
 function triggerBotHitReaction(enemy,kind='slash',source=null){
  if(!enemy?.userData?.alive)return;
  const u=enemy.userData,now=clock.elapsedTime;
- const profile=kind==='freeze'?{duration:.34,strength:.8}:kind==='electric'?{duration:.27,strength:.72}:kind==='heavy'?{duration:.32,strength:1}:{duration:.22,strength:.62};
+ const profile=kind==='freeze'?{duration:.42,strength:.82}:kind==='electric'?{duration:.32,strength:.76}:kind==='heavy'?{duration:.38,strength:1}:{duration:.25,strength:.64};
  if((u.hitReactUntil||0)>now&&kind!=='freeze'&&kind!=='electric'&&(u.hitReactStrength||0)>=profile.strength)return;
- u.hitReactUntil=now+profile.duration;u.hitReact=profile.duration;u.hitReactKind=kind;u.hitReactStrength=profile.strength;
+ u.hitReactUntil=now+profile.duration;u.hitReact=profile.duration;u.hitReactDuration=profile.duration;u.hitReactKind=kind;u.hitReactStrength=profile.strength;
  if(source?.position){const dx=enemy.position.x-source.position.x,dz=enemy.position.z-source.position.z,d=Math.hypot(dx,dz)||1;u.hitReactDirX=dx/d;u.hitReactDirZ=dz/d}else{u.hitReactDirX=0;u.hitReactDirZ=1}
  if(kind==='freeze')u.freezeVisualUntil=Math.max(u.freezeVisualUntil||0,now+.42);
  if(kind==='electric')u.shockVisualUntil=now+.3;
@@ -1239,11 +1239,11 @@ function animateBotModels(dt){
   const an=model.userData?.anim;if(!an||!model.visible)continue;
   const u=model.userData,px=u.animX??model.position.x,pz=u.animZ??model.position.z,walking=Math.hypot(model.position.x-px,model.position.z-pz)>.001;
   u.animX=model.position.x;u.animZ=model.position.z;u.attackAnim=Math.max(0,(u.attackAnim||0)-dt);u.animPhase=(u.animPhase||0)+dt*(walking?10:2.1);
-  const stride=walking?Math.sin(u.animPhase):0,at=u.attackAnim>0?Math.min(1,(.46-u.attackAnim)/.46):0,attackPrep=at<.34?Math.sin(at/.34*Math.PI*.5):0,attackSnap=at>=.34&&at<.53?Math.sin((at-.34)/.19*Math.PI):0,attackRecover=at>=.53?1-(at-.53)/.47:0,atk=attackPrep*.48+attackSnap+attackRecover*.12,hit=(u.hitReact||0)>0?Math.sin(Math.min(1,u.hitReact/(u.hitReactKind==='heavy'?.32:u.hitReactKind==='freeze'?.34:u.hitReactKind==='electric'?.27:.22))*Math.PI)*.22:0;u.hitReact=Math.max(0,(u.hitReact||0)-dt);const freezePose=(u.freezeVisualUntil||0)>clock.elapsedTime?1:0,shockPose=(u.shockVisualUntil||0)>clock.elapsedTime?Math.sin(clock.elapsedTime*72)*.5+.5:0,hitSide=u.hitReactDirX||0,hitBack=u.hitReactDirZ||0,hitStrength=u.hitReactStrength||.6;const breath=Math.sin(clock.elapsedTime*2.1+(u.team==='enemy'?1:0))*.014;
+  const stride=walking?Math.sin(u.animPhase):0,at=u.attackAnim>0?Math.min(1,(.46-u.attackAnim)/.46):0,attackPrep=at<.34?Math.sin(at/.34*Math.PI*.5):0,attackSnap=at>=.34&&at<.53?Math.sin((at-.34)/.19*Math.PI):0,attackRecover=at>=.53?1-(at-.53)/.47:0,atk=attackPrep*.48+attackSnap+attackRecover*.12,hit=(u.hitReact||0)>0?Math.sin(Math.min(1,u.hitReact/(u.hitReactDuration||.25))*Math.PI):0;u.hitReact=Math.max(0,(u.hitReact||0)-dt);const freezePose=(u.freezeVisualUntil||0)>clock.elapsedTime?1:0,shockPose=(u.shockVisualUntil||0)>clock.elapsedTime?Math.sin(clock.elapsedTime*72)*.5+.5:0,hitSide=u.hitReactDirX||0,hitBack=u.hitReactDirZ||0,hitStrength=u.hitReactStrength||.6,heavyPose=u.hitReactKind==='heavy'?1:0,electricPose=u.hitReactKind==='electric'?1:0;const breath=Math.sin(clock.elapsedTime*2.1+(u.team==='enemy'?1:0))*.014;
   an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.025:0);
-  an.torso.rotation.x=(walking?Math.sin(u.animPhase)*.035:0)+hit*hitBack*.38*hitStrength+freezePose*.045-attackPrep*.19+attackSnap*.13+attackRecover*.035;an.torso.rotation.z=hit*hitSide*.34*hitStrength+shockPose*.035;
-  an.arms[0].rotation.x=-stride*.55-hit*(.65+hitStrength*.45)-freezePose*.12+shockPose*.16+attackPrep*(u.classKey==='fighter'?.78:.38)-attackSnap*(u.classKey==='fighter'?1.18:.68)+attackRecover*.12;an.arms[1].rotation.x=stride*.55+hit*.35+freezePose*.12-shockPose*.16-attackPrep*.22+attackSnap*(u.classKey==='fighter'?.42:.82)-attackRecover*.08;
-  an.legs[0].rotation.x=stride*.68*(1-freezePose*.88);an.legs[1].rotation.x=-stride*.68*(1-freezePose*.88);
+  an.torso.rotation.x=(walking?Math.sin(u.animPhase)*.035:0)+hit*hitBack*(heavyPose?.62:.42)*hitStrength+freezePose*.075-attackPrep*.19+attackSnap*.13+attackRecover*.035-hit*heavyPose*.12;an.torso.rotation.z=hit*hitSide*(heavyPose?.48:.36)*hitStrength+shockPose*.055+electricPose*Math.sin(clock.elapsedTime*58)*.018;
+  an.arms[0].rotation.x=-stride*.55-hit*(.82+hitStrength*.62)-freezePose*.2+shockPose*.22+attackPrep*(u.classKey==='fighter'?.78:.38)-attackSnap*(u.classKey==='fighter'?1.18:.68)+attackRecover*.12-hit*hitSide*.12;an.arms[1].rotation.x=stride*.55+hit*(heavyPose?.58:.42)+freezePose*.2-shockPose*.22-attackPrep*.22+attackSnap*(u.classKey==='fighter'?.42:.82)-attackRecover*.08+hit*hitSide*.1;
+  an.legs[0].rotation.x=stride*.68*(1-freezePose*.88)+hit*heavyPose*.22;an.legs[1].rotation.x=-stride*.68*(1-freezePose*.88)-hit*heavyPose*.16;
   if(an.weapon){an.weapon.rotation.x=-stride*.14+attackPrep*(u.classKey==='fighter'?-.62:-.34)+attackSnap*(u.classKey==='fighter'?1.18:.78)-attackRecover*.1;an.weapon.rotation.z=attackPrep*.12-attackSnap*(u.classKey==='fighter'?.2:.1)+attackRecover*.025;}
   an.head.rotation.y=Math.sin(clock.elapsedTime*.9+(u.team==='enemy'?1.4:0))*.025+hit*hitSide*.12+shockPose*.045;
   for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;

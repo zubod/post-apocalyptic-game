@@ -904,6 +904,34 @@ function updateBotControlBadges(){
   bot.add(sprite);u.controlBadge={label,texture,material,sprite};
  }
 }
+function visualClassCastProfile(type,origin,target,dir,color,radius=1.35,self=false){
+ const forward=dir.clone();forward.y=0;if(forward.lengthSq()<.001)forward.set(0,0,-1);forward.normalize();
+ const side=new T.Vector3(-forward.z,0,forward.x),end=self?origin.clone():target.clone();
+ if(selectedClass==='mage'){
+  visualRuneSigil(end.x,end.z,color,Math.max(.9,Math.min(radius,2.2)),.78);
+  const beamFrom=end.clone();beamFrom.y=.12;const beamTo=end.clone();beamTo.y=1.65;
+  visualBeam(beamFrom,beamTo,0xd7eaff,.32);
+  skillImpactPulse(origin.x,origin.z,0x83c9e8,.9,.28);
+ }else if(selectedClass==='archer'){
+  const reach=self?Math.min(radius,2.3):Math.hypot(end.x-origin.x,end.z-origin.z);
+  for(const sign of [-1,1]){
+   const a=origin.clone().addScaledVector(side,.23*sign),b=end.clone().addScaledVector(side,.23*sign);
+   visualBeam(a,b,color,.34);
+  }
+  if(!self){
+   const tip=end.clone(),back=end.clone().addScaledVector(forward,-.48);
+   const left=back.clone().addScaledVector(side,.3),right=back.clone().addScaledVector(side,-.3);
+   visualBeam(left,tip,color,.28);visualBeam(right,tip,color,.28);
+  }
+  skillImpactPulse(end.x,end.z,color,Math.max(.7,Math.min(reach*.16,1.2)),.3);
+ }else{
+  const reach=self?Math.min(radius,2.1):Math.min(3.2,Math.hypot(end.x-origin.x,end.z-origin.z));
+  const near=origin.clone().addScaledVector(forward,.65),far=origin.clone().addScaledVector(forward,reach);
+  const leftNear=near.clone().addScaledVector(side,-.34),leftFar=far.clone().addScaledVector(side,-.72);
+  const rightNear=near.clone().addScaledVector(side,.34),rightFar=far.clone().addScaledVector(side,.72);
+  visualBeam(leftNear,leftFar,color,.26);visualBeam(rightNear,rightFar,color,.26);
+ }
+}
 function castAbility(slotIndex=0){
  if(clock.elapsedTime<fanCastUntil)return;
  const a=abilitySlots[slotIndex];if(!a||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
@@ -927,6 +955,7 @@ function castAbility(slotIndex=0){
   spawnSkillParticles(player.position.x,1.18,player.position.z,aimColor,10,1.6,1.2,.42);
   if(!selfPreview)visualBeam(player.position,castPoint,aimColor,.18);
  }
+ visualClassCastProfile(a.type,player.position,castPoint,dir,aimColor,a.radius||1.35,selfPreview);
  const castOrigin=player.position.clone();abilityCooldowns[slotIndex]=a.cd;castAnim=.86;skillAnimElapsed=0;skillAnimDuration=a.type==='fan'?2:.86;skillAnimType=a.type;attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
  const nearestFront=foes.filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});

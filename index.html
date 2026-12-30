@@ -1174,7 +1174,7 @@ function updateSkillEffects(dt){
    attr.needsUpdate=true;e.mesh.material.opacity=.95*T.MathUtils.clamp(e.time/(e.max||.5),0,1);
   }else if(e.kind==='aimReticle'&&e.mesh){
    const fade=T.MathUtils.clamp(e.time/(e.max||.42),0,1),pulse=1+.045*Math.sin(now*24);
-   e.mesh.scale.setScalar((e.baseScale||1)*pulse);e.mesh.traverse(node=>{if(node.material)node.material.opacity=(node.material.userData.baseOpacity??node.material.opacity)*fade;});
+   e.mesh.scale.setScalar((e.baseScale||1)*pulse);e.mesh.traverse(node=>{if(node.material){if(node.userData.aimBaseOpacity===undefined)node.userData.aimBaseOpacity=node.material.opacity;node.material.opacity=node.userData.aimBaseOpacity*fade;}});
   }else if(e.kind==='trajectory'&&e.mesh){
    const fade=T.MathUtils.clamp(e.time/(e.max||.2),0,1);e.mesh.material.opacity=(e.baseOpacity||.8)*fade;
   }else if((e.kind==='controlIce'||e.kind==='controlElectric')&&e.mesh){

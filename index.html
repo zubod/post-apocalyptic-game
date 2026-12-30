@@ -1654,14 +1654,14 @@ for(const h of hazards){
 }
 for(const p of plants)if(!p.userData.alive&&clock.elapsedTime>=p.userData.respawnAt){
  const nextTier=Math.min(3,p.userData.tier+1),nextType=(p.userData.typeIndex+1+nextTier)%plantTypes.length;
- const replacement=createPlant(p.userData.x,p.userData.z,nextTier,nextType);replacement.userData.baseMapX=p.userData.baseMapX;replacement.userData.baseMapZ=p.userData.baseMapZ;replacement.userData.baseMapScale=p.userData.baseMapScale||.62;replacement.userData.x=p.userData.x;replacement.userData.z=p.userData.z;
+ const replacement=createPlant(p.userData.x,p.userData.z,nextTier,nextType);replacement.userData.baseMapX=p.userData.baseMapX;replacement.userData.baseMapZ=p.userData.baseMapZ;replacement.userData.baseMapScale=p.userData.baseMapScale||.62;replacement.userData.x=p.userData.x;replacement.userData.z=p.userData.z;replacement.position.set(p.userData.x*arenaMapScale,0,p.userData.z*arenaMapScale);replacement.scale.setScalar((p.userData.baseMapScale||.62)*arenaMapScale);
  const index=plants.indexOf(p);if(index>=0)plants[index]=replacement;removeHealthBar(p);scene.remove(p);disposeObject3D(p);
  say((replacement.userData.rare?'РЕДКИЙ ЦВЕТ · ':'')+'ПРОРОСЛО РАСТЕНИЕ · СТУПЕНЬ '+(nextTier+1));
 }
 for(const p of plants)if(p.userData.alive){
  p.visible=true;p.userData.growth=Math.min(1,p.userData.growth+dt*(p.userData.tier===0?1.15:.78));
  const grow=.62+.38*(p.userData.growth*p.userData.growth*(3-2*p.userData.growth));
- p.scale.setScalar(grow);
+ p.scale.setScalar(grow*arenaMapScale);
  p.rotation.y=Math.sin(clock.elapsedTime*1.35+p.userData.phase)*.055;
  p.position.y=.035+Math.sin(clock.elapsedTime*2+p.userData.phase)*.025;
 }

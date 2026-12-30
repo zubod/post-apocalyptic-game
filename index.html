@@ -243,8 +243,8 @@ function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(mod
 let playerRespawnUntil=0;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.05,height:2.55});function respawnPlayerAtBase(){if(matchMode==='arena'&&active){matchStats.deaths++;updateMatchStats()}player.position.set(0,0,39*arenaMapScale);face=0;player.rotation.y=Math.PI-face;hp=maxHp;player.visible=true;playerRespawnUntil=clock.elapsedTime+1.25;for(const bot of [...teamAllies,...teamEnemies]){const u=bot.userData;if(u.focusTarget===player){u.focusTarget=null;u.focusUntil=0}if(u.attackTarget===player){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null}}for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];if(p.target===player){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1)}}}
 const botProjectiles=[];
 const botRole={fighter:{range:2.9,speed:2.75,damage:15,cooldown:1.25,projectile:false},mage:{range:8.2,speed:2,damage:13,cooldown:1.8,projectile:true,color:0x72c8df},archer:{range:10.5,speed:2.3,damage:11,cooldown:1.45,projectile:true,color:0xd9b477}};
-function makeSquadBot(team,index){
- const keys=['fighter','mage','archer'],key=keys[index%keys.length],old=selectedClass;selectedClass=key;
+function makeSquadBot(team,index,forcedClass=null){
+ const keys=['fighter','mage','archer'],key=forcedClass||keys[index%keys.length],old=selectedClass;selectedClass=key;
  const model=hero(team==='ally'?(key==='fighter'?0x668c78:key==='mage'?0x648ca2:0x9b9567):(key==='fighter'?0x9b514d:key==='mage'?0x795b9b:0xa16a4d));selectedClass=old;setHeroTeam(model,team);
  model.scale.setScalar(.82);model.position.set((index-(matchTeamSize-2)/2)*2.7*arenaMapScale,0,(team==='ally'?15+Math.floor(index/3)*3:-15-Math.floor(index/3)*3)*arenaMapScale);
  const role=botRole[key],pool=abilityCatalog[key]||[],botAbilities=[pool[index%pool.length],pool[(index+3)%pool.length],pool[(index+6)%pool.length]].filter(Boolean);model.userData={...(model.userData||{}),alive:true,hp:100,maxHp:100,team,classKey:key,botAbilities,botAbilityCd:5+index*1.6,botAbilityIndex:0,botCd:.5+index*.18,attackWindup:0,attackTarget:null,attackTell:null,respawnAt:0,attackDamage:role.damage,attackRange:role.range,attackSpeed:role.cooldown,projectile:role.projectile,projectileColor:role.color||0xb78b50};addHealthBar(model,{color:team==='ally'?0x42d879:0xf05252,width:.9,height:2.3});return model;
@@ -260,7 +260,16 @@ function spawnBotProjectile(bot,target){
  const mesh=new T.Mesh(new T.IcosahedronGeometry(u.classKey==='mage'?.22:.12,1),new T.MeshBasicMaterial({color,transparent:true,opacity:.95}));mesh.position.copy(origin);scene.add(mesh);
  botProjectiles.push({mesh,target,team:u.team,source:bot,damage:u.attackDamage,speed:u.classKey==='mage'?12:17,life:2.2,dir:target.position.clone().sub(origin).normalize()});
 }
-function spawnSquads(){teamAllies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamEnemies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamAllies=[];teamEnemies=[];for(let n=0;n<matchTeamSize-1;n++){teamAllies.push(makeSquadBot('ally',n));teamEnemies.push(makeSquadBot('enemy',n))}}
+function spawnSquads(){
+ teamAllies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamEnemies.forEach(o=>{removeHealthBar(o);scene.remove(o)});teamAllies=[];teamEnemies=[];
+ const classOrder=['fighter','mage','archer'];
+ const allyRoster=matchTeamSize===3?classOrder.filter(key=>key!==selectedClass):classOrder;
+ for(let n=0;n<matchTeamSize-1;n++){
+  const allyClass=allyRoster[n%allyRoster.length];
+  teamAllies.push(makeSquadBot('ally',n,allyClass));
+  teamEnemies.push(makeSquadBot('enemy',n));
+ }
+}
 function applyBotDamage(target,damage,team,source=null){
  if(source?.position&&target?.position&&barrierBlocksPath(source.position.x,source.position.z,target.position.x,target.position.z))return;
  if(target!==player&&target?.userData?.team==='ally'&&bulwarkUntil>clock.elapsedTime&&target.position.distanceTo(player.position)<=7){

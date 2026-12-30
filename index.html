@@ -768,7 +768,7 @@ function showDamageNumber(target,amount,received=false,kind='normal'){
  const plantHeight=target.userData?.typeIndex!==undefined?3.45+Math.max(0,target.userData.tier||0)*.45:0;
  const y=received?2.7:Math.max(plantHeight,target.userData?.team?2.45:target.userData?.maxHp?2.05:2.2);
  sprite.position.set(-.42,y,.05);target.add(sprite);
- damageSprites.push({key,target,sprite,texture,material,canvas,amount:Math.round(amount),kind,time:.7,max:.7,baseY:y});
+ damageSprites.push({key,target,sprite,texture,material,canvas,amount:Math.round(amount),kind,time:.7,max:.7,baseY:y,baseScaleX:sprite.scale.x,baseScaleY:sprite.scale.y});
 }
 function updateCombatOverlays(dt){
  for(const bar of hpBars){
@@ -778,7 +778,7 @@ function updateCombatOverlays(dt){
   else bar.group.visible=false;
  }
  for(let i=damageSprites.length-1;i>=0;i--){
-  const d=damageSprites[i];d.time=Math.max(0,d.time-dt);const elapsed=d.max-d.time;d.sprite.position.y=d.baseY+elapsed*.24;d.material.opacity=T.MathUtils.clamp(d.time/.12,0,1);
+  const d=damageSprites[i];d.time=Math.max(0,d.time-dt);const elapsed=d.max-d.time,progress=T.MathUtils.clamp(elapsed/(d.max||.7),0,1),easeOut=1-Math.pow(1-progress,2.1),pop=Math.sin(Math.min(1,elapsed/.13)*Math.PI)*.1;d.sprite.position.y=d.baseY+easeOut*.3;d.sprite.scale.set(d.baseScaleX*(1+pop),d.baseScaleY*(1+pop),1);d.material.opacity=T.MathUtils.clamp(d.time/.18,0,1)*(1-progress*.08);
   if(d.time<=0){if(d.sprite.parent)d.sprite.parent.remove(d.sprite);d.texture.dispose();d.material.dispose();damageSprites.splice(i,1)}
  }
 }

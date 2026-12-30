@@ -246,7 +246,7 @@ const botRole={fighter:{range:2.9,speed:2.75,damage:15,cooldown:1.25,projectile:
 function makeSquadBot(team,index,forcedClass=null){
  const keys=['fighter','mage','archer'],key=forcedClass||keys[index%keys.length],old=selectedClass;selectedClass=key;
  const model=hero(team==='ally'?(key==='fighter'?0x668c78:key==='mage'?0x648ca2:0x9b9567):(key==='fighter'?0x9b514d:key==='mage'?0x795b9b:0xa16a4d));selectedClass=old;setHeroTeam(model,team);
- model.scale.setScalar(.82);model.position.set((index-(matchTeamSize-2)/2)*2.7*arenaMapScale,0,(team==='ally'?15+Math.floor(index/3)*3:-15-Math.floor(index/3)*3)*arenaMapScale);
+ model.scale.setScalar(.82);model.position.set((index-(matchTeamSize-2)/2)*2.7*arenaScaleX(),0,(team==='ally'?25.5+Math.floor(index/3)*2.2:-25.5-Math.floor(index/3)*2.2)*arenaMapScale);model.visible=true;
  const role=botRole[key],pool=abilityCatalog[key]||[],botAbilities=[pool[index%pool.length],pool[(index+3)%pool.length],pool[(index+6)%pool.length]].filter(Boolean);model.userData={...(model.userData||{}),alive:true,hp:100,maxHp:100,team,classKey:key,botAbilities,botAbilityCd:5+index*1.6,botAbilityIndex:0,botCd:.5+index*.18,attackWindup:0,attackTarget:null,attackTell:null,respawnAt:0,attackDamage:role.damage,attackRange:role.range,attackSpeed:role.cooldown,projectile:role.projectile,projectileColor:role.color||0xb78b50};addHealthBar(model,{color:team==='ally'?0x42d879:0xf05252,width:.9,height:2.3});return model;
 }
 function clearBotAttackTell(userData){
@@ -562,8 +562,8 @@ function guardian(x,z,team){
  g.userData={hp:team==='enemy'?520:700,max:team==='enemy'?520:700,maxHp:team==='enemy'?520:700,alive:true,cd:1.1+Math.random()*.7,team,state:'idle',windup:0,recovery:0,torso,arms,mace,headM,tell,baseMaceY:1.65,baseArmY:2.05,hitFlash:0};
  scene.add(g);addHealthBar(g,{color:team==='ally'?0x42d879:0xf05252,width:1.55,height:5.15});return g
 }
-const guardians=[guardian(-1.45,-30,'enemy'),guardian(1.45,-30,'enemy')];
-const alliedGuards=[guardian(-1.45,30,'ally'),guardian(1.45,30,'ally')];alliedGuards.forEach(g=>g.userData.alive=true);
+const guardians=[guardian(-1.45,-28.2,'enemy'),guardian(1.45,-28.2,'enemy')];
+const alliedGuards=[guardian(-1.45,28.2,'ally'),guardian(1.45,28.2,'ally')];alliedGuards.forEach(g=>g.userData.alive=true);
 const enemies=[]; // Миньоны и обычные вражеские бойцы не используются: контроль линии построен вокруг растений.
 const plants=[];
 const plantTypes=[
@@ -886,7 +886,7 @@ function abilityDraft(){
  const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
  $('abilityDraft').querySelector('.draftPanel p').textContent='ТЕСТОВЫЙ РЕЖИМ: показаны все '+pool.length+' карты этого класса. Выбери любую.';
- for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();updateDashButton();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
+ for(const a of pool){const b=document.createElement('button');b.className='draftCard';b.innerHTML='<span class="rarity">АКТИВНЫЙ НАВЫК · КНОПКА</span><b>'+a.name+'</b><small>'+a.desc+'</small><small style="margin-top:8px;color:#e2c18a">Первая активная способность · Перезарядка: '+a.cd+' сек.</small>';b.onclick=()=>{spawnSquads();abilitySlots=[a];abilityCooldowns=[0];choiceActive=false;active=true;move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0;$('abilityDraft').classList.add('hide');renderAbilityButtons();updateDashButton();say('МАТЧ НАЧАЛСЯ · НАВЫК ВЫБРАН · '+a.name.toUpperCase());ui()};host.appendChild(b)}
  $('abilityDraft').classList.remove('hide');active=false;choiceActive=true;
 }
 function grantAbility(ability){if(abilitySlots.some(a=>a.id===ability.id)||abilitySlots.length>=4)return;abilitySlots.push(ability);abilityCooldowns.push(0);renderAbilityButtons()}

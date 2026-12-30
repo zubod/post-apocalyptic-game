@@ -283,12 +283,24 @@ function updateSquads(dt){
   // Вражеские герои возвращаются к линии обороны, если угрозы рядом нет.
   let target=null,defend=false;
   if(targets.length){
-   targets.sort((a,b)=>{
-    const da=bot.position.distanceToSquared(a.position),db=bot.position.distanceToSquared(b.position);
-    const priority=o=>o===player?0:o.userData?.team?1:o===enemyTree?3:2;
-    return priority(a)-priority(b)||da-db;
-   });
+   const now=clock.elapsedTime;
+   const scoreTarget=o=>{
+    const distance=bot.position.distanceTo(o.position);
+    if(u.team==='enemy'){
+     const priority=o===player?0:o.userData?.team?1:o===enemyTree?3:2;
+     return priority*100+distance-(u.focusTarget===o&&now<(u.focusUntil||0)?2.4:0);
+    }
+    const ou=o.userData||{};
+    const protectingPlayer=o!==player&&ou.attackTarget===player&&ou.attackWindup>0;
+    const lowHealth=typeof ou.hp==='number'&&ou.maxHp?1-ou.hp/ou.maxHp:0;
+    const threatBonus=protectingPlayer?5.5:0;
+    const finishBonus=lowHealth*2.2;
+    const roleBonus=u.classKey==='fighter'&&protectingPlayer?1.2:0;
+    return distance-threatBonus-finishBonus-roleBonus-(u.focusTarget===o&&now<(u.focusUntil||0)?2.4:0);
+   };
+   targets.sort((a,b)=>scoreTarget(a)-scoreTarget(b));
    target=targets[0];
+   if(u.focusTarget!==target){u.focusTarget=target;u.focusUntil=now+1.65}
   }else if(u.team==='enemy'){
    const anchor=new T.Vector3(0,0,-24);
    target={position:anchor};defend=true;

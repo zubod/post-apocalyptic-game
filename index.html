@@ -194,6 +194,7 @@ base(42,'ally');base(-42,'enemy');
 function tree(x,z,color){const g=new T.Group();g.position.set(x,0,z);let trunk=new T.Mesh(new T.CylinderGeometry(.6,1,4.5,9),mat(0x765044));trunk.position.y=2.25;g.add(trunk);for(let i=0;i<7;i++){let crown=new T.Mesh(new T.IcosahedronGeometry(1.65,1),mat(color));crown.position.set(Math.sin(i*2.1)*.85,3.1+i*.42,Math.cos(i*2.1)*.85);crown.castShadow=true;g.add(crown)}const light=new T.PointLight(color,2.5,12);light.position.y=4.5;g.add(light);scene.add(g);return g}
 tree(0,43,0xb58a4b);const enemyTree=tree(0,-43,0x8663ba);
 const hpBars=[],damageSprites=[]; // Инициализируем реестр до создания героя: addHealthBar вызывается сразу при старте.
+let squadFocusMarker=null,squadFocusTarget=null;
 let selectedClass=window.__ASHVEIL_MENU?.classKey||'fighter',moveVelocityX=0,moveVelocityZ=0;
 function hero(color,scale=1){
  const g=new T.Group(),armor=mat(color),skin=mat(0xbca18a),metal=mat(0xb7b9bf),arms=[],legs=[];
@@ -368,8 +369,40 @@ function updateSquads(dt){
   }
   resolveWallPenetration(bot,.48);bot.position.x=T.MathUtils.clamp(bot.position.x,-9.5,9.5);bot.position.z=T.MathUtils.clamp(bot.position.z,-30,30);
  }
+ updateSquadFocusMarker();
 }
 
+function updateSquadFocusMarker(){
+ if(matchMode!=='pvp'||!active){if(squadFocusMarker)squadFocusMarker.visible=false;squadFocusTarget=null;return}
+ const votes=new Map();
+ for(const ally of teamAllies){
+  const u=ally.userData||{},target=u.focusTarget;
+  if(!u.alive||!target||target===player||target.userData?.alive===false||target.userData?.team!=='enemy')continue;
+  const entry=votes.get(target)||{count:0,distance:Infinity};
+  entry.count++;entry.distance=Math.min(entry.distance,ally.position.distanceTo(target.position));votes.set(target,entry);
+ }
+ let chosen=null,best=-Infinity;
+ for(const [target,vote] of votes){
+  const score=vote.count*100-vote.distance;
+  if(score>best){best=score;chosen=target}
+ }
+ if(!chosen){if(squadFocusMarker)squadFocusMarker.visible=false;squadFocusTarget=null;return}
+ if(!squadFocusMarker){
+  squadFocusMarker=new T.Group();
+  const outer=new T.Mesh(new T.TorusGeometry(1.02,.045,7,48),new T.MeshBasicMaterial({color:0x72e6d0,transparent:true,opacity:.9,depthWrite:false}));
+  outer.rotation.x=Math.PI/2;squadFocusMarker.add(outer);
+  const inner=new T.Mesh(new T.TorusGeometry(.78,.025,6,40),new T.MeshBasicMaterial({color:0xf4d58b,transparent:true,opacity:.78,depthWrite:false}));
+  inner.rotation.x=Math.PI/2;squadFocusMarker.add(inner);
+  const pipMat=new T.MeshBasicMaterial({color:0xf4d58b,transparent:true,opacity:.95,depthWrite:false});
+  for(let n=0;n<4;n++){const pip=new T.Mesh(new T.BoxGeometry(.13,.035,.13),pipMat);const a=n*Math.PI/2;pip.position.set(Math.cos(a)*1.02,.025,Math.sin(a)*1.02);squadFocusMarker.add(pip)}
+  squadFocusMarker.position.y=.12;scene.add(squadFocusMarker);
+ }
+ squadFocusTarget=chosen;squadFocusMarker.visible=true;
+ squadFocusMarker.position.x=chosen.position.x;squadFocusMarker.position.z=chosen.position.z;
+ const pulse=1+Math.sin(clock.elapsedTime*5.5)*.055;
+ squadFocusMarker.scale.set(pulse,1,pulse);
+ squadFocusMarker.rotation.y=clock.elapsedTime*.28;
+}
 document.querySelectorAll('.teamChoice').forEach(button=>button.addEventListener('click',()=>{if(active)return;matchTeamSize=Number(button.dataset.team);document.querySelectorAll('.teamChoice').forEach(b=>b.classList.toggle('active',b===button));$('teamMeta').textContent='Вы и '+(matchTeamSize-1)+' союзника против '+matchTeamSize+' противников. Боты сражаются автоматически.'}));
 document.querySelectorAll('.modeChoice').forEach(button=>button.addEventListener('click',()=>{if(active)return;matchMode=button.dataset.mode;document.querySelectorAll('.modeChoice').forEach(b=>b.classList.toggle('active',b===button));$('teamSettings').classList.toggle('hide',matchMode==='pve');$('modeMeta').textContent=matchMode==='pve'?'Одиночная экспедиция · самостоятельные чудовища · отдельная коллекция карт и эссенции.':'Командная осада · офлайн-боты · матчевое развитие.';$('start').textContent=matchMode==='pve'?'НАЧАТЬ ЭКСПЕДИЦИЮ':'ВОЙТИ НА АРЕНУ'}));
 

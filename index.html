@@ -285,7 +285,7 @@ function castBotCard(bot,target,foes,friends=[]){
  const now=clock.elapsedTime,origin=bot.position.clone(),distance=bot.position.distanceTo(target.position);
  const selfTypes=['iron','bulwark','mirror','ghoststep','falcon'],allies=friends.filter(o=>o!==bot&&o.userData?.alive&&o.visible),lowAlly=allies.filter(o=>o.userData.hp<o.userData.maxHp*.78).sort((x,y)=>x.userData.hp/x.userData.maxHp-y.userData.hp/y.userData.maxHp)[0],incoming=!!(u.attackTarget&&u.attackWindup>0);
  const eligible=deck.map((card,offset)=>({card,index:(u.botAbilityIndex+offset)%deck.length})).find(({card})=>{
-  const self=selfTypes.includes(card.type),need=card.type==='iron'||card.type==='ghoststep'||card.type==='mirror'?u.hp<u.maxHp*.92||incoming:card.type==='bulwark'?!!lowAlly||incoming:card.type==='falcon'?!u.botFalconUntil||u.botFalconUntil<now:true;
+  const self=selfTypes.includes(card.type),need=card.type==='iron'?u.hp<u.maxHp*.72||incoming:card.type==='ghoststep'||card.type==='mirror'?u.hp<u.maxHp*.62||incoming:card.type==='bulwark'?u.hp<u.maxHp*.8||!!lowAlly||incoming:card.type==='falcon'?!u.botFalconUntil||u.botFalconUntil<now:true;
   return self?need:distance<=Math.max(2,card.range||u.attackRange||3)*1.12;
  });
  if(!eligible)return false;
@@ -301,13 +301,13 @@ function castBotCard(bot,target,foes,friends=[]){
  if(a.type==='spark'){const hit=Math.max(1,Math.round(base*1.12));applyBotDamage(target,hit,u.team,bot);u.hp=Math.min(u.maxHp,u.hp+Math.max(7,Math.round(hit*.34)));visualZone(bot.position.x,bot.position.z,1.2,0x83c9e8,.3);skillImpactPulse(target.position.x,target.position.z,0x83c9e8,.9,.25);return finish()}
  if(a.type==='ram'||a.type==='huntdash'||a.type==='retreat'){if(a.type==='retreat')moveActor(bot,-dir.x,-dir.z,.8);else moveActor(bot,dir.x,dir.z,a.type==='ram'?1.05:.75)}
  const area=['moon','frost','gravity','storm','shards','fan','thundergrip','blood','quake','net','volley'].includes(a.type),radius=a.radius||(['blood','quake','thundergrip','net'].includes(a.type)?3.1:area?2.45:1.15),lineTypes=['volley','pierce','rift','fireball','chain','ram','huntdash','retreat','ricochet'];
- let hits=(foes||[]).filter(e=>{if(!e?.position||e.userData?.alive===false||!e.visible)return false;const x=e.position.x-origin.x,z=e.position.z-origin.z,d=Math.hypot(x,z);if(lineTypes.includes(a.type))return d<=range+1.2&&x*dir.x+z*dir.z>0&&Math.abs(x*dir.z-z*dir.x)<(a.type==='volley'?1.05:1.65);return d<=radius});
+ const center=area?target.position:origin;let hits=(foes||[]).filter(e=>{if(!e?.position||e.userData?.alive===false||!e.visible)return false;const x=e.position.x-(lineTypes.includes(a.type)?origin.x:center.x),z=e.position.z-(lineTypes.includes(a.type)?origin.z:center.z),d=Math.hypot(x,z);if(lineTypes.includes(a.type))return d<=range+1.2&&x*dir.x+z*dir.z>0&&Math.abs(x*dir.z-z*dir.x)<(a.type==='volley'?1.05:1.65);return d<=radius});
  if(!hits.includes(target)&&target.userData?.alive!==false)hits.unshift(target);hits=[...new Set(hits)].slice(0,['chainbolt','ricochet','pierce'].includes(a.type)?3:a.type==='storm'||a.type==='shards'||a.type==='volley'?5:4);
  if(!hits.length&&target!==enemyTree)return false;
  for(let index=0;index<hits.length;index++){const e=hits[index],markBonus=u.botMarkUntil>now&&u.botMarkedTarget===e?1.2:1,falloff=['chainbolt','ricochet','pierce'].includes(a.type)?Math.max(.58,1-index*.18):1,dmg=Math.max(1,Math.round(base*markBonus*falloff));applyBotDamage(e,dmg,u.team,bot);if(a.type==='frost')applyControl(e,'freeze',.68);else if(['thundergrip','quake','huntdash','net'].includes(a.type))applyControl(e,'stun',a.type==='net'?.48:.35);else if(area||['chain','retreat','rift'].includes(a.type))applyControl(e,'slow',1,.68);triggerBotHitReaction(e,a.type==='frost'?'freeze':['storm','chainbolt','spark','thundergrip'].includes(a.type)?'electric':dmg>=24?'heavy':'magic',bot)}
  if(['storm','shards','volley'].includes(a.type)&&hits.length){for(let wave=0;wave<2;wave++){const e=hits[wave%hits.length];if(e.userData?.alive!==false)applyBotDamage(e,Math.max(3,Math.round(base*.28)),u.team,bot)}}
  if(a.type==='gravity')for(const e of hits){const pull=new T.Vector3(bot.position.x-e.position.x,0,bot.position.z-e.position.z);if(pull.lengthSq()>.01){pull.normalize();moveActor(e,pull.x,pull.z,.24)}}
- const impact=hits[0]?.position||target.position;visualZone(impact.x,impact.z,radius,color,.38);skillImpactPulse(impact.x,impact.z,color,radius,.28);spawnSkillParticles(impact.x,.6,impact.z,color,7,1,1.25,.32);if(a.type==='net')for(const e of hits)applyControl(e,'slow',1.25,.82);
+ const impact=area?target.position:(hits[0]?.position||target.position);visualZone(impact.x,impact.z,radius,color,.38);skillImpactPulse(impact.x,impact.z,color,radius,.28);spawnSkillParticles(impact.x,.6,impact.z,color,7,1,1.25,.32);if(a.type==='net')for(const e of hits)applyControl(e,'slow',1.25,.82);
  return finish();
 }
 function updateSquads(dt){
@@ -352,10 +352,12 @@ function updateSquads(dt){
     const playerCritical=hp/maxHp<=.35;
     const threatBonus=(protectingPlayer?8.5:0)+(protectingSquadmate?4.8:0)+threatProximity*(playerCritical?8.5:5.2);
     const finishBonus=lowHealth*(u.classKey==='archer'?4.2:2.6);
+    const clusterCount=targets.filter(other=>other!==o&&other.position.distanceTo(o.position)<3.25).length;
+    const clusterBonus=u.classKey==='mage'?Math.min(5.5,clusterCount*1.85):u.classKey==='archer'?Math.min(2.2,clusterCount*.55):0;
     const roleBonus=u.classKey==='fighter'?(nearPlayerThreat?3.2:0):u.classKey==='mage'?Math.max(0,2.4-distance*.08):Math.max(0,2.8-distance*.1);
     const rangedSafety=u.classKey!=='fighter'&&distance<3.8?(3.8-distance)*1.4:0;
     const focusBonus=u.focusTarget===o&&now<(u.focusUntil||0)?4.2:0;
-    return distance-threatBonus-finishBonus-roleBonus+crowdPenalty+rangedSafety-focusBonus;
+    return distance-threatBonus-finishBonus-clusterBonus-roleBonus+crowdPenalty+rangedSafety-focusBonus;
    };
    targets.sort((a,b)=>scoreTarget(a)-scoreTarget(b));
    target=targets[0];

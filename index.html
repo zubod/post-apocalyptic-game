@@ -315,10 +315,16 @@ function updateSquads(dt){
   }else if(!defend){
    u.botCd-=dt;
    if(u.botCd<=0){
-    u.botCd=u.attackSpeed;u.attackTarget=target;u.attackWindup=u.classKey==='fighter'?.34:.24;
-    const color=u.classKey==='fighter'?0xff725e:u.classKey==='mage'?0x75d8f2:0xe6c47b;
-    const tell=new T.Mesh(new T.TorusGeometry(u.classKey==='fighter'?1.05:.78,.045,5,28),new T.MeshBasicMaterial({color,transparent:true,opacity:.6,depthWrite:false}));
-    tell.rotation.x=Math.PI/2;tell.position.set(target.position.x,.095,target.position.z);scene.add(tell);u.attackTell=tell;
+    u.botCd=u.attackSpeed;
+    if(u.team==='enemy'&&target===player){
+     u.attackTarget=target;u.attackWindup=u.classKey==='fighter'?.34:.24;
+     const color=u.classKey==='fighter'?0xff725e:u.classKey==='mage'?0x75d8f2:0xe6c47b;
+     const tell=new T.Mesh(new T.TorusGeometry(u.classKey==='fighter'?1.05:.78,.045,5,28),new T.MeshBasicMaterial({color,transparent:true,opacity:.6,depthWrite:false}));
+     tell.rotation.x=Math.PI/2;tell.position.set(target.position.x,.095,target.position.z);scene.add(tell);u.attackTell=tell;
+    }else{
+     u.attackAnim=.46;if(u.projectile)spawnBotProjectile(bot,target);
+     else if(distance<=range+.25)applyBotDamage(target,u.attackDamage,u.team,bot);
+    }
    }
   }
   // Лёгкое раздвижение союзников предотвращает полное наложение моделей у прохода.

@@ -490,7 +490,7 @@ function createPlant(x,z,tier,typeIndex,respawnAt=0,forceRare=false){
  if(rare){const crown=new T.Mesh(new T.TorusGeometry(.62+tier*.12,.055,7,24),new T.MeshBasicMaterial({color:0xffd98a}));crown.rotation.x=Math.PI/2;crown.position.y=.16;g.add(crown)}
  const maxHp=(2+tier*2)*(rare?2:1);
  g.userData={hp:maxHp,maxHp,alive:true,tier,typeIndex,respawnAt,x,z,name:type.name,rare,growth:0,phase:Math.random()*Math.PI*2};
- g.scale.setScalar(.08);scene.add(g);addHealthBar(g,{color:0x4ca8ff,width:.82,height:1.8+tier*.18});return g;
+ g.scale.setScalar(.62);g.visible=true;g.traverse(o=>{o.visible=true;if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});scene.add(g);addHealthBar(g,{color:0x4ca8ff,width:.82,height:1.8+tier*.18});return g;
 }
 function plantPayout(p){return Math.round((12+p.userData.tier*9)*(p.userData.rare?2:1))}
 function harvestPlant(p){
@@ -499,7 +499,7 @@ function harvestPlant(p){
  say((p.userData.rare?'РЕДКОЕ РАСТЕНИЕ СОБРАНО · ':'')+p.userData.name+' · +'+gain+' XP');
 }
 for(let i=0;i<16;i++){
- const side=i%2?1:-1,row=Math.floor(i/2),x=side*(2.5+(row%3)*.8),z=-24+row*5.2;
+ const side=i%2?1:-1,row=Math.floor(i/2),x=side*(5.2+(row%3)*.65),z=-22+row*4.8;
  plants.push(createPlant(x,z,0,(row+i)%plantTypes.length));
 }
 // Decorative road stones and forest edge
@@ -673,7 +673,8 @@ function focusedCombatTarget(){
 }
 function updateCombatIndicators(){
  const show=active&&!matchWon;
- attackRangeFill.visible=show;attackRangeEdge.visible=show;
+ // A full-radius circle looked like a giant circular hitbox and obscured the actual target telegraph.
+ attackRangeFill.visible=false;attackRangeEdge.visible=false;
  if(show){
   attackRangeFill.position.x=player.position.x;attackRangeFill.position.z=player.position.z;
   attackRangeEdge.position.x=player.position.x;attackRangeEdge.position.z=player.position.z;
@@ -1396,10 +1397,10 @@ function updateSkillAim(e){
  }
  if(target){aimLockedTarget=target;end=target.position.clone();end.y=0;aimPoint=end;aimLockRing.position.set(end.x,.2,end.z);aimLockRing.scale.setScalar(.78);aimLockRing.visible=true}
  else{aimLockedTarget=null;end=player.position.clone().addScaledVector(dir,clamped);aimPoint=end;aimLockRing.visible=false}
- const lineTypes=['rift','pierce','volley'],laneWidth=ability.type==='rift'?1.6:ability.type==='pierce'?.85:1.45,laneLength=player.position.distanceTo(end);
+ const lineTypes=['rift','pierce','volley'],laneWidth=ability.type==='rift'?.72:ability.type==='pierce'?.42:.62,laneLength=player.position.distanceTo(end);
  if(lineTypes.includes(ability.type)&&laneLength>.05){
-  const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(dir.x,-dir.z));
-  aimLane.position.set((player.position.x+end.x)*.5,.085,(player.position.z+end.z)*.5);aimLane.quaternion.copy(yaw).multiply(tilt);aimLane.scale.set(laneWidth*2,laneLength,1);aimLane.visible=true;aimRing.visible=false;
+  const forward=new T.Vector3(0,0,-1),orientation=new T.Quaternion().setFromUnitVectors(forward,dir.clone().normalize());
+  aimLane.position.set((player.position.x+end.x)*.5,.085,(player.position.z+end.z)*.5);aimLane.quaternion.copy(orientation).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2));aimLane.scale.set(laneWidth*2,laneLength,1);aimLane.visible=true;aimRing.visible=false;
  }else{aimLane.visible=false;aimRing.position.set(end.x,.12,end.z);aimRing.scale.setScalar(ability.radius||1.35);aimRing.visible=true}
  aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(dir);aimArrow.setLength(Math.min(maxRange,laneLength),.75,.38);aimArrow.visible=true;aimFan.visible=false;
 }
@@ -1536,8 +1537,8 @@ for(const p of plants)if(!p.userData.alive&&clock.elapsedTime>=p.userData.respaw
  say((replacement.userData.rare?'РЕДКИЙ ЦВЕТ · ':'')+'ПРОРОСЛО РАСТЕНИЕ · СТУПЕНЬ '+(nextTier+1));
 }
 for(const p of plants)if(p.userData.alive){
- p.userData.growth=Math.min(1,p.userData.growth+dt*(p.userData.tier===0?.85:.58));
- const grow=.08+.92*(p.userData.growth*p.userData.growth*(3-2*p.userData.growth));
+ p.visible=true;p.userData.growth=Math.min(1,p.userData.growth+dt*(p.userData.tier===0?1.15:.78));
+ const grow=.62+.38*(p.userData.growth*p.userData.growth*(3-2*p.userData.growth));
  p.scale.setScalar(grow);
  p.rotation.y=Math.sin(clock.elapsedTime*1.35+p.userData.phase)*.055;
  p.position.y=.035+Math.sin(clock.elapsedTime*2+p.userData.phase)*.025;

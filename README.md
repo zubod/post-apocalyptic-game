@@ -747,3 +747,10 @@
 - No change to skill duration, damage ticks, hit area, or cooldown.
 - Validation: embedded ES module parses in V8; focused checks confirm time-based fade and scale easing. No browser/WebGL match or iPhone visual test was run.
 - Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.
+
+
+### Этап 144 — выразительная анимация базовых атак ( 31.12.2026 )
+- Визуальный контакт базовой атаки теперь использует плавное расширение по ease-out, небольшой вращательный акцент и более ровное затухание. Снаряды мага получают дополнительное вращение и лёгкое изменение масштаба в полёте; для остальных классов траектория и форма сохранены.
+- Изменения затрагивают только визуальное обновление `basicVfx`; регистрация попаданий, урон, дальность, скорость атаки, кулдауны и правила щитов не менялись.
+- Проверка: синтаксис встроенного ES-модуля V8 — PASS; структурные проверки easing/вращения/разделения затухания impact и tracer — PASS. Браузерный/WebGL матч, FPS-профилирование и iPhone визуальная проверка не выполнялись.
+- Изменения только в `ashveil-development`; Preview не обновлялся и деплой не запускался. `ashveil-moba`, `main`, Production и основной Render service не изменялись.

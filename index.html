@@ -841,12 +841,12 @@ function visualBeam(from,to,color,duration=.24){
 function visualSkillCharge(type,color,duration=.48){
  trimSkillVfxBudget('trajectory',24,1);
  const root=new T.Group();root.position.set(player.position.x,.14,player.position.z);
- const outer=new T.Mesh(new T.TorusGeometry(.62,.035,6,36),new T.MeshBasicMaterial({color,transparent:true,opacity:.82,depthWrite:false}));
+ const outerMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.82,depthWrite:false});outerMat.userData.baseOpacity=.82;const outer=new T.Mesh(new T.TorusGeometry(.62,.035,6,36),outerMat);
  outer.rotation.x=-Math.PI/2;root.add(outer);
- const inner=new T.Mesh(new T.TorusGeometry(.39,.022,5,28),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.72,depthWrite:false}));
+ const innerMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.72,depthWrite:false});innerMat.userData.baseOpacity=.72;const inner=new T.Mesh(new T.TorusGeometry(.39,.022,5,28),innerMat);
  inner.rotation.x=-Math.PI/2;root.add(inner);
- const marks=new T.Group();for(let i=0;i<4;i++){const tick=new T.Mesh(new T.BoxGeometry(.075,.035,.28),new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));tick.position.set(Math.sin(i*Math.PI/2)*.78,.015,-Math.cos(i*Math.PI/2)*.78);tick.rotation.y=i*Math.PI/2;marks.add(tick)}root.add(marks);
- const core=new T.Mesh(new T.OctahedronGeometry(.12,0),new T.MeshBasicMaterial({color,transparent:true,opacity:.9,wireframe:true,depthWrite:false}));core.position.y=.58;root.add(core);
+ const marks=new T.Group();for(let i=0;i<4;i++){const tickMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false});tickMat.userData.baseOpacity=.9;const tick=new T.Mesh(new T.BoxGeometry(.075,.035,.28),tickMat);tick.position.set(Math.sin(i*Math.PI/2)*.78,.015,-Math.cos(i*Math.PI/2)*.78);tick.rotation.y=i*Math.PI/2;marks.add(tick)}root.add(marks);
+ const coreMat=new T.MeshBasicMaterial({color,transparent:true,opacity:.9,wireframe:true,depthWrite:false});coreMat.userData.baseOpacity=.9;const core=new T.Mesh(new T.OctahedronGeometry(.12,0),coreMat);core.position.y=.58;root.add(core);
  root.scale.setScalar(.68);root.renderOrder=12;scene.add(root);
  skillEffects.push({kind:'skillCharge',mesh:root,time:duration,max:duration,baseScale:.68,marks,core,type});
 }

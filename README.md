@@ -2,6 +2,8 @@
 
 Новая оригинальная MOBA в жанре тёмного фэнтези. Разработка ведётся в отдельной ветке `ashveil-moba`; историческая версия старой 2D survival-игры сохранена в `main`.
 
+- PvP basic attacks use class-distinct impact effects at the target: a melee slash arc, mage crystal burst, and archer spark; the shared PvE visual path is unchanged.
+
 ## Запуск прототипа
 
 Открой `index.html` через локальный веб-сервер или Preview ветки. Для 3D используется Three.js 0.160 через CDN, поэтому нужен доступ к сети.

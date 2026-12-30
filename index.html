@@ -104,9 +104,9 @@ window.addEventListener('unhandledrejection',e=>{
   const labels={fighter:'Короткая дистанция · стойкость и мощь · Пассив: Несокрушимость',mage:'Дальняя магия · урон по области · Пассив: Резонанс',archer:'Дальний бой · точность и темп · Пассив: Метка охотника'};
   $('classMeta').textContent=labels[b.dataset.class];
  }));
- document.querySelectorAll('.teamChoice').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.teamChoice[data-team]').forEach(b=>b.addEventListener('click',()=>{
   window.__ASHVEIL_MENU.teamSize=Number(b.dataset.team);
-  document.querySelectorAll('.teamChoice').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.teamChoice[data-team]').forEach(x=>x.classList.toggle('active',x===b));
   $('teamMeta').textContent='Вы и '+(window.__ASHVEIL_MENU.teamSize-1)+' союзника против '+window.__ASHVEIL_MENU.teamSize+' противников. Боты сражаются автоматически.';
  }));
  $('start').addEventListener('click',()=>{
@@ -213,7 +213,7 @@ addArenaArc(0,-5.15,3.1,1.35,true);addArenaArc(0,5.15,3.1,1.35,false);
 for(const x of [-8.0,-4.0,4.0,8.0])addArenaWall(x,0,2.25,1.18,2.55,'expanded');
 for(const x of [-6.0,6.0])addExpandedBarrier(x,0,1.65);
 for(const [x,z,r] of [[-7.7,-26,2.25],[-5,-10,2.2],[7.7,-26,2.25],[5,-10,2.2],[-7.7,26,2.25],[-5,10,2.2],[7.7,26,2.25],[5,10,2.2],[-8.2,0,2],[8.2,0,2]])addDarkPatch(x,z,r,'expanded');
-function applyArenaMap(key='original'){selectedArenaMap=key==='expanded'?'expanded':'original';arenaMapScale=selectedArenaMap==='expanded'?1.35:1;arenaMapWidthScale=selectedArenaMap==='expanded'?1.5:1;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap;for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[-8.7,-25],[0,-25],[8.7,-25],[-8.7,0],[0,0],[8.7,0],[-8.7,25],[0,25],[8.7,25],[40,-30],[40,-20],[40,-10],[40,0],[40,10],[40,20],[40,30]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=selectedArenaMap==='expanded'?spot[0]:p.userData.baseMapX,pz=selectedArenaMap==='expanded'?spot[1]:p.userData.baseMapZ;p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
+function applyArenaMap(key='original'){selectedArenaMap=key==='expanded'?'expanded':'original';arenaMapScale=selectedArenaMap==='expanded'?1.35:1;arenaMapWidthScale=selectedArenaMap==='expanded'?1.575:1;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap;for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[-8.7,-25],[0,-25],[8.7,-25],[-8.7,0],[0,0],[8.7,0],[-8.7,25],[0,25],[8.7,25],[40,-30],[40,-20],[40,-10],[40,0],[40,10],[40,20],[40,30]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=selectedArenaMap==='expanded'?spot[0]:p.userData.baseMapX,pz=selectedArenaMap==='expanded'?spot[1]:p.userData.baseMapZ;p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
 
 const hpBars=[],damageSprites=[]; // Инициализируем реестр до создания героя: addHealthBar вызывается сразу при старте.
 let squadFocusMarker=null,squadFocusTarget=null;
@@ -428,8 +428,8 @@ function updateSquads(dt){
    target={position:anchor};defend=true;
   }
   if(!target)continue;
-  const threat=botIncomingThreat(bot,foes);if(!hardControlled&&threat)evadeBotThreat(bot,threat);
   const hardControlled=clock.elapsedTime<(u.hardCCUntil||0);
+  const threat=botIncomingThreat(bot,foes);if(!hardControlled&&threat)evadeBotThreat(bot,threat);
   u.botAbilityCd=Math.max(0,(u.botAbilityCd||0)-dt);
   if(!hardControlled&&u.botAbilityCd<=0&&target&&!u.attackWindup){
    if(castBotCard(bot,target,targets,friends)){u.attackWindup=0;u.attackTarget=null;clearBotAttackTell(u);continue}
@@ -526,7 +526,7 @@ function updateSquadFocusMarker(){
  squadFocusMarker.scale.set(pulse,1,pulse);
  squadFocusMarker.rotation.y=clock.elapsedTime*.28;
 }
-document.querySelectorAll('.teamChoice').forEach(button=>button.addEventListener('click',()=>{if(active)return;matchTeamSize=Number(button.dataset.team);document.querySelectorAll('.teamChoice').forEach(b=>b.classList.toggle('active',b===button));$('teamMeta').textContent='Вы и '+(matchTeamSize-1)+' союзника против '+matchTeamSize+' противников. Боты сражаются автоматически.'}));
+document.querySelectorAll('.teamChoice[data-team]').forEach(button=>button.addEventListener('click',()=>{if(active)return;matchTeamSize=Number(button.dataset.team);document.querySelectorAll('.teamChoice[data-team]').forEach(b=>b.classList.toggle('active',b===button));$('teamMeta').textContent='Вы и '+(matchTeamSize-1)+' союзника против '+matchTeamSize+' противников. Боты сражаются автоматически.'}));
 document.querySelectorAll('.modeChoice').forEach(button=>button.addEventListener('click',()=>{if(active)return;matchMode=button.dataset.mode;document.querySelectorAll('.modeChoice').forEach(b=>b.classList.toggle('active',b===button));$('teamSettings').classList.toggle('hide',matchMode==='pve');$('modeMeta').textContent=matchMode==='pve'?'Одиночная экспедиция · самостоятельные чудовища · отдельная коллекция карт и эссенции.':'Командная осада · офлайн-боты · матчевое развитие.';$('start').textContent=matchMode==='pve'?'НАЧАТЬ ЭКСПЕДИЦИЮ':'ВОЙТИ НА АРЕНУ'}));
 
 function addEquipmentVisual(id){

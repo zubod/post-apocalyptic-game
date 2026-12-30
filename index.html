@@ -746,13 +746,14 @@ function removeHealthBar(target){
  entry.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});
  const i=hpBars.indexOf(entry);if(i>=0)hpBars.splice(i,1);delete target.userData.hpBar;
 }
+const hpBarWorldQuaternion=new T.Quaternion();
 function updateHealthBar(entry,value,max){
  const current=Number(value),limit=Number(max),ratio=Number.isFinite(current)&&Number.isFinite(limit)&&limit>0?T.MathUtils.clamp(current/limit,0,1):0;
  entry.fill.scale.x=ratio;entry.fill.position.x=-(entry.width-.035)*(1-ratio)/2;
  entry.group.visible=entry.target.visible!==false&&entry.target.userData.alive!==false;
  const u=entry.target.userData||{};
  if(u.typeIndex!==undefined&&u.tier!==undefined){const desired=3.05+Math.max(0,u.tier)*.48;entry.group.position.y=desired/Math.max(.62,entry.target.scale.y||1)}
- const parentQ=new T.Quaternion();entry.target.getWorldQuaternion(parentQ);entry.group.quaternion.copy(parentQ.invert().multiply(camera.quaternion));
+ entry.target.getWorldQuaternion(hpBarWorldQuaternion);entry.group.quaternion.copy(hpBarWorldQuaternion.invert().multiply(camera.quaternion));
 }
 function showDamageNumber(target,amount,received=false,kind='normal'){
  if(!target||!Number.isFinite(amount)||amount<=0)return;

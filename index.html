@@ -1060,7 +1060,7 @@ function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1,impactKind='class
   contact.position.set(x,.88,z);contact.rotation.z=Math.PI*.5;contact.rotation.y=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z);
  }
  contact.renderOrder=10;scene.add(contact);
- skillEffects.push({kind:'hitConfirm',mesh:contact,time:.22,max:.22,baseScale:1,grow:impactKind==='pierce'?.62:1.05});
+ skillEffects.push({kind:'hitConfirm',mesh:contact,time:.22,max:.22,baseScale:1,baseScaleVector:contact.scale.clone(),grow:impactKind==='pierce'?.62:1.05});
  spawnSkillParticles(x,.58,z,color,classStyle.count, classStyle.power,.72+classStyle.lift,.34);
 }
 function castAbility(slotIndex=0){
@@ -1199,7 +1199,7 @@ function updateSkillEffects(dt){
    e.mesh.scale.setScalar((e.baseScale||.8)*(1+progress*.65));e.mesh.material.opacity=.92*fade;
   }else if(e.kind==='hitConfirm'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.34),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.34),0,1);
-   e.mesh.scale.setScalar((e.baseScale||1)*(1+(e.grow||1.5)*progress));e.mesh.material.opacity=.92*fade;
+   const impactScale=(e.baseScale||1)*(1+(e.grow||1.5)*progress);if(e.baseScaleVector)e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(impactScale);else e.mesh.scale.setScalar(impactScale);e.mesh.material.opacity=.92*fade;
   }else if(e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar((e.mesh.userData.baseScale||1)*(0.86+progress*.18));if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;}
   if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){skillImpactPulse(e.x,e.z,e.kind==='storm'?0x9abaff:0xc2a8ef,e.r,.48);spawnSkillParticles(e.x,.35,e.z,e.kind==='storm'?0x9fc5ff:0xc5a9ed,16,2.2,2.4,.62);for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r){damageBot(b,e.damage,'magic');visualConfirmedSkillHit(b,e.kind==='storm'?0x9fc5ff:0xc5a9ed,1.04,'magic')}}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }

@@ -160,7 +160,7 @@ function moveActor(actor,dx,dz,r=.46){
 }
 function moveBotWithAvoidance(bot,dx,dz,step,target){
  const length=Math.hypot(dx,dz)||1,base=Math.atan2(dx,-dz),offsets=[0,.55,-.55,1.05,-1.05,1.57,-1.57,2.1,-2.1];let best=null;
- for(const offset of offsets){const a=base+offset,nx=bot.position.x+Math.sin(a)*step,nz=bot.position.z-Math.cos(a)*step;if(Math.abs(nx)>9.5*arenaMapScale||Math.abs(nz)>30*arenaMapScale||blockedByWall(nx,nz,.48)||blockedByGate(bot.position.z,nz))continue;const distance=Math.hypot(target.position.x-nx,target.position.z-nz),score=distance+Math.abs(offset)*.22;if(!best||score<best.score)best={a,nx,nz,score}}
+ for(const offset of offsets){const a=base+offset,nx=bot.position.x+Math.sin(a)*step,nz=bot.position.z-Math.cos(a)*step;if(Math.abs(nx)>9.5*arenaScaleX()||Math.abs(nz)>30*arenaMapScale||blockedByWall(nx,nz,.48)||blockedByGate(bot.position.z,nz))continue;const distance=Math.hypot(target.position.x-nx,target.position.z-nz),score=distance+Math.abs(offset)*.22;if(!best||score<best.score)best={a,nx,nz,score}}
  if(!best)return false;const moved=moveActor(bot,Math.sin(best.a)*step,-Math.cos(best.a)*step,.48);if(moved)bot.rotation.y=best.a;return moved
 }
 const darkZones=[];
@@ -490,7 +490,7 @@ function updateSquads(dt){
    const dx=bot.position.x-friend.position.x,dz=bot.position.z-friend.position.z,d2=dx*dx+dz*dz;
    if(d2>0&&d2<1.35*1.35){const d=Math.sqrt(d2),push=(1.35-d)*.75*dt;bot.position.x+=dx/d*push;bot.position.z+=dz/d*push}
   }
-  resolveWallPenetration(bot,.48);bot.position.x=T.MathUtils.clamp(bot.position.x,-9.5*arenaMapScale,9.5*arenaMapScale);bot.position.z=T.MathUtils.clamp(bot.position.z,-30*arenaMapScale,30*arenaMapScale);
+  resolveWallPenetration(bot,.48);bot.position.x=T.MathUtils.clamp(bot.position.x,-9.5*arenaScaleX(),9.5*arenaScaleX());bot.position.z=T.MathUtils.clamp(bot.position.z,-30*arenaMapScale,30*arenaMapScale);
  }
  updateSquadFocusMarker();
 }
@@ -1091,7 +1091,7 @@ function resolvePlayerContacts(){
   const dx=player.position.x-guard.position.x,dz=player.position.z-guard.position.z,d=Math.hypot(dx,dz),min=1.65;
   if(d<min&&d>.001){const push=(min-d)*.8;player.position.x+=dx/d*push;player.position.z+=dz/d*push}
  }
- resolveWallPenetration(player,.48);player.position.x=T.MathUtils.clamp(player.position.x,-9.5*arenaMapScale,9.5*arenaMapScale);player.position.z=T.MathUtils.clamp(player.position.z,-49.5*arenaMapScale,49.5*arenaMapScale);
+ resolveWallPenetration(player,.48);player.position.x=T.MathUtils.clamp(player.position.x,-9.5*arenaScaleX(),9.5*arenaScaleX());player.position.z=T.MathUtils.clamp(player.position.z,-49.5*arenaMapScale,49.5*arenaMapScale);
 }
 let sparkTarget=null,bulwarkUntil=0,bulwarkShieldPending=0,fanAnimUntil=0,fanCastUntil=0,fanLockedYaw=0;
 function applyControl(enemy,kind,duration,slow=.7){

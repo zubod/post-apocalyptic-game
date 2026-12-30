@@ -222,8 +222,10 @@ function makeSquadBot(team,index){
  const role=botRole[key];model.userData={...(model.userData||{}),alive:true,hp:100,maxHp:100,team,classKey:key,botCd:.5+index*.18,attackWindup:0,attackTarget:null,attackTell:null,respawnAt:0,attackDamage:role.damage,attackRange:role.range,attackSpeed:role.cooldown,projectile:role.projectile,projectileColor:role.color||0xb78b50};addHealthBar(model,{color:team==='ally'?0x42d879:0xf05252,width:.9,height:2.3});return model;
 }
 function clearBotAttackTell(userData){
- if(!userData?.attackTell)return;
- scene.remove(userData.attackTell);disposeObject3D(userData.attackTell);userData.attackTell=null;
+ if(!userData)return;
+ if(userData.attackTell){scene.remove(userData.attackTell);disposeObject3D(userData.attackTell);userData.attackTell=null}
+ if(userData.attackTellBar){userData.attackTellBar.parent?.remove(userData.attackTellBar);disposeObject3D(userData.attackTellBar);userData.attackTellBar=null;userData.attackTellFill=null}
+ userData.attackWindupMax=0;
 }
 function spawnBotProjectile(bot,target){
  const u=bot.userData,origin=bot.position.clone();origin.y=1.35;const color=u.projectileColor;
@@ -292,8 +294,14 @@ function updateSquads(dt){
    const pending=u.attackTarget;u.attackWindup=Math.max(0,u.attackWindup-dt);
    if(u.attackTell){
     u.attackTell.position.set(pending.position.x,.095,pending.position.z);
-    const pulse=1+Math.sin(clock.elapsedTime*18)*.09;u.attackTell.scale.setScalar(pulse);
-    u.attackTell.material.opacity=.48+Math.sin(clock.elapsedTime*18)*.18;
+    const progress=1-Math.max(0,u.attackWindup)/(u.attackWindupMax||1);
+    const pulse=1+Math.sin(clock.elapsedTime*18)*.07;u.attackTell.scale.setScalar(pulse);
+    u.attackTell.material.opacity=.52+progress*.28+Math.sin(clock.elapsedTime*18)*.12;
+    if(u.attackTellBar&&u.attackTellFill){
+     const fill=Math.max(.035,Math.min(1,progress));
+     u.attackTellFill.scale.x=fill;u.attackTellFill.position.x=-(1-fill)*.54;
+     u.attackTellBar.userData.fill.material.opacity=.72+progress*.28;
+    }
    }
    if(u.attackWindup<=0){
     const pendingDistance=bot.position.distanceTo(pending.position),pendingRange=u.attackRange;
@@ -317,10 +325,14 @@ function updateSquads(dt){
    if(u.botCd<=0){
     u.botCd=u.attackSpeed;
     if(u.team==='enemy'&&target===player){
-     u.attackTarget=target;u.attackWindup=u.classKey==='fighter'?.34:.24;
+     u.attackTarget=target;u.attackWindup=u.classKey==='fighter'?.52:.42;u.attackWindupMax=u.attackWindup;
      const color=u.classKey==='fighter'?0xff725e:u.classKey==='mage'?0x75d8f2:0xe6c47b;
-     const tell=new T.Mesh(new T.TorusGeometry(u.classKey==='fighter'?1.05:.78,.045,5,28),new T.MeshBasicMaterial({color,transparent:true,opacity:.6,depthWrite:false}));
+     const tell=new T.Mesh(new T.TorusGeometry(u.classKey==='fighter'?1.05:.78,.055,6,32),new T.MeshBasicMaterial({color,transparent:true,opacity:.62,depthWrite:false}));
      tell.rotation.x=Math.PI/2;tell.position.set(target.position.x,.095,target.position.z);scene.add(tell);u.attackTell=tell;
+     const bar=new T.Group();bar.position.set(0,2.72,0);
+     const back=new T.Mesh(new T.BoxGeometry(1.2,.105,.055),new T.MeshBasicMaterial({color:0x17131a,transparent:true,opacity:.9,depthWrite:false}));
+     const fill=new T.Mesh(new T.BoxGeometry(1.08,.065,.07),new T.MeshBasicMaterial({color,transparent:true,opacity:.82,depthWrite:false}));
+     fill.position.z=.045;fill.position.x=-.54;bar.add(back,fill);bar.userData.fill=fill;bot.add(bar);u.attackTellBar=bar;u.attackTellFill=fill;
     }else{
      u.attackAnim=.46;if(u.projectile)spawnBotProjectile(bot,target);
      else if(distance<=range+.25)applyBotDamage(target,u.attackDamage,u.team,bot);

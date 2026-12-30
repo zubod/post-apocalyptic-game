@@ -734,3 +734,9 @@
 - Damage, control duration, skill cooldowns, VFX lifetime, and hit registration are unchanged; the existing effect cleanup remains responsible for disposal.
 - Validation: embedded ES module parses in V8; focused checks confirm eased expansion, contact lift, and fade. No browser/WebGL match or iPhone visual test was run.
 - Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.
+
+
+### Stage 142 — sustained fan skill telegraph animation (31.12.2026)
+- The active fan skill's ground-sector telegraph now gently pulses in scale and opacity throughout its channel, making the active damage cone easier to read. The existing facing lock, tick cadence, range, damage, and duration are unchanged.
+- Validation: embedded ES module parses in V8; focused checks confirm the pulse and preserve the original damage tick condition. No browser/WebGL match or iPhone visual test was run.
+- Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.

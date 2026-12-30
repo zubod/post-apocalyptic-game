@@ -246,7 +246,7 @@ function applyBotDamage(target,damage,team,source=null){
  }
  if(target===player){if(team==='enemy'){if(dodgeT>0){registerPerfectDodge(source);return}playerHitReact=Math.max(playerHitReact,.22);let mitigation=1;if(ironGuard>0&&source){const sx=source.position.x-player.position.x,sz=source.position.z-player.position.z,d=Math.hypot(sx,sz)||1,front=(sx*Math.sin(face)-sz*Math.cos(face))/d;if(front>.34)mitigation=.55}const raw=Math.round(damage*(classConfig.damageReduction||1)*mitigation);const absorbed=Math.min(playerShield,raw);playerShield-=absorbed;const dmg=raw-absorbed;hp=Math.max(0,hp-dmg);if(dmg>0)showDamageNumber(player,dmg,true);if(hp<=0){respawnPlayerAtBase();say('ВОЗРОЖДЕНИЕ НА СОЮЗНОЙ БАЗЕ')}ui()}return}
  if(target===enemyTree){treeHp=Math.max(0,treeHp-damage);if(treeHp<=0){matchWon=true;say('ВРАЖЕСКОЕ ДРЕВО ПОВЕРЖЕНО · ПОБЕДА')}ui();return}
- if(target.userData&&typeof target.userData.hp==='number'){target.userData.hitReact=Math.max(target.userData.hitReact||0,.2);target.userData.hp-=damage;if(target.userData.hp<=0&&target.userData.alive){target.userData.alive=false;target.visible=false;target.userData.respawnAt=clock.elapsedTime+7}}
+ if(target.userData&&typeof target.userData.hp==='number'){triggerBotHitReaction(target,damage>=30?'heavy':'slash',source);target.userData.hp-=damage;if(target.userData.hp<=0&&target.userData.alive){target.userData.alive=false;target.visible=false;target.userData.respawnAt=clock.elapsedTime+7}}
 }
 function spawnCombatImpact(position,color=0xe7d8bd,large=false){
  if(matchMode!=='arena'||!position)return;
@@ -714,8 +714,8 @@ function attack(){
  const treeTarget=player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive);
  const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1)*(enemyBot&&enemyBot===markedTarget&&markShots>0?1.2:1));
  if(enemyBot&&enemyBot===markedTarget&&markShots>0&&--markShots<=0)markedTarget=null;
- if(enemyBot){if(markedTarget&&enemyBot!==markedTarget){markedTarget=null;markShots=0}enemyBot.userData.hp-=damage;enemyBot.userData.hitReact=Math.max(enemyBot.userData.hitReact||0,.2);showDamageNumber(enemyBot,damage);if(enemyBot===sparkTarget&&enemyBot.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(damage*.2)));spawnBasicAttackVfx(enemyBot);if(enemyBot.userData.hp<=0){enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}}
- else if(guard){guard.userData.hp-=damage;guard.userData.hitReact=Math.max(guard.userData.hitReact||0,.2);showDamageNumber(guard,damage);spawnBasicAttackVfx(guard);if(guard.userData.hp<=0){guard.userData.alive=false;guard.visible=false;reward(90);say('СТРАЖ ВОРОТ ПОВЕРЖЕН')}}
+ if(enemyBot){if(markedTarget&&enemyBot!==markedTarget){markedTarget=null;markShots=0}enemyBot.userData.hp-=damage;triggerBotHitReaction(enemyBot,damage>=30?'heavy':'slash');showDamageNumber(enemyBot,damage);if(enemyBot===sparkTarget&&enemyBot.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(damage*.2)));spawnBasicAttackVfx(enemyBot);if(enemyBot.userData.hp<=0){enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}}
+ else if(guard){guard.userData.hp-=damage;triggerBotHitReaction(guard,damage>=30?'heavy':'slash');showDamageNumber(guard,damage);spawnBasicAttackVfx(guard);if(guard.userData.hp<=0){guard.userData.alive=false;guard.visible=false;reward(90);say('СТРАЖ ВОРОТ ПОВЕРЖЕН')}}
  else if(plant){const plantDamage=critical?2:1;plant.userData.hp-=plantDamage;showDamageNumber(plant,plantDamage);spawnBasicAttackVfx(plant);if(plant.userData.hp<=0)harvestPlant(plant)}
  else if(treeTarget){const treeDamage=selectedClass==='mage'?5:selectedClass==='fighter'?8:11;treeHp=Math.max(0,treeHp-treeDamage);spawnBasicAttackVfx(enemyTree);say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}}
  else say('НЕТ ЦЕЛИ В ДОСЯГАЕМОСТИ');ui();
@@ -776,7 +776,17 @@ function renderAbilityButtons(){
 }
 function liveEnemies(){return teamEnemies.filter(e=>e.userData.alive&&e.visible)}
 function inFront(enemy,range,halfAngle=.9){const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range||d<.01)return false;const dot=(dx*Math.sin(face)+(-dz)*Math.cos(face))/d;return dot>=Math.cos(halfAngle)}
-function damageBot(enemy,amount,effect){if(!enemy?.userData.alive)return 0;let dmg=Math.max(1,Math.round(amount));if(effect==='mark'&&enemy===markedTarget)dmg=Math.round(dmg*1.2);enemy.userData.hp-=dmg;enemy.userData.hitReact=Math.max(enemy.userData.hitReact||0,.2);showDamageNumber(enemy,dmg);if(enemy===sparkTarget&&enemy.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(dmg*.2)));if(enemy.userData.hp<=0){enemy.userData.alive=false;enemy.visible=false;enemy.userData.respawnAt=clock.elapsedTime+7;reward(24)}return dmg}
+function triggerBotHitReaction(enemy,kind='slash',source=null){
+ if(!enemy?.userData?.alive)return;
+ const u=enemy.userData,now=clock.elapsedTime;
+ const profile=kind==='freeze'?{duration:.34,strength:.8}:kind==='electric'?{duration:.27,strength:.72}:kind==='heavy'?{duration:.32,strength:1}:{duration:.22,strength:.62};
+ if((u.hitReactUntil||0)>now&&kind!=='freeze'&&kind!=='electric'&&(u.hitReactStrength||0)>=profile.strength)return;
+ u.hitReactUntil=now+profile.duration;u.hitReact=profile.duration;u.hitReactKind=kind;u.hitReactStrength=profile.strength;
+ if(source?.position){const dx=enemy.position.x-source.position.x,dz=enemy.position.z-source.position.z,d=Math.hypot(dx,dz)||1;u.hitReactDirX=dx/d;u.hitReactDirZ=dz/d}else{u.hitReactDirX=0;u.hitReactDirZ=1}
+ if(kind==='freeze')u.freezeVisualUntil=Math.max(u.freezeVisualUntil||0,now+.42);
+ if(kind==='electric')u.shockVisualUntil=now+.3;
+}
+function damageBot(enemy,amount,effect){if(!enemy?.userData.alive)return 0;let dmg=Math.max(1,Math.round(amount));if(effect==='mark'&&enemy===markedTarget)dmg=Math.round(dmg*1.2);enemy.userData.hp-=dmg;triggerBotHitReaction(enemy,effect==='heavy'?'heavy':effect==='electric'?'electric':'slash');showDamageNumber(enemy,dmg);if(enemy===sparkTarget&&enemy.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(dmg*.2)));if(enemy.userData.hp<=0){enemy.userData.alive=false;enemy.visible=false;enemy.userData.respawnAt=clock.elapsedTime+7;reward(24)}return dmg}
 function visualZone(x,z,r,color,duration){const mesh=new T.Mesh(new T.CircleGeometry(r,36),new T.MeshBasicMaterial({color,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.07,z);mesh.scale.setScalar(.86);scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh}
 function visualFan(origin,dir,radius,duration,color,halfAngle=Math.PI/3){
  const mesh=new T.Mesh(new T.CircleGeometry(radius,40,-halfAngle,halfAngle*2),new T.MeshBasicMaterial({color,transparent:true,opacity:.32,side:T.DoubleSide,depthWrite:false}));
@@ -860,7 +870,7 @@ function applyControl(enemy,kind,duration,slow=.7){
  if(kind==='slow'){u.slowUntil=Math.max(u.slowUntil||0,now+duration);u.slowFactor=Math.min(u.slowFactor||1,slow);return}
  const resisted=now<(u.controlResistUntil||0),actual=duration*(resisted?0.5:1);
  u.hardCCUntil=Math.max(u.hardCCUntil||0,now+actual);
- if(kind==='freeze')u.freezeUntil=Math.max(u.freezeUntil||0,now+actual);else u.stunUntil=Math.max(u.stunUntil||0,now+actual);
+ if(kind==='freeze'){u.freezeUntil=Math.max(u.freezeUntil||0,now+actual);triggerBotHitReaction(enemy,'freeze')}else{u.stunUntil=Math.max(u.stunUntil||0,now+actual);triggerBotHitReaction(enemy,'heavy')}
  u.controlResistUntil=now+3.2;
  const ring=new T.Mesh(new T.TorusGeometry(.62,.07,6,24),new T.MeshBasicMaterial({color:kind==='freeze'?0x8feaff:0xffd27a,transparent:true,opacity:.8}));
  ring.rotation.x=Math.PI/2;ring.position.set(enemy.position.x,.16,enemy.position.z);scene.add(ring);skillEffects.push({mesh:ring,time:Math.min(actual,.9),max:Math.min(actual,.9)});
@@ -1129,13 +1139,13 @@ function animateBotModels(dt){
   const an=model.userData?.anim;if(!an||!model.visible)continue;
   const u=model.userData,px=u.animX??model.position.x,pz=u.animZ??model.position.z,walking=Math.hypot(model.position.x-px,model.position.z-pz)>.001;
   u.animX=model.position.x;u.animZ=model.position.z;u.attackAnim=Math.max(0,(u.attackAnim||0)-dt);u.animPhase=(u.animPhase||0)+dt*(walking?10:2.1);
-  const stride=walking?Math.sin(u.animPhase):0,at=u.attackAnim>0?Math.min(1,(.46-u.attackAnim)/.46):0,atk=at<.28?at/.28:at<.48?1-(at-.28)/.2:Math.max(0,1-(at-.48)/.52),hit=(u.hitReact||0)>0?Math.sin(Math.min(1,u.hitReact/.2)*Math.PI)*.22:0;u.hitReact=Math.max(0,(u.hitReact||0)-dt);const breath=Math.sin(clock.elapsedTime*2.1+(u.team==='enemy'?1:0))*.014;
+  const stride=walking?Math.sin(u.animPhase):0,at=u.attackAnim>0?Math.min(1,(.46-u.attackAnim)/.46):0,atk=at<.28?at/.28:at<.48?1-(at-.28)/.2:Math.max(0,1-(at-.48)/.52),hit=(u.hitReact||0)>0?Math.sin(Math.min(1,u.hitReact/(u.hitReactKind==='heavy'?.32:u.hitReactKind==='freeze'?.34:u.hitReactKind==='electric'?.27:.22))*Math.PI)*.22:0;u.hitReact=Math.max(0,(u.hitReact||0)-dt);const freezePose=(u.freezeVisualUntil||0)>clock.elapsedTime?1:0,shockPose=(u.shockVisualUntil||0)>clock.elapsedTime?Math.sin(clock.elapsedTime*72)*.5+.5:0,hitSide=u.hitReactDirX||0,hitBack=u.hitReactDirZ||0,hitStrength=u.hitReactStrength||.6;const breath=Math.sin(clock.elapsedTime*2.1+(u.team==='enemy'?1:0))*.014;
   an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.025:0);
-  an.torso.rotation.x=(walking?Math.sin(u.animPhase)*.035:0)+hit-atk*.12;
-  an.arms[0].rotation.x=-stride*.55-hit*.65-atk*(u.classKey==='fighter'?1.05:.52);an.arms[1].rotation.x=stride*.55+hit*.35+atk*(u.classKey==='fighter'?.32:.72);
-  an.legs[0].rotation.x=stride*.68;an.legs[1].rotation.x=-stride*.68;
+  an.torso.rotation.x=(walking?Math.sin(u.animPhase)*.035:0)+hit*hitBack*.38*hitStrength+freezePose*.045-atk*.12;an.torso.rotation.z=hit*hitSide*.34*hitStrength+shockPose*.035;
+  an.arms[0].rotation.x=-stride*.55-hit*(.65+hitStrength*.45)-freezePose*.12+shockPose*.16-atk*(u.classKey==='fighter'?1.05:.52);an.arms[1].rotation.x=stride*.55+hit*.35+freezePose*.12-shockPose*.16+atk*(u.classKey==='fighter'?.32:.72);
+  an.legs[0].rotation.x=stride*.68*(1-freezePose*.88);an.legs[1].rotation.x=-stride*.68*(1-freezePose*.88);
   if(an.weapon){an.weapon.rotation.x=-stride*.14-atk*(u.classKey==='fighter'?1.1:.7);an.weapon.rotation.z=atk*(u.classKey==='fighter'?-.18:.12);}
-  an.head.rotation.y=Math.sin(clock.elapsedTime*.9+(u.team==='enemy'?1.4:0))*.025;
+  an.head.rotation.y=Math.sin(clock.elapsedTime*.9+(u.team==='enemy'?1.4:0))*.025+hit*hitSide*.12+shockPose*.045;
   for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;
  }
 }

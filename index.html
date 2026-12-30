@@ -934,16 +934,24 @@ function visualClassCastProfile(type,origin,target,dir,color,radius=1.35,self=fa
 }
 function visualImpactTelegraph(x,z,radius,color,duration=.8){
  const root=new T.Group();root.position.set(x,.105,z);
- const outer=new T.Mesh(new T.TorusGeometry(radius,.045,7,64),new T.MeshBasicMaterial({color,transparent:true,opacity:.78,depthWrite:false}));
+ const outer=new T.Mesh(new T.TorusGeometry(radius,.045,7,64),new T.MeshBasicMaterial({color,transparent:true,opacity:.78,depthWrite:false}));outer.material.userData.baseOpacity=.78;
  outer.rotation.x=-Math.PI/2;root.add(outer);
- const inner=new T.Mesh(new T.TorusGeometry(radius*.82,.018,5,56),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.38,depthWrite:false}));
+ const inner=new T.Mesh(new T.TorusGeometry(radius*.82,.018,5,56),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.38,depthWrite:false}));inner.material.userData.baseOpacity=.38;
  inner.rotation.x=-Math.PI/2;root.add(inner);
  for(let i=0;i<8;i++){
   const a=i*Math.PI/4,innerR=radius*.88,outerR=radius*1.08;
-  const mark=new T.Mesh(new T.BoxGeometry(Math.max(.12,radius*.075),.025,Math.max(.035,radius*.018)),new T.MeshBasicMaterial({color,transparent:true,opacity:.8,depthWrite:false}));
+  const mark=new T.Mesh(new T.BoxGeometry(Math.max(.12,radius*.075),.025,Math.max(.035,radius*.018)),new T.MeshBasicMaterial({color,transparent:true,opacity:.8,depthWrite:false}));mark.material.userData.baseOpacity=.8;
   mark.position.set(Math.cos(a)*(innerR+outerR)*.5,.025,Math.sin(a)*(innerR+outerR)*.5);mark.rotation.y=-a;root.add(mark);
  }
  scene.add(root);skillEffects.push({kind:'telegraph',mesh:root,time:duration,max:duration,baseScale:1});return root;
+}
+function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1){
+ if(!enemy?.userData?.alive)return;
+ const x=enemy.position.x,z=enemy.position.z;
+ const ring=new T.Mesh(new T.TorusGeometry(.42,.035,6,28),new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(x,.2,z);ring.scale.setScalar(weight);ring.renderOrder=8;scene.add(ring);
+ skillEffects.push({mesh:ring,time:.3,max:.3});
+ spawnSkillParticles(x,.62,z,color,Math.round(5+weight*3),1.05,.72,.34);
 }
 function castAbility(slotIndex=0){
  if(clock.elapsedTime<fanCastUntil)return;
@@ -1042,15 +1050,15 @@ function updateSkillEffects(dt){
  for(const e of skillEffects){
   e.time-=dt;
   if(e.kind==='moon'&&!e.triggered&&e.time<=0){
-   e.triggered=true;skillImpactPulse(e.x,e.z,0xa994ff,e.r,.5);spawnSkillParticles(e.x,.35,e.z,0xb6a6ff,18,2.4,2.1,.62);for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?8:0));applyControl(enemy,'slow',1.6,.72)}
+   e.triggered=true;skillImpactPulse(e.x,e.z,0xa994ff,e.r,.5);spawnSkillParticles(e.x,.35,e.z,0xb6a6ff,18,2.4,2.1,.62);for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const controlled=enemy.userData.slowUntil>now;damageBot(enemy,e.damage+(controlled?8:0));visualConfirmedSkillHit(enemy,0xb7a6ff,1.12);applyControl(enemy,'slow',1.6,.72)}
   }
-  if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;skillImpactPulse(e.x,e.z,0x8feaff,e.r,.55);spawnSkillParticles(e.x,.3,e.z,0x9feaff,22,2.1,2.8,.72);for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);applyControl(enemy,'freeze',.95)}}
+  if(e.kind==='frost'&&!e.triggered&&e.time<=0){e.triggered=true;skillImpactPulse(e.x,e.z,0x8feaff,e.r,.55);spawnSkillParticles(e.x,.3,e.z,0x9feaff,22,2.1,2.8,.72);for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){damageBot(enemy,e.damage);visualConfirmedSkillHit(enemy,0x9feaff,1.2);applyControl(enemy,'freeze',.95)}}
  if(e.kind==='gravity'&&now>=e.nextTick){e.nextTick+=.28;if(!e.pulseAt||now>=e.pulseAt){e.pulseAt=now+.52;spawnSkillParticles(e.x,.22,e.z,0xa99aff,7,.8,.65,.42)};for(const enemy of liveEnemies())if(Math.hypot(enemy.position.x-e.x,enemy.position.z-e.z)<=e.r){const dx=e.x-enemy.position.x,dz=e.z-enemy.position.z,d=Math.hypot(dx,dz)||1;moveActor(enemy,dx/d*.34,dz/d*.34,.45);applyControl(enemy,'slow',.42,.48);damageBot(enemy,e.damage)}}
- if(e.kind==='fan'&&now>=e.nextTick){e.nextTick+=.25;const dir=e.dirLocal.clone().applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y),origin=player.position;for(const enemy of liveEnemies()){const dx=enemy.position.x-origin.x,dz=enemy.position.z-origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*dir.x+dz*dir.z)/d:0;if(d<=e.range&&dot>=Math.cos(Math.PI/3)){damageBot(enemy,e.damage);applyControl(enemy,'slow',.42,.7)}}}
+ if(e.kind==='fan'&&now>=e.nextTick){e.nextTick+=.25;const dir=e.dirLocal.clone().applyAxisAngle(new T.Vector3(0,1,0),player.rotation.y),origin=player.position;for(const enemy of liveEnemies()){const dx=enemy.position.x-origin.x,dz=enemy.position.z-origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*dir.x+dz*dir.z)/d:0;if(d<=e.range&&dot>=Math.cos(Math.PI/3)){damageBot(enemy,e.damage);visualConfirmedSkillHit(enemy,0xb8c98c,.88);applyControl(enemy,'slow',.42,.7)}}}
  if(e.kind==='volley'&&e.time<=0){const end=e.origin.clone().addScaledVector(e.dir,e.range);visualBeam(e.origin,end,0xb7d8a1,.22);skillImpactPulse(end.x,end.z,0xb7d8a1,1.05,.34);spawnSkillParticles(end.x,.95,end.z,0xb7d8a1,8,1.25,1.1,.38);for(const enemy of liveEnemies()){const dx=enemy.position.x-e.origin.x,dz=enemy.position.z-e.origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dir.x+dz*e.dir.z)/d:0;if(d<=e.range&&dot>.88&&Math.abs(dx*e.dir.z-dz*e.dir.x)<1.45)damageBot(enemy,e.damage)}}
  if(e.kind==='net'&&!e.triggered&&now>=(e.armedAt||0)){
    const target=liveEnemies().find(b=>Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r);
-   if(target){damageBot(target,e.damage);applyControl(target,'slow',2.2,.35);skillImpactPulse(e.x,e.z,0xe3c77d,1.5,.42);spawnSkillParticles(e.x,.3,e.z,0xe3c77d,12,1.4,1.2,.48);e.triggered=true;e.time=Math.min(e.time,.16)}
+   if(target){damageBot(target,e.damage);visualConfirmedSkillHit(target,0xe3c77d,1.08);applyControl(target,'slow',2.2,.35);skillImpactPulse(e.x,e.z,0xe3c77d,1.5,.42);spawnSkillParticles(e.x,.3,e.z,0xe3c77d,12,1.4,1.2,.48);e.triggered=true;e.time=Math.min(e.time,.16)}
   }
   if(e.kind==='telegraph'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.5),0,1),pulse=.94+Math.sin(now*9)*.055;
@@ -1061,7 +1069,7 @@ function updateSkillEffects(dt){
    for(let n=0;n<v.length/3;n++){p[n*3]+=v[n*3]*dt;p[n*3+1]+=v[n*3+1]*dt;p[n*3+2]+=v[n*3+2]*dt;v[n*3+1]-=3.4*dt}
    attr.needsUpdate=true;e.mesh.material.opacity=.95*T.MathUtils.clamp(e.time/(e.max||.5),0,1);
   }else if(e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar((e.mesh.userData.baseScale||1)*(0.86+progress*.18));if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;}
-  if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){skillImpactPulse(e.x,e.z,e.kind==='storm'?0x9abaff:0xc2a8ef,e.r,.48);spawnSkillParticles(e.x,.35,e.z,e.kind==='storm'?0x9fc5ff:0xc5a9ed,16,2.2,2.4,.62);for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r)damageBot(b,e.damage)}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
+  if(e.time<=0){if(e.kind==='storm'||e.kind==='shards'){skillImpactPulse(e.x,e.z,e.kind==='storm'?0x9abaff:0xc2a8ef,e.r,.48);spawnSkillParticles(e.x,.35,e.z,e.kind==='storm'?0x9fc5ff:0xc5a9ed,16,2.2,2.4,.62);for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r){damageBot(b,e.damage);visualConfirmedSkillHit(b,e.kind==='storm'?0x9fc5ff:0xc5a9ed,1.04)}}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }
  skillEffects=skillEffects.filter(e=>e.time>0);
  for(const b of liveEnemies()){if(b.userData.bleedUntil>now&&Math.floor(now*2)!==Math.floor((now-dt)*2))damageBot(b,2);if((b.userData.slowUntil||0)<=now)b.userData.slowFactor=1;}

@@ -282,10 +282,14 @@ function squadTargetAlive(target){
 }
 function castBotCard(bot,target,foes,friends=[]){
  const u=bot.userData,deck=u.botAbilities||[];if(!deck.length||!target)return false;
- const a=deck[u.botAbilityIndex%deck.length],now=clock.elapsedTime,origin=bot.position.clone(),range=Math.max(2,a.range||u.attackRange||3),distance=bot.position.distanceTo(target.position);
+ const now=clock.elapsedTime,origin=bot.position.clone(),distance=bot.position.distanceTo(target.position);
  const selfTypes=['iron','bulwark','mirror','ghoststep','falcon'],allies=friends.filter(o=>o!==bot&&o.userData?.alive&&o.visible),lowAlly=allies.filter(o=>o.userData.hp<o.userData.maxHp*.78).sort((x,y)=>x.userData.hp/x.userData.maxHp-y.userData.hp/y.userData.maxHp)[0],incoming=!!(u.attackTarget&&u.attackWindup>0);
- const needSelf=a.type==='iron'||a.type==='ghoststep'||a.type==='mirror'?u.hp<u.maxHp*.92||incoming:a.type==='bulwark'?!!lowAlly||incoming:a.type==='falcon'?!u.botFalconUntil||u.botFalconUntil<now:true;
- if(selfTypes.includes(a.type)){if(!needSelf)return false}else if(distance>range*1.12)return false;
+ const eligible=deck.map((card,offset)=>({card,index:(u.botAbilityIndex+offset)%deck.length})).find(({card})=>{
+  const self=selfTypes.includes(card.type),need=card.type==='iron'||card.type==='ghoststep'||card.type==='mirror'?u.hp<u.maxHp*.92||incoming:card.type==='bulwark'?!!lowAlly||incoming:card.type==='falcon'?!u.botFalconUntil||u.botFalconUntil<now:true;
+  return self?need:distance<=Math.max(2,card.range||u.attackRange||3)*1.12;
+ });
+ if(!eligible)return false;
+ const a=eligible.card;u.botAbilityIndex=eligible.index;const range=Math.max(2,a.range||u.attackRange||3);
  const dx=target.position.x-origin.x,dz=target.position.z-origin.z,dir=new T.Vector3(dx,0,dz);if(dir.lengthSq()<.001)dir.set(0,0,1);dir.normalize();
  const color=u.classKey==='fighter'?0xd18a68:u.classKey==='mage'?0x83c9e8:0xb8c98c,base=Math.max(7,Math.round((a.damage||18)*.62));
  const finish=()=>{audioSfx(({fireball:'fire',storm:'lightning',chainbolt:'lightning',spark:'lightning',thundergrip:'lightning',quake:'heavy',ram:'dash',huntdash:'dash',ghoststep:'dash',retreat:'dash'})[a.type]||(u.classKey==='archer'?'arrow':u.classKey==='mage'?'magic':'heavy'));u.botLastCard=a.id;u.botAbilityCd=Math.max(4.5,a.cd*.78);u.botAbilityIndex=(u.botAbilityIndex+1)%deck.length;return true};
@@ -312,7 +316,7 @@ function updateSquads(dt){
  const allBots=[...teamAllies,...teamEnemies];
  for(const bot of allBots){
   const u=bot.userData;
-  if(!u.alive){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null;if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;u.focusTarget=null;u.focusUntil=0;u.attackTarget=null;u.attackWindup=0;u.botCd=Math.max(.35,u.attackSpeed*.35);const roster=u.team==='ally'?teamAllies:teamEnemies,slot=Math.max(0,roster.indexOf(bot));bot.visible=true;bot.position.set(((slot%3)-1)*2.1,0,u.team==='ally'?28+Math.floor(slot/3)*1.8:-28-Math.floor(slot/3)*1.8)}continue}
+  if(!u.alive){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null;if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;u.focusTarget=null;u.focusUntil=0;u.attackTarget=null;u.attackWindup=0;u.botAbilityCd=Math.max(2.2,Math.min(4.5,u.botAbilities?.[0]?.cd||4));u.botAbilityIndex=(u.botAbilityIndex+1)%(u.botAbilities?.length||1);u.botShield=0;u.botMarkedTarget=null;u.botMarkUntil=0;u.botCd=Math.max(.35,u.attackSpeed*.35);const roster=u.team==='ally'?teamAllies:teamEnemies,slot=Math.max(0,roster.indexOf(bot));bot.visible=true;bot.position.set(((slot%3)-1)*2.1,0,u.team==='ally'?28+Math.floor(slot/3)*1.8:-28-Math.floor(slot/3)*1.8)}continue}
   const friends=u.team==='ally'?teamAllies:teamEnemies;
   if(u.focusTarget&&!squadTargetAlive(u.focusTarget)){u.focusTarget=null;u.focusUntil=0}
   if(u.attackTarget&&!squadTargetAlive(u.attackTarget)){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null}
@@ -338,24 +342,25 @@ function updateSquads(dt){
      const priority=o===player?0:o.userData?.team?1:o===enemyTree?3:2;
      return priority*100+distance-(u.focusTarget===o&&now<(u.focusUntil||0)?2.4:0);
     }
-    const ou=o.userData||{};
+    const ou=o.userData||{},playerDistance=o!==player?o.position.distanceTo(player.position):Infinity;
+    const nearPlayerThreat=o!==player&&playerDistance<12,threatProximity=nearPlayerThreat?Math.max(0,1-playerDistance/12):0;
+    const lowHealth=typeof ou.hp==='number'&&ou.maxHp?1-ou.hp/ou.maxHp:0;
     const protectingPlayer=o!==player&&ou.attackTarget===player&&ou.attackWindup>0;
     const protectingSquadmate=o!==player&&ou.attackTarget&&ou.attackTarget!==player&&ou.attackTarget.userData?.team==='ally'&&ou.attackWindup>0;
-    const playerDistance=o!==player?o.position.distanceTo(player.position):Infinity;
-    const nearPlayerThreat=o!==player&&playerDistance<11;
-    const threatProximity=nearPlayerThreat?Math.max(0,1-playerDistance/11):0;
-    const lowHealth=typeof ou.hp==='number'&&ou.maxHp?1-ou.hp/ou.maxHp:0;
     const alreadyFocused=teamAllies.filter(ally=>ally!==bot&&ally.userData.alive&&ally.userData.focusTarget===o&&now<(ally.userData.focusUntil||0)).length;
-    const crowdPenalty=Math.min(3,alreadyFocused)*3.2;
+    const crowdPenalty=Math.min(3,alreadyFocused)*(u.classKey==='fighter'?4.8:7.2);
     const playerCritical=hp/maxHp<=.35;
-    const threatBonus=(protectingPlayer?6.8:0)+(protectingSquadmate?3.6:0)+threatProximity*(playerCritical?7.2:4.2);
-    const finishBonus=lowHealth*2.2;
-    const roleBonus=u.classKey==='fighter'&&nearPlayerThreat?1.8:0;
-    return distance-threatBonus-finishBonus-roleBonus+crowdPenalty-(u.focusTarget===o&&now<(u.focusUntil||0)?2.4:0);
+    const threatBonus=(protectingPlayer?8.5:0)+(protectingSquadmate?4.8:0)+threatProximity*(playerCritical?8.5:5.2);
+    const finishBonus=lowHealth*(u.classKey==='archer'?4.2:2.6);
+    const roleBonus=u.classKey==='fighter'?(nearPlayerThreat?3.2:0):u.classKey==='mage'?Math.max(0,2.4-distance*.08):Math.max(0,2.8-distance*.1);
+    const rangedSafety=u.classKey!=='fighter'&&distance<3.8?(3.8-distance)*1.4:0;
+    const focusBonus=u.focusTarget===o&&now<(u.focusUntil||0)?4.2:0;
+    return distance-threatBonus-finishBonus-roleBonus+crowdPenalty+rangedSafety-focusBonus;
    };
    targets.sort((a,b)=>scoreTarget(a)-scoreTarget(b));
    target=targets[0];
-   if(u.focusTarget!==target){u.focusTarget=target;u.focusUntil=now+1.65}
+   if(u.focusTarget!==target){u.focusTarget=target;u.focusUntil=now+(u.classKey==='fighter'?2.05:1.55)}
+   u.botTargetRole=u.classKey==='fighter'?'frontline':u.classKey==='mage'?'area-control':'finisher';
   }else if(u.team==='enemy'){
    const anchor=new T.Vector3(0,0,-24);
    target={position:anchor};defend=true;

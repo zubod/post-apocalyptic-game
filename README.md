@@ -713,3 +713,10 @@
 - The effect uses its existing mesh/material and existing timed cleanup; no additional per-frame objects are created.
 - Validation: embedded ES module parses in V8; focused checks confirm expansion, lift, fade, and existing disposal path. No browser/WebGL match, FPS profiling, or iPhone visual test was run.
 - Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.
+
+
+### Stage 139 — smooth bot locomotion transitions (31.12.2026)
+- Added a time-based walk blend for allied and enemy character rigs. Stride and torso bob now ease in and out instead of switching abruptly when movement starts or stops; attack and hit reactions remain layered over the gait.
+- Movement speed, navigation, AI, combat values, and animation phase speed are unchanged.
+- Validation: embedded ES module parses in V8; focused checks confirm time-based blend, stride weighting, and torso bob integration. No browser/WebGL match or iPhone visual test was run.
+- Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.

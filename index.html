@@ -818,7 +818,7 @@ function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
 }
 function trimSkillVfxBudget(kind,maxCount,incoming=1){
  const active=skillEffects.filter(e=>e.kind===kind&&e.time>0);
- while(active.length>=maxCount){
+ while(active.length+incoming>maxCount){
   const oldest=skillEffects.find(e=>e.kind===kind&&e.time>0);
   if(!oldest)break;
   if(oldest.mesh?.parent)oldest.mesh.parent.remove(oldest.mesh);

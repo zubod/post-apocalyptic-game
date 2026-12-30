@@ -706,3 +706,10 @@
 - Теперь полностью поглощённый удар сохраняет отдельную синюю вспышку щита, но не запускает красную реакцию тела, красный контур попадания и число потерянного здоровья. Если после поглощения остаётся урон HP, все прежние эффекты и направление реакции сохраняются.
 - Проверки: синтаксис ES-модуля V8 — PASS; структурная проверка порядка расчёта щита и HP-hit reaction — PASS. Браузерный/WebGL матч и iPhone визуальная проверка не выполнялись.
 - Изменения только в `ashveil-development`; Preview не обновлялся и деплой не запускался. `ashveil-moba`, `main`, Production и основной Render service не изменялись.
+
+
+### Stage 138 — expanding combat impact animation (31.12.2026)
+- Arena hit rings now expand smoothly from 0.72× to 2.07×, lift slightly from the contact plane, and fade with a short eased tail. This makes hit confirmation more readable without changing hit timing, damage, control, cooldowns, or ability behavior.
+- The effect uses its existing mesh/material and existing timed cleanup; no additional per-frame objects are created.
+- Validation: embedded ES module parses in V8; focused checks confirm expansion, lift, fade, and existing disposal path. No browser/WebGL match, FPS profiling, or iPhone visual test was run.
+- Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.

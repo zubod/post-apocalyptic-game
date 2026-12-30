@@ -150,6 +150,8 @@ function activeArenaWall(w){return w.mapKey===selectedArenaMap}
 function nearGuardianApproach(x,z){return guardians.some(g=>g.userData.alive&&Math.hypot(x-g.position.x,z-g.position.z)<5.4)}
 function blockedByWall(x,z,r=.48){if(nearGuardianApproach(x,z))return false;return arenaWalls.some(w=>activeArenaWall(w)&&circleHitsWall(x,z,r,w))}
 function barrierBlocksPath(ax,az,bx,bz){if(selectedArenaMap!=='expanded')return false;for(const b of arenaBarriers){const x=b.x*arenaScaleX(),z=b.z*arenaMapScale,dx=bx-ax,dz=bz-az;if(Math.abs(dz)<1e-5)continue;const t=(z-az)/dz;if(t<=0||t>=1)continue;const ix=ax+dx*t;if(ix>=x-b.hw*arenaScaleX()&&ix<=x+b.hw*arenaScaleX())return true}return false}
+function segmentCrossesWall(ax,az,bx,bz,w){const a=wallLocalPoint(ax,az,w),b=wallLocalPoint(bx,bz,w),dx=b.x-a.x,dz=b.z-a.z;let lo=0,hi=1;for(const [p,q] of [[-dx,a.x+w.hw],[dx,w.hw-a.x],[-dz,a.z+w.hd],[dz,w.hd-a.z]]){if(Math.abs(p)<1e-8){if(q<0)return false;continue}const t=q/p;if(p<0)lo=Math.max(lo,t);else hi=Math.min(hi,t);if(lo>hi)return false}return hi>0.015&&lo<.985}
+function arenaWallBlocksPath(ax,az,bx,bz){return arenaWalls.some(w=>activeArenaWall(w)&&segmentCrossesWall(ax,az,bx,bz,w))}
 function resolveWallPenetration(actor,r=.46){
  for(let pass=0;pass<6;pass++){let changed=false;for(const w of arenaWalls){if(!activeArenaWall(w)||nearGuardianApproach(actor.position.x,actor.position.z))continue;const p=wallLocalPoint(actor.position.x,actor.position.z,w),hw=w.hw,hd=w.hd,qx=T.MathUtils.clamp(p.x,-hw,hw),qz=T.MathUtils.clamp(p.z,-hd,hd);let dx=p.x-qx,dz=p.z-qz,d=Math.hypot(dx,dz),lr=r/Math.min(arenaScaleX(),arenaMapScale);if(d<lr){if(d<.0001){const opts=[{v:Math.abs(p.x+hw),x:-hw-lr-.014,z:p.z},{v:Math.abs(hw-p.x),x:hw+lr+.014,z:p.z},{v:Math.abs(p.z+hd),x:p.x,z:-hd-lr-.014},{v:Math.abs(hd-p.z),x:p.x,z:hd+lr+.014}].sort((a,b)=>a.v-b.v);p.x=opts[0].x;p.z=opts[0].z}else{dx/=d;dz/=d;p.x=qx+dx*(lr+.014);p.z=qz+dz*(lr+.014)}const c=Math.cos(w.rotation||0),sn=Math.sin(w.rotation||0);actor.position.x=(w.x+c*p.x+sn*p.z)*arenaScaleX();actor.position.z=(w.z-sn*p.x+c*p.z)*arenaMapScale;changed=true}}if(!changed)break}
  actor.position.x=T.MathUtils.clamp(actor.position.x,-10*arenaScaleX()+r,10*arenaScaleX()-r);actor.position.z=T.MathUtils.clamp(actor.position.z,-50*arenaMapScale+r,50*arenaMapScale-r);
@@ -902,10 +904,10 @@ function attack(){
  player.userData.revealedUntil=clock.elapsedTime+2.2;
  cd=selectedClass==='archer'?Math.max(1,1/(classConfig.attackCooldownFactor||1)):(selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);attackAnim=.42;
  basicCombo++;const critical=selectedClass==='archer'&&basicCombo%3===0;
- const pveTarget=nearest(pveEnemies,classConfig.range);
+ const pveTarget=nearest(pveEnemies.filter(e=>!arenaWallBlocksPath(player.position.x,player.position.z,e.position.x,e.position.z)),classConfig.range);
  if(matchMode==='pve'){const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1));if(pveTarget){damagePveEnemy(pveTarget,damage,critical);spawnBasicAttackVfx(pveTarget)}else say('ЧУДОВИЩЕ СЛИШКОМ ДАЛЕКО');ui();return}
- const enemyBot=nearest(teamEnemies.filter(e=>!barrierBlocksPath(player.position.x,player.position.z,e.position.x,e.position.z)),classConfig.range),guard=nearest(guardians,3.8),plant=nearest(plants,1.8);
- const treeTarget=player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive);
+ const clearShot=e=>!arenaWallBlocksPath(player.position.x,player.position.z,e.position.x,e.position.z)&&!barrierBlocksPath(player.position.x,player.position.z,e.position.x,e.position.z);const enemyBot=nearest(teamEnemies.filter(e=>clearShot(e)),classConfig.range),guard=nearest(guardians.filter(g=>clearShot(g)),3.8),plant=nearest(plants.filter(p=>clearShot(p)),1.8);
+ const treeTarget=player.position.distanceTo(enemyTree.position)<4.5&&guardians.every(g=>!g.userData.alive)&&clearShot(enemyTree);
  const damage=Math.round(classConfig.damage*(critical?(classConfig.criticalMultiplier||1.8):1)*(enemyBot&&enemyBot===markedTarget&&markShots>0?1.2:1));
  if(enemyBot&&enemyBot===markedTarget&&markShots>0&&--markShots<=0)markedTarget=null;
  if(enemyBot){if(markedTarget&&enemyBot!==markedTarget){markedTarget=null;markShots=0}recordDamageContribution(enemyBot,player,damage);enemyBot.userData.hp-=damage;triggerBotHitReaction(enemyBot,damage>=30?'heavy':'slash');showDamageNumber(enemyBot,damage);if(enemyBot===sparkTarget&&enemyBot.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(damage*.2)));spawnBasicAttackVfx(enemyBot);if(enemyBot.userData.hp<=0){recordArenaKill(enemyBot,player);enemyBot.userData.alive=false;enemyBot.visible=false;enemyBot.userData.respawnAt=clock.elapsedTime+7;reward(24);say('ПРОТИВНИК ПОВЕРЖЕН')}}
@@ -951,7 +953,7 @@ const abilityCatalog={
  {id:'A-09',name:'Рассекающий залп',source:'Новая карта',cd:12,desc:'После короткого предупреждения три волны стрел проходят по узкой линии; каждую волну можно избежать.',type:'volley',damage:12,range:10}
  ]
 };
-let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[];let pendingSkillPhases={};
+let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
 function abilityDraft(){
  const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
@@ -1562,8 +1564,9 @@ function updateSkillAim(e){
  if(!aiming||e.pointerId!==aimPointer)return;
  const sx=e.clientX-aimOrigin.x,sy=e.clientY-aimOrigin.y,drag=Math.hypot(sx,sy);
  aimCancelled=drag>138;
- if(aimCancelled){hideAimPreview();return}
+ if(aimCancelled){aimCameraYawTarget=0;hideAimPreview();return}
  const raw=drag>7?new T.Vector3(sx,0,sy).normalize():new T.Vector3(Math.sin(face),0,-Math.cos(face));
+ aimCameraYawTarget=T.MathUtils.clamp(raw.x,-1,1)*.12;
  const ability=abilitySlots[aimingSlot],maxRange=ability.range||6;
  const selfTypes=['iron','bulwark'];
  const autoTargetTypes=['spark','mark','chainbolt','ricochet'];
@@ -1606,13 +1609,13 @@ function updateSkillAim(e){
 function finishSkillAim(e){
  if(!aiming||e.pointerId!==aimPointer)return;
  updateSkillAim(e);const slot=aimingSlot,cancelled=aimCancelled;
- aiming=false;aimPointer=null;$(['skill','skill2','skill3','skill4'][slot]).classList.remove('aiming');hideAimPreview();aimCancelled=false;
+ aiming=false;aimPointer=null;aimCameraYawTarget=0;$(['skill','skill2','skill3','skill4'][slot]).classList.remove('aiming');hideAimPreview();aimCancelled=false;
  if(!cancelled)castAbility(slot);
  aimPoint=null;aimLockedTarget=null;aimOrigin={x:0,y:0};
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
 function requiresSkillAim(a){return !!a}
-function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{e.preventDefault();if(matchMode==='pve'&&index===0){skill();return}if(aiming)return;const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(pendingSkillPhases[index]){castAbility(index);return}if(requiresSkillAim(ability))beginSkillAim(e,index);else castAbility(index)};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimPoint=null;aimLockedTarget=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
+function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{e.preventDefault();if(matchMode==='pve'&&index===0){skill();return}if(aiming)return;const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(pendingSkillPhases[index]){castAbility(index);return}if(requiresSkillAim(ability))beginSkillAim(e,index);else castAbility(index)};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimCameraYawTarget=0;aimPoint=null;aimLockedTarget=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimCameraYawTarget=0;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;
@@ -1744,8 +1747,8 @@ for(const p of plants)if(p.userData.alive){
  p.position.y=.035+Math.sin(clock.elapsedTime*2+p.userData.phase)*.025;
 }
 }
-updateCombatIndicators();camera.position.set(player.position.x,16.2,player.position.z+18.63);camera.lookAt(player.position.x,.1,player.position.z-2.52);renderer.render(scene,camera);
-}catch(err){frameFaults++;window.__ASHVEIL_LAST_FRAME_ERROR=String(err?.stack||err?.message||err);if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('СБОЙ ОБНОВЛЕНИЯ · ИГРА ПРОДОЛЖАЕТСЯ')}try{updateDashButton();if(active&&!matchWon&&!choiceActive&&!shopOpen){const locked=clock.elapsedTime<castLockUntil,mag=locked?0:Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed;if(locked){moveVelocityX=0;moveVelocityZ=0}else{moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt)}if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){const target=Math.atan2(moveVelocityX,-moveVelocityZ);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,Math.PI-target,8,dt);movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts()}else{moveVelocityX=0;moveVelocityZ=0}}updateCombatIndicators();camera.position.set(player.position.x,16.2,player.position.z+18.63);camera.lookAt(player.position.x,.1,player.position.z-2.52);renderer.render(scene,camera)}catch(fallbackError){console.error('ASHVEIL fallback frame failed',fallbackError)}}}
+updateCombatIndicators();aimCameraYaw=T.MathUtils.damp(aimCameraYaw,aimCameraYawTarget,6,dt);const cameraYaw=aimCameraYaw,cameraDistance=21.42;camera.position.set(player.position.x+Math.sin(cameraYaw)*cameraDistance,18.63,player.position.z+Math.cos(cameraYaw)*cameraDistance);camera.lookAt(player.position.x-Math.sin(cameraYaw)*2.9,.1,player.position.z-Math.cos(cameraYaw)*2.9);renderer.render(scene,camera);
+}catch(err){frameFaults++;window.__ASHVEIL_LAST_FRAME_ERROR=String(err?.stack||err?.message||err);if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('СБОЙ ОБНОВЛЕНИЯ · ИГРА ПРОДОЛЖАЕТСЯ')}try{updateDashButton();if(active&&!matchWon&&!choiceActive&&!shopOpen){const locked=clock.elapsedTime<castLockUntil,mag=locked?0:Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed;if(locked){moveVelocityX=0;moveVelocityZ=0}else{moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt)}if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){const target=Math.atan2(moveVelocityX,-moveVelocityZ);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,Math.PI-target,8,dt);movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts()}else{moveVelocityX=0;moveVelocityZ=0}}updateCombatIndicators();aimCameraYaw=T.MathUtils.damp(aimCameraYaw,aimCameraYawTarget,6,dt);const cameraYaw=aimCameraYaw,cameraDistance=21.42;camera.position.set(player.position.x+Math.sin(cameraYaw)*cameraDistance,18.63,player.position.z+Math.cos(cameraYaw)*cameraDistance);camera.lookAt(player.position.x-Math.sin(cameraYaw)*2.9,.1,player.position.z-Math.cos(cameraYaw)*2.9);renderer.render(scene,camera)}catch(fallbackError){console.error('ASHVEIL fallback frame failed',fallbackError)}}}
 document.addEventListener('dblclick',e=>{e.preventDefault();},{passive:false});document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;say('ГРАФИЧЕСКИЙ КОНТЕКСТ ПОТЕРЯН · ПЕРЕЗАГРУЗИ СТРАНИЦУ')});
 frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.shadowMap.enabled=innerWidth>700});ui();updateMatchStats();window.__ASHVEIL_READY=true;document.getElementById('msg').textContent='';
 </script></body></html>

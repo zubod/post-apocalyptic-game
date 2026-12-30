@@ -1179,7 +1179,7 @@ function castAbility(slotIndex=0){
  const dir=selfTypes.includes(a.type)?new T.Vector3(Math.sin(face),0,-Math.cos(face)):(aimLockedTarget?new T.Vector3(aimLockedTarget.position.x-player.position.x,0,aimLockedTarget.position.z-player.position.z):(aimPoint?new T.Vector3(aimPoint.x-player.position.x,0,aimPoint.z-player.position.z):new T.Vector3(Math.sin(face),0,-Math.cos(face))));
  if(dir.lengthSq()<.0001)dir.set(Math.sin(face),0,-Math.cos(face));dir.normalize();
  const directional=['fireball','moon','rift','mirror','storm','ram','chain','quake','blood','thundergrip','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley','spark','mark','chainbolt','ricochet'].includes(a.type);
- if(directional){face=Math.atan2(dir.x,-dir.z);player.rotation.y=face}
+ if(directional){face=Math.atan2(dir.x,-dir.z);player.rotation.y=Math.PI-face}
  const castDist=Math.min(a.range||6,aimPoint?Math.hypot(aimPoint.x-player.position.x,aimPoint.z-player.position.z):(a.range||6));
  const castPoint=new T.Vector3(player.position.x+dir.x*castDist,0,player.position.z+dir.z*castDist);
  if(['mirror','storm','net'].includes(a.type)){

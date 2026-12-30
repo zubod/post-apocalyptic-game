@@ -737,7 +737,7 @@ const abilityCatalog={
  {id:'M-09',name:'Цепной разряд',source:'Новая карта',cd:12,desc:'Молния перескакивает между тремя врагами; каждый следующий получает меньше урона.',type:'chainbolt',damage:22,range:9}
  ],
  fighter:[
- {id:'F-01',name:'Кровавый раскол',source:'PvE-разблокировка',cd:9,desc:'Рубящий удар по дуге, ограниченное кровотечение; попадание по 2+ героям даёт небольшой щит.',type:'blood',damage:31,range:4.2},
+ {id:'F-01',name:'Кровавый раскол',source:'PvE-разблокировка',cd:9,desc:'Предупреждаемый рубящий удар по дуге; короткое кровотечение, попадание по 2+ героям даёт небольшой щит.',type:'blood',damage:28,range:4.2},
  {id:'F-02',name:'Таран бастиона',source:'Стандартная',cd:10,desc:'Короткий рывок, урон и отталкивание первого врага.',type:'ram',damage:32,range:5},
  {id:'F-03',name:'Железная стойка',source:'Стандартная',cd:14,desc:'На 2,5 сек. снижает фронтальный урон на 45% и сопротивляется отталкиванию.',type:'iron',damage:0,range:0},
  {id:'F-04',name:'Цепь палача',source:'PvE-разблокировка',cd:12,desc:'Цепь замедляет и подтягивает первого врага на небольшое расстояние.',type:'chain',damage:25,range:8},
@@ -756,7 +756,7 @@ const abilityCatalog={
  {id:'A-06',name:'Соколиный рывок',source:'PvE-разблокировка',cd:13,desc:'Рывок и разведка области на 4 сек.; раскрывает врагов.',type:'falcon',damage:0,range:4},
  {id:'A-07',name:'Рикошетный залп',source:'Новая карта',cd:11,desc:'Стрела перескакивает между тремя врагами; каждый рикошет слабее предыдущего.',type:'ricochet',damage:22,range:10},
  {id:'A-08',name:'Призрачный шаг',source:'Новая карта',cd:14,desc:'Стрелок совершает рывок в выбранном направлении и скрывается в тени на 1,2 секунды.',type:'ghoststep',damage:0,range:4.5},
- {id:'A-09',name:'Рассекающий залп',source:'Новая карта',cd:12,desc:'Три быстрые волны стрел проходят по широкой линии, нанося урон с каждым импульсом.',type:'volley',damage:14,range:10}
+ {id:'A-09',name:'Рассекающий залп',source:'Новая карта',cd:12,desc:'После короткого предупреждения три волны стрел проходят по узкой линии; каждую волну можно избежать.',type:'volley',damage:12,range:10}
  ]
 };
 let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[];
@@ -1084,16 +1084,20 @@ function castAbility(slotIndex=0){
  const a=abilitySlots[slotIndex];if(!a||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
  // Карта имеет фиксированную ориентацию: север (-Z) всегда ведёт к вражеской базе.
  const selfTypes=['iron','spark','mark','bulwark','chainbolt','ricochet'];
+ const autoTargetTypes=['spark','mark','chainbolt','ricochet'];
  const dir=selfTypes.includes(a.type)?new T.Vector3(Math.sin(face),0,-Math.cos(face)):(aimPoint?new T.Vector3(aimPoint.x-player.position.x,0,aimPoint.z-player.position.z):new T.Vector3(Math.sin(face),0,-Math.cos(face)));
  if(dir.lengthSq()<.0001)dir.set(Math.sin(face),0,-Math.cos(face));dir.normalize();
  const directional=['fireball','moon','rift','mirror','storm','ram','chain','quake','blood','thundergrip','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley'].includes(a.type);
  if(directional){face=Math.atan2(dir.x,-dir.z);player.rotation.y=face}
  const castDist=Math.min(a.range||6,aimPoint?Math.hypot(aimPoint.x-player.position.x,aimPoint.z-player.position.z):(a.range||6));
  const castPoint=new T.Vector3(player.position.x+dir.x*castDist,0,player.position.z+dir.z*castDist);
+ const nearestFront=liveEnemies().filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
+ const autoTarget=autoTargetTypes.includes(a.type)?((aimLockedTarget?.userData?.alive&&aimLockedTarget.visible!==false&&inFront(aimLockedTarget,a.range||8,1.05))?aimLockedTarget:nearestFront[0]||null):null;
+ const effectPoint=autoTarget?autoTarget.position:castPoint;
  const aimColor=({mage:0x83c9e8,fighter:0xd18a68,archer:0xb8c98c})[selectedClass]||0xcbb58a;
- const selfPreview=['iron','spark','mark','bulwark','chainbolt','ricochet'].includes(a.type),selfRadius=a.type==='bulwark'?2.5:a.type==='iron'?2.1:2.15;
- visualAimReticle(selfPreview?player.position.x:castPoint.x,selfPreview?player.position.z:castPoint.z,selfPreview?selfRadius:(a.radius||.72),aimColor,dir,.42);
- skillImpactPulse(selfPreview?player.position.x:castPoint.x,selfPreview?player.position.z:castPoint.z,aimColor,selfPreview?selfRadius:(a.radius||1.35),.42);
+ const selfPreview=['iron','bulwark'].includes(a.type),selfRadius=a.type==='bulwark'?2.5:2.1;
+ visualAimReticle(selfPreview?player.position.x:effectPoint.x,selfPreview?player.position.z:effectPoint.z,selfPreview?selfRadius:(a.radius||.72),aimColor,dir,.42);
+ skillImpactPulse(selfPreview?player.position.x:effectPoint.x,selfPreview?player.position.z:effectPoint.z,aimColor,selfPreview?selfRadius:(a.radius||1.35),.42);
  if(selectedClass==='fighter'){
   spawnSkillSlashArc(aimColor,a.type==='quake'||a.type==='blood'?2.15:1.55,.3);
   spawnSkillParticles(player.position.x,1.02,player.position.z,aimColor,12,2.4,1.9,.48);
@@ -1103,9 +1107,8 @@ function castAbility(slotIndex=0){
   spawnSkillParticles(player.position.x,1.18,player.position.z,aimColor,10,1.6,1.2,.42);
   if(!selfPreview)visualBeam(player.position,castPoint,aimColor,.18);
  }
- visualClassCastProfile(a.type,player.position,castPoint,dir,aimColor,a.radius||1.35,selfPreview);
+ visualClassCastProfile(a.type,player.position,effectPoint,dir,aimColor,a.radius||1.35,selfPreview);
  const castOrigin=player.position.clone();abilityCooldowns[slotIndex]=a.cd;castAnim=.86;skillAnimElapsed=0;skillAnimDuration=a.type==='fan'?2:.86;skillAnimType=a.type;attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
- const nearestFront=foes.filter(e=>inFront(e,a.range||8,1.05)).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position));
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
  case 'fireball':{visualBeam(player.position,castPoint,0xffa05a,.55);visualZone(castPoint.x,castPoint.z,a.radius,0xff783d,.7);const mesh=new T.Mesh(new T.SphereGeometry(.34,14,12),new T.MeshStandardMaterial({color:0xff9a42,emissive:0xd83d18,emissiveIntensity:1.35,roughness:.35}));mesh.position.set(player.position.x,1.05,player.position.z);scene.add(mesh);skillProjectiles.push({mesh,dir:dir.clone(),speed:15,travel:0,max:castDist,damage:a.damage,radius:a.radius,trailColor:0xffa05a});break}
@@ -1113,17 +1116,17 @@ function castAbility(slotIndex=0){
  case 'rift':{visualSkillTrajectory(player.position,castPoint,0x82d6e8,.13,.34);skillEffects.push({kind:'rift',time:.2,max:.2,originX:player.position.x,originZ:player.position.z,dirX:dir.x,dirZ:dir.z,range:castDist,damage:a.damage});break}
  case 'mirror':{const ox=player.position.x,oz=player.position.z;movePlayerBy(dir.x*castDist,dir.z*castDist);visualZone(ox,oz,1.7,0x8bc4e0,1.5);break}
  case 'storm':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8daeff,1.8);visualImpactTelegraph(x,z,a.radius,0x9fc5ff,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.55,delay:.45+n*.55,kind:'storm',x,z,r:a.radius,damage:a.damage});break}
- case 'spark':{visualZone(player.position.x,player.position.z,a.range,0x7dc7d7,.3);const e=nearestFront.sort((x,y)=>x.position.distanceToSquared(player.position)-y.position.distanceToSquared(player.position))[0];if(e){damageBot(e,a.damage,'electric');e.userData.sparkUntil=clock.elapsedTime+4;sparkTarget=e;hit++}break}
+ case 'spark':{visualZone(player.position.x,player.position.z,a.range,0x7dc7d7,.3);const e=autoTarget;if(e){damageBot(e,a.damage,'electric');e.userData.sparkUntil=clock.elapsedTime+4;sparkTarget=e;hit++}break}
  case 'frost':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8eddf3,.75);visualImpactTelegraph(x,z,a.radius,0x9feaff,.42);skillEffects.push({kind:'frost',time:.42,x,z,r:a.radius,damage:a.damage});break}
  case 'gravity':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0x8272bd,1.45);skillEffects.push({kind:'gravity',time:1.2,max:1.2,nextTick:clock.elapsedTime+.05,x,z,r:a.radius,damage:a.damage});break}
- case 'chainbolt':{visualZone(player.position.x,player.position.z,a.range,0x8eb9db,.32);let last=player.position.clone(),pool=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position)),cur=pool.shift(),dmg=a.damage;for(let n=0;n<3&&cur;n++){visualChainLink(last,cur.position,0x9bdcff,.22,.34);spawnSkillParticles(cur.position.x,1.05,cur.position.z,0xbcecff,9,1.25,1.5,.4);damageBot(cur,dmg,'electric');if(n===0)applyControl(cur,'stun',.28);hit++;last=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.4).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.68)}break}
+ case 'chainbolt':{visualZone(player.position.x,player.position.z,a.range,0x8eb9db,.32);let last=player.position.clone(),cur=autoTarget,pool=foes.filter(e=>e!==cur&&e.position.distanceTo(player.position)<=a.range),dmg=a.damage;for(let n=0;n<3&&cur;n++){visualChainLink(last,cur.position,0x9bdcff,.22,.34);spawnSkillParticles(cur.position.x,1.05,cur.position.z,0xbcecff,9,1.25,1.5,.4);damageBot(cur,dmg,'electric');if(n===0)applyControl(cur,'stun',.28);hit++;last=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.4).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.68)}break}
  case 'fan':{const dirLocal=dir.clone().applyAxisAngle(new T.Vector3(0,1,0),-face);const mesh=new T.Mesh(new T.CircleGeometry(a.range,40,-Math.PI/3,Math.PI*2/3),new T.MeshBasicMaterial({color:0xc17b62,transparent:true,opacity:.32,side:T.DoubleSide,depthWrite:false}));const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),localYaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(-dirLocal.z,dirLocal.x));mesh.quaternion.copy(localYaw).multiply(tilt);mesh.position.set(0,.075,0);player.add(mesh);fanLockedYaw=face;fanCastUntil=clock.elapsedTime+2;skillEffects.push({kind:'fan',mesh,time:2,max:2,nextTick:clock.elapsedTime+.05,dirLocal,range:a.range,damage:a.damage});castAnim=2;skillAnimElapsed=0;skillAnimDuration=2;fanAnimUntil=fanCastUntil;break}
  case 'huntdash':{const target=(aimLockedTarget?.userData?.alive&&aimLockedTarget.position.distanceTo(player.position)<=a.range)?aimLockedTarget:nearestFront[0];if(target){visualBeam(player.position,target.position,0xc58a6a,.26);visualImpactTelegraph(target.position.x,target.position.z,1.05,0xd9a17c,.26);skillEffects.push({kind:'huntdash',time:.26,max:.26,target,targetX:target.position.x,targetZ:target.position.z,damage:a.damage,range:a.range})}break}
  case 'thundergrip':{visualFan(player.position,dir,a.radius,.36,0xd7b16e,1.45);skillEffects.push({kind:'thundergrip',time:.36,max:.36,originX:player.position.x,originZ:player.position.z,dirX:dir.x,dirZ:dir.z,radius:a.radius,damage:a.damage});break}
- case 'ricochet':{visualZone(player.position.x,player.position.z,a.range,0xa5c18b,.32);let pool=foes.filter(e=>e.position.distanceTo(player.position)<=a.range).sort((x,y)=>x.position.distanceTo(player.position)-y.position.distanceTo(player.position)),cur=pool.shift(),dmg=a.damage,origin=player.position.clone();for(let n=0;n<3&&cur;n++){visualChainLink(origin,cur.position,0xb7d8a1,.2,.3);spawnSkillParticles(cur.position.x,.98,cur.position.z,0xd1e8b8,6,.9,1.1,.34);damageBot(cur,dmg);hit++;origin=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.6).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.68)}break}
+ case 'ricochet':{visualZone(player.position.x,player.position.z,a.range,0xa5c18b,.32);let cur=autoTarget,pool=foes.filter(e=>e!==cur&&e.position.distanceTo(player.position)<=a.range),dmg=a.damage,origin=player.position.clone();for(let n=0;n<3&&cur;n++){visualChainLink(origin,cur.position,0xb7d8a1,.2,.3);spawnSkillParticles(cur.position.x,.98,cur.position.z,0xd1e8b8,6,.9,1.1,.34);damageBot(cur,dmg);hit++;origin=cur.position.clone();const prev=cur;cur=pool.filter(e=>e!==prev&&e.position.distanceTo(prev.position)<=3.6).sort((x,y)=>x.position.distanceTo(prev.position)-y.position.distanceTo(prev.position))[0];pool=pool.filter(e=>e!==cur);dmg=Math.round(dmg*.68)}break}
  case 'ghoststep':{const ox=player.position.x,oz=player.position.z;movePlayerBy(dir.x*castDist,dir.z*castDist);visualZone(ox,oz,1.25,0x9ba9bd,.8);player.userData.revealedUntil=clock.elapsedTime+.25;player.userData.shadowmeldUntil=clock.elapsedTime+1.2;break}
- case 'volley':{for(let n=0;n<3;n++)skillEffects.push({kind:'volley',time:.22+n*.22,x:castPoint.x,z:castPoint.z,origin:player.position.clone(),dir:dir.clone(),damage:a.damage,range:castDist});break}
- case 'blood':{visualFan(player.position,dir,4.2,.42,0xb94f58,1.35);for(const e of nearestFront)if(inFront(e,4.2,1.35)){damageBot(e,a.damage);e.userData.bleedUntil=clock.elapsedTime+2.4;hit++}if(hit>=2)playerShield+=14;break;}
+ case 'volley':{visualSkillTrajectory(player.position,castPoint,0xb7d8a1,.14,.38);for(let n=0;n<3;n++)skillEffects.push({kind:'volley',time:.34+n*.22,x:castPoint.x,z:castPoint.z,origin:player.position.clone(),dir:dir.clone(),damage:a.damage,range:castDist});break}
+ case 'blood':{visualFan(player.position,dir,4.2,.22,0xb94f58,1.35);skillEffects.push({kind:'blood',time:.22,max:.22,originX:player.position.x,originZ:player.position.z,dirX:dir.x,dirZ:dir.z,range:4.2,damage:a.damage});break;}
  case 'ram':{const ox=player.position.clone();visualBeam(player.position,player.position.clone().add(new T.Vector3(Math.sin(face)*5,0,-Math.cos(face)*5)),0xc68a62,.32);movePlayerBy(Math.sin(face)*2.5,-Math.cos(face)*2.5);const e=nearestFront[0];if(e&&e.position.distanceTo(player.position)<3.2){damageBot(e,a.damage);const push=new T.Vector3(Math.sin(face)*1.2,0,-Math.cos(face)*1.2);moveActor(e,push.x,push.z,.45);hit++}break}
  case 'iron':visualZone(player.position.x,player.position.z,2.1,0x9caab5,2.5);ironGuard=2.5;playerShield+=8;break;
  case 'chain':{const e=nearestFront[0];if(e&&!(guardians.some(g=>g.userData.alive)&&((player.position.z<-29&&e.position.z>-29)||(player.position.z>-29&&e.position.z<-29)))){visualBeam(player.position,e.position,0xc6a16c,.28);damageBot(e,a.damage);moveActor(e,(player.position.x-e.position.x)*.28,(player.position.z-e.position.z)*.28,.45);applyControl(e,'slow',1.5,.55);hit++}break}
@@ -1137,8 +1140,8 @@ function castAbility(slotIndex=0){
  case 'falcon':{const origin=player.position.clone();visualZone(origin.x,origin.z,2.1,0x9bd5ed,1.1);movePlayerBy(dir.x*castDist,dir.z*castDist);for(const e of foes)if(e.position.distanceTo(origin)<9){e.userData.revealedUntil=clock.elapsedTime+4;hit++}break}
  }
  if(selectedClass==='mage'&&!selfPreview&&!['mirror','ghoststep','huntdash','ram','falcon','fan','blood','quake','retreat'].includes(a.type)){
-  visualRuneSigil(castPoint.x,castPoint.z,aimColor,Math.max(.85,a.radius||1.25),.68);
-  spawnSkillParticles(castPoint.x,.22,castPoint.z,aimColor,8,1.05,1.25,.48);
+  visualRuneSigil(effectPoint.x,effectPoint.z,aimColor,Math.max(.85,a.radius||1.25),.68);
+  spawnSkillParticles(effectPoint.x,.22,effectPoint.z,aimColor,8,1.05,1.25,.48);
  }
  const travel=Math.hypot(player.position.x-castOrigin.x,player.position.z-castOrigin.z);
  if(travel>.85){
@@ -1183,6 +1186,11 @@ function updateSkillEffects(dt){
    e.triggered=true;const target=e.target;if(target?.userData?.alive&&target.visible!==false&&Math.hypot(e.targetX-player.position.x,e.targetZ-player.position.z)<=e.range+.35){const delta=new T.Vector3(e.targetX-player.position.x,0,e.targetZ-player.position.z),dist=delta.length(),step=Math.max(0,dist-1.25);if(dist>.01){delta.normalize();movePlayerBy(delta.x*Math.min(step,5.5),delta.z*Math.min(step,5.5));face=Math.atan2(delta.x,-delta.z);player.rotation.y=face}if(target.position.distanceTo(player.position)<=2.2&&Math.hypot(target.position.x-e.targetX,target.position.z-e.targetZ)<=1.05){damageBot(target,e.damage,'heavy');applyControl(target,'stun',.45);visualConfirmedSkillHit(target,0xd9a17c,1.12,'slash')}}
   }
   if(e.kind==='quake'&&!e.triggered&&e.time<=0){e.triggered=true;skillImpactPulse(e.originX,e.originZ,0xb98c68,e.range,.36);spawnSkillParticles(e.originX,.24,e.originZ,0xb98c68,14,1.7,1.55,.4);for(const enemy of liveEnemies()){const dx=enemy.position.x-e.originX,dz=enemy.position.z-e.originZ,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dirX+dz*e.dirZ)/d:0;if(d<=e.range&&dot>=Math.cos(1.15)){damageBot(enemy,e.damage*(1-.35*d/e.range),'heavy');applyControl(enemy,'slow',1.3,.65);visualConfirmedSkillHit(enemy,0xb98c68,1.02,'slash')}}
+  }
+  if(e.kind==='blood'&&!e.triggered&&e.time<=0){
+   e.triggered=true;skillImpactPulse(e.originX,e.originZ,0xb94f58,e.range,.38);spawnSkillParticles(e.originX,.28,e.originZ,0xc96b72,16,2.1,1.45,.46);let struck=0;
+   for(const enemy of liveEnemies()){const dx=enemy.position.x-e.originX,dz=enemy.position.z-e.originZ,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dirX+dz*e.dirZ)/d:0;if(d<=e.range&&dot>=Math.cos(1.35)){damageBot(enemy,e.damage,'heavy');enemy.userData.bleedUntil=Math.max(enemy.userData.bleedUntil||0,now+2);visualConfirmedSkillHit(enemy,0xc96b72,1.08,'slash');struck++}}
+   if(struck>=2)playerShield+=14;
   }
   if(e.kind==='thundergrip'&&!e.triggered&&e.time<=0){
    e.triggered=true;skillImpactPulse(e.originX,e.originZ,0xd7b16e,e.radius,.42);for(const enemy of liveEnemies()){const dx=enemy.position.x-e.originX,dz=enemy.position.z-e.originZ,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dirX+dz*e.dirZ)/d:0;if(d<=e.radius&&dot>=Math.cos(1.45)){damageBot(enemy,e.damage,'heavy');applyControl(enemy,'stun',.55);visualConfirmedSkillHit(enemy,0xd7b16e,1.05,'slash')}}
@@ -1277,7 +1285,16 @@ function updateSkillAim(e){
  const raw=drag>7?new T.Vector3(sx,0,sy).normalize():new T.Vector3(Math.sin(face),0,-Math.cos(face));
  const ability=abilitySlots[aimingSlot],maxRange=ability.range||6;
  const selfTypes=['iron','spark','mark','bulwark','chainbolt','ricochet'];
- if(selfTypes.includes(ability.type)){aimPoint=null;const radius=ability.type==='iron'?2.1:ability.type==='bulwark'?2.5:ability.type==='thundergrip'?(ability.radius||3.4):Math.max(1,maxRange);aimRing.position.set(player.position.x,.12,player.position.z);aimRing.scale.setScalar(radius);aimRing.visible=true;aimArrow.visible=false;aimFan.visible=false;aimLockRing.visible=false;aimLane.visible=false;return}
+ const autoTargetTypes=['spark','mark','chainbolt','ricochet'];
+ if(autoTargetTypes.includes(ability.type)){
+  const facing=new T.Vector3(Math.sin(face),0,-Math.cos(face));
+  const target=liveEnemies().filter(foe=>inFront(foe,maxRange,1.05)).sort((x,y)=>x.position.distanceToSquared(player.position)-y.position.distanceToSquared(player.position))[0]||null;
+  aimLockedTarget=target;aimPoint=null;aimRing.visible=false;aimFan.visible=false;aimLane.visible=false;
+  aimLockRing.visible=!!target;
+  if(target){aimLockRing.position.set(target.position.x,.2,target.position.z);aimLockRing.scale.setScalar(.78)}
+  aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(facing);aimArrow.setLength(target?Math.min(maxRange,player.position.distanceTo(target.position)):maxRange,.75,.38);aimArrow.visible=true;return;
+ }
+ if(selfTypes.includes(ability.type)){aimPoint=null;aimLockedTarget=null;const radius=ability.type==='iron'?2.1:ability.type==='bulwark'?2.5:Math.max(1,maxRange);aimRing.position.set(player.position.x,.12,player.position.z);aimRing.scale.setScalar(radius);aimRing.visible=true;aimArrow.visible=false;aimFan.visible=false;aimLockRing.visible=false;aimLane.visible=false;return}
  const dragFactor=drag<=7?1:T.MathUtils.clamp((drag-7)/82,.18,1),dir=raw.clone(),clamped=maxRange*(.48+.52*dragFactor);
  let target=null,best=-Infinity;
  for(const foe of liveEnemies()){

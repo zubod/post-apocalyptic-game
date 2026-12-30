@@ -727,3 +727,10 @@
 - Dodge, guard, hit reactions, attacks, and skill animation layers remain intact; movement speed and combat behavior are unchanged.
 - Validation: embedded ES module parses in V8; focused checks confirm the player walk blend drives stride and torso motion. No browser/WebGL match or iPhone visual test was run.
 - Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.
+
+
+### Stage 141 — polished ability hit confirmation (31.12.2026)
+- Skill hit-confirm rings now expand with an ease-out curve and a softer fade tail. The short-lived class/contact signature rises slightly during the impact, improving separation from overlapping ground telegraphs.
+- Damage, control duration, skill cooldowns, VFX lifetime, and hit registration are unchanged; the existing effect cleanup remains responsible for disposal.
+- Validation: embedded ES module parses in V8; focused checks confirm eased expansion, contact lift, and fade. No browser/WebGL match or iPhone visual test was run.
+- Changes are on `ashveil-development` only; no preview deployment. `ashveil-moba`, `main`, Production, and the primary Render service remain untouched.

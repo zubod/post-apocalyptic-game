@@ -700,8 +700,19 @@ function spawnBasicAttackVfx(target){
   const geometry=fighter?new T.TorusGeometry(.48,.075,7,22,Math.PI*1.35):mage?new T.OctahedronGeometry(.27,1):new T.IcosahedronGeometry(.2,1);
   const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false,wireframe:!fighter}));
   mesh.position.copy(target.position);mesh.position.y=fighter?1.12:1.25;
-  if(fighter){mesh.rotation.set(Math.PI/2,0,Math.atan2(-Math.sin(face),Math.cos(face)))}else{mesh.rotation.set(.35,.2,.1)}
-  scene.add(mesh);basicVfx.push({mesh,target,impact:true,life:fighter?.2:.28,max:fighter?.2:.28,baseScale:1});return;
+  if(fighter){mesh.rotation.set(Math.PI/2,0,Math.atan2(-Math.sin(face),Math.cos(face)));mesh.scale.set(1.12,1.12,1.12)}else{mesh.rotation.set(.35,.2,.1)}
+  scene.add(mesh);basicVfx.push({mesh,target,impact:true,life:fighter?.24:.3,max:fighter?.24:.3,baseScale:1});
+  if(!fighter){
+   const origin=player.position.clone();origin.y=mage?1.35:1.18;
+   const direction=new T.Vector3(target.position.x-origin.x,target.position.y+.9-origin.y,target.position.z-origin.z);
+   const distance=direction.length();direction.normalize();
+   const tracerGeometry=mage?new T.SphereGeometry(.14,9,7):new T.CylinderGeometry(.035,.055,.62,6);
+   const tracer=new T.Mesh(tracerGeometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false,wireframe:!mage}));
+   tracer.position.copy(origin);
+   if(mage)tracer.scale.setScalar(1.05);else tracer.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),direction);
+   scene.add(tracer);const travel=Math.max(.16,distance/(mage?19:25));basicVfx.push({mesh:tracer,target,life:travel,max:travel});
+  }
+  return;
  }
  const geometry=selectedClass==='fighter'?new T.TorusGeometry(.8,.09,7,18,Math.PI*1.15):new T.SphereGeometry(selectedClass==='mage'?.2:.12,10,8);
  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));

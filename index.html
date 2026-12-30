@@ -207,6 +207,8 @@ function updatePlayerShadowVisual(){
  const zone=darkZoneAt(player.position.x,player.position.z),now=clock.elapsedTime;
  const hidden=(player.userData.revealedUntil||0)<=now&&((zone>=0&&liveEnemies().every(e=>darkZoneAt(e.position.x,e.position.z)!==zone))||(zone<0&&(player.userData.shadowmeldUntil||0)>now));
  if(!player.userData.shadowVisual){player.userData.shadowVisual=[];player.traverse(o=>{if(o.isMesh&&o.material){const base=Array.isArray(o.material)?o.material:o.material;player.userData.shadowVisual.push({mesh:o,base,dim:Array.isArray(base)?base.map(m=>m.clone()):base.clone()})}})}
+ if(player.userData.shadowHidden===hidden)return;
+ player.userData.shadowHidden=hidden;
  for(const item of player.userData.shadowVisual){item.mesh.material=hidden?item.dim:item.base;if(hidden){const list=Array.isArray(item.dim)?item.dim:[item.dim];for(const m of list){if(m.color)m.color.copy((Array.isArray(item.base)?item.base[0]:item.base).color).multiplyScalar(.28);if(m.emissive)m.emissive.multiplyScalar(.2);m.transparent=true;m.opacity=.72}}else{const list=Array.isArray(item.dim)?item.dim:[item.dim];for(let i=0;i<list.length;i++){const src=Array.isArray(item.base)?item.base[i]:item.base;if(list[i].color&&src.color)list[i].color.copy(src.color);if(list[i].emissive&&src.emissive)list[i].emissive.copy(src.emissive);list[i].transparent=src.transparent;list[i].opacity=src.opacity}}}
 }
 

@@ -560,6 +560,14 @@ function damagePveEnemy(enemy,damage,critical){if(!enemy?.userData.alive)return;
 function updatePveEnemies(dt){for(const enemy of pveEnemies){const u=enemy.userData;if(!u.alive)continue;const dx=player.position.x-enemy.position.x,dz=player.position.z-enemy.position.z,d=Math.hypot(dx,dz);enemy.rotation.y=Math.atan2(dx,dz);if(d>1.8){const step=Math.min(u.speed*dt,d-1.8);enemy.position.x+=dx/(d||1)*step;enemy.position.z+=dz/(d||1)*step}else{u.cd-=dt;if(u.cd<=0){u.cd=u.boss?1.35:1.7;const amount=Math.round(u.damage*(classConfig.damageReduction||1));const incoming=ironGuard>0?amount*.55:amount;const absorbed=Math.min(playerShield,incoming);playerShield-=absorbed;hp=Math.max(0,hp-(incoming-absorbed));say((u.boss?'УДАР ХРАНИТЕЛЯ':'АТАКА ЧУДОВИЩА')+' · −'+amount+' HP');if(hp<=0){hp=maxHp;player.position.set(0,0,14);say('ТЫ ПОВЕРЖЕН · ВОЗВРАЩЕНИЕ К НАЧАЛУ ЭКСПЕДИЦИИ')}ui()}}}}
 function spawnBasicAttackVfx(target){
  if(!target)return;const color=selectedClass==='mage'?0x79cfff:selectedClass==='archer'?0xe5c17a:0xd98b75;
+ if(matchMode==='arena'){
+  const fighter=selectedClass==='fighter',mage=selectedClass==='mage';
+  const geometry=fighter?new T.TorusGeometry(.48,.075,7,22,Math.PI*1.35):mage?new T.OctahedronGeometry(.27,1):new T.IcosahedronGeometry(.2,1);
+  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false,wireframe:!fighter}));
+  mesh.position.copy(target.position);mesh.position.y=fighter?1.12:1.25;
+  if(fighter){mesh.rotation.set(Math.PI/2,0,Math.atan2(-Math.sin(face),Math.cos(face)))}else{mesh.rotation.set(.35,.2,.1)}
+  scene.add(mesh);basicVfx.push({mesh,target,impact:true,life:fighter?.2:.28,max:fighter?.2:.28,baseScale:1});return;
+ }
  const geometry=selectedClass==='fighter'?new T.TorusGeometry(.8,.09,7,18,Math.PI*1.15):new T.SphereGeometry(selectedClass==='mage'?.2:.12,10,8);
  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));
  const origin=player.position.clone();origin.y=selectedClass==='fighter'?1.25:1.55;mesh.position.copy(origin);
@@ -721,7 +729,12 @@ function castAbility(slotIndex=0){
  say(a.name.toUpperCase()+' · '+(hit?'ПОПАДАНИЙ: '+hit:'АКТИВАЦИЯ'));ui();
 }
 function updateBasicVfx(dt){
- for(let i=basicVfx.length-1;i>=0;i--){const v=basicVfx[i];v.life-=dt;if(v.target&&v.target.visible!==false){const dest=v.target.position.clone();dest.y=1.15;const delta=dest.sub(v.mesh.position),d=delta.length();if(d<.55)v.life=0;else v.mesh.position.addScaledVector(delta.normalize(),Math.min(d,selectedClass==='fighter'?18:22)*dt)}else v.life=0;v.mesh.material.opacity=Math.max(0,v.life/v.max);if(v.life<=0){scene.remove(v.mesh);v.mesh.geometry.dispose();v.mesh.material.dispose();basicVfx.splice(i,1)}}
+ for(let i=basicVfx.length-1;i>=0;i--){const v=basicVfx[i];v.life-=dt;
+  if(v.impact){
+   if(v.target&&v.target.visible!==false){v.mesh.position.copy(v.target.position);v.mesh.position.y=selectedClass==='fighter'?1.12:1.25;const pulse=1+Math.sin((1-v.life/v.max)*Math.PI)*.65;v.mesh.scale.setScalar(pulse)}else v.life=0;
+  }else if(v.target&&v.target.visible!==false){const dest=v.target.position.clone();dest.y=1.15;const delta=dest.sub(v.mesh.position),d=delta.length();if(d<.55)v.life=0;else v.mesh.position.addScaledVector(delta.normalize(),Math.min(d,selectedClass==='fighter'?18:22)*dt)}else v.life=0;
+  v.mesh.material.opacity=Math.max(0,v.life/v.max);if(v.life<=0){scene.remove(v.mesh);v.mesh.geometry.dispose();v.mesh.material.dispose();basicVfx.splice(i,1)}
+ }
 }
 function disposeObject3D(root){if(!root)return;root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)m.dispose()}})}
 function detonateFireball(x,z,damage,radius){

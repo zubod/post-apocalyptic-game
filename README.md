@@ -592,3 +592,7 @@
 - Squad bots are recreated when the player confirms the ability draft and enters the active match, ensuring the teams are present after the pre-match draft screen.
 - The 3v3 ally class-complement rule is preserved. No PvE or combat balance changes.
 - Validation: embedded ES module syntax and structural checks passed. No browser match or iPhone visual QA was performed.
+
+
+## Карта арены
+Старая арена удалена из игрового выбора и активной сборки. Матчи запускаются только на новой большой арене по эскизу; сохранены ширина 1.575 и глубина 1.35. Дальнейшая разработка ведётся только на этой арене. История предыдущей реализации остаётся в Git-коммитах.

@@ -292,10 +292,13 @@ function updateSquads(dt){
     }
     const ou=o.userData||{};
     const protectingPlayer=o!==player&&ou.attackTarget===player&&ou.attackWindup>0;
-    const lowHealth=typeof ou.hp==='number'&&ou.maxHp?1-ou.hp/ou.maxHp:0;
-    const threatBonus=protectingPlayer?5.5:0;
+    const playerDistance=o!==player?o.position.distanceTo(player.position):Infinity;
+    const nearPlayerThreat=o!==player&&playerDistance<11;
+    const threatProximity=nearPlayerThreat?Math.max(0,1-playerDistance/11):0;
+    const playerCritical=hp/maxHp<=.35;
+    const threatBonus=(protectingPlayer?5.5:0)+threatProximity*(playerCritical?7.2:4.2);
     const finishBonus=lowHealth*2.2;
-    const roleBonus=u.classKey==='fighter'&&protectingPlayer?1.2:0;
+    const roleBonus=u.classKey==='fighter'&&nearPlayerThreat?1.8:0;
     return distance-threatBonus-finishBonus-roleBonus-(u.focusTarget===o&&now<(u.focusUntil||0)?2.4:0);
    };
    targets.sort((a,b)=>scoreTarget(a)-scoreTarget(b));

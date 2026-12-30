@@ -1452,11 +1452,11 @@ function castAbility(slotIndex=0){
 }
 const basicVfxDelta=new T.Vector3();
 function updateBasicVfx(dt){
- for(let i=basicVfx.length-1;i>=0;i--){const v=basicVfx[i];v.life-=dt;
+ for(let i=basicVfx.length-1;i>=0;i--){const v=basicVfx[i];v.life-=dt;const progress=1-T.MathUtils.clamp(v.life/v.max,0,1);
   if(v.impact){
-   if(v.target&&v.target.visible!==false){v.mesh.position.copy(v.target.position);v.mesh.position.y=selectedClass==='fighter'?1.12:1.25;const pulse=1+Math.sin((1-v.life/v.max)*Math.PI)*.65;v.mesh.scale.setScalar(pulse)}else v.life=0;
-  }else if(v.target&&v.target.visible!==false){const delta=basicVfxDelta.copy(v.target.position);delta.y=1.15;delta.sub(v.mesh.position);const d=delta.length();if(d<.55)v.life=0;else v.mesh.position.addScaledVector(delta.normalize(),Math.min(d,selectedClass==='fighter'?18:22)*dt)}else v.life=0;
-  v.mesh.material.opacity=Math.max(0,v.life/v.max);if(v.life<=0){scene.remove(v.mesh);v.mesh.geometry.dispose();v.mesh.material.dispose();basicVfx.splice(i,1)}
+   if(v.target&&v.target.visible!==false){v.mesh.position.copy(v.target.position);v.mesh.position.y=selectedClass==='fighter'?1.12:1.25;const ease=1-Math.pow(1-progress,2.4),pulse=.82+ease*.52+Math.sin(progress*Math.PI)*.16;v.mesh.scale.setScalar(pulse);v.mesh.rotation.z+=dt*(selectedClass==='fighter'?2.8:1.4);v.mesh.material.opacity=Math.max(0,1-progress)*(.96-progress*.18)}else v.life=0;
+  }else if(v.target&&v.target.visible!==false){const delta=basicVfxDelta.copy(v.target.position);delta.y=1.15;delta.sub(v.mesh.position);const d=delta.length();if(d<.55)v.life=0;else v.mesh.position.addScaledVector(delta.normalize(),Math.min(d,selectedClass==='fighter'?18:22)*dt);if(selectedClass==='mage'){v.mesh.rotation.x+=dt*8;v.mesh.rotation.y+=dt*11}v.mesh.scale.setScalar(.78+Math.sin(progress*Math.PI)*.24)}else v.life=0;
+  if(!v.impact)v.mesh.material.opacity=Math.max(0,v.life/v.max)*.94;if(v.life<=0){scene.remove(v.mesh);v.mesh.geometry.dispose();v.mesh.material.dispose();basicVfx.splice(i,1)}
  }
 }
 function disposeObject3D(root){if(!root)return;root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)m.dispose()}})}

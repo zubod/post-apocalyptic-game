@@ -354,9 +354,9 @@ function updateSquads(dt){
     const finishBonus=lowHealth*(u.classKey==='archer'?4.2:2.6);
     const clusterCount=targets.filter(other=>other!==o&&other.position.distanceTo(o.position)<3.25).length;
     const clusterBonus=u.classKey==='mage'?Math.min(5.5,clusterCount*1.85):u.classKey==='archer'?Math.min(2.2,clusterCount*.55):0;
-    const roleBonus=u.classKey==='fighter'?(nearPlayerThreat?3.2:0):u.classKey==='mage'?Math.max(0,2.4-distance*.08):Math.max(0,2.8-distance*.1);
+    const roleBonus=u.classKey==='fighter'?(nearPlayerThreat?3.2:0):Math.max(0,2.8-Math.abs(distance-(u.classKey==='mage'?5.8:7.2))*.65);
     const rangedSafety=u.classKey!=='fighter'&&distance<3.8?(3.8-distance)*1.4:0;
-    const focusBonus=u.focusTarget===o&&now<(u.focusUntil||0)?4.2:0;
+    const focusBonus=(u.focusTarget===o&&now<(u.focusUntil||0)?4.2:0)+(u.team==='ally'&&squadFocusTarget===o?2.4:0);
     return distance-threatBonus-finishBonus-clusterBonus-roleBonus+crowdPenalty+rangedSafety-focusBonus;
    };
    targets.sort((a,b)=>scoreTarget(a)-scoreTarget(b));

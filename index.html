@@ -816,7 +816,33 @@ function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
  inner.rotation.x=-Math.PI/2;inner.position.set(x,.19,z);inner.scale.setScalar(Math.max(.4,radius*.48));inner.userData.baseScale=inner.scale.x;inner.renderOrder=6;scene.add(inner);
  skillEffects.push({mesh:outer,time:duration,max:duration},{mesh:inner,time:duration*.72,max:duration*.72});
 }
+function trimSkillVfxBudget(kind,maxCount,incoming=1){
+ const active=skillEffects.filter(e=>e.kind===kind&&e.time>0);
+ while(active.length>=maxCount){
+  const oldest=skillEffects.find(e=>e.kind===kind&&e.time>0);
+  if(!oldest)break;
+  if(oldest.mesh?.parent)oldest.mesh.parent.remove(oldest.mesh);
+  if(oldest.mesh)disposeObject3D(oldest.mesh);
+  oldest.time=0;
+  active.shift();
+ }
+}
+function trimSkillParticleBudget(incomingCount){
+ const maxSystems=16,maxParticles=260;
+ let systems=skillEffects.filter(e=>e.kind==='particles'&&e.time>0);
+ let total=systems.reduce((sum,e)=>sum+(e.particleCount||0),0);
+ while(systems.length>=maxSystems||total+incomingCount>maxParticles){
+  const oldest=skillEffects.find(e=>e.kind==='particles'&&e.time>0);
+  if(!oldest)break;
+  if(oldest.mesh?.parent)oldest.mesh.parent.remove(oldest.mesh);
+  if(oldest.mesh)disposeObject3D(oldest.mesh);
+  oldest.time=0;total-=oldest.particleCount||0;
+  systems=systems.filter(e=>e!==oldest);
+ }
+}
 function spawnSkillParticles(x,y,z,color,count=14,power=2.1,lift=1.6,duration=.58){
+ count=Math.max(1,Math.min(24,Math.floor(count)));
+ trimSkillParticleBudget(count);
  const positions=new Float32Array(count*3),velocities=new Float32Array(count*3);
  for(let i=0;i<count;i++){
   const a=Math.random()*Math.PI*2,r=.12+Math.random()*.42,k=power*(.35+Math.random()*.75);
@@ -826,7 +852,7 @@ function spawnSkillParticles(x,y,z,color,count=14,power=2.1,lift=1.6,duration=.5
  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(positions,3));
  const material=new T.PointsMaterial({color,size:.105,transparent:true,opacity:.95,depthWrite:false,sizeAttenuation:true});
  const points=new T.Points(geometry,material);points.position.set(x,y,z);points.renderOrder=9;scene.add(points);
- skillEffects.push({kind:'particles',mesh:points,velocities,time:duration,max:duration});
+ skillEffects.push({kind:'particles',mesh:points,velocities,particleCount:count,time:duration,max:duration});
 }
 function visualRuneSigil(x,z,color,radius=1.35,duration=.62){
  const root=new T.Group();root.position.set(x,.105,z);
@@ -947,6 +973,7 @@ function visualImpactTelegraph(x,z,radius,color,duration=.8){
 }
 function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1){
  if(!enemy?.userData?.alive)return;
+ trimSkillVfxBudget('hitConfirm',24,2);
  const x=enemy.position.x,z=enemy.position.z;
  const classStyle=selectedClass==='fighter'?{count:7,power:1.55,lift:.88,inner:0xd9a078}:selectedClass==='archer'?{count:5,power:1.95,lift:.62,inner:0xb8c98c}:{count:9,power:1.2,lift:1.35,inner:0xc9dfff};
  const outer=new T.Mesh(new T.TorusGeometry(.48,.045,6,32),new T.MeshBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false}));

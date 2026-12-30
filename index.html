@@ -233,10 +233,16 @@ function applyBotDamage(target,damage,team,source=null){
  if(target===enemyTree){treeHp=Math.max(0,treeHp-damage);if(treeHp<=0){matchWon=true;say('ВРАЖЕСКОЕ ДРЕВО ПОВЕРЖЕНО · ПОБЕДА')}ui();return}
  if(target.userData&&typeof target.userData.hp==='number'){target.userData.hitReact=Math.max(target.userData.hitReact||0,.2);target.userData.hp-=damage;if(target.userData.hp<=0&&target.userData.alive){target.userData.alive=false;target.visible=false;target.userData.respawnAt=clock.elapsedTime+7}}
 }
+function spawnCombatImpact(position,color=0xe7d8bd,large=false){
+ if(matchMode!=='arena'||!position)return;
+ const mesh=new T.Mesh(new T.TorusGeometry(large?.42:.28,large?.065:.045,6,18),new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));
+ mesh.position.copy(position);mesh.position.y=Math.max(.22,position.y||0)+.35;mesh.rotation.x=Math.PI/2;
+ scene.add(mesh);skillEffects.push({kind:'impact',mesh,time:large?.3:.22,max:large?.3:.22});
+}
 function updateBotProjectiles(dt){
  for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];p.life-=dt;if(p.life<=0||!p.target||p.target.userData?.alive===false){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   const dest=p.target.position.clone();dest.y=p.target===enemyTree?2.5:1.1;const delta=dest.sub(p.mesh.position),distance=delta.length(),step=p.speed*dt;
-  if(distance<=step+.35){applyBotDamage(p.target,p.damage,p.team,p.source);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
+  if(distance<=step+.35){spawnCombatImpact(dest,p.mesh.material?.color||0xe7d8bd,p.target===player);applyBotDamage(p.target,p.damage,p.team,p.source);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   p.dir.copy(delta.normalize());p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
  }
 }

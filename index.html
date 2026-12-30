@@ -38,6 +38,7 @@
 /* ASHVEIL MOBA skill layout: attack anchor with a MLBB-like skill arc */
 .actions{position:relative;width:250px;height:178px;display:block;pointer-events:none;flex:0 0 250px}
 .actions .act{position:absolute;pointer-events:auto;box-shadow:0 3px 12px #0009}
+#skill,#skill2,#skill3,#skill4{touch-action:none;user-select:none;-webkit-user-select:none}
 #hit{right:0;bottom:0;width:70px;height:70px;font-size:10px;z-index:2}
 #skill,#skill2,#skill3,#skill4{width:49px;height:49px;border-color:#78b9d1;background:radial-gradient(#426b83,#18242c);font-size:7px;line-height:1.05;padding:3px;white-space:normal}
 #skill{right:130px;bottom:0}
@@ -814,7 +815,7 @@ function finishSkillAim(e){
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
 function requiresSkillAim(a){return !!a}
-function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{if(matchMode==='pve'&&index===0){e.preventDefault();skill();return}const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else{e.preventDefault();castAbility(index)}};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
+function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{e.preventDefault();if(matchMode==='pve'&&index===0){skill();return}if(aiming)return;const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(requiresSkillAim(ability))beginSkillAim(e,index);else castAbility(index)};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){aiming=false;aimPointer=null;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview()}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;

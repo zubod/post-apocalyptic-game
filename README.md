@@ -4,6 +4,8 @@
 
 - PvP basic attacks use class-distinct impact effects at the target: a melee slash arc, mage crystal burst, and archer spark; the shared PvE visual path is unchanged.
 
+- PvP projectile impacts now create a brief color-matched ring burst at the collision point, with a larger pulse when the player is hit.
+
 ## Запуск прототипа
 
 Открой `index.html` через локальный веб-сервер или Preview ветки. Для 3D используется Three.js 0.160 через CDN, поэтому нужен доступ к сети.

@@ -225,6 +225,41 @@ addArenaArc(0,-5.15,3.1,1.35,true);addArenaArc(0,5.15,3.1,1.35,false);
 for(const x of [-8.0,-4.0,4.0,8.0])addArenaWall(x,0,2.25,1.18,2.55,'expanded');
 for(const x of [-6.0,6.0])addExpandedBarrier(x,0,1.65);
 for(const [x,z,r] of [[-7.7,-26,2.25],[-5,-10,2.2],[7.7,-26,2.25],[5,-10,2.2],[-7.7,26,2.25],[-5,10,2.2],[7.7,26,2.25],[5,10,2.2],[-8.2,0,2],[8.2,0,2]])addDarkPatch(x,z,r,'expanded');
+// Visible perimeter: dark fortress masonry with crenellations and corner watchtowers.
+// The inner stone face sits just beyond the existing movement clamp on both maps.
+function addArenaBoundary(){
+ const group=new T.Group(),wallMat=0x34343b,trimMat=0x77716b,shadowMat=0x24252c,accentMat=0x9b8054;
+ const wallH=3.15,thick=.9,halfX=9.9,halfZ=49.9;
+ function block(x,y,z,w,h,d,color){box(group,x,y,z,w,h,d,color)}
+ function run(x,z,w,d,alongZ){
+  block(x,wallH/2,z,w,wallH,d,wallMat);
+  block(x,wallH+.08,z,w+.12,.18,d+.12,trimMat);
+  block(x,1.35,z,w+.025,.12,d+.025,shadowMat);
+  const span=alongZ?d:w,count=Math.floor(span/2.65);
+  for(let i=0;i<=count;i++){
+   const p=-span/2+(i+.5)*span/(count+1);
+   const bx=x+(alongZ?0:p),bz=z+(alongZ?p:0);
+   block(bx,wallH+.48,bz,alongZ?.82:1.02,.78,alongZ?1.02:.82,trimMat);
+   block(bx,wallH+.9,bz,alongZ?.48:.62,.08,alongZ?.62:.48,accentMat);
+  }
+  const towers=alongZ?Math.floor(span/9):Math.floor(span/8);
+  for(let i=0;i<=towers;i++){
+   const p=-span/2+i*span/towers,bx=x+(alongZ?0:p),bz=z+(alongZ?p:0);
+   block(bx,wallH+.22,bz,1.22,.44,1.22,trimMat);
+   block(bx,wallH+.48,bz,.78,.12,.78,accentMat);
+  }
+ }
+ run(-halfX,0,thick,halfZ*2,true);run(halfX,0,thick,halfZ*2,true);
+ run(0,-halfZ,halfX*2,thick,false);run(0,halfZ,halfX*2,thick,false);
+ // Heavier corner bastions make the arena boundary readable from a distance.
+ for(const x of [-halfX,halfX])for(const z of [-halfZ,halfZ]){
+  block(x,2.05,z,1.75,4.1,1.75,shadowMat);
+  block(x,4.2,z,1.95,.28,1.95,trimMat);
+  block(x,4.55,z,1.25,.42,1.25,accentMat);
+ }
+ group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
+}
+addArenaBoundary();
 function applyArenaMap(key='original'){selectedArenaMap=key==='expanded'?'expanded':'original';arenaMapScale=selectedArenaMap==='expanded'?1.35:1;arenaMapWidthScale=selectedArenaMap==='expanded'?1.575:1;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap&&!w.collisionOnly;for(const node of arenaStaticRoot.children)if(node.userData?.arcWall)node.visible=node.userData.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap;for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[-8.7,-25],[0,-25],[8.7,-25],[-8.7,0],[0,0],[8.7,0],[-8.7,25],[0,25],[8.7,25],[40,-30],[40,-20],[40,-10],[40,0],[40,10],[40,20],[40,30]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=selectedArenaMap==='expanded'?spot[0]:p.userData.baseMapX,pz=selectedArenaMap==='expanded'?spot[1]:p.userData.baseMapZ;p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
 
 const hpBars=[],damageSprites=[]; // Инициализируем реестр до создания героя: addHealthBar вызывается сразу при старте.

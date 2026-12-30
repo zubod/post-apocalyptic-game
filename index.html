@@ -1438,6 +1438,7 @@ function startMatchFromMenu(){
  if(active||choiceActive)return;
  matchMode=window.__ASHVEIL_MENU?.mode||matchMode;
  matchTeamSize=window.__ASHVEIL_MENU?.teamSize||matchTeamSize;
+ if(matchMode==='arena'){matchStats.kills=0;matchStats.deaths=0;matchStats.assists=0;updateMatchStats()}
  const menuClass=window.__ASHVEIL_MENU?.classKey;
  if(menuClass&&classData[menuClass]&&menuClass!==selectedClass)selectClass(menuClass);
  $('start').disabled=true;

@@ -261,6 +261,22 @@ function updateBotProjectiles(dt){
   p.dir.copy(delta.normalize());p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
  }
 }
+function squadSpacingVector(bot,friends){
+ const push=new T.Vector3(),origin=bot.position;
+ for(const mate of friends){
+  if(mate===bot||!mate.userData?.alive)continue;
+  const dx=origin.x-mate.position.x,dz=origin.z-mate.position.z,d=Math.hypot(dx,dz);
+  if(d>0.001&&d<2.65){const strength=(2.65-d)/2.65;push.x+=dx/d*strength;push.z+=dz/d*strength}
+ }
+ return push;
+}
+function squadTargetAlive(target){
+ if(!target||!target.position)return false;
+ if(target===player)return hp>0;
+ if(target===enemyTree)return treeHp>0;
+ if(target.userData&&typeof target.userData.alive==='boolean')return target.userData.alive;
+ return true;
+}
 function updateSquads(dt){
  updateBotProjectiles(dt);
  const alive=list=>list.filter(o=>o.userData.alive);
@@ -269,8 +285,8 @@ function updateSquads(dt){
   const u=bot.userData;
   if(!u.alive){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null;if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;u.focusTarget=null;u.focusUntil=0;u.attackTarget=null;u.attackWindup=0;u.botCd=Math.max(.35,u.attackSpeed*.35);const roster=u.team==='ally'?teamAllies:teamEnemies,slot=Math.max(0,roster.indexOf(bot));bot.visible=true;bot.position.set(((slot%3)-1)*2.1,0,u.team==='ally'?28+Math.floor(slot/3)*1.8:-28-Math.floor(slot/3)*1.8)}continue}
   const friends=u.team==='ally'?teamAllies:teamEnemies;
-  if(u.focusTarget&&(u.focusTarget!==player&&u.focusTarget.userData?.alive===false)){u.focusTarget=null;u.focusUntil=0}
-  if(u.attackTarget&&(u.attackTarget!==player&&u.attackTarget.userData?.alive===false)){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null}
+  if(u.focusTarget&&!squadTargetAlive(u.focusTarget)){u.focusTarget=null;u.focusUntil=0}
+  if(u.attackTarget&&!squadTargetAlive(u.attackTarget)){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null}
   const foes=alive(u.team==='ally'?teamEnemies:teamAllies);
   let targets=foes.slice();
   if(u.team==='enemy'){
@@ -295,6 +311,7 @@ function updateSquads(dt){
     }
     const ou=o.userData||{};
     const protectingPlayer=o!==player&&ou.attackTarget===player&&ou.attackWindup>0;
+    const protectingSquadmate=o!==player&&ou.attackTarget&&ou.attackTarget!==player&&ou.attackTarget.userData?.team==='ally'&&ou.attackWindup>0;
     const playerDistance=o!==player?o.position.distanceTo(player.position):Infinity;
     const nearPlayerThreat=o!==player&&playerDistance<11;
     const threatProximity=nearPlayerThreat?Math.max(0,1-playerDistance/11):0;
@@ -302,7 +319,7 @@ function updateSquads(dt){
     const alreadyFocused=teamAllies.filter(ally=>ally!==bot&&ally.userData.alive&&ally.userData.focusTarget===o&&now<(ally.userData.focusUntil||0)).length;
     const crowdPenalty=Math.min(3,alreadyFocused)*3.2;
     const playerCritical=hp/maxHp<=.35;
-    const threatBonus=(protectingPlayer?5.5:0)+threatProximity*(playerCritical?7.2:4.2);
+    const threatBonus=(protectingPlayer?6.8:0)+(protectingSquadmate?3.6:0)+threatProximity*(playerCritical?7.2:4.2);
     const finishBonus=lowHealth*2.2;
     const roleBonus=u.classKey==='fighter'&&nearPlayerThreat?1.8:0;
     return distance-threatBonus-finishBonus-roleBonus+crowdPenalty-(u.focusTarget===o&&now<(u.focusUntil||0)?2.4:0);
@@ -346,7 +363,7 @@ function updateSquads(dt){
   if(distance>desired){
    const dx=target.position.x-bot.position.x,dz=target.position.z-bot.position.z;
    const slow=clock.elapsedTime<(u.slowUntil||0)?(u.slowFactor||.7):1;const step=Math.min((u.classKey==='fighter'?2.65:2.25)*dt*slow,Math.max(0,distance-desired));
-   if(distance>.001)moveBotWithAvoidance(bot,dx,dz,step,target);
+   if(distance>.001){const spacing=squadSpacingVector(bot,friends);const steerX=dx+spacing.x*2.15,steerZ=dz+spacing.z*2.15;moveBotWithAvoidance(bot,steerX,steerZ,step,target)}
   }else if(!defend){
    u.botCd-=dt;
    if(u.botCd<=0){

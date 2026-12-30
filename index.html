@@ -999,9 +999,9 @@ function visualImpactTelegraph(x,z,radius,color,duration=.8){
  for(let i=0;i<8;i++){
   const a=i*Math.PI/4,innerR=radius*.88,outerR=radius*1.08;
   const mark=new T.Mesh(new T.BoxGeometry(Math.max(.12,radius*.075),.025,Math.max(.035,radius*.018)),new T.MeshBasicMaterial({color,transparent:true,opacity:.8,depthWrite:false}));mark.material.userData.baseOpacity=.8;
-  mark.position.set(Math.cos(a)*(innerR+outerR)*.5,.025,Math.sin(a)*(innerR+outerR)*.5);mark.rotation.y=-a;root.add(mark);
+  mark.position.set(Math.cos(a)*(innerR+outerR)*.5,.025,Math.sin(a)*(innerR+outerR)*.5);mark.rotation.y=-a;mark.userData.telegraphMark=i;root.add(mark);
  }
- scene.add(root);skillEffects.push({kind:'telegraph',mesh:root,time:duration,max:duration,baseScale:1});return root;
+ scene.add(root);skillEffects.push({kind:'telegraph',mesh:root,time:duration,max:duration,baseScale:1,impactRadius:radius,impactColor:color});return root;
 }
 function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1){
  if(!enemy?.userData?.alive)return;
@@ -1066,7 +1066,7 @@ function castAbility(slotIndex=0){
  case 'quake':{visualFan(player.position,dir,5.5,.48,0xb98c68,1.15);for(const e of nearestFront)if(inFront(e,5.5,1.15)){const d=e.position.distanceTo(player.position);damageBot(e,a.damage*(1-.35*d/5.5));applyControl(e,'slow',1.3,.65);hit++}break;}
  case 'bulwark':visualZone(player.position.x,player.position.z,2.5,0x8caa9a,3);bulwarkUntil=clock.elapsedTime+3;bulwarkShieldPending=24;break;
  case 'pierce':{visualBeam(player.position,player.position.clone().add(dir.clone().multiplyScalar(a.range)),0x91d9ed,.34);const lineTargets=nearestFront.filter(e=>Math.abs((e.position.x-player.position.x)*Math.cos(face)+(e.position.z-player.position.z)*Math.sin(face))<.85).slice(0,2);for(const e of lineTargets){damageBot(e,a.damage*(hit?0.58:1),e===markedTarget?'mark':null);hit++}break}
- case 'net':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,1.5,0xd7bd75,5);visualImpactTelegraph(x,z,1.5,0xe3c77d,5);skillEffects.push({kind:'net',time:5,armedAt:clock.elapsedTime+.22,x,z,r:1.5,damage:a.damage});break}
+ case 'net':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,1.5,0xd7bd75,5);const telegraph=visualImpactTelegraph(x,z,1.5,0xe3c77d,5);skillEffects.push({kind:'net',time:5,armedAt:clock.elapsedTime+.22,x,z,r:1.5,damage:a.damage,telegraph});break}
  case 'retreat':{visualFan(player.position,dir,5,.35,0xc4a36c,1.2);movePlayerBy(-Math.sin(face)*2,Math.cos(face)*2);for(const e of nearestFront)if(inFront(e,5,1.2)){damageBot(e,a.damage);applyControl(e,'slow',.8,.7);hit++}break;}
  case 'mark':{markedTarget=nearestFront[0];markShots=markedTarget?4:0;if(markedTarget)visualZone(markedTarget.position.x,markedTarget.position.z,1.25,0xe6c56f,1.1);else visualZone(player.position.x,player.position.z,1.25,0xe6c56f,.5);break}
  case 'shards':{const x=castPoint.x,z=castPoint.z;visualZone(x,z,a.radius,0xb8a7df,1.8);visualImpactTelegraph(x,z,a.radius,0xcab9f0,1.8);for(let n=0;n<3;n++)skillEffects.push({time:.45+n*.5,delay:.45+n*.5,kind:'shards',x,z,r:a.radius,damage:a.damage});break}
@@ -1121,12 +1121,13 @@ function updateSkillEffects(dt){
  if(e.kind==='volley'&&e.time<=0){const end=e.origin.clone().addScaledVector(e.dir,e.range);visualBeam(e.origin,end,0xb7d8a1,.22);skillImpactPulse(end.x,end.z,0xb7d8a1,1.05,.34);spawnSkillParticles(end.x,.95,end.z,0xb7d8a1,8,1.25,1.1,.38);for(const enemy of liveEnemies()){const dx=enemy.position.x-e.origin.x,dz=enemy.position.z-e.origin.z,d=Math.hypot(dx,dz),dot=d>.01?(dx*e.dir.x+dz*e.dir.z)/d:0;if(d<=e.range&&dot>.88&&Math.abs(dx*e.dir.z-dz*e.dir.x)<1.45){damageBot(enemy,e.damage);visualConfirmedSkillHit(enemy,0xb7d8a1,.9)}}}
  if(e.kind==='net'&&!e.triggered&&now>=(e.armedAt||0)){
    const target=liveEnemies().find(b=>Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r);
-   if(target){damageBot(target,e.damage);visualConfirmedSkillHit(target,0xe3c77d,1.08);applyControl(target,'slow',2.2,.35);skillImpactPulse(e.x,e.z,0xe3c77d,1.5,.42);spawnSkillParticles(e.x,.3,e.z,0xe3c77d,12,1.4,1.2,.48);e.triggered=true;e.time=Math.min(e.time,.16)}
+   if(target){damageBot(target,e.damage);visualConfirmedSkillHit(target,0xe3c77d,1.08);applyControl(target,'slow',2.2,.35);skillImpactPulse(e.x,e.z,0xe3c77d,1.5,.42);spawnSkillParticles(e.x,.3,e.z,0xe3c77d,12,1.4,1.2,.48);e.triggered=true;e.time=Math.min(e.time,.16);if(e.telegraph)e.telegraph.time=Math.min(e.telegraph.time,.16)}
   }
   if(e.kind==='telegraph'&&e.mesh){
-   const progress=1-T.MathUtils.clamp(e.time/(e.max||.5),0,1),pulse=.94+Math.sin(now*9)*.055;
-   e.mesh.rotation.y+=dt*(.42+progress*.48);e.mesh.scale.setScalar(pulse);
-   e.mesh.traverse(node=>{if(node.material)node.material.opacity=(node.material.userData.baseOpacity??node.material.opacity)*(.48+.42*Math.sin(now*10+progress*2));});
+   const progress=1-T.MathUtils.clamp(e.time/(e.max||.5),0,1),beatRate=7+progress*15,beat=.5+.5*Math.sin(now*beatRate),pulse=.975+beat*.025;
+   e.mesh.rotation.y+=dt*(.3+progress*1.25);e.mesh.scale.setScalar(pulse);
+   const activeMark=Math.floor(now*(2+progress*5))%8;
+   e.mesh.traverse(node=>{if(!node.material)return;const base=node.material.userData.baseOpacity??node.material.opacity;const marker=node.userData.telegraphMark;node.material.opacity=base*(marker!==undefined?(marker===activeMark?1:.34):(.48+.42*beat));});
   }else if(e.kind==='rune'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.62),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.62),0,1);
    e.mesh.rotation.y+=dt*(progress<.22?-.9:1.35);

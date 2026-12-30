@@ -1317,7 +1317,7 @@ function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1,impactKind='class
   contact.position.set(x,.88,z);contact.rotation.z=Math.PI*.5;contact.rotation.y=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z);
  }
  contact.renderOrder=10;scene.add(contact);
- skillEffects.push({kind:'hitConfirm',mesh:contact,time:.22,max:.22,baseScale:1,baseScaleVector:contact.scale.clone(),grow:impactKind==='pierce'?.62:1.05,baseY:contact.position.y,lift:true});
+ skillEffects.push({kind:'hitConfirm',mesh:contact,time:.22,max:.22,baseScale:1,baseScaleVector:contact.scale.clone(),grow:impactKind==='pierce'?.62:1.05,baseY:contact.position.y,lift:true,contactType:impactKind});
  spawnSkillParticles(x,.58,z,color,classStyle.count, classStyle.power,.72+classStyle.lift,.34);
 }
 function castAbility(slotIndex=0){
@@ -1542,7 +1542,7 @@ function updateSkillEffects(dt){
    e.mesh.scale.setScalar((e.baseScale||.8)*(1+progress*.65));e.mesh.material.opacity=.92*fade;
   }else if(e.kind==='hitConfirm'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.34),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.34),0,1),easeOut=1-Math.pow(1-progress,3);
-   const impactScale=(e.baseScale||1)*(1+(e.grow||1.5)*easeOut);if(e.baseScaleVector)e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(impactScale);else e.mesh.scale.setScalar(impactScale);if(e.lift)e.mesh.position.y=e.baseY+Math.sin(progress*Math.PI)*.16;e.mesh.material.opacity=.92*fade*(1-progress*.2);
+   const impactScale=(e.baseScale||1)*(1+(e.grow||1.5)*easeOut);if(e.baseScaleVector)e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(impactScale);else e.mesh.scale.setScalar(impactScale);if(e.lift)e.mesh.position.y=e.baseY+Math.sin(progress*Math.PI)*.16;if(e.contactType==='pierce'){e.mesh.rotation.y+=dt*13;e.mesh.rotation.x+=dt*4;}else if(e.contactType==='magic'||e.contactType==='frost'||e.contactType==='electric'){e.mesh.rotation.y+=dt*7;e.mesh.rotation.x+=dt*3;}else if(e.contactType==='slash'||e.contactType==='bind'){e.mesh.rotation.y+=dt*9;e.mesh.rotation.z+=dt*2.5;}e.mesh.material.opacity=.92*fade*(1-progress*.2);
   }else if(e.kind==='targetImpact'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.19),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.19),0,1);
    e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(1+progress*.48);e.mesh.rotation.y+=dt*(5+progress*4);e.mesh.material.opacity=.88*fade*(1-progress*.22);

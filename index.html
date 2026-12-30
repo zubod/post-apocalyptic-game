@@ -1544,7 +1544,7 @@ function updateSkillEffects(dt){
    const impactScale=(e.baseScale||1)*(1+(e.grow||1.5)*progress);if(e.baseScaleVector)e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(impactScale);else e.mesh.scale.setScalar(impactScale);e.mesh.material.opacity=.92*fade;
   }else if(e.kind==='targetImpact'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.19),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.19),0,1);
-   e.mesh.scale.copy(e.baseScaleVector||new T.Vector3(.72,1.05,.72)).multiplyScalar(1+progress*.48);e.mesh.rotation.y+=dt*(5+progress*4);e.mesh.material.opacity=.88*fade*(1-progress*.22);
+   e.mesh.scale.copy(e.baseScaleVector).multiplyScalar(1+progress*.48);e.mesh.rotation.y+=dt*(5+progress*4);e.mesh.material.opacity=.88*fade*(1-progress*.22);
   }else if(e.mesh){const progress=1-T.MathUtils.clamp(e.time/(e.max||.25),0,1);e.mesh.scale.setScalar((e.mesh.userData.baseScale||1)*(0.86+progress*.18));if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.time/(e.max||.25))*.9;}
   if(e.time<=0){if(e.kind==='targetImpact'&&e.mesh?.parent?.userData?.targetImpactEffect===e){e.mesh.parent.userData.targetImpactEffect=null;e.mesh.parent.userData.targetImpactMesh=null}if(e.kind==='storm'||e.kind==='shards'){skillImpactPulse(e.x,e.z,e.kind==='storm'?0x9abaff:0xc2a8ef,e.r,.48);spawnSkillParticles(e.x,.35,e.z,e.kind==='storm'?0x9fc5ff:0xc5a9ed,16,2.2,2.4,.62);for(const b of liveEnemies())if(Math.hypot(b.position.x-e.x,b.position.z-e.z)<=e.r){damageBot(b,e.damage,'magic');visualConfirmedSkillHit(b,e.kind==='storm'?0x9fc5ff:0xc5a9ed,1.04,'magic')}}if(e.mesh){if(e.mesh.parent)e.mesh.parent.remove(e.mesh);else scene.remove(e.mesh);disposeObject3D(e.mesh)}}
  }
@@ -1681,7 +1681,9 @@ const joy=$('joy'),stick=$('stick');let pid=null;function joymove(e){const r=joy
 let keyboardSkillHeld=false;addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyJ')attack();if(e.code==='ShiftLeft')dash();if(e.code==='KeyK'&&!e.repeat){if(matchMode==='arena')keyboardSkillHeld=true;else skill()}if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1});addEventListener('keyup',e=>{if(e.code==='KeyK'&&keyboardSkillHeld){keyboardSkillHeld=false;castAbility(0)}if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
 function blockedByGate(oldZ,newZ){const gate=39.5*arenaMapScale;if(oldZ>-gate&&newZ<=-gate&&guardians.some(g=>g.userData.alive))return true;if(oldZ<gate&&newZ>=gate&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<gate-1)return true;return false}
 function animateBotModels(dt){
- for(const model of [...teamAllies,...teamEnemies]){
+ for(let rosterIndex=0;rosterIndex<2;rosterIndex++){
+  const roster=rosterIndex===0?teamAllies:teamEnemies;
+  for(const model of roster){
   const an=model.userData?.anim;if(!an||!model.visible)continue;
   const u=model.userData,px=u.animX??model.position.x,pz=u.animZ??model.position.z,walking=Math.hypot(model.position.x-px,model.position.z-pz)>.001;if((u.botShield||0)>0){let aura=u.botShieldVisual;if(!aura){aura=new T.Mesh(new T.SphereGeometry(1.02,14,12),new T.MeshBasicMaterial({color:0x79d9ff,transparent:true,opacity:.2,wireframe:true,depthWrite:false}));aura.position.y=1.02;aura.renderOrder=9;model.add(aura);u.botShieldVisual=aura}aura.visible=true;aura.rotation.y+=dt*.72;aura.scale.setScalar(.94+Math.sin(clock.elapsedTime*5.2)*.035);aura.material.opacity=.1+Math.min(.18,(u.botShield||0)/180)}else if(u.botShieldVisual)u.botShieldVisual.visible=false;
   u.animX=model.position.x;u.animZ=model.position.z;u.attackAnim=Math.max(0,(u.attackAnim||0)-dt);u.animPhase=(u.animPhase||0)+dt*(walking?10:2.1);
@@ -1693,6 +1695,7 @@ function animateBotModels(dt){
   if(an.weapon){an.weapon.rotation.x=-stride*.14-hitSnap*(u.hitReactKind==='heavy'?.38:.2)+attackPrep*(u.classKey==='fighter'?-.62:-.34)+attackSnap*(u.classKey==='fighter'?1.18:.78)-attackRecover*.1+weaponFollow*.28;an.weapon.rotation.z=attackPrep*.12-attackSnap*(u.classKey==='fighter'?.2:.1)+attackRecover*.025+weaponFollow*.12;}
   an.head.rotation.x=hit*(heavyPose?.16:magicPose?.12:.045)+freezePose*.08;an.head.rotation.y=Math.sin(clock.elapsedTime*.9+(u.team==='enemy'?1.4:0))*.025+hit*hitSide*.16+shockPose*.045+magicPose*Math.sin(clock.elapsedTime*17)*.025;
   for(const pad of an.shoulderPads||[])pad.position.y=1.48+breath;
+  }
  }
 }
 const clock=new T.Clock();let attackAnim=0,castAnim=0,skillAnimType='',skillAnimElapsed=1,skillAnimDuration=1,skillAnimWindup=.28,skillAnimRecover=.68,frameFaults=0,playerHitReact=0,playerHitReactKind='slash',playerHitReactDirX=0,playerHitReactDirZ=1;function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);try{attackAnim=Math.max(0,attackAnim-dt);castAnim=Math.max(0,castAnim-dt);if(skillAnimElapsed<skillAnimDuration)skillAnimElapsed=Math.min(skillAnimDuration,skillAnimElapsed+dt);updateCombatOverlays(dt);dodgeT=Math.max(0,dodgeT-dt);ironGuard=Math.max(0,ironGuard-dt);cd=Math.max(0,cd-dt);if(matchMode==='pve')scd=Math.max(0,scd-dt);dcd=Math.max(0,dcd-dt);updateDashButton();if(combatNoticeT>0&&((combatNoticeT-=dt)<=0))$('combatNotice').classList.remove('show');if(msgT>0&&((msgT-=dt)<=0))$('msg').textContent='';

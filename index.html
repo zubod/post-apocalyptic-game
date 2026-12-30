@@ -517,7 +517,7 @@ function createHazard(x,z,kind,phase){
  scene.add(g);hazards.push(g);return g;
 }
 // Старые шипованные/циклические ловушки удалены из PvP-арены.
-let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=0,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},shopPurchases={},matchTeamSize=window.__ASHVEIL_MENU?.teamSize||3,teamAllies=[],teamEnemies=[],matchMode=window.__ASHVEIL_MENU?.mode||'arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
+let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=0,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,castLockUntil=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},shopPurchases={},matchTeamSize=window.__ASHVEIL_MENU?.teamSize||3,teamAllies=[],teamEnemies=[],matchMode=window.__ASHVEIL_MENU?.mode||'arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
 const classData={
  fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · средний урон · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:24,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
  mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · слабая базовая атака · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:13,skillRange:8,skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
@@ -534,7 +534,7 @@ document.querySelectorAll('.classChoice').forEach(b=>b.addEventListener('click',
 const $=id=>document.getElementById(id);let perfectDodges=0,lastDodgeFeedbackAt=-10,combatNoticeT=0;function say(s){$('msg').textContent=s;msgT=2.5}
 function showCombatNotice(label){const node=$('combatNotice');if(!node)return;node.textContent=label;node.classList.add('show');combatNoticeT=.72}
 function registerPerfectDodge(source){perfectDodges++;if(clock.elapsedTime-lastDodgeFeedbackAt>.28){lastDodgeFeedbackAt=clock.elapsedTime;showCombatNotice('ИДЕАЛЬНОЕ УКЛОНЕНИЕ · '+perfectDodges);spawnCombatImpact(player.position.clone(),0x75e7c7,true)}}
-function updateDashButton(){const button=$('dash');if(!button)return;const ratio=Math.max(0,Math.min(1,dcd/3));button.style.setProperty('--dash-fill',(ratio*100).toFixed(1)+'%');button.textContent=dcd>0?Math.ceil(dcd)+'с':'РЫВОК';button.disabled=!active||dcd>0||choiceActive||shopOpen;button.title=dcd>0?'Рывок восстановится через '+dcd.toFixed(1)+' с':'Рывок · неуязвимость на короткое время'}
+function updateDashButton(){const button=$('dash');if(!button)return;const ratio=Math.max(0,Math.min(1,dcd/30));button.style.setProperty('--dash-fill',(ratio*100).toFixed(1)+'%');button.textContent=dcd>0?Math.ceil(dcd)+'с':'РЫВОК';button.disabled=!active||dcd>0||choiceActive||shopOpen;button.title=dcd>0?'Рывок восстановится через '+dcd.toFixed(1)+' с':'Рывок · неуязвимость на короткое время'}
 function addHealthBar(target,{color=0x65d28a,width=.92,height=2.55}={}){
  const group=new T.Group();group.position.set(0,height,0);target.add(group);
  width*=1.2;
@@ -706,7 +706,7 @@ function spawnBasicAttackVfx(target){
  scene.add(mesh);basicVfx.push({mesh,target,life:selectedClass==='fighter'?.22:.5,max:selectedClass==='fighter'?.22:.5});
 }
 function attack(){
- if(!active||cd>0||matchWon||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil)return;
+ if(!active||cd>0||matchWon||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil||clock.elapsedTime<castLockUntil)return;
  player.userData.revealedUntil=clock.elapsedTime+2.2;
  cd=selectedClass==='archer'?Math.max(1,1/(classConfig.attackCooldownFactor||1)):(selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);attackAnim=.42;
  basicCombo++;const critical=selectedClass==='archer'&&basicCombo%3===0;
@@ -722,7 +722,7 @@ function attack(){
  else if(treeTarget){const treeDamage=selectedClass==='mage'?5:selectedClass==='fighter'?8:11;treeHp=Math.max(0,treeHp-treeDamage);spawnBasicAttackVfx(enemyTree);say('ДРЕВО ВРАГА: '+treeHp+'%');if(!treeHp){matchWon=true;say('ПОБЕДА! ВРАЖЕСКОЕ ДРЕВО ПАЛО')}}
  else say('НЕТ ЦЕЛИ В ДОСЯГАЕМОСТИ');ui();
 }
-function dash(){if(!active||dcd>0||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil)return;const origin=player.position.clone();dcd=3;dodgeT=.42;movePlayerBy(Math.sin(face)*3,-Math.cos(face)*3);spawnCombatImpact(origin,0x75e7c7,true);spawnCombatImpact(player.position.clone(),0x75e7c7,false);showCombatNotice('УКЛОНЕНИЕ');}
+function dash(){if(!active||dcd>0||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil||clock.elapsedTime<castLockUntil)return;const origin=player.position.clone();dcd=30;dodgeT=.42;movePlayerBy(Math.sin(face)*3,-Math.cos(face)*3);spawnCombatImpact(origin,0x75e7c7,true);spawnCombatImpact(player.position.clone(),0x75e7c7,false);showCombatNotice('УКЛОНЕНИЕ');}
 
 const abilityCatalog={
  mage:[
@@ -1092,13 +1092,13 @@ function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1,impactKind='class
  spawnSkillParticles(x,.58,z,color,classStyle.count, classStyle.power,.72+classStyle.lift,.34);
 }
 function castAbility(slotIndex=0){
- if(clock.elapsedTime<fanCastUntil)return;
+ if(clock.elapsedTime<fanCastUntil||clock.elapsedTime<castLockUntil)return;
  const a=abilitySlots[slotIndex];if(!a||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen)return;
  if(a.type==='ghoststep'){
   const pending=pendingSkillPhases[slotIndex];
   if(pending&&clock.elapsedTime<=pending.expires){
    const landing=new T.Vector3(pending.x,0,pending.z),origin=player.position.clone();
-   movePlayerBy(landing.x-player.position.x,landing.z-player.position.z);
+   player.position.set(landing.x,player.position.y,landing.z);moveVelocityX=0;moveVelocityZ=0;
    visualZone(landing.x,landing.z,1.8,0x9ba9bd,.62);visualImpactTelegraph(landing.x,landing.z,1.8,0xc3d2e4,.34);
    let struck=0;for(const foe of liveEnemies()){if(foe.position.distanceTo(landing)<=1.85){damageBot(foe,18,'magic');applyControl(foe,'stun',.5);struck++}}
    scene.remove(pending.mesh);disposeObject3D(pending.mesh);delete pendingSkillPhases[slotIndex];$(['skill','skill2','skill3','skill4'][slotIndex]).textContent=a.name.toUpperCase();
@@ -1124,7 +1124,7 @@ function castAbility(slotIndex=0){
   const head=new T.Mesh(new T.SphereGeometry(.2,10,8),shadeMat);head.position.y=1.28;shadow.add(head);
   const ground=new T.Mesh(new T.CircleGeometry(1.45,32),new T.MeshBasicMaterial({color:0x91a6c4,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}));ground.rotation.x=-Math.PI/2;ground.position.y=.035;shadow.add(ground);
   const rim=new T.Mesh(new T.TorusGeometry(1.45,.055,7,32),new T.MeshBasicMaterial({color:0xb8c9e2,transparent:true,opacity:.72}));rim.rotation.x=Math.PI/2;rim.position.y=.06;shadow.add(rim);
-  scene.add(shadow);pendingSkillPhases[slotIndex]={x:castPoint.x,z:castPoint.z,mesh:shadow,expires:clock.elapsedTime+8,nextSlow:clock.elapsedTime+.4};$(['skill','skill2','skill3','skill4'][slotIndex]).textContent='К ТЕНИ';
+  scene.add(shadow);pendingSkillPhases[slotIndex]={x:castPoint.x,z:castPoint.z,mesh:shadow,expires:clock.elapsedTime+4,nextSlow:clock.elapsedTime+.4};$(['skill','skill2','skill3','skill4'][slotIndex]).textContent='К ТЕНИ';
   for(const foe of liveEnemies()){if(foe.position.distanceTo(castPoint)<=1.8)applyControl(foe,'slow',2)}
   visualZone(castPoint.x,castPoint.z,1.8,0x91a6c4,.5);spawnSkillParticles(castPoint.x,.5,castPoint.z,0xaabbd3,12,1.2,1.4,.42);
   player.userData.revealedUntil=clock.elapsedTime+.3;say('ТЕНЬ ОСТАВЛЕНА · НАЖМИ НАВЫК ЕЩЁ РАЗ');ui();return;
@@ -1146,7 +1146,7 @@ function castAbility(slotIndex=0){
   if(!selfPreview)visualBeam(player.position,castPoint,aimColor,.18);
  }
  visualClassCastProfile(a.type,player.position,effectPoint,dir,aimColor,a.radius||1.35,selfPreview);
- const castOrigin=player.position.clone();abilityCooldowns[slotIndex]=a.cd;const skillPhaseProfiles={fireball:[.24,.66,.72],moon:[.38,.72,.98],rift:[.26,.66,.78],mirror:[.16,.62,.58],storm:[.4,.74,1.55],spark:[.18,.62,.62],frost:[.4,.74,1.02],gravity:[.36,.76,1.2],chainbolt:[.2,.64,.7],fan:[.25,.75,2],huntdash:[.18,.62,.9],thundergrip:[.42,.76,.98],ricochet:[.2,.64,.7],ghoststep:[.14,.6,.56],volley:[.38,.72,.98],blood:[.4,.74,.88],ram:[.18,.62,.72],iron:[.18,.62,.58],chain:[.22,.66,.72],quake:[.4,.74,.92],bulwark:[.28,.68,.78],pierce:[.18,.62,.62],net:[.28,.68,.78],retreat:[.16,.62,.66],shards:[.38,.74,1.08],falcon:[.16,.62,.6],mark:[.2,.64,.62]};const phase=skillPhaseProfiles[a.type]||[.28,.68,.86];skillAnimWindup=phase[0];skillAnimRecover=phase[1];castAnim=phase[2];skillAnimElapsed=0;skillAnimDuration=phase[2];skillAnimType=a.type;visualSkillCharge(selectedClass,aimColor,.48);attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
+ const castOrigin=player.position.clone();abilityCooldowns[slotIndex]=a.cd;const skillPhaseProfiles={fireball:[.24,.66,.72],moon:[.55,.8,1.15],rift:[.26,.66,.78],mirror:[.16,.62,.58],storm:[.58,.82,1.8],spark:[.18,.62,.62],frost:[.55,.8,1.3],gravity:[.5,.78,1.5],chainbolt:[.2,.64,.7],fan:[.25,.75,2],huntdash:[.18,.62,.9],thundergrip:[.5,.78,1.2],ricochet:[.2,.64,.7],ghoststep:[.14,.6,.56],volley:[.48,.78,2],blood:[.52,.78,1.1],ram:[.18,.62,.72],iron:[.18,.62,.58],chain:[.22,.66,.72],quake:[.55,.8,1.2],bulwark:[.28,.68,.78],pierce:[.18,.62,.62],net:[.28,.68,.78],retreat:[.16,.62,.66],shards:[.38,.74,1.08],falcon:[.16,.62,.6],mark:[.2,.64,.62]};const phase=skillPhaseProfiles[a.type]||[.28,.68,.86];const rootedSkills=['moon','storm','frost','gravity','quake','blood','thundergrip','volley'];if(rootedSkills.includes(a.type))castLockUntil=clock.elapsedTime+phase[2];skillAnimWindup=phase[0];skillAnimRecover=phase[1];castAnim=phase[2];skillAnimElapsed=0;skillAnimDuration=phase[2];skillAnimType=a.type;visualSkillCharge(selectedClass,aimColor,.48);attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
  case 'fireball':{visualBeam(player.position,castPoint,0xffa05a,.55);visualZone(castPoint.x,castPoint.z,a.radius,0xff783d,.7);const mesh=new T.Mesh(new T.SphereGeometry(.34,14,12),new T.MeshStandardMaterial({color:0xff9a42,emissive:0xd83d18,emissiveIntensity:1.35,roughness:.35}));mesh.position.set(player.position.x,1.05,player.position.z);scene.add(mesh);skillProjectiles.push({mesh,dir:dir.clone(),speed:15,travel:0,max:castDist,damage:a.damage,radius:a.radius,trailColor:0xffa05a});break}
@@ -1303,7 +1303,7 @@ function skill(){
  say(count?classConfig.skillName+' · ПОРАЖЕНО ЦЕЛЕЙ: '+count:classConfig.skillName+' · ВОЛНА РАЗОШЛАСЬ');ui()
 }
 function beginSkillAim(e,slotIndex=0){
- const ability=abilitySlots[slotIndex];if(!ability||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen||aiming)return;
+ const ability=abilitySlots[slotIndex];if(!ability||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen||aiming||clock.elapsedTime<castLockUntil)return;
  e.preventDefault();aiming=true;aimCancelled=false;aimingSlot=slotIndex;aimPointer=e.pointerId;const aimButton=$(['skill','skill2','skill3','skill4'][slotIndex]);aimButton.classList.add('aiming');const rect=aimButton.getBoundingClientRect();aimOrigin={x:rect.left+rect.width/2,y:rect.top+rect.height/2};$(['skill','skill2','skill3','skill4'][slotIndex]).setPointerCapture(e.pointerId);updateSkillAim(e);
 }
 let aimOrigin={x:0,y:0};
@@ -1360,7 +1360,7 @@ function updateSkillAim(e){
  else{aimLockedTarget=null;end=player.position.clone().addScaledVector(dir,clamped);aimPoint=end;aimLockRing.visible=false}
  const lineTypes=['rift','pierce','volley'],laneWidth=ability.type==='rift'?1.6:ability.type==='pierce'?.85:1.45,laneLength=player.position.distanceTo(end);
  if(lineTypes.includes(ability.type)&&laneLength>.05){
-  const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(-dir.z,dir.x));
+  const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(dir.x,-dir.z));
   aimLane.position.set((player.position.x+end.x)*.5,.085,(player.position.z+end.z)*.5);aimLane.quaternion.copy(yaw).multiply(tilt);aimLane.scale.set(laneWidth*2,laneLength,1);aimLane.visible=true;aimRing.visible=false;
  }else{aimLane.visible=false;aimRing.position.set(end.x,.12,end.z);aimRing.scale.setScalar(ability.radius||1.35);aimRing.visible=true}
  aimArrow.position.set(player.position.x,.16,player.position.z);aimArrow.setDirection(dir);aimArrow.setLength(Math.min(maxRange,laneLength),.75,.38);aimArrow.visible=true;aimFan.visible=false;
@@ -1434,7 +1434,7 @@ for(const [slotKey,pending] of Object.entries(pendingSkillPhases)){
  const slot=Number(slotKey),ability=abilitySlots[slot];
  if(clock.elapsedTime>=pending.expires){
   scene.remove(pending.mesh);disposeObject3D(pending.mesh);delete pendingSkillPhases[slotKey];
-  if(ability)$(['skill','skill2','skill3','skill4'][slot].textContent=ability.name.toUpperCase());
+  if(ability){$(['skill','skill2','skill3','skill4'][slot].textContent=ability.name.toUpperCase());abilityCooldowns[slot]=ability.cd;say('ТЕНЬ РАССЕЯЛАСЬ · НАВЫК НА ПЕРЕЗАРЯДКЕ');ui()}
   continue;
  }
  pending.mesh.rotation.y+=dt*.75;
@@ -1447,8 +1447,7 @@ for(const [slotKey,pending] of Object.entries(pendingSkillPhases)){
  }
 if(active&&!matchWon&&!choiceActive&&!shopOpen){playerHitReact=Math.max(0,playerHitReact-dt);updatePlayerShadowVisual();if(player.userData.anim){const an=player.userData.anim,walking=Math.hypot(move.x,move.y)>.08,dodgePose=dodgeT>0?Math.sin(Math.min(1,dodgeT/.42)*Math.PI):0,guardPose=ironGuard>0?Math.min(1,ironGuard/.28):0,dodgeTwist=dodgePose*Math.sin(face)*.22,guardSettle=guardPose*(.65+.35*Math.sin(clock.elapsedTime*10)),combatBlend=1-Math.max(dodgePose*.92,guardPose*.82),hit=playerHitReact>0?Math.sin(Math.min(1,playerHitReact/.26)*Math.PI)*(playerHitReactKind==='heavy'?.48:playerHitReactKind==='magic'?.34:.3)*(1-Math.max(dodgePose*.95,guardPose*.78)):0,hitHeavy=playerHitReactKind==='heavy'?1:0,hitMagic=playerHitReactKind==='magic'?1:0,phase=clock.elapsedTime*(walking?10:2.1),stride=walking?Math.sin(phase):0,breath=Math.sin(clock.elapsedTime*2.4)*.018,attackPhase=attackAnim>0?Math.min(1,(.42-attackAnim)/.42):0,attackWind=(attackPhase<.34?Math.sin(attackPhase/.34*Math.PI*.5):0)*combatBlend,attackStrike=(attackPhase>=.34&&attackPhase<.54?Math.sin((attackPhase-.34)/.2*Math.PI):0)*combatBlend,attackSettle=(attackPhase>=.54?1-(attackPhase-.54)/.46:0)*combatBlend,attackFollow=attackSettle*Math.sin((attackPhase-.54)/.46*Math.PI*2),atk=attackWind*.42+attackStrike+attackSettle*.1,skillProgress=skillAnimDuration>0?T.MathUtils.clamp(skillAnimElapsed/skillAnimDuration,0,1):1,anticipation=(1-T.MathUtils.clamp(skillProgress/skillAnimWindup,0,1))*combatBlend,recovery=T.MathUtils.clamp((skillProgress-skillAnimRecover)/(1-skillAnimRecover),0,1)*combatBlend,cast=(skillProgress<skillAnimWindup?skillProgress/skillAnimWindup:skillProgress<skillAnimRecover?1:1-recovery)*combatBlend,castEase=Math.sin(T.MathUtils.clamp(cast,0,1)*Math.PI*.5),slash=castEase*(['fan','blood','quake','thundergrip','ram','chain','huntdash','retreat'].includes(skillAnimType)?1.28:0),thrust=castEase*(['fireball','pierce','net','shards','volley','ricochet','chainbolt'].includes(skillAnimType)?1.02:0),raise=castEase*(['moon','storm','frost','gravity','rift','bulwark'].includes(skillAnimType)?.94:0),fan=(clock.elapsedTime<fanAnimUntil?Math.sin(clock.elapsedTime*19)*1.08:0)*combatBlend,archerDraw=selectedClass==='archer'?attackWind*.72+attackStrike*.28:0,mageChannel=selectedClass==='mage'?raise*(.72+.28*Math.sin(clock.elapsedTime*15)):0,fighterDrive=selectedClass==='fighter'?slash*.16+attackStrike*.12:0;an.torso.position.y=1.05+breath+(walking?Math.abs(stride)*.035:0)+anticipation*.055-recovery*.025-dodgePose*.085-guardSettle*.045;an.torso.rotation.x=-anticipation*(selectedClass==='fighter'?.18:.1)-cast*(selectedClass==='fighter'?.34:.22)+recovery*.12-attackWind*(selectedClass==='fighter'?.2:.1)+attackStrike*.14+attackSettle*.035+attackFollow*.055+(walking?Math.sin(phase)*.045:0)+hit-dodgePose*(selectedClass==='fighter'?.34:.27)-guardSettle*.22-hitHeavy*.12-hitMagic*.06;an.torso.rotation.z=cast*(selectedClass==='archer'?.11:selectedClass==='mage'?.07:-.09)*(1-anticipation*.35)+dodgePose*(Math.sin(face)*.13)-guardSettle*.16+archerDraw*.13-fighterDrive*.08+dodgeTwist+hit*playerHitReactDirX*.65;an.head.rotation.x=cast*.12+hit*(hitHeavy?.2:.08);an.head.rotation.y=Math.sin(clock.elapsedTime*1.1)*.035+hit*playerHitReactDirX*.16;an.arms[0].rotation.x=-stride*.65-attackWind*(selectedClass==='fighter'?.62:selectedClass==='mage'?.28:.48)-attackStrike*(selectedClass==='fighter'?1.18:selectedClass==='mage'?.58:.82)-attackSettle*.1-anticipation*.42-slash-thrust*.35-raise+recovery*.28+attackFollow*.12+fan-hit*.55+dodgePose*.7-guardSettle*(selectedClass==='fighter'?.9:.72);an.arms[1].rotation.x=stride*.65+attackWind*.22+attackStrike*(selectedClass==='fighter'?.38:selectedClass==='mage'?.72:.88)+attackSettle*.08+slash*.52-thrust*.7-raise*.25-fan*.7+hit*.3+dodgePose*.48-guardSettle*(selectedClass==='fighter'?.96:.78)+(selectedClass==='archer'?archerDraw*.58:0)+(selectedClass==='mage'?mageChannel*.2:0);if(an.weapon){const weaponWind=selectedClass==='fighter'?.82:selectedClass==='mage'?.38:.62,weaponStrike=selectedClass==='fighter'?1.24:selectedClass==='mage'?.72:1.02;an.weapon.rotation.x=-attackWind*weaponWind+attackStrike*weaponStrike-attackSettle*.12-anticipation*.58-slash*.92-thrust*.62-raise*.42+recovery*.38+attackFollow*.34+stride*.12+fan*.42+(selectedClass==='archer'?-archerDraw*.34:0)+(selectedClass==='mage'?mageChannel*.16:0)+(selectedClass==='fighter'?fighterDrive*.12:0);an.weapon.rotation.z=attackWind*(selectedClass==='archer'?.2:-.08)-attackStrike*(selectedClass==='fighter'?.2:.08)+attackSettle*.025+attackFollow*.16+fan*Math.sin(clock.elapsedTime*19)*.82+slash*.16-thrust*.1+guardSettle*.3-dodgePose*(selectedClass==='fighter'?.32:.24)+dodgeTwist*.45+(selectedClass==='archer'?archerDraw*.16:0)+(selectedClass==='mage'?Math.sin(clock.elapsedTime*9)*mageChannel*.08:0);}an.arms[0].rotation.z=-fan*.62-guardSettle*.16+dodgePose*(selectedClass==='fighter'?.22:-.12)+hit*playerHitReactDirX*.42+hitMagic*.08;an.arms[1].rotation.z=fan*.48+guardSettle*.2+dodgePose*(selectedClass==='archer'?.16:.1)-hit*playerHitReactDirX*.34-hitMagic*.06;an.legs[0].rotation.x=stride*.72-dodgePose*(selectedClass==='fighter'?.56:.44)+guardSettle*.08+hitHeavy*.16*hit;an.legs[1].rotation.x=-stride*.72+dodgePose*(selectedClass==='fighter'?.24:.42)+guardSettle*.08-hitHeavy*.12*hit;for(const pad of an.shoulderPads||[]){pad.position.y=1.48+breath+(selectedClass==='archer'?archerDraw*.025:0);pad.rotation.z=(selectedClass==='mage'?mageChannel*.035:0)+(selectedClass==='fighter'?-fighterDrive*.025:0);}}if(matchMode==='pve')updatePveEnemies(dt);else {updateSquads(dt);updateSkillEffects(dt);animateBotModels(dt)}if(bulwarkUntil>0&&clock.elapsedTime>=bulwarkUntil){playerShield=Math.min(30,playerShield+bulwarkShieldPending);bulwarkUntil=0;bulwarkShieldPending=0;ui()}updateBasicVfx(dt);
  const fanCasting=clock.elapsedTime<fanCastUntil;if(fanCasting){face=fanLockedYaw;player.rotation.y=fanLockedYaw;}const mag=Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed*(ironGuard>0?.75:1)*(fanCasting?.5:1);
- moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);
- moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt);
+ if(rootedCasting){moveVelocityX=0;moveVelocityZ=0}else{moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt)}
  if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){
   const target=Math.atan2(moveVelocityX,-moveVelocityZ);if(!fanCasting){face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,target,8,dt);}
   movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts();
@@ -1501,7 +1500,7 @@ for(const p of plants)if(p.userData.alive){
  p.position.y=.035+Math.sin(clock.elapsedTime*2+p.userData.phase)*.025;
 }
 }
-updateCombatIndicators();camera.position.lerp(new T.Vector3(player.position.x,18,player.position.z+20.7),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,.1,player.position.z-4);renderer.render(scene,camera);
+updateCombatIndicators();camera.position.lerp(new T.Vector3(player.position.x,18,player.position.z+20.7),1-Math.exp(-3.8*dt));camera.lookAt(player.position.x,.1,player.position.z-2.8);renderer.render(scene,camera);
 }catch(err){frameFaults++;if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('ВОССТАНОВЛЕНИЕ ЦИКЛА ИГРЫ')}if(frameFaults>8){active=false;say('ОШИБКА ИГРОВОГО ЦИКЛА · ПЕРЕЗАГРУЗИ МАТЧ')}}}
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;say('ГРАФИЧЕСКИЙ КОНТЕКСТ ПОТЕРЯН · ПЕРЕЗАГРУЗИ СТРАНИЦУ')});
 frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.shadowMap.enabled=innerWidth>700});ui();window.__ASHVEIL_READY=true;document.getElementById('msg').textContent='';

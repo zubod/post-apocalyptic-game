@@ -571,3 +571,11 @@
 ## Состав команд в PvP 3×3
 - В формате 3×3 состав союзной команды всегда включает по одному бойцу, магу и стрелку: выбранный игроком класс исключается из списка классов двух союзных ботов, которым назначаются два оставшихся класса.
 - В форматах другого размера прежнее распределение классов ботов сохраняется.
+
+
+## Stage 108 — expanded arena width and three plant lanes
+- The expanded arena is 1.5× wider on X while preserving its depth and the original map.
+- The four long diagonal walls are longer and more strongly angled outward. Central wall segments and both projectile-blocking, walk-through barriers are shifted toward the outer edges and widened.
+- Nine expanded-map plant positions form three longitudinal lanes: three center, three left, three right. Original-map plant slots and all harvest/regrowth behavior remain intact.
+- Collision, penetration resolution, barrier intersection, and plant regrowth placement account for the non-uniform map scale.
+- Validation: embedded ES module syntax and structural checks passed. No browser/WebGL match or iPhone visual QA was performed.

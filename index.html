@@ -868,13 +868,12 @@ function showNextUpgrade(){
  const toggle=$('upgradeToggle'),panel=$('upgradeOverlay');
  if(!pendingChoices.length){toggle.classList.add('hide');panel.classList.add('hide');return}
  toggle.classList.remove('hide');$('upgradeCount').textContent=String(pendingChoices.length);
- const tier=pendingChoices[0],pool=(upgradePool[selectedClass]?.[tier]||[]).filter(entry=>!chosenCards.includes(entry[0]));
- $('upgradeTitle').textContent='УЛУЧШЕНИЕ ГЕРОЯ · УР. '+tier;
- $('upgradeSubtitle').textContent='Выбери одно усиление класса. Новые кнопки навыков не добавляются.';
- const host=$('upgradeChoices');host.innerHTML='';
- const picked=pool.slice();for(let i=picked.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[picked[i],picked[j]]=[picked[j],picked[i]]}
- if(!picked.length){const note=document.createElement('div');note.className='upgradeChoice';note.textContent='Все усиления этого уровня уже получены.';host.appendChild(note)}
- for(const entry of picked){const [id,name,desc,stat,value]=entry,btn=document.createElement('button');btn.className='upgradeChoice';const rarity=document.createElement('span');rarity.className='upgradeRarity';rarity.textContent=rarityByLevel[tier]+' · ПАССИВНОЕ УСИЛЕНИЕ';const title=document.createElement('b');title.textContent=name;const detail=document.createElement('small');detail.textContent=desc;const footer=document.createElement('small');footer.style.cssText='display:block;margin-top:8px;color:#e2c18a';footer.textContent='Один выбор · действует до конца матча';btn.append(rarity,title,detail,footer);btn.addEventListener('click',()=>{if(chosenCards.includes(id))return;applyUpgrade(stat,value);chosenCards.push(id);pendingChoices.shift();say('УСИЛЕНИЕ ПОЛУЧЕНО · '+name.toUpperCase());showNextUpgrade();ui()});host.appendChild(btn)}
+ const tier=pendingChoices[0],owned=new Set(abilitySlots.map(a=>a.id)),pool=(abilityCatalog[selectedClass]||[]).filter(a=>!owned.has(a.id));
+ $('upgradeTitle').textContent='НОВАЯ АКТИВНАЯ СПОСОБНОСТЬ · УР. '+tier;
+ $('upgradeSubtitle').textContent='Выбери одну карту навыка. Она добавит активную способность на свободную кнопку.';
+ const host=$('upgradeChoices');host.innerHTML='';const picked=pool.slice();
+ if(!picked.length){const note=document.createElement('div');note.className='upgradeChoice';note.textContent='Все доступные активные способности уже выбраны.';host.appendChild(note)}
+ for(const ability of picked){const btn=document.createElement('button');btn.className='upgradeChoice';btn.innerHTML='<span class="upgradeRarity">'+rarityByLevel[tier]+' · КАРТА НАВЫКА</span><b>'+ability.name+'</b><small>'+ability.desc+'</small><small style="display:block;margin-top:6px;color:#e2c18a">Перезарядка: '+ability.cd+' сек. · Новая кнопка управления</small>';btn.addEventListener('click',()=>{grantAbility(ability);pendingChoices.shift();say('НОВЫЙ НАВЫК · '+ability.name.toUpperCase());showNextUpgrade();ui()});host.appendChild(btn)}
  $('upgradeOverlay').classList.remove('hide');
 }
 $('upgradeToggle').onclick=()=>{$('upgradeOverlay').classList.toggle('hide')};$('upgradeClose').onclick=()=>{$('upgradeOverlay').classList.add('hide')};

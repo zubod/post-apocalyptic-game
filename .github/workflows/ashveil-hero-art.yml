@@ -58,9 +58,41 @@ jobs:
           mkdir -p artifacts/base-characters
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_base_characters.py -- "$MALE" "$FEMALE" artifacts/base-characters
 
+      - name: Preview CC0 fantasy outfit and mage sources
+        run: |
+          BASE=https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346
+          OUT=/tmp/lost-storm-assets
+          mkdir -p "$OUT"
+          FILES="
+            public/models/characters/dawn-mage.glb
+            public/models/wear/man/armour.glb
+            public/models/wear/man/ranger.glb
+            public/models/wear/woman/ranger.glb
+            public/models/wear/man/hair.glb
+            public/models/wear/woman/hair.glb
+          "
+          for file in $FILES; do
+            mkdir -p "$OUT/$(dirname "$file")"
+            curl -fL --retry 3 --connect-timeout 15 --max-time 120 "$BASE/$file" -o "$OUT/$file"
+          done
+          curl -fL --retry 3 "$BASE/licenses/Dawn-to-Dusk-Games-CC0.txt" -o /tmp/dawn-mage-license.txt
+          curl -fL --retry 3 "$BASE/licenses/Quaternius-Modular-Character-Outfits-Fantasy.txt" -o /tmp/quaternius-outfits-license.txt
+          curl -fL --retry 3 "$BASE/ASSETS.md" -o /tmp/lost-storm-assets.md
+          grep -q 'CC0 1.0 Universal' /tmp/dawn-mage-license.txt
+          grep -q 'CC0 1.0' /tmp/quaternius-outfits-license.txt
+          grep -F 'public/models/wear/man/armour.glb' /tmp/lost-storm-assets.md | grep -q 'CC0 1.0'
+          mkdir -p artifacts/external-assets
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_asset_collection.py -- artifacts/external-assets \
+            "$OUT/public/models/characters/dawn-mage.glb" \
+            "$OUT/public/models/wear/man/armour.glb" \
+            "$OUT/public/models/wear/man/ranger.glb" \
+            "$OUT/public/models/wear/woman/ranger.glb" \
+            "$OUT/public/models/wear/man/hair.glb" \
+            "$OUT/public/models/wear/woman/hair.glb"
+
       - name: Install the free asset pipeline
         id: forge_install
-        run:
+        run: |
           python -m pip install --upgrade pip
           python -m pip install blender-asset-forge==0.4.0
           forge doctor

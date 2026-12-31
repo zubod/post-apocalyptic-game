@@ -144,9 +144,13 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
     target_armature = next((o for o in base_objects if o.type == "ARMATURE"), None)
     if target_armature is None:
         raise RuntimeError("Dawn Mage base GLB has no armature")
-    skin_anchor = next((o for o in base_objects if o.type == "MESH" and o.name == "body"), None)
+    base_meshes = [o for o in base_objects if o.type == "MESH"]
+    print("ASHVEIL_MAGE_BASE_MESHES", [(o.name, len(o.data.polygons)) for o in base_meshes])
+    skin_anchor = next((o for o in base_meshes if o.name.lower().split(".")[0] == "body"), None)
+    if skin_anchor is None and base_meshes:
+        skin_anchor = max(base_meshes, key=lambda o: len(o.data.polygons))
     if skin_anchor is None:
-        raise RuntimeError("Dawn Mage base GLB has no body skin anchor")
+        raise RuntimeError("Dawn Mage base GLB has no mesh skin anchor")
 
     # Keep only the body and the hair variant designed to sit under a hood.
     base_keep = {"body", "hair_hood"}

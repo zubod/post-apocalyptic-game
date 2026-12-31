@@ -89,10 +89,10 @@ jobs:
           cp assets/3d/recipes/inspect_gltf_assets.mjs /tmp/gltf-tools/inspect_gltf_assets.mjs
           node /tmp/gltf-tools/inspect_gltf_assets.mjs $DECODED
 
-      - name: Assemble Mage robe candidate with body-anchor alignment
+      - name: Assemble Mage robe candidate using detected base skin anchor
         continue-on-error: true
         run: |
-          echo 'Binding robe, skirt, hood and boots to the base body transform'
+          echo 'Binding Mage wearables to the imported body skin anchor; optimizing fighter armor'
           mkdir -p artifacts/candidates
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/assemble_ashveil_mage.py -- \
             /tmp/lost-storm-decoded/public/models/characters/dawn-mage.glb \

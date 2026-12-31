@@ -190,13 +190,15 @@ def normalize_character(armature, meshes, target_height=1.85):
     armature_world = armature.matrix_world.copy()
     armature.parent = root
     armature.matrix_parent_inverse = Matrix.Identity(4)
-    armature.matrix_world = armature_world
+    # Preserve the armature's local transform, not its old world transform.
+    # Assigning matrix_world here would cancel the new root scale.
+    armature.matrix_basis = armature_world
     for mesh_obj in meshes:
         if mesh_obj.parent != armature:
             mesh_world = mesh_obj.matrix_world.copy()
             mesh_obj.parent = armature
             mesh_obj.matrix_parent_inverse = Matrix.Identity(4)
-            mesh_obj.matrix_world = mesh_world
+            mesh_obj.matrix_basis = armature_world.inverted() @ mesh_world
     root.scale = (factor, factor, factor)
     root.location = (-center.x * factor, -center.y * factor, -lo.z * factor)
     bpy.context.view_layer.update()

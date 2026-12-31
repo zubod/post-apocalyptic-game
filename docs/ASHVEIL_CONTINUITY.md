@@ -2527,3 +2527,12 @@
 - Added source-rig transform tracing to assemble_ashveil_humanoids.py (armature world/basis and representative mesh parent/world/parent-inverse/basis matrices). Diagnostic has not yet been run; no claims about the precise source transform defect.
 - Workflow trigger was restored to manual-only in commit 5225206e4513035da2182f31579622d0a01f63f0. No game runtime, combat, existing hero models, Render staging or Production changes.
 - Next: run the transform trace in a controlled benchmark, compare imported hierarchy against the passing minimal probe, and fix/revalidate all three candidate GLBs before any visual integration work.
+
+
+### Stage 190 — common skinned export root (31.12.2026)
+
+- Investigated Run 50: the minimal rigged-mesh probe passed at 1.850 m, while imported Archer export measured 1.1905 m. This narrows the defect to the imported hierarchy/bind setup rather than generic Blender/glTF root scaling.
+- Changed humanoid and Mage normalization so the armature and all skinned meshes are children of one common export root. Original world matrices are preserved before applying root scale and placement. This is a targeted hypothesis, not a validated fix.
+- Added `flush=True` to the humanoid pre-normalization matrix trace. Commits: `f7246623a14f13a3f94af40f3fd54832c3b08f6a`, `df878a98d5525c655957f17a8e1cdc6f0f08ece1`, `b6d13e595eadb2f51bf35bd7d29d4959cd8f84e5`.
+- A temporary scoped workflow trigger did not yield a confirmed run; workflow was restored to manual-only (`10585dff293c33fc6778310df4414b6a0a342b07`). No new Blender validation result, no candidate approval, no runtime integration, no Render deployment.
+- Next: run the Blender benchmark through an authorized manual dispatch; verify all three re-imported GLB heights and inspect source matrices. Keep the 1.85 m gate strict.

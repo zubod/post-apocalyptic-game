@@ -181,7 +181,7 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
 
     # Keep only the body and the hair variant designed to sit under a hood.
     base_keep = {"body", "hair_hood"}
-    delete_objects([o for o in base_objects if o.type == "MESH" and o.name not in base_keep])
+    delete_objects([o for o in base_objects if o.type == "MESH" and o.name.lower().split(".")[0] not in base_keep])
 
     wardrobe_objects = import_glb(wardrobe_path)
     wardrobe_source_nodes = [o.name for o in wardrobe_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]

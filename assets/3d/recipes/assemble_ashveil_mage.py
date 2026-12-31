@@ -119,10 +119,19 @@ def normalize_character(armature, meshes, target_height=1.85):
     root = bpy.context.object
     root.name = "ASHVEIL_CharacterRoot"
     root.empty_display_size = 0.18
+    # Put the armature AND every skinned mesh under the same scale root.
+    # Imported meshes may carry parent-inverse transforms that cancel an
+    # armature-only scale during glTF skin export. Preserve each world matrix
+    # first, then make the common root the sole scale owner.
     armature_world = armature.matrix_world.copy()
     armature.parent = root
     armature.matrix_parent_inverse = Matrix.Identity(4)
-    armature.matrix_basis = armature_world
+    armature.matrix_world = armature_world
+    for mesh_obj in meshes:
+        mesh_world = mesh_obj.matrix_world.copy()
+        mesh_obj.parent = root
+        mesh_obj.matrix_parent_inverse = Matrix.Identity(4)
+        mesh_obj.matrix_world = mesh_world
     root.scale = (factor, factor, factor)
     root.location = (-center.x * factor, -center.y * factor, -lo.z * factor)
     bpy.context.view_layer.update()

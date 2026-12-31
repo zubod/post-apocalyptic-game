@@ -2416,3 +2416,10 @@
 - `ranger.glb` contains multiple separate outfit variants; only the `Ranger_*` pieces should be selected for the archer. `armour.glb` contains Field/Hide/Mail/Plate variants; a coherent Plate set is the initial fighter candidate. `hair.glb` contains nine hair/beard styles.
 - `dawn-mage.glb` uses a distinct 130-joint rig and already includes 50+ clips (idle/run, dodge, hit/defeat and mage casts). Its current body/hair base is about 40k triangles before wardrobe; it will need a separate mobile-optimization pass. Mage wardrobe/hood compatibility is pending.
 - This confirms a practical assembly path for fighter and archer without manual per-vertex re-rigging. No runtime changes or deployment yet.
+
+
+### Exact rig match confirmed
+
+- Parsed the Quaternius male base GLB and confirmed that its full 65-joint name list exactly matches the Ranger outfit, armour and hair GLBs. This is a direct compatible rig, not an approximate match.
+- Selected Ranger outfit meshes total about 14.9k triangles; the source GLB also contains alternate Traveller/Warden/Penitent/Wayfarer looks, which must be selected rather than all rendered together. Hair styles are separate 500–2,000-triangle meshes.
+- The Plate armour family is expensive (Plate boots alone ~14.5k tris), so the fighter will use a selective armor combination and mobile optimization rather than every available piece.

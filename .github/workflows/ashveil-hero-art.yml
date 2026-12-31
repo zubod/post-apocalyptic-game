@@ -87,6 +87,12 @@ jobs:
           done
           cp assets/3d/recipes/inspect_gltf_assets.mjs /tmp/gltf-tools/inspect_gltf_assets.mjs
           node /tmp/gltf-tools/inspect_gltf_assets.mjs $DECODED
+          mkdir -p artifacts/candidates
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/assemble_ashveil_mage.py -- \
+            /tmp/lost-storm-decoded/public/models/characters/dawn-mage.glb \
+            /tmp/lost-storm-decoded/public/models/wear/mage/wardrobe.glb \
+            /tmp/lost-storm-decoded/public/models/wear/mage/hoods.glb \
+            artifacts/candidates/ashveil_mage_candidate.glb artifacts/candidates
           mkdir -p artifacts/external-assets
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_asset_collection.py -- artifacts/external-assets $DECODED
 

@@ -43,4 +43,8 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:]
     if len(args) not in (1, 2, 3):
         raise SystemExit("usage: verify_ashveil_glb.py -- <candidate.glb> [expected_height] [tolerance]")
-    main(args[0], float(args[1]) if len(args) > 1 else 1.85, float(args[2]) if len(args) > 2 else 0.20)
+    try:
+        main(args[0], float(args[1]) if len(args) > 1 else 1.85, float(args[2]) if len(args) > 2 else 0.20)
+    except Exception as exc:
+        print("ASHVEIL_GLB_VALIDATION_FAILED", repr(exc))
+        sys.exit(1)

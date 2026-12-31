@@ -2470,3 +2470,12 @@
 - Reworked normalization to scale only the armature hierarchy root while preserving skinned mesh parentage; imported wearable pieces remain bound to the rig.
 - Tightened preview camera framing from 1.55× to 1.12× bounds. Recipe changes now trigger the benchmark workflow automatically.
 - Run 41 is in progress on `ashveil-development`; no game runtime model substitution, no Render deployment.
+ 
+
+## Stage 184 — Run 42 export validation (2026-12-31)
+
+- Run 42 completed successfully; all three candidate GLBs and previews were generated.
+- External GLB bounds validation found actual heights of 0.788 m (Archer), 0.767 m (Fighter), and 0.849 m (Mage), rather than the intended 1.85 m.
+- This exposes an export hierarchy / skin transform issue despite successful Blender assembly. Candidate visuals remain T-pose / incomplete equipment; fighter footwear needs correction.
+- No candidate was integrated. Existing runtime models remain untouched; no Render deployment.
+- Next: correct transforms and add post-export GLB bounds validation before weapon attachment / pose work.

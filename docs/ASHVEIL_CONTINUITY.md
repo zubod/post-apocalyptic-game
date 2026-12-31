@@ -2479,3 +2479,13 @@
 - This exposes an export hierarchy / skin transform issue despite successful Blender assembly. Candidate visuals remain T-pose / incomplete equipment; fighter footwear needs correction.
 - No candidate was integrated. Existing runtime models remain untouched; no Render deployment.
 - Next: correct transforms and add post-export GLB bounds validation before weapon attachment / pose work.
+
+
+### Stage 185 — exported hero GLB validation gate (31.12.2026)
+
+- Added a clean-scene Blender re-import validator for exported candidate GLBs. It evaluates skinned mesh bounds and checks the final height against 1.85 m ±0.20 m.
+- Wired the validator into `.github/workflows/ashveil-hero-art.yml` after the three independent assembly steps. Artifact upload remains unconditional so failed candidates and logs are retained.
+- Commits: validator `8c7dbdcde48dd401a57c908267bca48f6a8a4316`; workflow `d24d9984150e73d87846e4bbbc682e32495971a1`.
+- Automated result: pending at journal update time. No claim that the scale issue is fixed yet.
+- Existing runtime hero models were not changed; no Render deployment.
+- Next: inspect re-import dimensions/logs, then fix skin/root transform only after the validator identifies the actual exported behavior.

@@ -76,9 +76,9 @@ def render_asset(src, outdir):
 
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
-    scene.eevee.taa_render_samples = 24
-    scene.render.resolution_x = 1000
-    scene.render.resolution_y = 1000
+    scene.eevee.taa_render_samples = 12
+    scene.render.resolution_x = 800
+    scene.render.resolution_y = 800
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"

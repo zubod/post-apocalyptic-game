@@ -125,6 +125,15 @@ jobs:
             /tmp/lost-storm-decoded/public/models/wear/man/armour.glb \
             artifacts/candidates/ashveil_fighter_candidate.glb artifacts/candidates
 
+      - name: Verify generated candidate files
+        if: always()
+        run: |
+          echo "Candidate outputs:"
+          find artifacts/candidates -maxdepth 1 -type f -printf '%f %s bytes\\n' 2>/dev/null || true
+          test -s artifacts/candidates/ashveil_mage_candidate.glb
+          test -s artifacts/candidates/ashveil_archer_candidate.glb
+          test -s artifacts/candidates/ashveil_fighter_candidate.glb
+
       - name: Upload preview sheet and GLB files
         if: always()
         uses: actions/upload-artifact@v4

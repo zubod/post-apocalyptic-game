@@ -90,3 +90,13 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - The active workflow now benchmarks licensed sources and keeps each preview independently; the rejected Forge blockout-generation steps were removed from the workflow.
 - Existing ASHVEIL runtime models, animation code, combat, skills and UI are unchanged. No Render deployment was made.
 - Next: visually inspect the armour, Ranger outfit, hair and mage previews; choose one coherent art direction; assemble a single fighter prototype with a compatible rig; render multiple angles and compare at the actual overhead gameplay scale. No model is integrated until it clearly outperforms the current hero.
+
+
+### External asset preview findings (31.12.2026)
+
+- Successful Blender preview artifact: Actions run 21, `18333058166`.
+- The Quaternius Ranger outfit is a coherent hooded tunic/trousers/boots/arm guards set and is a promising archer foundation.
+- The field armour is a separate modular set of helmet, chest, shoulder, arm, waist and leg pieces. It is not a standalone full-body character; it must be fitted to a compatible skinned body.
+- The hair asset is a separate mesh set, intended to be fitted to the matching head/skeleton.
+- The Dawn Mage source preview is only the head/upper-body portion in isolation. It needs its mage wardrobe and hood assets to become a complete character.
+- Added a glTF asset inspector to report mesh names, triangle counts, materials, animation clips and joint names. Added unique output names so male/female Ranger and hair previews do not overwrite each other. A new run includes the Mage wardrobe and hoods. Skeleton compatibility is not yet confirmed.

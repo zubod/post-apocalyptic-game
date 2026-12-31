@@ -38,3 +38,7 @@ This is the first integration slice only: environment structures, creatures, equ
 - Validation: module syntax compilation — PASS; focused source checks for import map, loader/decoder, archive URL, lazy cache, hero mapping, procedural fallback and retained team rings — PASS; archive byte count and Git blob SHA match — PASS. No browser/WebGL, CDN fetch, Render URL or iPhone visual test was run.
 - Changes only in `ashveil-development`. No Preview/deploy was created; Render auto-deploy remains disabled. `main`, `ashveil-moba`, Production and the other Render service were not changed.
 - Next: verify the loader in a staging browser build when explicitly authorized, then integrate environment/creature/equipment assets in small groups and preserve procedural fallbacks. Hero animation/rigging remains a separate art task.
+
+
+## Runtime integration decision — Stage 182
+The first GLB hero integration was removed because the supplied procedural low-poly blockout characters were visually inferior to the game's established models. Keep the archive as a preserved source/reference pack, but do not use its hero GLBs as runtime replacements. Any future replacement must be visually reviewed and materially improve on the existing character art; preserve original models as fallback.

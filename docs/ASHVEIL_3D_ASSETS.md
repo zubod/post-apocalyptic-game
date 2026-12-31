@@ -42,3 +42,15 @@ This is the first integration slice only: environment structures, creatures, equ
 
 ## Runtime integration decision — Stage 182
 The first GLB hero integration was removed because the supplied procedural low-poly blockout characters were visually inferior to the game's established models. Keep the archive as a preserved source/reference pack, but do not use its hero GLBs as runtime replacements. Any future replacement must be visually reviewed and materially improve on the existing character art; preserve original models as fallback.
+
+
+## Stage 183 — automated rigged hero art benchmark (31.12.2026)
+
+A new isolated art-production pipeline was added after the first GLB blockout was rejected. It does not replace or load any model in the game runtime.
+
+- Added `assets/3d/recipes/hero_showcase.py`: one deterministic recipe with three original class variants (fighter, mage, archer), built on a rigged 21-bone human base, with class-specific armor/clothing, weapons, materials and silhouettes.
+- Added `.github/workflows/ashveil-hero-art.yml`: a GitHub Actions workflow that installs Blender 4.5.3 and the MIT-licensed `blender-asset-forge` 0.4.0 toolchain, builds three GLBs, renders multi-view preview sheets and checks mobile polygon/bone budgets. No hosted image-generation API, paid model credits or user upload is required.
+- The first workflow runs were started by the commits that introduced the workflow and then refined the recipe. Build/render/inspection results are pending; no model is approved for runtime use yet.
+- Existing procedural hero models, animation code, combat, skills and UI are unchanged. No deployment was made.
+- The recipe uses a 12,000-triangle upper budget and 24-bone upper budget per hero; these are technical ceilings, not proof of visual quality.
+- Next: inspect the three rendered sheets and GLB reports, fix visible issues, verify rig/geometry, then create a separate in-game preview only after the models clearly outperform the existing heroes. Preserve the existing heroes as fallback.

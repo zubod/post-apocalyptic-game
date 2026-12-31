@@ -86,3 +86,5 @@ if __name__ == "__main__":
     except Exception as exc:
         print("ASHVEIL_MINIMAL_SKIN_SCALE_PROBE_FAILED", repr(exc))
         sys.exit(1)
+
+# Diagnostic rerun marker: imported-rig transform tracing.

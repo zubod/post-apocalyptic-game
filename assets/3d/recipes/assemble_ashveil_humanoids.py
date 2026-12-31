@@ -31,18 +31,16 @@ def import_glb(path):
     return [obj for obj in bpy.data.objects if obj not in before]
 
 def delete_objects(objects):
-    bpy.ops.object.select_all(action="DESELECT")
-    live = []
-    for obj in objects:
+    # Direct data removal is reliable in headless Blender even when imported
+    # helpers are linked outside the active view layer. Selection-based
+    # object.delete can leave such objects behind and contaminate skin bounds.
+    for obj in list(objects):
         try:
-            if bpy.data.objects.get(obj.name) is not None:
-                live.append(obj)
+            live = bpy.data.objects.get(obj.name)
+            if live is not None:
+                bpy.data.objects.remove(live, do_unlink=True)
         except ReferenceError:
             pass
-    for obj in live:
-        obj.select_set(True)
-    if live:
-        bpy.ops.object.delete(use_global=False)
 
 def remove_source_nodes(names, target_armature):
     for name in names:

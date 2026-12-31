@@ -250,3 +250,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Extended `assets/3d/recipes/test_skin_root_scale.py` to reproduce the revised hierarchy: skinned mesh and armature are siblings under one scaled root, with their world transforms preserved. The probe exports and re-imports the GLB and strictly checks for 1.850 m height (±0.02 m).
 - This tests the exact structural hypothesis introduced in Stage 190 before spending time on the three full character assemblies. It has been committed but not executed; the hero-art workflow remains manual-dispatch only.
 - Commit: `fced89e6243e652be44c13afc1f08fae3d150696`. No candidate approval, runtime integration or Render deployment.
+
+
+### Stage 192 — restore strict exported-height acceptance gate (01.01.2027)
+
+- Audited the current benchmark workflow against the stated 1.85 m ±0.02 m requirement and found a configuration drift: the workflow still passed 0.20 m to the validator, and the validator's fallback default was also 0.20 m. This made the actual gate ten times looser than the documented acceptance criterion.
+- Corrected both the workflow invocation and validator default to 0.02 m. No tolerance was widened; the gate now matches the intended ±2 cm requirement.
+- Commits: workflow `236fc23cc5ecca67bb138e7a9eac17d3c3565b16`; validator `dd7df81d9334b539129a33aa275683abc2fb6c3c`.
+- Static source check confirms both paths now use 0.02 m. The Blender workflow has not been run, so no candidate is validated or approved. Workflow remains manual-dispatch only; no runtime changes and no Render deployment.
+- Next: obtain an authorized Blender Actions run for the shared-root probe and all three candidate exports. Preserve the 1.85 m ±0.02 m gate; existing runtime hero models remain authoritative.

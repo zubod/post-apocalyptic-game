@@ -29,6 +29,11 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION', bpy.app.version_string)"
 
+      - name: Verify Blender skinned root-scale export behavior
+        run: |
+          mkdir -p artifacts/diagnostics
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/test_skin_root_scale.py -- artifacts/diagnostics/skin_scale_probe.glb
+
       - name: Download, decode and inspect licensed character assets
         run: |
           BASE=https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346

@@ -35,6 +35,19 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION', bpy.app.version_string)"
 
+      - name: Download Quaternius CC0 base characters
+        run: |
+          curl -fL --retry 3 https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/Universal-Base-Characters-Standard.zip -o /tmp/quaternius-base.zip
+          echo "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40  /tmp/quaternius-base.zip" | sha256sum -c -
+          mkdir -p /tmp/quaternius-base
+          unzip -q /tmp/quaternius-base.zip -d /tmp/quaternius-base
+          find /tmp/quaternius-base -iname 'Superhero_Male_FullBody.gltf' -o -iname 'Superhero_Female_FullBody.gltf'
+          mkdir -p artifacts/base-characters
+          MALE="$(find /tmp/quaternius-base -iname 'Superhero_Male_FullBody.gltf' -print -quit)"
+          FEMALE="$(find /tmp/quaternius-base -iname 'Superhero_Female_FullBody.gltf' -print -quit)"
+          test -n "$MALE" && test -n "$FEMALE"
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_base_characters.py -- "$MALE" "$FEMALE" artifacts/base-characters
+
       - name: Install the free asset pipeline
         run: |
           python -m pip install --upgrade pip

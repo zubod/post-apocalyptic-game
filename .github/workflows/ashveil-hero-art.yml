@@ -41,7 +41,7 @@ jobs:
           OUT=/tmp/quaternius-base
           mkdir -p "$OUT"
           export BASE OUT
-          printf '%s\\n' \
+          printf '%s\n' \
             Superhero_Male_FullBody.gltf Superhero_Male_FullBody.bin \
             T_Hair_1_Normal_png.png T_Hair_1_BaseColor.png \
             T_Eye_Normal_png.png T_Eye_Brown.png \

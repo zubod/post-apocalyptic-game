@@ -100,6 +100,8 @@ def remove_source_rigs(source_node_names, target_armature):
             delete_objects([obj])
 
 def normalize_character(armature, meshes, target_height=1.85):
+    # All skinned meshes are children of the armature. Scale that single
+    # hierarchy root; parenting every mesh separately breaks skin transforms.
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
     for obj in meshes:
@@ -112,19 +114,21 @@ def normalize_character(armature, meshes, target_height=1.85):
     center = (lo + hi) * 0.5
     height = max(hi.z - lo.z, 0.001)
     factor = target_height / height
+
     bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0))
     root = bpy.context.object
     root.name = "ASHVEIL_CharacterRoot"
     root.empty_display_size = 0.18
-    for obj in [armature] + meshes:
-        world = obj.matrix_world.copy()
-        obj.parent = root
-        obj.matrix_world = world
+    armature_world = armature.matrix_world.copy()
+    armature.parent = root
+    armature.matrix_parent_inverse = Matrix.Identity(4)
+    armature.matrix_basis = armature_world
     root.scale = (factor, factor, factor)
     root.location = (-center.x * factor, -center.y * factor, -lo.z * factor)
     bpy.context.view_layer.update()
     print("ASHVEIL_NORMALIZED", {"source_height": round(height, 3), "target_height": target_height, "scale": round(factor, 4)})
     return root
+
 
 def setup_camera_and_lights(center, scale):
     bpy.ops.mesh.primitive_plane_add(size=max(6.0, scale * 4), location=(center.x, center.y, 0.0))

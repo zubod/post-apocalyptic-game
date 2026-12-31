@@ -1,7 +1,7 @@
 import bpy
 import os
 import sys
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 ARCHER_BODY = {
     "Ranger_Pauldron", "Ranger_Arms", "Ranger_Bracers", "Ranger_Body",

@@ -2489,3 +2489,12 @@
 - Automated result: pending at journal update time. No claim that the scale issue is fixed yet.
 - Existing runtime hero models were not changed; no Render deployment.
 - Next: inspect re-import dimensions/logs, then fix skin/root transform only after the validator identifies the actual exported behavior.
+
+
+### Stage 186 — Run 46 validation audit and false-positive correction (31.12.2026)
+
+- Audited Run 46 logs after its green job status. All three validation scripts actually raised height errors; Blender swallowed the Python exception and returned a zero exit status, so CI reported success incorrectly.
+- Identified a preview-only mesh (`Icosphere`) contaminating the re-import bounds. Updated validation to measure armature-modified meshes only and explicitly return process exit code 1 on validation errors.
+- Updated humanoid preview/export selection to exclude preview floor geometry. Commits: `04378aebf4e4e9e7b2137211a9bb9581afc7ca73`, `c057324bb8f07cd76520c704d2ebc3a0649d626c`, `6fc37508f553b15e135325877c8c0037d4d429ce`.
+- Runs 47–49 were auto-triggered by the commits; Run 49 is the latest combined validation. Awaiting actual output.
+- Existing runtime models, game combat and staging remain untouched.

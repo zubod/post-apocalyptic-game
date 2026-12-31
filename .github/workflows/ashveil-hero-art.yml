@@ -99,21 +99,29 @@ jobs:
             /tmp/lost-storm-decoded/public/models/wear/mage/hoods.glb \
             artifacts/candidates/ashveil_mage_candidate.glb artifacts/candidates
 
-      - name: Render licensed source asset previews
+      - name: Assemble Archer candidate
         continue-on-error: true
         run: |
-          mkdir -p artifacts/external-assets
-          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_asset_collection.py -- artifacts/external-assets \
-            /tmp/lost-storm-decoded/public/models/characters/dawn-mage.glb \
-            /tmp/lost-storm-decoded/public/models/characters/man.glb \
-            /tmp/lost-storm-decoded/public/models/characters/woman.glb \
-            /tmp/lost-storm-decoded/public/models/wear/man/armour.glb \
-            /tmp/lost-storm-decoded/public/models/wear/man/ranger.glb \
+          mkdir -p artifacts/candidates
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/assemble_ashveil_humanoids.py -- \
+            archer \
             /tmp/lost-storm-decoded/public/models/wear/woman/ranger.glb \
-            /tmp/lost-storm-decoded/public/models/wear/man/hair.glb \
+            /tmp/lost-storm-decoded/public/models/characters/woman.glb \
             /tmp/lost-storm-decoded/public/models/wear/woman/hair.glb \
-            /tmp/lost-storm-decoded/public/models/wear/mage/wardrobe.glb \
-            /tmp/lost-storm-decoded/public/models/wear/mage/hoods.glb
+            NONE \
+            artifacts/candidates/ashveil_archer_candidate.glb artifacts/candidates
+
+      - name: Assemble Fighter candidate
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts/candidates
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/assemble_ashveil_humanoids.py -- \
+            fighter \
+            /tmp/lost-storm-decoded/public/models/wear/man/ranger.glb \
+            /tmp/lost-storm-decoded/public/models/characters/man.glb \
+            /tmp/lost-storm-decoded/public/models/wear/man/hair.glb \
+            /tmp/lost-storm-decoded/public/models/wear/man/armour.glb \
+            artifacts/candidates/ashveil_fighter_candidate.glb artifacts/candidates
 
       - name: Upload preview sheet and GLB files
         if: always()

@@ -77,9 +77,11 @@ def rebind_mesh(mesh, target_armature):
     if missing:
         raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")
 
-def remove_source_rigs(objects, target_armature):
-    delete_objects([o for o in objects if o.type == "ARMATURE" and o != target_armature])
-    delete_objects([o for o in objects if o.type in {"EMPTY", "CAMERA", "LIGHT"}])
+def remove_source_rigs(source_node_names, target_armature):
+    for name in source_node_names:
+        obj = bpy.data.objects.get(name)
+        if obj is not None and obj != target_armature and obj.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}:
+            delete_objects([obj])
 
 def setup_camera_and_lights(center, scale):
     bpy.ops.mesh.primitive_plane_add(size=max(6.0, scale * 4), location=(center.x, center.y, 0.0))
@@ -132,6 +134,7 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
     delete_objects([o for o in base_objects if o.type == "MESH" and o.name not in base_keep])
 
     wardrobe_objects = import_glb(wardrobe_path)
+    wardrobe_source_nodes = [o.name for o in wardrobe_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
     wardrobe_keep = {
         "Mage_Robe_Body",
         "Mage_Robe_Trim",
@@ -146,16 +149,17 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
                 rebind_mesh(obj, target_armature)
             else:
                 delete_objects([obj])
-    remove_source_rigs(wardrobe_objects, target_armature)
+    remove_source_rigs(wardrobe_source_nodes, target_armature)
 
     hood_objects = import_glb(hoods_path)
+    hood_source_nodes = [o.name for o in hood_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
     for obj in hood_objects:
         if obj.type == "MESH":
             if obj.name == "Mage_Wayfarer_Hood":
                 rebind_mesh(obj, target_armature)
             else:
                 delete_objects([obj])
-    remove_source_rigs(hood_objects, target_armature)
+    remove_source_rigs(hood_source_nodes, target_armature)
 
     tint_all_materials()
 

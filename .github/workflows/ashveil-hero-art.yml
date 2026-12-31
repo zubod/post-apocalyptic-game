@@ -131,7 +131,7 @@ jobs:
           for file in artifacts/candidates/ashveil_*_candidate.glb; do
             [ -s "$file" ] || continue
             echo "Validating exported, re-imported skin: $file"
-            "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/verify_ashveil_glb.py -- "$file" 1.85 0.20
+            "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/verify_ashveil_glb.py -- "$file" 1.85 0.02
           done
 
       - name: Verify generated candidate files

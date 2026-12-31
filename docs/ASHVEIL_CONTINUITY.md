@@ -2360,3 +2360,12 @@
 - Проверки: компиляция встроенного ES-модуля — PASS; структурные проверки import map, GLTFLoader/fflate, пути архива, ленивого кеша, выбора класса, процедурного fallback и сохранения командных колец — PASS; размер и Git blob SHA архива совпадают — PASS. Реальный браузер/WebGL, CDN, Render URL и визуальный тест на iPhone не запускались.
 - Изменения только в `ashveil-development`. Preview/deploy не создавались; auto-deploy Render выключен. `main`, `ashveil-moba`, Production и второй Render service не менялись.
 - Следующий шаг: после отдельного разрешения на staging-проверку проверить загрузчик в браузере, затем поэтапно подключать окружение, существ, экипировку и визуальные модели навыков. Rig/анимации героев — отдельная задача.
+
+
+## Stage 182 — Restore original hero visuals (2026-12-31)
+- Reverted the Stage 181 runtime GLB hero substitution after user feedback that the new procedural blockout meshes were substantially worse than the existing character models.
+- Restored the original procedural hero construction and removed the automatic GLB loader/archive fetch from runtime. Existing hero visuals and animations are retained.
+- The 3D asset archive is preserved in the repository and is not deleted. It remains a blockout/reference pack, not approved replacement art.
+- Validation: embedded module V8 syntax compilation passed; exact loader and substitution blocks were removed. No browser/WebGL/iPhone test performed.
+- Publication: code committed to `ashveil-development`; Render staging redeploy requested separately after commit. No production deployment.
+- Next: improve/replace assets to a quality demonstrably above the original models before integrating them; review each asset visually before runtime substitution.

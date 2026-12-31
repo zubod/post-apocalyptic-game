@@ -82,7 +82,7 @@ def render_asset(src, outdir):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
-    name = os.path.splitext(os.path.basename(src))[0]
+    name = os.path.basename(os.path.dirname(src)) + "_" + os.path.splitext(os.path.basename(src))[0]
     scene.render.filepath = os.path.join(outdir, name + "_preview.png")
     bpy.ops.render.render(write_still=True)
     print("ASSET_PREVIEW_DONE", name, "BOUNDS", tuple(size), "OUT", scene.render.filepath)

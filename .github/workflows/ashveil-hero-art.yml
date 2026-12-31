@@ -131,12 +131,22 @@ jobs:
       - name: Re-import and validate exported GLB dimensions
         if: always()
         run: |
-          set -e
+          set +e
+          failures=0
           for file in artifacts/candidates/ashveil_*_candidate.glb; do
             [ -s "$file" ] || continue
             echo "Validating exported, re-imported skin: $file"
             "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/verify_ashveil_glb.py -- "$file" 1.85 0.02
+            result=$?
+            if [ "$result" -ne 0 ]; then
+              echo "::error::GLB validation failed: $file"
+              failures=$((failures + 1))
+            fi
           done
+          if [ "$failures" -ne 0 ]; then
+            echo "::error::$failures candidate(s) failed strict GLB validation"
+            exit 1
+          fi
 
       - name: Verify generated candidate files
         if: always()

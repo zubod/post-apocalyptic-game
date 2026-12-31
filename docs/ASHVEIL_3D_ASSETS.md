@@ -118,3 +118,10 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Ranger outfit mesh selection can be limited to `Ranger_Pauldron`, `Ranger_Arms`, `Ranger_Bracers`, `Ranger_Body`, `Ranger_Belt_1/2`, `Ranger_Feet`, `Ranger_Hood` and `Ranger_Legs` (about 14.9k triangles total). Traveller/Warden/Penitent/Wayfarer meshes are alternate looks and must not be layered on top accidentally.
 - Hair styles are independent low-cost meshes (roughly 500–2,000 triangles each); choose one matching style rather than loading the full hair library.
 - The armour GLB contains several complete modular families. Plate boots alone are about 14.5k triangles, so the mobile fighter should use a selective medium/heavy mix and reuse Ranger boots/underlayers where possible rather than stacking every plate piece.
+
+
+### Mage wardrobe compatibility
+
+- The Dawn Mage base has 130 joints and 50+ animation clips. The Mage wardrobe and hood GLBs use a 106-joint subset whose names all match the corresponding bones in the 130-joint base. They can be attached to the Mage skeleton by name-based skin-index remapping.
+- The wardrobe contains modest robe candidates separate from the revealing default outfit: `Mage_Robe_Body` (4,990 tris), `Mage_Robe_Trim` (732), `Mage_Robe_Gala_Body` (5,341), `Mage_Robe_Gala_Trim` (1,432), plus `Mage_Wayfarer_Hood` / `Mage_Penitent_Cowl` (1,174 each). These are the candidates for the ASHVEIL mage; the default outfit and unrelated variants will be excluded.
+- The Mage model also contains alternative hair meshes (`hair`, `hair_crown`, `hair_hood`); select one appropriate variant to avoid loading all hairstyles at once.

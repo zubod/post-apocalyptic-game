@@ -1485,31 +1485,31 @@ function castAbility(slotIndex=0){
  say(a.name.toUpperCase()+' · '+(hit?'ПОПАДАНИЙ: '+hit:'АКТИВАЦИЯ'));ui();
 }
 const playerBasicProjectiles=[];
-const playerProjectileDelta=new T.Vector3();
+const playerProjectileDelta=new T.Vector3(),playerProjectileUp=new T.Vector3(0,1,0),playerProjectileDirection=new T.Vector3();
 function launchPlayerBasicProjectile(target,damage,onHit){
  const mage=selectedClass==='mage',color=mage?0x83c9e8:0xd9b477,origin=player.position.clone();origin.y=mage?1.48:1.28;
  const geometry=mage?new T.SphereGeometry(.2,12,10):new T.ConeGeometry(.075,.68,7);
  const material=new T.MeshBasicMaterial({color,transparent:true,opacity:.98,depthWrite:false});
  const mesh=new T.Mesh(geometry,material);mesh.position.copy(origin);
- const delta=new T.Vector3(target.position.x-origin.x,(target.position.y||0)+(target===enemyTree?2.45:1.08)-origin.y,target.position.z-origin.z);
- if(mage)mesh.scale.setScalar(1.05);else mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.clone().normalize());
+ const direction=playerProjectileDirection.set(target.position.x-origin.x,(target.position.y||0)+(target===enemyTree?2.45:1.08)-origin.y,target.position.z-origin.z).normalize();
+ if(mage)mesh.scale.setScalar(1.05);else mesh.quaternion.setFromUnitVectors(playerProjectileUp,direction);
  scene.add(mesh);
  playerBasicProjectiles.push({mesh,target,damage,onHit,damageType:mage?DAMAGE_TYPES.MAGIC:DAMAGE_TYPES.PHYSICAL,speed:mage?16:24,life:Math.max(1.1,player.position.distanceTo(target.position)/(mage?16:24)+.45),mage});
 }
+function removePlayerBasicProjectileAt(index){const p=playerBasicProjectiles[index];if(!p)return;scene.remove(p.mesh);disposeObject3D(p.mesh);playerBasicProjectiles.splice(index,1)}
 function updatePlayerBasicProjectiles(dt){
  for(let i=playerBasicProjectiles.length-1;i>=0;i--){
   const p=playerBasicProjectiles[i],target=p.target;
-  const remove=()=>{scene.remove(p.mesh);disposeObject3D(p.mesh);playerBasicProjectiles.splice(i,1)};
   p.life-=dt;
-  if(p.life<=0||!target||target.visible===false||target.userData?.alive===false){remove();continue}
+  if(p.life<=0||!target||target.visible===false||target.userData?.alive===false){removePlayerBasicProjectileAt(i);continue}
   const dest=playerProjectileDelta.copy(target.position);dest.y=target===enemyTree?2.45:1.08;dest.sub(p.mesh.position);
   const distance=dest.length(),step=p.speed*dt;
   if(distance>0.0001)dest.normalize();
   const travel=Math.min(distance,step),nextX=p.mesh.position.x+dest.x*travel,nextZ=p.mesh.position.z+dest.z*travel;
-  if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
-  if(distance<=step+.24){p.mesh.position.copy(target.position);p.mesh.position.y=target===enemyTree?2.45:1.08;p.onHit(target,p.damage);spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
+  if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);removePlayerBasicProjectileAt(i);continue}
+  if(distance<=step+.24){p.mesh.position.copy(target.position);p.mesh.position.y=target===enemyTree?2.45:1.08;p.onHit(target,p.damage);spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);removePlayerBasicProjectileAt(i);continue}
   p.mesh.position.addScaledVector(dest,step);
-  if(p.mage){p.mesh.rotation.x+=dt*9;p.mesh.rotation.y+=dt*13}else p.mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dest);
+  if(p.mage){p.mesh.rotation.x+=dt*9;p.mesh.rotation.y+=dt*13}else p.mesh.quaternion.setFromUnitVectors(playerProjectileUp,dest);
  }
 }
 const basicVfxDelta=new T.Vector3();

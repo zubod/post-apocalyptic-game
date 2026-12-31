@@ -2453,3 +2453,12 @@
 - Updated the Fighter recipe to decimate heavy meshes before the armature modifier, remove redundant Ranger feet/under-helmet hair, use plate cuffs/knees/boots, and brighten steel/gold materials.
 - Added common 1.85 m root normalization for all three classes. Mage wearables now copy the base body mesh transform as in the source game's fit-to-skeleton logic; the first exact-name anchor lookup failed because Blender renamed the object, so the selector now falls back to the largest base mesh and logs the actual names.
 - These latest corrections await the next workflow run. No model is integrated into the game runtime and no Render deployment was made.
+
+
+### CC0 weapon props selected
+
+- Tevy CC0 Recurve Bow LOD1 (2,256 tris), Arming Sword LOD1 (2,872), matching Scabbard LOD1 (1,762) selected for archer/fighter.
+- Mint Archery Quiver CC0 selected; source mesh is about 19k tris and will be reduced for mobile.
+- The Lost Storm Crystal Staff is CC0 and selected for Mage.
+- Planned sockets verified in the source rigs: Ranger `hand_l`, `spine_03`, `hand_r`, `pelvis`; Mage `DEF-wep_hand.r`.
+- Next: download, inspect, attach, render and adjust props. No prop is integrated into the game yet.

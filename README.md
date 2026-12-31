@@ -813,3 +813,7 @@
 ### Damage type system
 - All combat damage uses only two categories: **magical** and **physical**. Mage attacks and magic-linked abilities are magical; all archer attacks, fighter weapon attacks, melee abilities, thrusts and charges are physical.
 - Classification is recorded on damaged targets and incoming player-hit state, including player/bot projectiles, bot ability damage and PvE hits. Damage values, cooldowns, shields, mitigation, hit registration and balance are unchanged; this provides a simple base for future resistances and combat UI.
+
+
+### Projectile collision reliability
+- Player and bot projectiles now test the actual swept movement segment against arena walls and energy barriers before resolving a target hit. This prevents a projectile from applying damage on the final approach step when a wall lies between it and the target. Projectiles still stop at the obstacle; damage and hit effects are applied only after an unobstructed approach.

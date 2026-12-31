@@ -2536,3 +2536,11 @@
 - Added `flush=True` to the humanoid pre-normalization matrix trace. Commits: `f7246623a14f13a3f94af40f3fd54832c3b08f6a`, `df878a98d5525c655957f17a8e1cdc6f0f08ece1`, `b6d13e595eadb2f51bf35bd7d29d4959cd8f84e5`.
 - A temporary scoped workflow trigger did not yield a confirmed run; workflow was restored to manual-only (`10585dff293c33fc6778310df4414b6a0a342b07`). No new Blender validation result, no candidate approval, no runtime integration, no Render deployment.
 - Next: run the Blender benchmark through an authorized manual dispatch; verify all three re-imported GLB heights and inspect source matrices. Keep the 1.85 m gate strict.
+
+
+### Stage 191 — shared-root regression test (01.01.2027)
+
+- Expanded the Blender regression probe to mimic the new production hierarchy: armature and skinned mesh are siblings beneath a shared scaled root, retaining their pre-parenting world matrices.
+- The probe exports/re-imports GLB and asserts 1.850 m ±0.02 m. This isolates the shared-root hypothesis before another expensive three-character build.
+- Commit: `fced89e6243e652be44c13afc1f08fae3d150696`. The probe is committed but not executed; workflow remains manual-dispatch only. No runtime/game model changes and no Render deployment.
+- Next: execute the probe and then full candidates, inspect all three measured heights and visuals. Do not integrate until dimensions and presentation pass.

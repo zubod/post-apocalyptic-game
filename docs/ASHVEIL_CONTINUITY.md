@@ -2462,3 +2462,11 @@
 - The Lost Storm Crystal Staff is CC0 and selected for Mage.
 - Planned sockets verified in the source rigs: Ranger `hand_l`, `spine_03`, `hand_r`, `pelvis`; Mage `DEF-wep_hand.r`.
 - Next: download, inspect, attach, render and adjust props. No prop is integrated into the game yet.
+
+
+### Run 41 — fix root scaling and render framing
+
+- Run 40 completed successfully and produced all three candidates. Visual inspection showed all characters too small in frame; the reported 2.85 m bounds proved that the earlier parent-every-object normalization had not scaled the skinned hierarchy as intended.
+- Reworked normalization to scale only the armature hierarchy root while preserving skinned mesh parentage; imported wearable pieces remain bound to the rig.
+- Tightened preview camera framing from 1.55× to 1.12× bounds. Recipe changes now trigger the benchmark workflow automatically.
+- Run 41 is in progress on `ashveil-development`; no game runtime model substitution, no Render deployment.

@@ -50,10 +50,12 @@ def tint_all_materials():
         "plate": ((0.14, 0.18, 0.24, 1), 0.72, 0.32),
         "mail": ((0.30, 0.34, 0.40, 1), 0.78, 0.44),
         "under": ((0.035, 0.04, 0.06, 1), 0.0, 0.86),
+        "hair": ((0.38, 0.42, 0.48, 1), 0.0, 0.82),
     }
     for mat in bpy.data.materials:
-        if mat.name in palette:
-            tint, metallic, roughness = palette[mat.name]
+        key = mat.name.split(".")[0]
+        if key in palette:
+            tint, metallic, roughness = palette[key]
             tint_material(mat, tint, metallic, roughness)
 
 def rebind_mesh(mesh, target_armature):
@@ -76,6 +78,16 @@ def rebind_mesh(mesh, target_armature):
     missing = sorted({group.name for group in mesh.vertex_groups} - bone_names)
     if missing:
         raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")
+
+def decimate_mesh(mesh, ratio):
+    bpy.context.view_layer.objects.active = mesh
+    mesh.select_set(True)
+    modifier = mesh.modifiers.new(name="ASHVEIL Mobile Detail", type="DECIMATE")
+    while mesh.modifiers.find(modifier.name) > 0:
+        bpy.ops.object.modifier_move_up(modifier=modifier.name)
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    mesh.select_set(False)
+    print("ASHVEIL_DECIMATED", mesh.name, "ratio", ratio)
 
 def remove_source_rigs(source_node_names, target_armature):
     for name in source_node_names:
@@ -136,8 +148,12 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
     wardrobe_objects = import_glb(wardrobe_path)
     wardrobe_source_nodes = [o.name for o in wardrobe_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
     wardrobe_keep = {
-        "Mage_Robe_Body",
-        "Mage_Robe_Trim",
+        "Mage_Robe_Gala_Body",
+        "Mage_Robe_Gala_Trim",
+        "Mage_Plate_Skirt",
+        "Mage_Plate_Trim",
+        "Mage_Plate_Under",
+        "Mage_Woven_Legs",
         "Mage_Woven_Boots",
         "Mage_Woven_Boots_Trim",
         "Mage_Woven_Hands",
@@ -147,6 +163,10 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
         if obj.type == "MESH":
             if obj.name in wardrobe_keep:
                 rebind_mesh(obj, target_armature)
+                if obj.name == "Mage_Woven_Legs":
+                    decimate_mesh(obj, 0.45)
+                elif obj.name in {"Mage_Woven_Hands", "Mage_Woven_Boots"}:
+                    decimate_mesh(obj, 0.7)
             else:
                 delete_objects([obj])
     remove_source_rigs(wardrobe_source_nodes, target_armature)

@@ -168,3 +168,17 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Tightened the humanoid and Mage orthographic preview framing from 1.55× to 1.12× the character bounds.
 - Updated the workflow path filter so changes to Blender recipes automatically launch the benchmark.
 - Run 41 is rebuilding all three candidates with the corrected root transform and closer previews. Awaiting render inspection; these are still isolated candidates and have not been integrated into the game.
+
+
+## Stage 184 — Run 42 export validation (2026-12-31)
+
+- Run 42 completed successfully and produced all three candidate GLBs and preview renders.
+- Artifact: `ashveil-hero-art-benchmark` (Run 52999590972).
+- External GLB inspection with trimesh found actual exported bounds:
+  - Archer: 0.729 × 0.788 × 0.164 m.
+  - Fighter: 0.756 × 0.767 × 0.151 m.
+  - Mage: 0.657 × 0.849 × 0.163 m.
+- These bounds are inconsistent with the 1.85 m target and the Blender-side pre-export height logs. Export hierarchy / skin transform preservation is therefore still incorrect.
+- Visual previews also show T-pose / incomplete equipment; fighter footwear needs correction. No candidate is approved for runtime integration.
+- Next: fix the mesh/armature transform bake and validate dimensions from the exported GLB itself; then attach CC0 weapon props and create pose/animation previews.
+- Existing runtime hero models remain untouched. No Render deployment.

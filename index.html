@@ -397,9 +397,10 @@ const botProjectileDelta=new T.Vector3();
 function updateBotProjectiles(dt){
  for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];p.life-=dt;if(p.life<=0||!p.target||p.target.userData?.alive===false){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   const delta=botProjectileDelta.copy(p.target.position);delta.y=p.target===enemyTree?2.5:1.1;delta.sub(p.mesh.position);const distance=delta.length(),step=p.speed*dt;
-  if(distance<=step+.35){spawnCombatImpact(p.mesh.position,p.mesh.material?.color||0xe7d8bd,p.target===player);applyBotDamage(p.target,p.damage,p.team,p.source,p.damageType);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
-  p.dir.copy(delta.normalize());const nextX=p.mesh.position.x+p.dir.x*step,nextZ=p.mesh.position.z+p.dir.z*step;
+  if(distance>0.0001)p.dir.copy(delta).multiplyScalar(1/distance);else p.dir.set(0,0,0);
+  const travel=Math.min(distance,step),nextX=p.mesh.position.x+p.dir.x*travel,nextZ=p.mesh.position.z+p.dir.z*travel;
   if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){spawnCombatImpact(p.mesh.position,p.mesh.material?.color||0xe7d8bd,false);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
+  if(distance<=step+.35){spawnCombatImpact(p.mesh.position,p.mesh.material?.color||0xe7d8bd,p.target===player);applyBotDamage(p.target,p.damage,p.team,p.source,p.damageType);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
   p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
  }
 }
@@ -1503,9 +1504,10 @@ function updatePlayerBasicProjectiles(dt){
   if(p.life<=0||!target||target.visible===false||target.userData?.alive===false){remove();continue}
   const dest=playerProjectileDelta.copy(target.position);dest.y=target===enemyTree?2.45:1.08;dest.sub(p.mesh.position);
   const distance=dest.length(),step=p.speed*dt;
-  if(distance<=step+.24){p.mesh.position.copy(target.position);p.mesh.position.y=target===enemyTree?2.45:1.08;p.onHit(target,p.damage);spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
-  dest.normalize();const nextX=p.mesh.position.x+dest.x*step,nextZ=p.mesh.position.z+dest.z*step;
+  if(distance>0.0001)dest.normalize();
+  const travel=Math.min(distance,step),nextX=p.mesh.position.x+dest.x*travel,nextZ=p.mesh.position.z+dest.z*travel;
   if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
+  if(distance<=step+.24){p.mesh.position.copy(target.position);p.mesh.position.y=target===enemyTree?2.45:1.08;p.onHit(target,p.damage);spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
   p.mesh.position.addScaledVector(dest,step);
   if(p.mage){p.mesh.rotation.x+=dt*9;p.mesh.rotation.y+=dt*13}else p.mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dest);
  }

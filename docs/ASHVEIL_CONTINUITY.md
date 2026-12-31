@@ -2544,3 +2544,12 @@
 - The probe exports/re-imports GLB and asserts 1.850 m ±0.02 m. This isolates the shared-root hypothesis before another expensive three-character build.
 - Commit: `fced89e6243e652be44c13afc1f08fae3d150696`. The probe is committed but not executed; workflow remains manual-dispatch only. No runtime/game model changes and no Render deployment.
 - Next: execute the probe and then full candidates, inspect all three measured heights and visuals. Do not integrate until dimensions and presentation pass.
+
+
+### Stage 192 — restore strict exported-height acceptance gate (01.01.2027)
+
+- Audited the current benchmark workflow against the stated 1.85 m ±0.02 m requirement and found a configuration drift: the workflow still passed 0.20 m to the validator, and the validator's fallback default was also 0.20 m. This made the actual gate ten times looser than the documented acceptance criterion.
+- Corrected both the workflow invocation and validator default to 0.02 m. No tolerance was widened; the gate now matches the intended ±2 cm requirement.
+- Commits: workflow `236fc23cc5ecca67bb138e7a9eac17d3c3565b16`; validator `dd7df81d9334b539129a33aa275683abc2fb6c3c`.
+- Static source check confirms both paths now use 0.02 m. The Blender workflow has not been run, so no candidate is validated or approved. Workflow remains manual-dispatch only; no runtime changes and no Render deployment.
+- Next: obtain an authorized Blender Actions run for the shared-root probe and all three candidate exports. Preserve the 1.85 m ±0.02 m gate; existing runtime hero models remain authoritative.

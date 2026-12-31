@@ -2430,3 +2430,9 @@
 - The Dawn Mage base uses 130 joints and 50+ clips. The Mage wardrobe/hood models use a 106-joint subset with all joint names present in the base rig, so they can be attached by name-based skin remapping.
 - The wardrobe includes full robe candidates (`Mage_Robe_Body` 4,990 tris + trim 732; Gala robe 5,341 + trim 1,432) and matching Wayfarer/Penitent hoods (1,174 tris each). The revealing default outfit is not selected for ASHVEIL.
 - Next: assemble the Mage_Robe + Wayfarer_Hood + suitable boots on the Dawn Mage base, then render the complete model and review mobile polygon/bone budgets.
+
+
+### Head mesh compatibility confirmed
+
+- Male and female head GLBs use the exact same 65-joint skeleton as the Ranger/armour/hair assets. Male: Head 11,376 tris + brows 2,216 + eyes 768; female: Head 3,338 + brows 1,480 + eyes 768.
+- The modular fighter/archer assembly can therefore use Ranger body outfits plus the matching male/female head and optional hair/hood without a skeleton conversion. Male head will be decimated for mobile.

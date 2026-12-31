@@ -149,3 +149,13 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Added Fighter-specific decimation before the armature modifier, removed hidden under-boot geometry and under-helmet hair, switched to plate cuffs/knees/boots, and brightened the steel/gold palette. This optimized recipe has not yet been rendered.
 - Added a shared character-root normalization pass to target 1.85 m and center the feet at ground level for Mage/Fighter/Archer.
 - Mage anchor alignment now uses the base body's transform, following the original source project's `fitToSkeleton` behavior. The exact-name anchor lookup was also made robust to Blender's object-name suffixes. The next Mage build will validate both changes.
+
+
+### Weapon props — CC0 sources selected (31.12.2026)
+
+- Archer bow: Tevy Recurve Bow, CC0-1.0, LOD1 2,256 tris; includes a separate nocked arrow and movable upper/lower string parts. Source: `https://tevy.dev/models/recurve-bow/v1/lod1.glb`.
+- Fighter sword: Tevy Arming Sword, CC0-1.0, LOD1 2,872 tris. Matching scabbard: CC0-1.0, LOD1 1,762 tris. Sources: `https://tevy.dev/models/arming-sword/v1/lod1.glb`, `https://tevy.dev/models/sword-scabbard/v1/lod1.glb`.
+- Archer quiver: Mint Archery Quiver, CC0-1.0; source endpoint `https://mint.gg/api/v1/models/archery-quiver-3d-model/glb`. The source is about 19k tris and will be decimated for mobile after visual review.
+- Mage staff: The Lost Storm `public/models/weapons/crystal_staff.glb`, CC0-1.0, pinned to the same source commit used by the current asset pipeline.
+- Planned attachment sockets: Ranger rig `hand_l` for bow, `spine_03` for quiver, `hand_r` for sword and `pelvis` for scabbard; Dawn Mage rig `DEF-wep_hand.r` for staff. Attachment transforms still need preview-based fitting.
+- These props are not yet merged into candidate characters or the game runtime.

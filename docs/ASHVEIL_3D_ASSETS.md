@@ -140,3 +140,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Visual review rejected this candidate: the selected robe mesh was only an upper-body piece, leaving a large gap between torso and legs; the hood also retained a pale material because Blender created suffixed duplicate material names.
 - Updated the assembly recipe to use the Gala robe, a plate skirt/trim/underlayer, decimated woven legs, boots and gloves; material tinting now normalizes Blender duplicate suffixes so hood/robe pieces share the intended dark indigo and muted gold palette.
 - This revised Mage candidate has not yet been rendered or approved.
+
+
+### First assembled humanoid benchmark and mobile corrections
+
+- Archer candidate exported: 22,346 triangles, 65 bones, 16 mesh objects, 2.794 m source height. Its hooded silhouette is coherent; it is still a static T-pose and has no bow/quiver or animation clips.
+- Fighter candidate exported: 161,866 triangles, 65 bones, 23 mesh objects, 2.854 m source height. The visual reads as a plated guard, but the raw model is too heavy for mobile and the palette was too dark.
+- Added Fighter-specific decimation before the armature modifier, removed hidden under-boot geometry and under-helmet hair, switched to plate cuffs/knees/boots, and brightened the steel/gold palette. This optimized recipe has not yet been rendered.
+- Added a shared character-root normalization pass to target 1.85 m and center the feet at ground level for Mage/Fighter/Archer.
+- Mage anchor alignment now uses the base body's transform, following the original source project's `fitToSkeleton` behavior. The exact-name anchor lookup was also made robust to Blender's object-name suffixes. The next Mage build will validate both changes.

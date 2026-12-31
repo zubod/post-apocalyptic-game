@@ -103,3 +103,5 @@ if __name__ == "__main__":
     os.makedirs(files[2], exist_ok=True)
     render_asset(files[0], files[2])
     render_asset(files[1], files[2])
+
+# Assets are pinned to the CC0 source revision recorded in the workflow.

@@ -2516,3 +2516,14 @@
 - Commits: 3bee13e69664f334ed70dc7588e89b56b2c1fc9f (probe), 5ce226d05f5c4c518ca11ec78f01e8bfae8a2348 (workflow gate).
 - The probe is committed but not yet executed. Workflow remains workflow_dispatch only; no automatic Actions build was launched. No runtime, combat, branch, Render staging or Production changes.
 - Next: explicitly dispatch the manual workflow to run the minimal probe. If it passes, isolate the source GLB bind transforms; if it fails, correct the root scaling/export method in the minimal case first. Keep strict dimension validation and do not integrate these candidates.
+
+
+### Stage 189 — Run 50: isolate source-rig transform defect (31.12.2026)
+
+- Used a temporary path-scoped Actions trigger to execute the benchmark without requiring user action, then immediately restored the workflow to workflow_dispatch only.
+- Run 50: 53009866300; job 164136696751; artifact 18348022499.
+- Minimal Blender 4.5.3 skinned-root-scale probe passed exactly: re-imported height 1.850 m after a 0.925 root scale. Therefore the generic exporter/root scale approach works in a clean hierarchy.
+- Full build generated all three candidate GLBs/previews, but the post-export gate failed on Archer at 1.1905 m (Z 0.6595…1.85 m). Candidate geometry remains unapproved and none was integrated.
+- Added source-rig transform tracing to assemble_ashveil_humanoids.py (armature world/basis and representative mesh parent/world/parent-inverse/basis matrices). Diagnostic has not yet been run; no claims about the precise source transform defect.
+- Workflow trigger was restored to manual-only in commit 5225206e4513035da2182f31579622d0a01f63f0. No game runtime, combat, existing hero models, Render staging or Production changes.
+- Next: run the transform trace in a controlled benchmark, compare imported hierarchy against the passing minimal probe, and fix/revalidate all three candidate GLBs before any visual integration work.

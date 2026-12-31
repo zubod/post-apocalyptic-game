@@ -167,6 +167,18 @@ def normalize_character(armature, meshes, target_height=1.85):
     center = (lo + hi) * 0.5
     height = max(hi.z - lo.z, 0.001)
     factor = target_height / height
+    print("ASHVEIL_PRE_ROOT_TRANSFORMS", {
+        "armature_world": [list(row) for row in armature.matrix_world],
+        "armature_basis": [list(row) for row in armature.matrix_basis],
+        "armature_parent": armature.parent.name if armature.parent else None,
+        "mesh_samples": [{
+            "name": obj.name,
+            "parent": obj.parent.name if obj.parent else None,
+            "world": [list(row) for row in obj.matrix_world],
+            "parent_inverse": [list(row) for row in obj.matrix_parent_inverse],
+            "basis": [list(row) for row in obj.matrix_basis],
+        } for obj in meshes[:3]],
+    })
 
     bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0))
     root = bpy.context.object

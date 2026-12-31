@@ -938,3 +938,8 @@
 - Архив с отдельными моделями и мастер-сценой выдан пользователю. Модели ещё не находятся в репозитории и не загружаются игровым runtime. Для интеграции сначала требуется перенести бинарные GLB в доступное игре статическое хранилище; до этого подключать фиктивные пути нельзя.
 - Проверка GLB/архива выполнена вне браузера. Three.js/WebGL и iPhone визуально не тестировались; Preview/deploy не создавались.
 - Полный перечень моделей и технические ограничения: `docs/ASHVEIL_3D_ASSETS.md`.
+
+
+## GLB runtime integration
+
+The 3D batch archive is stored at the repository root as `ashveil_asset_pack_batch01.zip`. The runtime now has a lazy ZIP/GLB loader (fflate + Three.js GLTFLoader) with cached model scenes and a procedural fallback. The first visual replacement is the three playable hero classes; other environment, equipment and skill GLBs are available in the same archive for staged integration. Browser/WebGL and iPhone rendering have not yet been verified, and no deployment was made.

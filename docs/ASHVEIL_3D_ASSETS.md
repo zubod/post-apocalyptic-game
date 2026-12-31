@@ -110,3 +110,11 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - `hair.glb` contains nine separate hairstyles/beard meshes on the same 65-joint rig. Choose one style per hero.
 - `dawn-mage.glb` uses a different 130-joint rig with cloth/skirt/hair chains and includes 50+ clips, including idle/run, dodge, hit/defeat and several mage casts. Its body/face/hair meshes total roughly 40k triangles before adding the wardrobe. It is a separate mage pipeline and will need mobile optimization and a wardrobe/hood assembly.
 - A simple Three.js-compatible fit method is now identified: remap each wearable's skin indices from its source joint order to the base skeleton's joint order by matching bone names, then bind the wearable mesh to the shared skeleton. This is preferable to rigid primitive attachments.
+
+
+### Exact rig match and outfit selection
+
+- Verified against the Quaternius male base GLB: all 65 joint names match exactly in the Ranger, armour and hair GLBs, not merely the joint count. The shared list starts `root, pelvis, spine_01, spine_02, spine_03, neck_01, Head` and includes matching arm/hand/finger/leg joints.
+- Ranger outfit mesh selection can be limited to `Ranger_Pauldron`, `Ranger_Arms`, `Ranger_Bracers`, `Ranger_Body`, `Ranger_Belt_1/2`, `Ranger_Feet`, `Ranger_Hood` and `Ranger_Legs` (about 14.9k triangles total). Traveller/Warden/Penitent/Wayfarer meshes are alternate looks and must not be layered on top accidentally.
+- Hair styles are independent low-cost meshes (roughly 500–2,000 triangles each); choose one matching style rather than loading the full hair library.
+- The armour GLB contains several complete modular families. Plate boots alone are about 14.5k triangles, so the mobile fighter should use a selective medium/heavy mix and reuse Ranger boots/underlayers where possible rather than stacking every plate piece.

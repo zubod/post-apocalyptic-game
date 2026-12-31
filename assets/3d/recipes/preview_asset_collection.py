@@ -93,5 +93,15 @@ if __name__ == "__main__":
         raise SystemExit("usage: preview_asset_collection.py -- <outdir> <asset.glb> [asset.glb ...]")
     outdir = argv[0]
     os.makedirs(outdir, exist_ok=True)
+    completed = 0
+    failed = []
     for src in argv[1:]:
-        render_asset(src, outdir)
+        try:
+            render_asset(src, outdir)
+            completed += 1
+        except Exception as error:
+            failed.append(src)
+            print("ASSET_PREVIEW_FAILED", src, repr(error))
+    print("ASSET_PREVIEW_SUMMARY", "completed", completed, "failed", len(failed))
+    if completed == 0:
+        raise SystemExit("No external asset previews were produced")

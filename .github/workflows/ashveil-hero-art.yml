@@ -100,7 +100,7 @@ jobs:
       - name: Assemble complete Mage candidate with normalized body skin anchor
         continue-on-error: true
         run: |
-          echo 'Binding all Mage layers to the retained body mesh; normalizing heroes and optimizing fighter armor'
+          echo 'Binding all Mage layers to the retained body mesh; preserving base skin hierarchy for humanoids; normalizing heroes and optimizing fighter armor'
           mkdir -p artifacts/candidates
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/assemble_ashveil_mage.py -- \
             /tmp/lost-storm-decoded/public/models/characters/dawn-mage.glb \

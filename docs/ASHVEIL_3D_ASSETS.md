@@ -259,3 +259,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Commits: workflow `236fc23cc5ecca67bb138e7a9eac17d3c3565b16`; validator `dd7df81d9334b539129a33aa275683abc2fb6c3c`.
 - Static source check confirms both paths now use 0.02 m. The Blender workflow has not been run, so no candidate is validated or approved. Workflow remains manual-dispatch only; no runtime changes and no Render deployment.
 - Next: obtain an authorized Blender Actions run for the shared-root probe and all three candidate exports. Preserve the 1.85 m ±0.02 m gate; existing runtime hero models remain authoritative.
+
+
+### Strict scale pass and CC0 animation compatibility investigation (01.01.2027)
+
+- Run 66 (53037083332) produced the first complete technical scale pass for all three candidate GLBs after the unweighted rig-helper cleanup: Fighter 1.85 m / 17 skinned meshes, Archer 1.85 m / 13, Mage 1.85 m / 13. Re-import validation uses 1.85 m ±0.02 m. This does not constitute visual approval.
+- Visual rejection remains unchanged: Fighter and Archer are still T-posed; Mage pose and framing need substantial work; Fighter footwear is malformed; weapon props are not attached. Keep all candidates out of the game runtime and retain the existing procedural models.
+- Investigating a free animation source: KinemIQ's 35-animation pack is CC0 1.0, includes 66-bone humanoid FBX/GLB clips at 30 fps and permits commercial use. Useful candidate clips include locomotion, jump, roll, punches, hit reactions, death/get-up, sword slash, sword idle and block. Do not import its mannequin mesh.
+- Added a Blender diagnostic that compares candidate and animation rig bone names/coverage and lists imported actions. Run 67 (53039896501) includes the probe after Fighter assembly; at last check the runner had not progressed beyond system dependency installation. No compatibility or retargeting result is yet established.
+- Next: inspect Run 67 result. If bone mapping is compatible, create a separate retargeting test scene and preview a small representative set (idle, walk, run, sword slash, block, hit reaction) before adapting any clips to all classes. Preserve current candidate files and old runtime assets unchanged.

@@ -31,9 +31,25 @@ jobs:
 
       - name: Install Blender 4.5.3
         run: |
-          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          FILE=blender-4.5.3-linux-x64.tar.xz
+          URLS=(
+            "https://mirror.clarkson.edu/blender/release/Blender4.5/$FILE"
+            "https://mirror.blender.org/release/Blender4.5/$FILE"
+            "https://download.blender.org/release/Blender4.5/$FILE"
+          )
+          downloaded=0
+          for url in "${URLS[@]}"; do
+            echo "Trying Blender mirror: $url"
+            if curl -fL --retry 2 --connect-timeout 20 --max-time 900 "$url" -o "/tmp/$FILE"; then
+              downloaded=1
+              break
+            fi
+          done
+          test "$downloaded" -eq 1
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3.sha256 -o /tmp/blender.sha256
+          grep "$FILE" /tmp/blender.sha256 | sed "s#  $FILE#  /tmp/$FILE#" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/blender"
-          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          tar -xf "/tmp/$FILE" -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION', bpy.app.version_string)"
 

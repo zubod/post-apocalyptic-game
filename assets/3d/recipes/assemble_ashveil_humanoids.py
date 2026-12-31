@@ -18,7 +18,7 @@ FIGHTER_ARMOUR = {
     "Plate_Cuffs", "Plate_Knees", "Plate_Boots", "Great_Brow", "Storm_Crest",
 }
 FIGHTER_DECIMATION = {
-    "Head": 0.70, "Eyebrows": 0.85, "Beard_Short": 0.25,
+    "Beard_Short": 0.25,
     "Ranger_Arms": 0.35, "Ranger_Body": 0.40, "Ranger_Belt_2": 0.70, "Ranger_Legs": 0.60,
     "Plate_Body": 0.50, "Tassets": 0.60, "Plate_Shoulders": 0.50, "Gorget": 0.50,
     "Plate_Cuffs": 0.50, "Plate_Knees": 0.45, "Plate_Boots": 0.35,
@@ -51,6 +51,9 @@ def remove_source_nodes(names, target_armature):
             delete_objects([obj])
 
 def decimate_mesh(mesh, ratio):
+    if mesh.data.shape_keys is not None:
+        print("ASHVEIL_DECIMATE_SKIPPED_SHAPE_KEYS", mesh.name)
+        return
     bpy.context.view_layer.objects.active = mesh
     mesh.select_set(True)
     modifier = mesh.modifiers.new(name="ASHVEIL Mobile Detail", type="DECIMATE")

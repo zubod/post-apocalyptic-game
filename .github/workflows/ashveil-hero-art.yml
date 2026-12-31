@@ -39,10 +39,11 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/w5ohr/Dereth.git /tmp/dereth
           git -C /tmp/dereth checkout dfebce4d0b84172240a75f80d266ab2a780afbee
-          git -C /tmp/dereth sparse-checkout set assets/models/quaternius/bodies
+          git -C /tmp/dereth sparse-checkout set assets/models/quaternius/bodies assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt
           BASE=/tmp/dereth/assets/models/quaternius/bodies
-          test -f "$BASE/LICENSE-UniversalBaseCharacters.txt"
-          grep -q 'CC0 1.0 Universal' "$BASE/../LICENSE-UniversalBaseCharacters.txt" || grep -q 'CC0 1.0 Universal' /tmp/dereth/assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt
+          LICENSE=/tmp/dereth/assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt
+          test -f "$LICENSE"
+          grep -q 'CC0 1.0 Universal' "$LICENSE"
           MALE="$BASE/Superhero_Male_FullBody.gltf"
           FEMALE="$BASE/Superhero_Female_FullBody.gltf"
           test -f "$MALE" && test -f "$FEMALE"

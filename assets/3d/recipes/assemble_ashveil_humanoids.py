@@ -180,6 +180,27 @@ def normalize_character(armature, meshes, target_height=1.85):
     center = (lo + hi) * 0.5
     height = max(hi.z - lo.z, 0.001)
     factor = target_height / height
+    def bounds_for(objects):
+        rows = []
+        for obj in objects:
+            ev = obj.evaluated_get(depsgraph)
+            mesh = ev.to_mesh()
+            if mesh is None or not mesh.vertices:
+                if mesh is not None:
+                    ev.to_mesh_clear()
+                continue
+            world = [ev.matrix_world @ v.co for v in mesh.vertices]
+            rows.append({
+                "name": obj.name,
+                "parent": obj.parent.name if obj.parent else None,
+                "modifier_targets": [m.object.name if m.type == "ARMATURE" and m.object else None for m in obj.modifiers if m.type == "ARMATURE"],
+                "min": [round(min(getattr(v, axis) for v in world), 4) for axis in ("x", "y", "z")],
+                "max": [round(max(getattr(v, axis) for v in world), 4) for axis in ("x", "y", "z")],
+                "verts": len(mesh.vertices),
+            })
+            ev.to_mesh_clear()
+        return rows
+    print("ASHVEIL_PRE_ROOT_MESH_BOUNDS", bounds_for(skinned_meshes), flush=True)
     print("ASHVEIL_PRE_ROOT_TRANSFORMS", {
         "armature_world": [list(row) for row in armature.matrix_world],
         "armature_basis": [list(row) for row in armature.matrix_basis],

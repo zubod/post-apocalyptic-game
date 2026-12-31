@@ -2436,3 +2436,11 @@
 
 - Male and female head GLBs use the exact same 65-joint skeleton as the Ranger/armour/hair assets. Male: Head 11,376 tris + brows 2,216 + eyes 768; female: Head 3,338 + brows 1,480 + eyes 768.
 - The modular fighter/archer assembly can therefore use Ranger body outfits plus the matching male/female head and optional hair/hood without a skeleton conversion. Male head will be decimated for mobile.
+
+
+### Mage candidate review and correction
+
+- First Mage assembly exported technically: 11 skinned meshes, 29,772 triangles, 130 bones, 53 actions. GLB export succeeded.
+- Visual review rejected it: the chosen robe mesh only covered the torso, leaving a large gap to the legs; the hood material was not tinted because Blender suffixed duplicate material names.
+- Revised the recipe to use the Gala robe, Mage plate skirt/trim/underlayer, woven legs (decimated to 45%), boots/gloves (70%), and normalized material-name tinting. This revised candidate is pending a fresh render.
+- No Mage asset has been integrated into the game runtime.

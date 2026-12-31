@@ -733,9 +733,9 @@ function createHazard(x,z,kind,phase){
 // Старые шипованные/циклические ловушки удалены из PvP-арены.
 let hp=100,gold=0,xp=0,level=1,treeHp=100,active=false,face=0,move={x:0,y:0},cd=0,scd=0,dcd=0,dodgeT=0,castLockUntil=0,msgT=0,matchWon=false,basicCombo=0,choiceActive=false,pendingChoices=[],chosenCards=[],shopOpen=false,maxHp=100,equipmentMoveSpeed=1,equipment={},shopPurchases={},matchTeamSize=window.__ASHVEIL_MENU?.teamSize||3,teamAllies=[],teamEnemies=[],matchMode=window.__ASHVEIL_MENU?.mode||'arena',pveEssence=0,pveCards=[],pveEnemies=[],pveComplete=false;
 const classData={
- fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · средний урон · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:19,skillRange:skillSize(6),skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
- mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · слабая базовая атака · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:10,skillRange:skillSize(8),skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
- archer:{name:'Стрелок',color:0x71834d,desc:'Дальний бой · точность и темп',passiveName:'МЕТКА ОХОТНИКА',passiveDesc:'каждая третья атака наносит критический урон',damageReduction:1,range:8.5,damage:19,skillRange:skillSize(11),skillDamage:58,skillCooldown:6,skillName:'ЗАЛП'}
+ fighter:{name:'Боец',color:0x914e49,desc:'Короткая дистанция · средний урон · широкое Эхо',passiveName:'НЕСОКРУШИМОСТЬ',passiveDesc:'получает на 25% меньше урона',damageReduction:.75,range:3.5,damage:19,skillRange:6,skillDamage:95,skillCooldown:6,skillName:'РАСКОЛ'},
+ mage:{name:'Маг',color:0x536e9d,desc:'Дальняя магия · слабая базовая атака · большое Эхо',passiveName:'РЕЗОНАНС',passiveDesc:'Эхо восстанавливается быстрее',damageReduction:1,range:7.5,damage:10,skillRange:8,skillDamage:72,skillCooldown:4.5,skillName:'ВОЛНА'},
+ archer:{name:'Стрелок',color:0x71834d,desc:'Дальний бой · точность и темп',passiveName:'МЕТКА ОХОТНИКА',passiveDesc:'каждая третья атака наносит критический урон',damageReduction:1,range:8.5,damage:19,skillRange:11,skillDamage:58,skillCooldown:6,skillName:'ЗАЛП'}
 };
 let classConfig=classData[selectedClass];
 function selectClass(key){
@@ -1021,6 +1021,7 @@ const abilityCatalog={
  ]
 };
 const SKILL_SIZE_SCALE=1.5;function skillSize(value){return value*SKILL_SIZE_SCALE}
+for(const config of Object.values(classData))config.skillRange=skillSize(config.skillRange);
 for(const cards of Object.values(abilityCatalog))for(const card of cards){if(Number.isFinite(card.range))card.range=skillSize(card.range);if(Number.isFinite(card.radius))card.radius=skillSize(card.radius)}
 let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
 function abilityDraft(){

@@ -27,4 +27,14 @@ The current batch is a **procedural visual blockout**, not final sculpted produc
 
 ## Integration status
 
-The archive is delivered separately in the conversation. The current game runtime has not yet been changed to load these GLBs, and no deployment was made. Next work: bring the binary assets into the active repository branch, then replace matching primitive meshes incrementally and validate scale/orientation/materials before broad rollout.
+The ZIP archive is committed at the repository root as `ashveil_asset_pack_batch01.zip` (243,337 bytes; Git blob SHA `7e094e25abe5ee57ae07df66538c2f3bec5037f7`). The runtime now imports Three.js `GLTFLoader` and the `fflate` ZIP decoder, downloads/decompresses the archive on demand, and caches parsed GLB scenes. The first replacement is the three playable hero classes. If the CDN, archive URL, ZIP decoding or a particular GLB fails, the existing procedural hero remains visible. Team rings and existing gameplay logic are retained.
+
+This is the first integration slice only: environment structures, creatures, equipment and the 27 skill visuals are present in the archive but have not yet replaced their runtime counterparts. The hero GLBs are static blockout meshes with no rig/skeleton, so the existing procedural limb animation is not transferred to them. Browser/WebGL/iPhone rendering has not yet been tested; no deployment was made.
+
+### Stage 181 — archive committed and first GLB runtime loader (31.12.2026)
+- The user uploaded `ashveil_asset_pack_batch01.zip` to the root of `ashveil-development`. Verified the branch head is commit `cf05f785742f8b624b99ea7d1bd828675a73b979`; GitHub tree reports 243,337 bytes and blob SHA `7e094e25abe5ee57ae07df66538c2f3bec5037f7`. The local archive's Git blob SHA matches exactly.
+- Added a Three.js 0.160.0 GLTFLoader import and fflate ZIP decoder. The archive is fetched lazily from the repository root, decompressed once, and parsed GLB scenes are cached. A model-load failure leaves the procedural model in place.
+- The first visual replacement targets the fighter, mage and archer hero meshes. Existing team rings, actor roots, hitboxes, skills, damage, controls and gameplay code are retained. The model fit is normalized to a common 2.05-unit base height.
+- Validation: module syntax compilation — PASS; focused source checks for import map, loader/decoder, archive URL, lazy cache, hero mapping, procedural fallback and retained team rings — PASS; archive byte count and Git blob SHA match — PASS. No browser/WebGL, CDN fetch, Render URL or iPhone visual test was run.
+- Changes only in `ashveil-development`. No Preview/deploy was created; Render auto-deploy remains disabled. `main`, `ashveil-moba`, Production and the other Render service were not changed.
+- Next: verify the loader in a staging browser build when explicitly authorized, then integrate environment/creature/equipment assets in small groups and preserve procedural fallbacks. Hero animation/rigging remains a separate art task.

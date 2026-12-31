@@ -130,7 +130,7 @@ def apply_palette(kind):
             tint, metallic, roughness = palette[mat.name]
             tint_material(mat, tint, metallic, roughness)
 
-def setup_render(out_path):
+def setup_render(out_path, armature):
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
@@ -190,7 +190,7 @@ def setup_render(out_path):
 
     scene.render.filepath = out_path
     bpy.ops.render.render(write_still=True)
-    return meshes, target_armature, (hi - lo).z
+    return meshes, armature, (hi - lo).z
 
 def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_dir):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -222,7 +222,7 @@ def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_d
     apply_palette(kind)
     os.makedirs(preview_dir, exist_ok=True)
     preview_path = os.path.join(preview_dir, f"ashveil_{kind}_candidate.png")
-    meshes, armature, height = setup_render(preview_path)
+    meshes, armature, height = setup_render(preview_path, target_armature)
 
     os.makedirs(os.path.dirname(out_glb), exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")

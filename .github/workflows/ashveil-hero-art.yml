@@ -6,6 +6,10 @@ on:
     branches: [ashveil-development]
     paths:
       - '.github/workflows/ashveil-hero-art.yml'
+      - 'assets/3d/recipes/assemble_ashveil_humanoids.py'
+      - 'assets/3d/recipes/assemble_ashveil_mage.py'
+      - 'assets/3d/recipes/verify_ashveil_glb.py'
+      - 'assets/3d/recipes/test_skin_root_scale.py'
 
 permissions:
   contents: read

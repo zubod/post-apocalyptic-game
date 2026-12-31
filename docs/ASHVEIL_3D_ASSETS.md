@@ -62,3 +62,31 @@ A new isolated art-production pipeline was added after the first GLB blockout wa
 - The geometric quality gate rejected four floating/disconnected pieces. The model is not approved for integration.
 - Workflow was hardened so fighter/mage/archer builds continue independently after a per-model error, diagnostics always run, and the GLB/PNG artifacts are uploaded even when checks fail. This prevents a single failed fighter check from hiding mage and archer results.
 - The next full run is still in progress; only the fighter step has completed so far. Its visual preview and the other two model reports are not yet inspected.
+
+
+## Stage 184 — replace procedural blockouts with licensed character foundations (31.12.2026)
+
+The first Forge-generated hero previews were visually rejected: despite passing polygon/rig limits, they looked like generic low-detail mannequins. They remain archived as a failed experiment and are not used by the game.
+
+### Verified base characters
+
+- Benchmarked Quaternius Universal Base Characters [Standard], CC0 1.0, using the male and female full-body GLTFs.
+- Blender 4.5.3 import/render succeeded. Mesh inspection: male 14,320 triangles, female 15,062 triangles; each has a 65-joint humanoid rig and 4 materials. GLB preview exports were 10.7 MB and 15.4 MB respectively, including the studio floor/camera in this benchmark export.
+- Both bases have detailed anatomy, face and skin textures, but are bald and in a T-pose. They are foundations only, not approved hero models.
+- Preview artifact from Actions run 5: `18332841586`.
+
+### Additional CC0 sources under evaluation
+
+Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6b9ba3b50126346`.
+
+- Quaternius Modular Character Outfits — Fantasy: male/female Ranger outfits and hair assets, CC0 1.0.
+- Custom male field armour geometry/materials in that repository, CC0 1.0.
+- Dawn to Dusk Games 3D Anime Female Mage base, plus project refinements in `dawn-mage.glb`; the underlying base license is CC0 1.0.
+- These are being previewed and inspected before deciding whether to adapt them into original ASHVEIL class designs. They are not yet approved or integrated.
+- The source GLBs use `EXT_meshopt_compression` and `EXT_texture_webp`; a pinned glTF-Transform/Meshopt decode step was added before Blender preview.
+
+### Current safeguards
+
+- The active workflow now benchmarks licensed sources and keeps each preview independently; the rejected Forge blockout-generation steps were removed from the workflow.
+- Existing ASHVEIL runtime models, animation code, combat, skills and UI are unchanged. No Render deployment was made.
+- Next: visually inspect the armour, Ranger outfit, hair and mage previews; choose one coherent art direction; assemble a single fighter prototype with a compatible rig; render multiple angles and compare at the actual overhead gameplay scale. No model is integrated until it clearly outperforms the current hero.

@@ -201,3 +201,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Commits: `04378aeb` (skinned mesh filtering), `c057324b` (propagate Blender errors), `6fc37508` (exclude preview floor from humanoid export).
 - New workflow runs 47–49 started automatically from these commits. Run 49 is the latest combined candidate; its output must be inspected before considering the scale issue resolved.
 - The current renders remain incomplete (T-pose, no weapons, Mage wardrobe/pose needs work). No runtime integration and no Render deployment.
+
+### Runs 47–49 — post-export scale gate and workflow control (31.12.2026)
+
+- Runs 47–49 completed after the validator and preview-selection fixes. Runs 47 and 48 failed; Run 49 also failed. The re-import gate now correctly stops the pipeline at the first invalid candidate instead of reporting a false green result.
+- The first checked Archer GLB measures 1.1905 m high (expected 1.85 m ±0.20 m). The candidate's evaluated bounds are Z=0.6595…1.85 m. This confirms that the scale/skin transform is still wrong after GLB export. Because validation uses `set -e`, Fighter and Mage dimensions were not checked in these failed runs and must not be assumed valid.
+- The run artifacts were retained for inspection. None of the three hero candidates is approved: do not integrate them, replace existing runtime models, or attach weapon props yet.
+- Disabled automatic `push` triggering in `.github/workflows/ashveil-hero-art.yml`; the benchmark is now `workflow_dispatch` only. This prevents every incremental recipe edit from launching three redundant expensive Blender builds. New runs must be deliberately dispatched after a coherent fix is ready.
+- Workflow commit: `491259a34d581b1649632e6a9b06993fccc4de4e`. No runtime changes and no Render deployment.
+- Next: isolate the GLTF skin/root scale behavior in a minimal Blender export/re-import test; compare armature node transforms, mesh node transforms and inverse-bind matrices. Do not mask the problem by weakening the 1.85 m gate.

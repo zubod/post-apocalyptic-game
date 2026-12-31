@@ -2423,3 +2423,10 @@
 - Parsed the Quaternius male base GLB and confirmed that its full 65-joint name list exactly matches the Ranger outfit, armour and hair GLBs. This is a direct compatible rig, not an approximate match.
 - Selected Ranger outfit meshes total about 14.9k triangles; the source GLB also contains alternate Traveller/Warden/Penitent/Wayfarer looks, which must be selected rather than all rendered together. Hair styles are separate 500–2,000-triangle meshes.
 - The Plate armour family is expensive (Plate boots alone ~14.5k tris), so the fighter will use a selective armor combination and mobile optimization rather than every available piece.
+
+
+### Mage wardrobe rig confirmed
+
+- The Dawn Mage base uses 130 joints and 50+ clips. The Mage wardrobe/hood models use a 106-joint subset with all joint names present in the base rig, so they can be attached by name-based skin remapping.
+- The wardrobe includes full robe candidates (`Mage_Robe_Body` 4,990 tris + trim 732; Gala robe 5,341 + trim 1,432) and matching Wayfarer/Penitent hoods (1,174 tris each). The revealing default outfit is not selected for ASHVEIL.
+- Next: assemble the Mage_Robe + Wayfarer_Hood + suitable boots on the Dawn Mage base, then render the complete model and review mobile polygon/bone budgets.

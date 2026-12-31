@@ -35,29 +35,6 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION', bpy.app.version_string)"
 
-      - name: Download Quaternius CC0 base characters
-        run: |
-          BASE=https://raw.githubusercontent.com/w5ohr/Dereth/dfebce4d0b84172240a75f80d266ab2a780afbee/assets/models/quaternius/bodies
-          OUT=/tmp/quaternius-base
-          mkdir -p "$OUT"
-          export BASE OUT
-          printf '%s\n' \
-            Superhero_Male_FullBody.gltf Superhero_Male_FullBody.bin \
-            T_Hair_1_Normal_png.png T_Hair_1_BaseColor.png \
-            T_Eye_Normal_png.png T_Eye_Brown.png \
-            T_Superhero_Male_Normal.png T_Superhero_Male_Dark.png T_Superhero_Male_Roughness.png \
-            Superhero_Female_FullBody.gltf Superhero_Female_FullBody.bin \
-            T_Hair_2_Normal.png T_Hair_2_BaseColor.png \
-            T_Superhero_Female_Normal.png T_Superhero_Female_Dark_BaseColor.png T_Superhero_Female_Roughness.png \
-            | xargs -P 4 -I{} sh -c 'curl -fL --retry 3 --connect-timeout 15 --max-time 90 "$BASE/$1" -o "$OUT/$1"' _ {}
-          curl -fL --retry 3 --connect-timeout 15 --max-time 30 https://raw.githubusercontent.com/w5ohr/Dereth/dfebce4d0b84172240a75f80d266ab2a780afbee/assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt -o /tmp/quaternius-license.txt
-          grep -q 'CC0 1.0 Universal' /tmp/quaternius-license.txt
-          MALE="$OUT/Superhero_Male_FullBody.gltf"
-          FEMALE="$OUT/Superhero_Female_FullBody.gltf"
-          test -f "$MALE" && test -f "$FEMALE"
-          mkdir -p artifacts/base-characters
-          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_base_characters.py -- "$MALE" "$FEMALE" artifacts/base-characters
-
       - name: Preview CC0 fantasy outfit and mage sources
         run: |
           BASE=https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346

@@ -384,9 +384,11 @@ function spawnCombatImpact(position,color=0xe7d8bd,large=false){
 const botProjectileDelta=new T.Vector3();
 function updateBotProjectiles(dt){
  for(let i=botProjectiles.length-1;i>=0;i--){const p=botProjectiles[i];p.life-=dt;if(p.life<=0||!p.target||p.target.userData?.alive===false){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
-  const delta=botProjectileDelta.copy(p.target.position);delta.y=p.target===enemyTree?2.5:1.1;if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,delta.x,delta.z)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,delta.x,delta.z)){scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}delta.sub(p.mesh.position);const distance=delta.length(),step=p.speed*dt;
+  const delta=botProjectileDelta.copy(p.target.position);delta.y=p.target===enemyTree?2.5:1.1;delta.sub(p.mesh.position);const distance=delta.length(),step=p.speed*dt;
   if(distance<=step+.35){spawnCombatImpact(p.mesh.position,p.mesh.material?.color||0xe7d8bd,p.target===player);applyBotDamage(p.target,p.damage,p.team,p.source);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
-  p.dir.copy(delta.normalize());p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
+  p.dir.copy(delta.normalize());const nextX=p.mesh.position.x+p.dir.x*step,nextZ=p.mesh.position.z+p.dir.z*step;
+  if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){spawnCombatImpact(p.mesh.position,p.mesh.material?.color||0xe7d8bd,false);scene.remove(p.mesh);disposeObject3D(p.mesh);botProjectiles.splice(i,1);continue}
+  p.mesh.position.addScaledVector(p.dir,step);p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*11;
  }
 }
 function squadSpacingVector(bot,friends){
@@ -917,16 +919,6 @@ function spawnBasicAttackVfx(target){
   mesh.position.copy(target.position);mesh.position.y=fighter?1.12:1.25;
   if(fighter){mesh.rotation.set(Math.PI/2,0,Math.atan2(-Math.sin(face),Math.cos(face)));mesh.scale.set(1.12,1.12,1.12)}else{mesh.rotation.set(.35,.2,.1)}
   scene.add(mesh);basicVfx.push({mesh,target,impact:true,life:fighter?.24:.3,max:fighter?.24:.3,baseScale:1});
-  if(!fighter){
-   const origin=player.position.clone();origin.y=mage?1.35:1.18;
-   const direction=new T.Vector3(target.position.x-origin.x,target.position.y+.9-origin.y,target.position.z-origin.z);
-   const distance=direction.length();direction.normalize();
-   const tracerGeometry=mage?new T.SphereGeometry(.14,9,7):new T.CylinderGeometry(.035,.055,.62,6);
-   const tracer=new T.Mesh(tracerGeometry,new T.MeshBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false,wireframe:!mage}));
-   tracer.position.copy(origin);
-   if(mage)tracer.scale.setScalar(1.05);else tracer.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),direction);
-   scene.add(tracer);const travel=Math.max(.16,distance/(mage?19:25));basicVfx.push({mesh:tracer,target,life:travel,max:travel});
-  }
   return;
  }
  const geometry=selectedClass==='fighter'?new T.TorusGeometry(.8,.09,7,18,Math.PI*1.15):new T.SphereGeometry(selectedClass==='mage'?.2:.12,10,8);
@@ -1496,11 +1488,12 @@ function updatePlayerBasicProjectiles(dt){
   const remove=()=>{scene.remove(p.mesh);disposeObject3D(p.mesh);playerBasicProjectiles.splice(i,1)};
   p.life-=dt;
   if(p.life<=0||!target||target.visible===false||target.userData?.alive===false){remove();continue}
-  const dest=playerProjectileDelta.copy(target.position);dest.y=target===enemyTree?2.45:1.08;
-  if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,dest.x,dest.z)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,dest.x,dest.z)){spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
-  dest.sub(p.mesh.position);const distance=dest.length(),step=p.speed*dt;
+  const dest=playerProjectileDelta.copy(target.position);dest.y=target===enemyTree?2.45:1.08;dest.sub(p.mesh.position);
+  const distance=dest.length(),step=p.speed*dt;
   if(distance<=step+.24){p.mesh.position.copy(target.position);p.mesh.position.y=target===enemyTree?2.45:1.08;p.onHit(target,p.damage);spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
-  dest.normalize();p.mesh.position.addScaledVector(dest,step);
+  dest.normalize();const nextX=p.mesh.position.x+dest.x*step,nextZ=p.mesh.position.z+dest.z*step;
+  if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);remove();continue}
+  p.mesh.position.addScaledVector(dest,step);
   if(p.mage){p.mesh.rotation.x+=dt*9;p.mesh.rotation.y+=dt*13}else p.mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dest);
  }
 }

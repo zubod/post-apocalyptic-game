@@ -2506,3 +2506,13 @@
 - Candidate artifacts remain isolated and unapproved. No runtime model replacement, combat changes, staging deployment, or production changes.
 - Changed `.github/workflows/ashveil-hero-art.yml` to manual `workflow_dispatch` only, avoiding automatic duplicate Blender builds on each incremental recipe commit. Commit `491259a34d581b1649632e6a9b06993fccc4de4e`.
 - Next: create a minimal reproducible skinned-mesh export test and inspect GLB node transforms plus inverse-bind matrices. Preserve strict final-size validation; do not lower the target or integrate candidates until all three exports pass and their previews are visually approved.
+
+
+### Stage 188 — minimal skinned-root scale regression probe (31.12.2026)
+
+- Audited the complete Run 47 logs. Run 47 was green only because the Blender Python exceptions were swallowed; its re-import checks actually measured Archer 1.1905 m, Fighter 1.1836 m and Mage 1.1087 m against the 1.85 m target. Runs 48 and 49 correctly failed after exception propagation was fixed.
+- Inspected Run 49 preview images: Archer/Fighter T-pose, Mage arms-forward, all models too small in frame; Fighter footwear still malformed. No candidate meets visual acceptance and none is integrated.
+- Added a minimal Blender rigged-mesh export/re-import probe using a 2.0 m mesh and 0.925 root scale, asserting a final 1.85 m height. Added it as a mandatory first step in the manual hero-art workflow to isolate the exporter behavior before expensive full asset assembly.
+- Commits: 3bee13e69664f334ed70dc7588e89b56b2c1fc9f (probe), 5ce226d05f5c4c518ca11ec78f01e8bfae8a2348 (workflow gate).
+- The probe is committed but not yet executed. Workflow remains workflow_dispatch only; no automatic Actions build was launched. No runtime, combat, branch, Render staging or Production changes.
+- Next: explicitly dispatch the manual workflow to run the minimal probe. If it passes, isolate the source GLB bind transforms; if it fails, correct the root scaling/export method in the minimal case first. Keep strict dimension validation and do not integrate these candidates.

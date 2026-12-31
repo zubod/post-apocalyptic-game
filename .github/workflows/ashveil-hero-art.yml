@@ -76,9 +76,10 @@ jobs:
           "
           DECODED=""
           for file in $FILES; do
-            name="$(basename "$file")"
-            node /tmp/gltf-tools/decode_meshopt.mjs "$OUT/$file" "/tmp/lost-storm-decoded/$name"
-            DECODED="$DECODED /tmp/lost-storm-decoded/$name"
+            decoded="/tmp/lost-storm-decoded/$file"
+            mkdir -p "$(dirname "$decoded")"
+            node /tmp/gltf-tools/decode_meshopt.mjs "$OUT/$file" "$decoded"
+            DECODED="$DECODED $decoded"
           done
           cp assets/3d/recipes/inspect_gltf_assets.mjs /tmp/gltf-tools/inspect_gltf_assets.mjs
           node /tmp/gltf-tools/inspect_gltf_assets.mjs $DECODED

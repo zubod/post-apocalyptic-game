@@ -138,38 +138,6 @@ try{
   throw unpkgError;
  }
 }
-let GLTFLoaderCtor=null,unzipSyncFn=null,gltfLoader=null,assetZipPromise=null;
-const assetScenePromises=new Map();
-try{
- const [loaderModule,zipModule]=await Promise.all([
-  import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
-  import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js')
- ]);
- GLTFLoaderCtor=loaderModule.GLTFLoader;unzipSyncFn=zipModule.unzipSync;gltfLoader=new GLTFLoaderCtor();
-}catch(assetLoaderError){console.warn('ASHVEIL 3D asset loader unavailable; procedural models remain active',assetLoaderError)}
-async function loadAssetPackFiles(){
- if(!unzipSyncFn)throw new Error('ZIP decoder unavailable');
- if(!assetZipPromise)assetZipPromise=(async()=>{
-  const url=new URL('./ashveil_asset_pack_batch01.zip',document.baseURI);
-  const response=await fetch(url,{cache:'force-cache'});
-  if(!response.ok)throw new Error('Asset archive HTTP '+response.status);
-  const bytes=new Uint8Array(await response.arrayBuffer());
-  return unzipSyncFn(bytes);
- })();
- return assetZipPromise;
-}
-function loadAssetScene(assetId){
- if(!GLTFLoaderCtor||!gltfLoader)return Promise.reject(new Error('GLTFLoader unavailable'));
- if(!assetScenePromises.has(assetId))assetScenePromises.set(assetId,(async()=>{
-  const files=await loadAssetPackFiles(),file=files[assetId+'.glb'];
-  if(!file)throw new Error('Missing GLB asset: '+assetId);
-  const buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength);
-  const source=await new Promise((resolve,reject)=>gltfLoader.parse(buffer,'',gltf=>resolve(gltf.scene),reject));
-  source.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
-  return source;
- })());
- return assetScenePromises.get(assetId).then(source=>source.clone(true));
-}
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
 const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(firstRendererError){console.warn('ASHVEIL: retrying WebGL with mobile-safe settings',firstRendererError);renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default'})}renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
@@ -360,14 +328,6 @@ function hero(color,scale=1){
  const ringFill=new T.Mesh(new T.CircleGeometry(.66,32),new T.MeshBasicMaterial({color:0x42d879,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}));ringFill.rotation.x=-Math.PI/2;ringFill.position.y=.025;g.add(ringFill);const ring=new T.Mesh(new T.RingGeometry(.58,.7,32),new T.MeshBasicMaterial({color:0x42d879,transparent:true,opacity:.95,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.045;g.add(ring);g.userData.teamRing={fill:ringFill,edge:ring};
  g.userData.anim={torso,head,arms,legs,weapon:g.userData.weapon||null,shoulderPads};g.userData.gear=new T.Group();g.add(g.userData.gear);
  g.scale.setScalar(scale*1.5);scene.add(g);
- const proceduralFallback=g.children.filter(node=>node!==ringFill&&node!==ring&&node!==g.userData.gear);
- loadAssetScene('hero_'+heroAssetClass).then(model=>{
-  if(!g.parent||g.userData.glbVisual)return;
-  const bounds=new T.Box3().setFromObject(model),height=Math.max(.001,bounds.max.y-bounds.min.y),fit=2.05/height;
-  model.scale.setScalar(fit);model.position.y=-bounds.min.y*fit;
-  g.add(model);g.userData.glbVisual=model;
-  for(const node of proceduralFallback)node.visible=false;
- }).catch(error=>console.warn('ASHVEIL hero GLB fallback:',heroAssetClass,error));
  return g
 }
 function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(model.userData.teamRing){model.userData.teamRing.fill.material.color.setHex(c);model.userData.teamRing.edge.material.color.setHex(c)}}

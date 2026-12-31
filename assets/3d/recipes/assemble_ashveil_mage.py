@@ -206,7 +206,7 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
         export_skins=True,
     )
 
-    triangles = sum(len(obj.data.polygons) for obj in meshes)
+    triangles = sum(sum(len(poly.vertices) - 2 for poly in obj.data.polygons) for obj in meshes)
     print("ASHVEIL_MAGE_ASSEMBLED", {
         "mesh_objects": len(meshes),
         "triangle_count": triangles,

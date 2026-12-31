@@ -159,3 +159,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Mage staff: The Lost Storm `public/models/weapons/crystal_staff.glb`, CC0-1.0, pinned to the same source commit used by the current asset pipeline.
 - Planned attachment sockets: Ranger rig `hand_l` for bow, `spine_03` for quiver, `hand_r` for sword and `pelvis` for scabbard; Dawn Mage rig `DEF-wep_hand.r` for staff. Attachment transforms still need preview-based fitting.
 - These props are not yet merged into candidate characters or the game runtime.
+
+
+### Run 41 — hierarchy scale and preview framing correction (31.12.2026)
+
+- Run 40 exported all three candidates. The renders exposed that the characters occupied too little of the frame; the reported post-normalization height also remained at the source 2.85 m, so the first root-normalization implementation did not actually scale the skinned hierarchy.
+- Corrected normalization to parent only the armature hierarchy root and scale that root, preserving the mesh-to-armature skin hierarchy. Imported wearable meshes remain children of the rig.
+- Tightened the humanoid and Mage orthographic preview framing from 1.55× to 1.12× the character bounds.
+- Updated the workflow path filter so changes to Blender recipes automatically launch the benchmark.
+- Run 41 is rebuilding all three candidates with the corrected root transform and closer previews. Awaiting render inspection; these are still isolated candidates and have not been integrated into the game.

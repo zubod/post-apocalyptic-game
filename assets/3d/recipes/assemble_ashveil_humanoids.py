@@ -156,8 +156,16 @@ def normalize_character(armature, meshes, target_height=1.85):
     # All skinned meshes are children of the armature. Scale that single
     # hierarchy root; parenting every mesh separately breaks skin transforms.
     depsgraph = bpy.context.evaluated_depsgraph_get()
+    # Normalize against the actual deforming skin only. Imported accessory or
+    # rigid meshes can extend beyond the body bounds and must not shrink the hero.
+    skinned_meshes = [
+        obj for obj in meshes
+        if any(mod.type == "ARMATURE" and mod.object == armature for mod in obj.modifiers)
+    ]
+    if not skinned_meshes:
+        raise RuntimeError("No meshes are bound to the target armature")
     points = []
-    for obj in meshes:
+    for obj in skinned_meshes:
         ev = obj.evaluated_get(depsgraph)
         mesh = ev.to_mesh()
         points.extend(ev.matrix_world @ v.co for v in mesh.vertices)

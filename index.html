@@ -1401,11 +1401,11 @@ function castAbility(slotIndex=0){
   if(pending){scene.remove(pending.mesh);disposeObject3D(pending.mesh);delete pendingSkillPhases[slotIndex]}
  }
  // Карта имеет фиксированную ориентацию: север (-Z) всегда ведёт к вражеской базе.
- const selfTypes=['iron','bulwark'];
+ const selfTypes=['iron','bulwark','thundergrip'];
  const autoTargetTypes=['spark','mark','chainbolt','ricochet'];
  const dir=selfTypes.includes(a.type)?new T.Vector3(Math.sin(face),0,-Math.cos(face)):(aimLockedTarget?new T.Vector3(aimLockedTarget.position.x-player.position.x,0,aimLockedTarget.position.z-player.position.z):(aimPoint?new T.Vector3(aimPoint.x-player.position.x,0,aimPoint.z-player.position.z):new T.Vector3(Math.sin(face),0,-Math.cos(face))));
  if(dir.lengthSq()<.0001)dir.set(Math.sin(face),0,-Math.cos(face));dir.normalize();
- const directional=['fireball','moon','rift','mirror','storm','ram','chain','quake','blood','thundergrip','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley','spark','mark','chainbolt','ricochet'].includes(a.type);
+ const directional=['fireball','moon','rift','mirror','storm','ram','chain','quake','blood','pierce','net','retreat','shards','falcon','fan','frost','gravity','ghoststep','volley','spark','mark','chainbolt','ricochet'].includes(a.type);
  if(directional){face=Math.atan2(dir.x,-dir.z);player.rotation.y=Math.PI-face}
  const castDist=Math.min(a.range||6,aimPoint?Math.hypot(aimPoint.x-player.position.x,aimPoint.z-player.position.z):(a.range||6));
  const castPoint=new T.Vector3(player.position.x+dir.x*castDist,0,player.position.z+dir.z*castDist);
@@ -1435,7 +1435,7 @@ function castAbility(slotIndex=0){
  const autoTarget=autoTargetTypes.includes(a.type)?((aimLockedTarget?.userData?.alive&&aimLockedTarget.visible!==false&&inFront(aimLockedTarget,a.range||8,1.05))?aimLockedTarget:nearestFront[0]||null):null;
  const effectPoint=autoTarget?autoTarget.position:castPoint;
  const aimColor=({mage:0x83c9e8,fighter:0xd18a68,archer:0xb8c98c})[selectedClass]||0xcbb58a;
- const selfPreview=['iron','bulwark'].includes(a.type),selfRadius=a.type==='bulwark'?2.5:2.1;
+ const selfPreview=['iron','bulwark','thundergrip'].includes(a.type),selfRadius=a.type==='thundergrip'?a.radius:a.type==='bulwark'?2.5:2.1;
  visualAimReticle(selfPreview?player.position.x:effectPoint.x,selfPreview?player.position.z:effectPoint.z,selfPreview?selfRadius:(a.radius||.72),aimColor,dir,.42);
  skillImpactPulse(selfPreview?player.position.x:effectPoint.x,selfPreview?player.position.z:effectPoint.z,aimColor,selfPreview?selfRadius:(a.radius||1.35),.42);
  if(selectedClass==='fighter'){

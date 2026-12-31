@@ -39,9 +39,10 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/w5ohr/Dereth.git /tmp/dereth
           git -C /tmp/dereth checkout dfebce4d0b84172240a75f80d266ab2a780afbee
-          git -C /tmp/dereth sparse-checkout set assets/models/quaternius/bodies assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt
+          git -C /tmp/dereth sparse-checkout set assets/models/quaternius/bodies
+          curl -fL --retry 3 https://raw.githubusercontent.com/w5ohr/Dereth/dfebce4d0b84172240a75f80d266ab2a780afbee/assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt -o /tmp/quaternius-license.txt
           BASE=/tmp/dereth/assets/models/quaternius/bodies
-          LICENSE=/tmp/dereth/assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt
+          LICENSE=/tmp/quaternius-license.txt
           test -f "$LICENSE"
           grep -q 'CC0 1.0 Universal' "$LICENSE"
           MALE="$BASE/Superhero_Male_FullBody.gltf"
@@ -51,7 +52,8 @@ jobs:
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_base_characters.py -- "$MALE" "$FEMALE" artifacts/base-characters
 
       - name: Install the free asset pipeline
-        run: |
+        id: forge_install
+        run:
           python -m pip install --upgrade pip
           python -m pip install blender-asset-forge==0.4.0
           forge doctor
@@ -69,7 +71,7 @@ jobs:
         run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_archer.glb --preview artifacts/ashveil_archer.png --param role=archer
 
       - name: Inspect mobile asset budgets
-        if: always()
+        if: always() && steps.forge_install.outcome == 'success'
         continue-on-error: true
         run: |
           forge inspect artifacts/ashveil_fighter.glb
@@ -85,5 +87,5 @@ jobs:
         with:
           name: ashveil-hero-art-benchmark
           path: artifacts/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14

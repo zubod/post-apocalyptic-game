@@ -819,3 +819,5 @@
 - Player and bot projectiles now test the actual swept movement segment against arena walls and energy barriers before resolving a target hit. This prevents a projectile from applying damage on the final approach step when a wall lies between it and the target. Projectiles still stop at the obstacle; damage and hit effects are applied only after an unobstructed approach.
 
 **Последний этап:** 161 — оптимизированы временные векторы и очистка физических снарядов игрока; тестовый билд не собирался и Preview не обновлялся.
+
+**Последний этап:** 162 — исходящие снаряды игрока очищаются при возрождении; тестовый билд не собирался.

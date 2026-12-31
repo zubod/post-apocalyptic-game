@@ -125,6 +125,16 @@ jobs:
             /tmp/lost-storm-decoded/public/models/wear/man/armour.glb \
             artifacts/candidates/ashveil_fighter_candidate.glb artifacts/candidates
 
+      - name: Re-import and validate exported GLB dimensions
+        if: always()
+        run: |
+          set -e
+          for file in artifacts/candidates/ashveil_*_candidate.glb; do
+            [ -s "$file" ] || continue
+            echo "Validating exported, re-imported skin: $file"
+            "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/verify_ashveil_glb.py -- "$file" 1.85 0.20
+          done
+
       - name: Verify generated candidate files
         if: always()
         run: |

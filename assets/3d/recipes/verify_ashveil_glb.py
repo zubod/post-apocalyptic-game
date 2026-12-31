@@ -2,7 +2,7 @@ import bpy
 import sys
 from mathutils import Vector
 
-def main(path, expected_height=1.85, tolerance=0.20):
+def main(path, expected_height=1.85, tolerance=0.02):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=path)
     bpy.context.scene.frame_set(0)
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     if len(args) not in (1, 2, 3):
         raise SystemExit("usage: verify_ashveil_glb.py -- <candidate.glb> [expected_height] [tolerance]")
     try:
-        main(args[0], float(args[1]) if len(args) > 1 else 1.85, float(args[2]) if len(args) > 2 else 0.20)
+        main(args[0], float(args[1]) if len(args) > 1 else 1.85, float(args[2]) if len(args) > 2 else 0.02)
     except Exception as exc:
         print("ASHVEIL_GLB_VALIDATION_FAILED", repr(exc))
         sys.exit(1)

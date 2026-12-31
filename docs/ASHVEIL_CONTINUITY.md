@@ -2388,3 +2388,14 @@
 - Updated `.github/workflows/ashveil-hero-art.yml`: per-class builds now continue independently, the diagnostics step runs even after build failures, and the artifact upload runs unconditionally. This ensures previews and reports remain available for visual review.
 - New workflow commit: `e0b7c4cdc43bb6950bee7adfc97866e2adca7e89`.
 - The follow-up Actions run is still in progress; fighter has completed, mage is building, archer and final inspection/artifact upload are pending. No new models were integrated and no Render deployment was made.
+
+
+## Stage 184 — 31.12.2026 — Licensed character foundations and asset-source benchmark
+
+- Rejected the first procedural Forge hero models on visual quality; kept them as archived experiments only. No runtime model was replaced.
+- Benchmarked Quaternius Universal Base Characters [Standard] (CC0 1.0). Male: 14,320 triangles, 65 joints, 4 materials, 10.7 MB GLB benchmark export. Female: 15,062 triangles, 65 joints, 4 materials, 15.4 MB export. Both render with detailed anatomy/face/skin, but are bald T-pose bases, not final heroes.
+- Initial base previews are in Actions artifact `18332841586` (run 5).
+- Added a second source benchmark from `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6b9ba3b50126346`: CC0 Quaternius Ranger outfits and hair, CC0 field armour, and the CC0 Dawn to Dusk mage base. The source GLBs use Meshopt/WebP extensions; added a glTF-Transform Meshopt decoder and Blender preview workflow.
+- Workflow was simplified to preview licensed source assets only; the rejected procedural Forge build steps were removed. The old recipe and its artifacts remain preserved.
+- External outfit/hair/mage preview build is still in progress; visual acceptance is pending. No game runtime changes, no Render deployment, no Production/other branch/service changes.
+- Next: inspect the external previews, then assemble and polish one fighter candidate with rig-compatible armour/hair. Validate the silhouette at gameplay camera scale before building the other two classes.

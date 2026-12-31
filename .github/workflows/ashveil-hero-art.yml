@@ -2,6 +2,10 @@ name: Build ASHVEIL hero art previews
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ashveil-development]
+    paths:
+      - 'assets/3d/recipes/test_skin_root_scale.py'
 
 permissions:
   contents: read

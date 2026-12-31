@@ -83,6 +83,7 @@ def decimate_mesh(mesh, ratio):
     bpy.context.view_layer.objects.active = mesh
     mesh.select_set(True)
     modifier = mesh.modifiers.new(name="ASHVEIL Mobile Detail", type="DECIMATE")
+    modifier.ratio = ratio
     while mesh.modifiers.find(modifier.name) > 0:
         bpy.ops.object.modifier_move_up(modifier=modifier.name)
     bpy.ops.object.modifier_apply(modifier=modifier.name)

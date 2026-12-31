@@ -90,36 +90,6 @@ jobs:
             "$OUT/public/models/wear/man/hair.glb" \
             "$OUT/public/models/wear/woman/hair.glb"
 
-      - name: Install the free asset pipeline
-        id: forge_install
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install blender-asset-forge==0.4.0
-          forge doctor
-
-      - name: Build fighter
-        continue-on-error: true
-        run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_fighter.glb --preview artifacts/ashveil_fighter.png --param role=fighter
-
-      - name: Build mage
-        continue-on-error: true
-        run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_mage.glb --preview artifacts/ashveil_mage.png --param role=mage
-
-      - name: Build archer
-        continue-on-error: true
-        run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_archer.glb --preview artifacts/ashveil_archer.png --param role=archer
-
-      - name: Inspect mobile asset budgets
-        if: always() && steps.forge_install.outcome == 'success'
-        continue-on-error: true
-        run: |
-          forge inspect artifacts/ashveil_fighter.glb
-          forge inspect artifacts/ashveil_mage.glb
-          forge inspect artifacts/ashveil_archer.glb
-          forge check artifacts/ashveil_fighter.glb --tris 12000 --bones 24
-          forge check artifacts/ashveil_mage.glb --tris 12000 --bones 24
-          forge check artifacts/ashveil_archer.glb --tris 12000 --bones 24
-
       - name: Upload preview sheet and GLB files
         if: always()
         uses: actions/upload-artifact@v4

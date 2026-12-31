@@ -71,6 +71,8 @@ jobs:
             public/models/wear/woman/ranger.glb
             public/models/wear/man/hair.glb
             public/models/wear/woman/hair.glb
+            public/models/wear/mage/wardrobe.glb
+            public/models/wear/mage/hoods.glb
           "
           DECODED=""
           for file in $FILES; do

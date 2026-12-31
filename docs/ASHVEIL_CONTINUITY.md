@@ -2444,3 +2444,12 @@
 - Visual review rejected it: the chosen robe mesh only covered the torso, leaving a large gap to the legs; the hood material was not tinted because Blender suffixed duplicate material names.
 - Revised the recipe to use the Gala robe, Mage plate skirt/trim/underlayer, woven legs (decimated to 45%), boots/gloves (70%), and normalized material-name tinting. This revised candidate is pending a fresh render.
 - No Mage asset has been integrated into the game runtime.
+
+
+### First complete Fighter/Archer candidate review
+
+- Archer export: 22,346 triangles, 65 bones, 16 meshes, 2.794 m source height. The hooded silhouette is coherent, but the candidate remains a static T-pose without bow/quiver or animation clips.
+- Fighter export: 161,866 triangles, 65 bones, 23 meshes, 2.854 m source height. It reads as a plated guard but exceeds the mobile geometry target and needs stronger metal contrast.
+- Updated the Fighter recipe to decimate heavy meshes before the armature modifier, remove redundant Ranger feet/under-helmet hair, use plate cuffs/knees/boots, and brighten steel/gold materials.
+- Added common 1.85 m root normalization for all three classes. Mage wearables now copy the base body mesh transform as in the source game's fit-to-skeleton logic; the first exact-name anchor lookup failed because Blender renamed the object, so the selector now falls back to the largest base mesh and logs the actual names.
+- These latest corrections await the next workflow run. No model is integrated into the game runtime and no Render deployment was made.

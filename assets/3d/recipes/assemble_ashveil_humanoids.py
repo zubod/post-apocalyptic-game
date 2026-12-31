@@ -149,6 +149,34 @@ def apply_palette(kind):
             tint, metallic, roughness = palette[mat.name]
             tint_material(mat, tint, metallic, roughness)
 
+def normalize_character(armature, meshes, target_height=1.85):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    points = []
+    for obj in meshes:
+        ev = obj.evaluated_get(depsgraph)
+        mesh = ev.to_mesh()
+        points.extend(ev.matrix_world @ v.co for v in mesh.vertices)
+        ev.to_mesh_clear()
+    lo = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+    hi = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+    center = (lo + hi) * 0.5
+    height = max(hi.z - lo.z, 0.001)
+    factor = target_height / height
+
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0))
+    root = bpy.context.object
+    root.name = "ASHVEIL_CharacterRoot"
+    root.empty_display_size = 0.18
+    for obj in [armature] + meshes:
+        world = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_world = world
+    root.scale = (factor, factor, factor)
+    root.location = (-center.x * factor, -center.y * factor, -lo.z * factor)
+    bpy.context.view_layer.update()
+    print("ASHVEIL_NORMALIZED", {"source_height": round(height, 3), "target_height": target_height, "scale": round(factor, 4)})
+    return root
+
 def setup_render(out_path, armature):
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -241,10 +269,13 @@ def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_d
     apply_palette(kind)
     os.makedirs(preview_dir, exist_ok=True)
     preview_path = os.path.join(preview_dir, f"ashveil_{kind}_candidate.png")
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    root = normalize_character(target_armature, meshes, 1.85)
     meshes, armature, height = setup_render(preview_path, target_armature)
 
     os.makedirs(os.path.dirname(out_glb), exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
+    root.select_set(True)
     armature.select_set(True)
     for obj in meshes:
         obj.select_set(True)

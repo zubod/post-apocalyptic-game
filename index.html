@@ -1223,7 +1223,7 @@ function resolvePlayerContacts(){
  resolveWallPenetration(player,.48);player.position.x=T.MathUtils.clamp(player.position.x,-9.5*arenaScaleX(),9.5*arenaScaleX());player.position.z=T.MathUtils.clamp(player.position.z,-49.5*arenaMapScale,49.5*arenaMapScale);
 }
 let sparkTarget=null,moonMarkedTarget=null,moonMarkUntil=0,moonMarkVisual=null,bulwarkUntil=0,bulwarkShieldPending=0,fanAnimUntil=0,fanCastUntil=0,fanLockedYaw=0;
-function clearMoonMark(){if(moonMarkVisual){for(let i=skillEffects.length-1;i>=0;i--)if(skillEffects[i].kind==='moonMark'&&skillEffects[i].mesh===moonMarkVisual)skillEffects.splice(i,1);if(moonMarkVisual.parent)moonMarkVisual.parent.remove(moonMarkVisual);disposeObject3D(moonMarkVisual)}moonMarkVisual=null;moonMarkedTarget=null;moonMarkUntil=0}
+function clearMoonMark(){if(moonMarkVisual){for(const effect of skillEffects)if(effect.kind==='moonMark'&&effect.mesh===moonMarkVisual){effect.time=0;effect.mesh=null}if(moonMarkVisual.parent)moonMarkVisual.parent.remove(moonMarkVisual);disposeObject3D(moonMarkVisual)}moonMarkVisual=null;moonMarkedTarget=null;moonMarkUntil=0}
 function applyControl(enemy,kind,duration,slow=.7){
  if(!enemy?.userData?.alive)return;
  const u=enemy.userData,now=clock.elapsedTime;

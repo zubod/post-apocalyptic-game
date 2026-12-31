@@ -2380,3 +2380,11 @@
 - Validation so far: workflow file is active in GitHub; two push-triggered runs were observed in progress. Build output and visual quality are not yet verified. No browser, WebGL or iPhone test was performed.
 - Runtime status: unchanged. Existing hero models and their animation path remain authoritative; the new GLBs are benchmark candidates only. No Render deployment was triggered.
 - Next: obtain and inspect the Actions artifact; correct any recipe/build errors; compare all three previews with current game heroes at gameplay camera scale. Do not integrate or publish unless visual quality is demonstrably better.
+
+
+### Stage 183 follow-up — diagnostic pipeline hardening (31.12.2026)
+
+- First fighter export succeeded technically (797.3 KB; 6,198 tris; 21 bones; 3 materials; 1.822 m), but its floating-part quality check failed on four disconnected details. It is not approved for game use.
+- Updated `.github/workflows/ashveil-hero-art.yml`: per-class builds now continue independently, the diagnostics step runs even after build failures, and the artifact upload runs unconditionally. This ensures previews and reports remain available for visual review.
+- New workflow commit: `e0b7c4cdc43bb6950bee7adfc97866e2adca7e89`.
+- The follow-up Actions run is still in progress; fighter has completed, mage is building, archer and final inspection/artifact upload are pending. No new models were integrated and no Render deployment was made.

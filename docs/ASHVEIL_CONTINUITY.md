@@ -2553,3 +2553,15 @@
 - Commits: workflow `236fc23cc5ecca67bb138e7a9eac17d3c3565b16`; validator `dd7df81d9334b539129a33aa275683abc2fb6c3c`.
 - Static source check confirms both paths now use 0.02 m. The Blender workflow has not been run, so no candidate is validated or approved. Workflow remains manual-dispatch only; no runtime changes and no Render deployment.
 - Next: obtain an authorized Blender Actions run for the shared-root probe and all three candidate exports. Preserve the 1.85 m ±0.02 m gate; existing runtime hero models remain authoritative.
+
+
+### Stage 202 — restore strict hero scale and probe CC0 combat animation compatibility (01.01.2027)
+
+- Run 66 (53037083332) completed successfully after switching the Blender installer to verified mirrors with SHA-256 validation. The three candidate GLBs passed the strict re-imported skinned-height gate: Fighter 1.85 m (17 skinned meshes), Archer 1.85 m (13), Mage 1.85 m (13), tolerance ±0.02 m.
+- The scale defect was traced to an unweighted helper mesh incorrectly included in humanoid normalization. The cleanup path was corrected to unlink actual Blender objects directly; the subsequent full benchmark confirmed all three final heights.
+- This is a technical scale pass only. The existing candidate renders still do not meet visual acceptance: Fighter/Archer are in T-pose, Mage pose/framing is poor, Fighter footwear remains malformed, and weapons are absent. No candidate approved or integrated; old in-game models remain authoritative.
+- Added assets/3d/recipes/probe_ashveil_animation_compat.py to compare the Fighter rig bone names with an independent animation skeleton and report bone coverage/actions. Added a workflow step to fetch and SHA-256 verify the public KinemIQ 35-animation CC0 FBX pack, then run the compatibility probe against the Fighter candidate.
+- Source licence/release checked: 35 humanoid animations on one 66-bone skeleton at 30 fps; includes idle, walk/run/sprint, jump, roll, punches, hit reactions, death/get-up, sword slash/idle/block. CC0 1.0; free commercial use, no attribution required. The mannequin mesh is not intended for ASHVEIL integration.
+- Probe script commit: 79223cc0c12e8bc8af7bee8c4df675a61ebfabad. Workflow commit: 5f0c45b11c4293c599ec8c4c7806c77cb03a7f38. Run 67: 53039896501, job 164236526661, URL https://github.com/zubod/post-apocalyptic-game/actions/runs/53039896501.
+- At the last status check, Run 67 remained in_progress at system dependency installation; no animation compatibility result is available yet. Do not claim retargeting/animation integration until the probe actually passes and clips are tested on the ASHVEIL rig.
+- No runtime/gameplay changes, no Render deployment, no Production changes. Next: finish Run 67, inspect bone mapping, then implement/test retargeting only if the skeleton mapping is technically sound. Preserve the existing character models as fallback.

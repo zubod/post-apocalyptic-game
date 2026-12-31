@@ -10,13 +10,19 @@ ARCHER_BODY = {
 ARCHER_HAIR = {"Hair_Woman_Long"}
 
 FIGHTER_BODY = {
-    "Ranger_Arms", "Ranger_Body", "Ranger_Belt_2", "Ranger_Feet",
-    "Ranger_Legs",
+    "Ranger_Arms", "Ranger_Body", "Ranger_Belt_2", "Ranger_Legs",
 }
-FIGHTER_HAIR = {"Hair_SimpleParted", "Beard_Short"}
+FIGHTER_HAIR = {"Beard_Short"}
 FIGHTER_ARMOUR = {
     "Plate_Body", "Tassets", "Plate_Shoulders", "Gorget",
-    "Hide_Cuffs", "Hide_Knees", "Hide_Boots", "Great_Brow", "Storm_Crest",
+    "Plate_Cuffs", "Plate_Knees", "Plate_Boots", "Great_Brow", "Storm_Crest",
+}
+FIGHTER_DECIMATION = {
+    "Head": 0.70, "Eyebrows": 0.85, "Beard_Short": 0.25,
+    "Ranger_Arms": 0.35, "Ranger_Body": 0.40, "Ranger_Belt_2": 0.70, "Ranger_Legs": 0.60,
+    "Plate_Body": 0.50, "Tassets": 0.60, "Plate_Shoulders": 0.50, "Gorget": 0.50,
+    "Plate_Cuffs": 0.50, "Plate_Knees": 0.45, "Plate_Boots": 0.35,
+    "Great_Brow": 0.45, "Storm_Crest": 0.45,
 }
 
 def import_glb(path):
@@ -44,6 +50,17 @@ def remove_source_nodes(names, target_armature):
         if obj is not None and obj != target_armature and obj.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}:
             delete_objects([obj])
 
+def decimate_mesh(mesh, ratio):
+    bpy.context.view_layer.objects.active = mesh
+    mesh.select_set(True)
+    modifier = mesh.modifiers.new(name="ASHVEIL Mobile Detail", type="DECIMATE")
+    modifier.ratio = ratio
+    while mesh.modifiers.find(modifier.name) > 0:
+        bpy.ops.object.modifier_move_up(modifier=modifier.name)
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    mesh.select_set(False)
+    print("ASHVEIL_DECIMATED", mesh.name, "ratio", ratio)
+
 def rebind_mesh(mesh, target_armature):
     world = mesh.matrix_world.copy()
     arm_mods = [m for m in mesh.modifiers if m.type == "ARMATURE"]
@@ -64,13 +81,15 @@ def rebind_mesh(mesh, target_armature):
     if missing:
         raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")
 
-def keep_selected_meshes(objects, keep_names, target_armature=None):
+def keep_selected_meshes(objects, keep_names, target_armature=None, decimation=None):
     for obj in objects:
         if obj.type != "MESH":
             continue
         if obj.name in keep_names:
             if target_armature:
                 rebind_mesh(obj, target_armature)
+            if decimation and obj.name in decimation:
+                decimate_mesh(obj, decimation[obj.name])
         else:
             delete_objects([obj])
 
@@ -117,11 +136,11 @@ def apply_palette(kind):
             "trim": ((0.40, 0.29, 0.13, 1), 0.3, 0.48),
             "lining": ((0.025, 0.03, 0.04, 1), 0.0, 0.88),
             "strap": ((0.10, 0.055, 0.03, 1), 0.0, 0.82),
-            "forge_trim": ((0.52, 0.36, 0.14, 1), 0.58, 0.36),
-            "forge_steel": ((0.12, 0.16, 0.22, 1), 0.78, 0.3),
+            "forge_trim": ((0.58, 0.44, 0.2, 1), 0.62, 0.34),
+            "forge_steel": ((0.28, 0.32, 0.38, 1), 0.82, 0.3),
             "forge_strap": ((0.09, 0.045, 0.025, 1), 0.0, 0.84),
             "forge_lining": ((0.025, 0.03, 0.04, 1), 0.0, 0.9),
-            "forge_links": ((0.26, 0.3, 0.36, 1), 0.82, 0.4),
+            "forge_links": ((0.40, 0.44, 0.5, 1), 0.84, 0.36),
             "MI_Hair_1": ((0.045, 0.025, 0.015, 1), 0.0, 0.8),
             "MI_Hair_2": ((0.045, 0.025, 0.015, 1), 0.0, 0.8),
         }
@@ -200,23 +219,23 @@ def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_d
         raise RuntimeError(f"{kind}: base outfit has no armature")
 
     keep_body = ARCHER_BODY if kind == "archer" else FIGHTER_BODY
-    keep_selected_meshes(body_objects, keep_body)
+    keep_selected_meshes(body_objects, keep_body, decimation=FIGHTER_DECIMATION if kind == "fighter" else None)
 
     head_objects = import_glb(head_path)
     head_nodes = [o.name for o in head_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
-    keep_selected_meshes(head_objects, {o.name for o in head_objects if o.type == "MESH"}, target_armature)
+    keep_selected_meshes(head_objects, {o.name for o in head_objects if o.type == "MESH"}, target_armature, FIGHTER_DECIMATION if kind == "fighter" else None)
     remove_source_nodes(head_nodes, target_armature)
 
     hair_objects = import_glb(hair_path)
     hair_nodes = [o.name for o in hair_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
     keep_hair = ARCHER_HAIR if kind == "archer" else FIGHTER_HAIR
-    keep_selected_meshes(hair_objects, keep_hair, target_armature)
+    keep_selected_meshes(hair_objects, keep_hair, target_armature, FIGHTER_DECIMATION if kind == "fighter" else None)
     remove_source_nodes(hair_nodes, target_armature)
 
     if armour_path != "NONE":
         armour_objects = import_glb(armour_path)
         armour_nodes = [o.name for o in armour_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
-        keep_selected_meshes(armour_objects, FIGHTER_ARMOUR, target_armature)
+        keep_selected_meshes(armour_objects, FIGHTER_ARMOUR, target_armature, FIGHTER_DECIMATION)
         remove_source_nodes(armour_nodes, target_armature)
 
     apply_palette(kind)

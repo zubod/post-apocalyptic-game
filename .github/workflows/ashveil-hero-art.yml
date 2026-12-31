@@ -1,12 +1,6 @@
 name: Build ASHVEIL hero art previews
 
 on:
-  push:
-    branches:
-      - ashveil-development
-    paths:
-      - ".github/workflows/ashveil-hero-art.yml"
-      - "assets/3d/recipes/**"
   workflow_dispatch:
 
 permissions:

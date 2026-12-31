@@ -943,3 +943,7 @@
 ## GLB runtime integration
 
 The 3D batch archive is stored at the repository root as `ashveil_asset_pack_batch01.zip`. The runtime now has a lazy ZIP/GLB loader (fflate + Three.js GLTFLoader) with cached model scenes and a procedural fallback. The first visual replacement is the three playable hero classes; other environment, equipment and skill GLBs are available in the same archive for staged integration. Browser/WebGL and iPhone rendering have not yet been verified, and no deployment was made.
+
+
+### 3D model integration status
+The initial hero GLB runtime integration was reverted in Stage 182 because the procedural blockout meshes visibly degraded the existing character presentation. The asset archive remains preserved in the repository; do not substitute its blockout models for the established hero visuals until they are materially improved and visually reviewed.

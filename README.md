@@ -808,3 +808,8 @@
 ## Точечные столкновения дальних атак — этап 157
 - Проверка столкновения стрел/магических шаров игрока и ботов теперь выполняется по фактическому отрезку следующего шага полёта, а не по всей линии до цели. Снаряд визуально долетает до препятствия и гаснет непосредственно у стены/барьера, не нанося урон.
 - Убрана лишняя повторная анимация летящего снаряда из эффекта подтверждения попадания: после контакта остаётся только эффект удара, поэтому не возникает визуального дублирования.
+
+
+### Damage type system
+- Combat damage is classified as magical, piercing, or slashing. Mage attacks and magic-linked abilities are magical; archer shots and arrow-based skills are piercing; fighter weapon hits and sweeping melee skills are slashing. Fighter thrust/charge abilities (including Hunt Dash, Ram and Chain) are piercing.
+- Classification is recorded on damaged targets and incoming player-hit state, including player/bot projectiles, bot ability damage and PvE hits. Damage values, cooldowns, shields, mitigation, hit registration and balance are unchanged; this patch establishes consistent damage-type metadata for future resistances and combat UI.

@@ -207,14 +207,17 @@ def normalize_character(armature, meshes, target_height=1.85):
     # Assigning matrix_world here would cancel the new root scale.
     armature.matrix_basis = armature_world
     for mesh_obj in meshes:
-        # Imported GLBs can carry a non-identity parent inverse even when the
-        # mesh is already parented to this armature. glTF export does not
-        # preserve Blender's parent-inverse semantics consistently. Reset it
-        # for every mesh while preserving its evaluated world transform.
-        mesh_world = mesh_obj.matrix_world.copy()
-        mesh_obj.parent = armature
-        mesh_obj.matrix_parent_inverse = Matrix.Identity(4)
-        mesh_obj.matrix_world = mesh_world
+        # Preserve the original base body's skin bind hierarchy unchanged.
+        # Only imported meshes that are not already under the target armature
+        # are reparented; compute their local basis explicitly, as in the
+        # proven Mage assembly path. Resetting parent_inverse on base skins
+        # changes their exported inverse-bind transforms and clips the lower
+        # body after GLB re-import.
+        if mesh_obj.parent != armature:
+            mesh_world = mesh_obj.matrix_world.copy()
+            mesh_obj.parent = armature
+            mesh_obj.matrix_parent_inverse = Matrix.Identity(4)
+            mesh_obj.matrix_basis = armature_world.inverted() @ mesh_world
     root.scale = (factor, factor, factor)
     root.location = (-center.x * factor, -center.y * factor, -lo.z * factor)
     bpy.context.view_layer.update()

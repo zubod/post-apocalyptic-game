@@ -37,15 +37,16 @@ jobs:
 
       - name: Download Quaternius CC0 base characters
         run: |
-          curl -fL --retry 3 https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/Universal-Base-Characters-Standard.zip -o /tmp/quaternius-base.zip
-          echo "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40  /tmp/quaternius-base.zip" | sha256sum -c -
-          mkdir -p /tmp/quaternius-base
-          unzip -q /tmp/quaternius-base.zip -d /tmp/quaternius-base
-          find /tmp/quaternius-base -iname 'Superhero_Male_FullBody.gltf' -o -iname 'Superhero_Female_FullBody.gltf'
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/w5ohr/Dereth.git /tmp/dereth
+          git -C /tmp/dereth checkout dfebce4d0b84172240a75f80d266ab2a780afbee
+          git -C /tmp/dereth sparse-checkout set assets/models/quaternius/bodies
+          BASE=/tmp/dereth/assets/models/quaternius/bodies
+          test -f "$BASE/LICENSE-UniversalBaseCharacters.txt"
+          grep -q 'CC0 1.0 Universal' "$BASE/../LICENSE-UniversalBaseCharacters.txt" || grep -q 'CC0 1.0 Universal' /tmp/dereth/assets/models/quaternius/LICENSE-UniversalBaseCharacters.txt
+          MALE="$BASE/Superhero_Male_FullBody.gltf"
+          FEMALE="$BASE/Superhero_Female_FullBody.gltf"
+          test -f "$MALE" && test -f "$FEMALE"
           mkdir -p artifacts/base-characters
-          MALE="$(find /tmp/quaternius-base -iname 'Superhero_Male_FullBody.gltf' -print -quit)"
-          FEMALE="$(find /tmp/quaternius-base -iname 'Superhero_Female_FullBody.gltf' -print -quit)"
-          test -n "$MALE" && test -n "$FEMALE"
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_base_characters.py -- "$MALE" "$FEMALE" artifacts/base-characters
 
       - name: Install the free asset pipeline

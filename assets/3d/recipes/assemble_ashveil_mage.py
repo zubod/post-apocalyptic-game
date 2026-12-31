@@ -58,16 +58,18 @@ def tint_all_materials():
             tint, metallic, roughness = palette[key]
             tint_material(mat, tint, metallic, roughness)
 
-def rebind_mesh(mesh, target_armature):
-    world = mesh.matrix_world.copy()
+def rebind_mesh(mesh, target_armature, skin_anchor):
     arm_mods = [m for m in mesh.modifiers if m.type == "ARMATURE"]
     if not arm_mods:
         mod = mesh.modifiers.new(name="ASHVEIL Shared Rig", type="ARMATURE")
         arm_mods = [mod]
     for mod in arm_mods:
         mod.object = target_armature
-    mesh.parent = target_armature
-    mesh.matrix_world = world
+    # Match the base body's SkinnedMesh transform exactly, as the source game's
+    # fitToSkeleton path does, instead of preserving the wearable GLB's root offset.
+    mesh.parent = skin_anchor.parent
+    mesh.matrix_parent_inverse = skin_anchor.matrix_parent_inverse.copy()
+    mesh.matrix_world = skin_anchor.matrix_world.copy()
     bone_names = set(target_armature.data.bones.keys())
     for group in list(mesh.vertex_groups):
         if group.name in bone_names:
@@ -78,6 +80,7 @@ def rebind_mesh(mesh, target_armature):
     missing = sorted({group.name for group in mesh.vertex_groups} - bone_names)
     if missing:
         raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")
+
 
 def decimate_mesh(mesh, ratio):
     bpy.context.view_layer.objects.active = mesh
@@ -141,6 +144,9 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
     target_armature = next((o for o in base_objects if o.type == "ARMATURE"), None)
     if target_armature is None:
         raise RuntimeError("Dawn Mage base GLB has no armature")
+    skin_anchor = next((o for o in base_objects if o.type == "MESH" and o.name == "body"), None)
+    if skin_anchor is None:
+        raise RuntimeError("Dawn Mage base GLB has no body skin anchor")
 
     # Keep only the body and the hair variant designed to sit under a hood.
     base_keep = {"body", "hair_hood"}
@@ -163,7 +169,7 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
     for obj in wardrobe_objects:
         if obj.type == "MESH":
             if obj.name in wardrobe_keep:
-                rebind_mesh(obj, target_armature)
+                rebind_mesh(obj, target_armature, skin_anchor)
                 if obj.name == "Mage_Woven_Legs":
                     decimate_mesh(obj, 0.45)
                 elif obj.name in {"Mage_Woven_Hands", "Mage_Woven_Boots"}:
@@ -177,7 +183,7 @@ def main(base_path, wardrobe_path, hoods_path, out_glb, out_dir):
     for obj in hood_objects:
         if obj.type == "MESH":
             if obj.name == "Mage_Wayfarer_Hood":
-                rebind_mesh(obj, target_armature)
+                rebind_mesh(obj, target_armature, skin_anchor)
             else:
                 delete_objects([obj])
     remove_source_rigs(hood_source_nodes, target_armature)

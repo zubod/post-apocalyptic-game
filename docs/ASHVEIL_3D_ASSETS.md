@@ -243,3 +243,10 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Commits: humanoid recipe `f7246623a14f13a3f94af40f3fd54832c3b08f6a`; Mage recipe `df878a98d5525c655957f17a8e1cdc6f0f08ece1`. Added `flush=True` to the transform trace in `b6d13e595eadb2f51bf35bd7d29d4959cd8f84e5`.
 - A scoped trigger attempt did not produce a confirmed workflow run. The workflow was restored to `workflow_dispatch` only in `10585dff293c33fc6778310df4414b6a0a342b07`; no further automatic build or Render deployment is claimed.
 - No candidate has passed the new strategy yet. Existing in-game models remain unchanged. Next: execute the full Blender benchmark through an authorized manual workflow run, inspect re-imported dimensions for all three characters, then continue pose/weapon/visual quality work only if the strict 1.85 m gate passes.
+
+
+### Shared-root regression probe (01.01.2027)
+
+- Extended `assets/3d/recipes/test_skin_root_scale.py` to reproduce the revised hierarchy: skinned mesh and armature are siblings under one scaled root, with their world transforms preserved. The probe exports and re-imports the GLB and strictly checks for 1.850 m height (±0.02 m).
+- This tests the exact structural hypothesis introduced in Stage 190 before spending time on the three full character assemblies. It has been committed but not executed; the hero-art workflow remains manual-dispatch only.
+- Commit: `fced89e6243e652be44c13afc1f08fae3d150696`. No candidate approval, runtime integration or Render deployment.

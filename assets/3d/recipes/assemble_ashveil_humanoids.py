@@ -345,7 +345,30 @@ def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_d
     apply_palette(kind)
     os.makedirs(preview_dir, exist_ok=True)
     preview_path = os.path.join(preview_dir, f"ashveil_{kind}_candidate.png")
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    # Imported rigs may contain helper meshes with an Armature modifier but
+    # no vertex weights (for example Icosphere.001). They are not character
+    # geometry and must not affect normalization or GLB skin bounds.
+    stray_helpers = []
+    for obj in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        has_target_armature = any(
+            mod.type == "ARMATURE" and mod.object == target_armature
+            for mod in obj.modifiers
+        )
+        has_weighted_vertices = bool(obj.vertex_groups) and any(
+            len(vertex.groups) > 0 for vertex in obj.data.vertices
+        )
+        if has_target_armature and not has_weighted_vertices:
+            stray_helpers.append(obj.name)
+            delete_objects([obj])
+    if stray_helpers:
+        print("ASHVEIL_REMOVED_UNWEIGHTED_RIG_HELPERS", stray_helpers, flush=True)
+    meshes = [
+        o for o in bpy.context.scene.objects
+        if o.type == "MESH" and any(
+            mod.type == "ARMATURE" and mod.object == target_armature
+            for mod in o.modifiers
+        )
+    ]
     root = normalize_character(target_armature, meshes, 1.85)
     meshes, armature, height = setup_render(preview_path, target_armature, meshes)
 

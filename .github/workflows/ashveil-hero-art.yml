@@ -68,6 +68,8 @@ jobs:
           cp assets/3d/recipes/decode_meshopt.mjs /tmp/gltf-tools/decode_meshopt.mjs
           FILES="
             public/models/characters/dawn-mage.glb
+            public/models/characters/man.glb
+            public/models/characters/woman.glb
             public/models/wear/man/armour.glb
             public/models/wear/man/ranger.glb
             public/models/wear/woman/ranger.glb

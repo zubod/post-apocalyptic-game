@@ -947,3 +947,8 @@ The 3D batch archive is stored at the repository root as `ashveil_asset_pack_bat
 
 ### 3D model integration status
 The initial hero GLB runtime integration was reverted in Stage 182 because the procedural blockout meshes visibly degraded the existing character presentation. The asset archive remains preserved in the repository; do not substitute its blockout models for the established hero visuals until they are materially improved and visually reviewed.
+
+
+## 3D hero art benchmark
+
+An isolated Blender pipeline is being prepared for three original rigged class models (fighter, mage, archer). Sources live in `assets/3d/recipes/`; the automated preview/build workflow is `.github/workflows/ashveil-hero-art.yml`. The output is a visual benchmark only: current in-game heroes are not replaced unless the new models pass multi-angle and gameplay-camera quality review.

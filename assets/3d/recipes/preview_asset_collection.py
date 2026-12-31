@@ -6,9 +6,10 @@ from mathutils import Vector
 def clear_scene():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
-    for datablocks in (bpy.data.materials, bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.lights):
-        if datablocks.users == 0:
-            datablocks.remove(datablocks)
+    for collection in (bpy.data.materials, bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.lights):
+        for block in list(collection):
+            if block.users == 0:
+                collection.remove(block)
 
 def bounds():
     depsgraph = bpy.context.evaluated_depsgraph_get()

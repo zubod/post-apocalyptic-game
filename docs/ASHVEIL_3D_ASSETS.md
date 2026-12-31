@@ -125,3 +125,10 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - The Dawn Mage base has 130 joints and 50+ animation clips. The Mage wardrobe and hood GLBs use a 106-joint subset whose names all match the corresponding bones in the 130-joint base. They can be attached to the Mage skeleton by name-based skin-index remapping.
 - The wardrobe contains modest robe candidates separate from the revealing default outfit: `Mage_Robe_Body` (4,990 tris), `Mage_Robe_Trim` (732), `Mage_Robe_Gala_Body` (5,341), `Mage_Robe_Gala_Trim` (1,432), plus `Mage_Wayfarer_Hood` / `Mage_Penitent_Cowl` (1,174 each). These are the candidates for the ASHVEIL mage; the default outfit and unrelated variants will be excluded.
 - The Mage model also contains alternative hair meshes (`hair`, `hair_crown`, `hair_hood`); select one appropriate variant to avoid loading all hairstyles at once.
+
+
+### Matching head meshes confirmed
+
+- The Lost Storm male and female head GLBs use the exact same 65-joint skeleton as the Ranger/armour/hair assets.
+- Male head package: `Head` 11,376 tris, `Eyebrows` 2,216, `Eyes` 768. Female: `Head` 3,338, `Eyebrows` 1,480, `Eyes` 768.
+- This completes the modular assembly plan for fighter/archer: Ranger body outfit + matching head/face + selected hair/hood + optional armour, all on the same 65-bone rig. The male head will need some polygon reduction for mobile.

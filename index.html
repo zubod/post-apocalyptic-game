@@ -489,6 +489,7 @@ function updateSquads(dt){
  const allBots=[...teamAllies,...teamEnemies];
  for(const bot of allBots){
   const u=bot.userData;
+  if(u.botMoonMarkedTarget&&(!u.botMoonMarkedTarget.userData?.alive||clock.elapsedTime>=(u.botMoonMarkUntil||0))){u.botMoonMarkedTarget=null;u.botMoonMarkUntil=0}
   if(!u.alive){clearBotAttackTell(u);u.attackWindup=0;u.attackTarget=null;if(clock.elapsedTime>=u.respawnAt){u.alive=true;u.hp=u.maxHp;u.focusTarget=null;u.focusUntil=0;u.attackTarget=null;u.attackWindup=0;u.botAbilityCd=Math.max(2.2,Math.min(4.5,u.botAbilities?.[0]?.cd||4));u.botAbilityIndex=(u.botAbilityIndex+1)%(u.botAbilities?.length||1);u.botShield=0;u.botMarkedTarget=null;u.botMarkUntil=0;u.botMoonMarkedTarget=null;u.botMoonMarkUntil=0;u.botCd=Math.max(.35,u.attackSpeed*.35);const roster=u.team==='ally'?teamAllies:teamEnemies,slot=Math.max(0,roster.indexOf(bot));bot.visible=true;bot.position.set(((slot%3)-1)*2.1,0,(u.team==='ally'?28+Math.floor(slot/3)*1.8:-28-Math.floor(slot/3)*1.8)*arenaMapScale)}continue}
   const friends=u.team==='ally'?teamAllies:teamEnemies;
   if(u.focusTarget&&!squadTargetAlive(u.focusTarget)){u.focusTarget=null;u.focusUntil=0}

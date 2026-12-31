@@ -191,3 +191,13 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - This replaces reliance on pre-export Blender measurements and raw unskinned vertex bounds from third-party GLB inspectors.
 - Workflow update is committed; the first automated result is pending. Until the re-import check passes, no hero candidate is approved for integration.
 - Runtime models and Render staging remain untouched.
+
+
+### Run 46 — validator false-positive and preview contamination (31.12.2026)
+
+- Run 46's overall GitHub Actions status was green, but its log showed all three Blender re-import checks raising exceptions. Blender background mode returned a successful process status despite the Python exceptions, so the shell did not detect the failed validation.
+- The re-import bounds also included a non-character preview mesh named `Icosphere` (2.0 m high), which falsely dominated the measured 2.85 m total. The prior 0.8 m bounds from raw trimesh inspection were likewise not a valid skinned-world measurement.
+- Corrected the validator to measure only meshes with an Armature modifier and to explicitly exit non-zero when validation raises. Corrected the humanoid preview/export path to use only the captured character meshes, excluding the preview floor from framing and GLB selection.
+- Commits: `04378aeb` (skinned mesh filtering), `c057324b` (propagate Blender errors), `6fc37508` (exclude preview floor from humanoid export).
+- New workflow runs 47–49 started automatically from these commits. Run 49 is the latest combined candidate; its output must be inspected before considering the scale issue resolved.
+- The current renders remain incomplete (T-pose, no weapons, Mage wardrobe/pose needs work). No runtime integration and no Render deployment.

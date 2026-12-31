@@ -2399,3 +2399,12 @@
 - Workflow was simplified to preview licensed source assets only; the rejected procedural Forge build steps were removed. The old recipe and its artifacts remain preserved.
 - External outfit/hair/mage preview build is still in progress; visual acceptance is pending. No game runtime changes, no Render deployment, no Production/other branch/service changes.
 - Next: inspect the external previews, then assemble and polish one fighter candidate with rig-compatible armour/hair. Validate the silhouette at gameplay camera scale before building the other two classes.
+
+
+### Stage 184 follow-up — first modular asset previews
+
+- Actions run 21 completed successfully and produced artifact `18333058166` after adding Meshopt/WebP extension handling before Blender import.
+- Visual review: the Quaternius Ranger outfit is a promising archer clothing base; the Quaternius field armour is a separate modular armour set that needs to be attached to a compatible body skeleton; hair is a separate wearable mesh; the Dawn Mage preview alone is only the upper-body/head source and needs wardrobe/hood pieces.
+- Added a glTF inspection script to report mesh/material/animation/joint data and changed preview naming to avoid male/female asset overwrites.
+- Current Actions runs 23–26 are evaluating unique male/female previews, skeleton compatibility, and the mage wardrobe/hood assets. No model is approved for game use yet.
+- Runtime remains unchanged and no Render deployment was made.

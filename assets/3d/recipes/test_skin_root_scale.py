@@ -23,7 +23,7 @@ def bounds_of_skinned_meshes():
 
 
 def main(out_path):
-    print("ASHVEIL_SCALE_PROBE_REVISION", "root-hierarchy-regression-v2")
+    print("ASHVEIL_SCALE_PROBE_REVISION", "shared-armature-mesh-root-v3")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     arm_data = bpy.data.armatures.new("ScaleProbeRig")
     arm = bpy.data.objects.new("ScaleProbeRig", arm_data)
@@ -51,10 +51,16 @@ def main(out_path):
 
     root = bpy.data.objects.new("ScaleProbeRoot", None)
     bpy.context.collection.objects.link(root)
+    # Mirror the candidate export hierarchy: armature and skinned mesh
+    # become siblings under one scaled root, with both world matrices intact.
     arm_world = arm.matrix_world.copy()
+    mesh_world = mesh.matrix_world.copy()
     arm.parent = root
     arm.matrix_parent_inverse = Matrix.Identity(4)
-    arm.matrix_basis = arm_world
+    arm.matrix_world = arm_world
+    mesh.parent = root
+    mesh.matrix_parent_inverse = Matrix.Identity(4)
+    mesh.matrix_world = mesh_world
     root.scale = (0.925, 0.925, 0.925)
     bpy.context.view_layer.update()
 
@@ -71,10 +77,10 @@ def main(out_path):
     bpy.ops.import_scene.gltf(filepath=out_path)
     lo, hi = bounds_of_skinned_meshes()
     height = hi - lo
-    print("ASHVEIL_MINIMAL_SKIN_SCALE_PROBE", {"min_z": round(lo, 5),
+    print("ASHVEIL_SHARED_ROOT_SKIN_SCALE_PROBE", {"min_z": round(lo, 5),
           "max_z": round(hi, 5), "height": round(height, 5)})
     if abs(height - 1.85) > 0.02:
-        raise RuntimeError(f"Minimal skinned root-scale probe exported {height:.3f}m, expected 1.850m")
+        raise RuntimeError(f"Shared armature/mesh root-scale probe exported {height:.3f}m, expected 1.850m")
 
 
 if __name__ == "__main__":

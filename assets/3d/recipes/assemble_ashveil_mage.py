@@ -151,7 +151,7 @@ def setup_camera_and_lights(center, scale):
     cam = bpy.context.object
     cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = scale * 1.55
+    cam.data.ortho_scale = scale * 1.12
     bpy.context.scene.camera = cam
 
     def area(name, offset, power, size):

@@ -153,6 +153,8 @@ def apply_palette(kind):
             tint_material(mat, tint, metallic, roughness)
 
 def normalize_character(armature, meshes, target_height=1.85):
+    # All skinned meshes are children of the armature. Scale that single
+    # hierarchy root; parenting every mesh separately breaks skin transforms.
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
     for obj in meshes:
@@ -170,15 +172,16 @@ def normalize_character(armature, meshes, target_height=1.85):
     root = bpy.context.object
     root.name = "ASHVEIL_CharacterRoot"
     root.empty_display_size = 0.18
-    for obj in [armature] + meshes:
-        world = obj.matrix_world.copy()
-        obj.parent = root
-        obj.matrix_world = world
+    armature_world = armature.matrix_world.copy()
+    armature.parent = root
+    armature.matrix_parent_inverse = Matrix.Identity(4)
+    armature.matrix_basis = armature_world
     root.scale = (factor, factor, factor)
     root.location = (-center.x * factor, -center.y * factor, -lo.z * factor)
     bpy.context.view_layer.update()
     print("ASHVEIL_NORMALIZED", {"source_height": round(height, 3), "target_height": target_height, "scale": round(factor, 4)})
     return root
+
 
 def setup_render(out_path, armature):
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]

@@ -76,6 +76,8 @@ jobs:
             node /tmp/gltf-tools/decode_meshopt.mjs "$OUT/$file" "/tmp/lost-storm-decoded/$name"
             DECODED="$DECODED /tmp/lost-storm-decoded/$name"
           done
+          cp assets/3d/recipes/inspect_gltf_assets.mjs /tmp/gltf-tools/inspect_gltf_assets.mjs
+          node /tmp/gltf-tools/inspect_gltf_assets.mjs $DECODED
           mkdir -p artifacts/external-assets
           "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_asset_collection.py -- artifacts/external-assets $DECODED
 

@@ -167,7 +167,10 @@ def build(kind, character_path, bow_path, quiver_path, sword_path, scabbard_path
     render_preview(preview)
 
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in bpy.context.scene.objects:
+        if obj.type in {"ARMATURE", "EMPTY"} or (obj.type == "MESH" and obj.name != "PreviewFloor"):
+            obj.select_set(True)
     bpy.context.view_layer.objects.active = armature
     bpy.ops.export_scene.gltf(
         filepath=output_path,

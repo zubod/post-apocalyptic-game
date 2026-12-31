@@ -64,15 +64,18 @@ def decimate_mesh(mesh, ratio):
     mesh.select_set(False)
     print("ASHVEIL_DECIMATED", mesh.name, "ratio", ratio)
 
-def rebind_mesh(mesh, target_armature):
-    world = mesh.matrix_world.copy()
+def rebind_mesh(mesh, target_armature, skin_anchor):
+    # Match the base skin's transform exactly. Wearable/head GLBs can have
+    # their own root and inverse-parent transforms; preserving those offsets
+    # makes their bind pose diverge from the target skeleton after export.
     arm_mods = [m for m in mesh.modifiers if m.type == "ARMATURE"]
     if not arm_mods:
         arm_mods = [mesh.modifiers.new(name="ASHVEIL Shared Rig", type="ARMATURE")]
     for mod in arm_mods:
         mod.object = target_armature
-    mesh.parent = target_armature
-    mesh.matrix_world = world
+    mesh.parent = skin_anchor.parent
+    mesh.matrix_parent_inverse = skin_anchor.matrix_parent_inverse.copy()
+    mesh.matrix_world = skin_anchor.matrix_world.copy()
     bone_names = set(target_armature.data.bones.keys())
     for group in list(mesh.vertex_groups):
         if group.name in bone_names:
@@ -84,13 +87,15 @@ def rebind_mesh(mesh, target_armature):
     if missing:
         raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")
 
-def keep_selected_meshes(objects, keep_names, target_armature=None, decimation=None):
+def keep_selected_meshes(objects, keep_names, target_armature=None, skin_anchor=None, decimation=None):
     for obj in objects:
         if obj.type != "MESH":
             continue
         if obj.name in keep_names:
             if target_armature:
-                rebind_mesh(obj, target_armature)
+                if skin_anchor is None:
+                    raise RuntimeError(f"{obj.name}: missing base skin anchor")
+                rebind_mesh(obj, target_armature, skin_anchor)
             if decimation and obj.name in decimation:
                 decimate_mesh(obj, decimation[obj.name])
         else:
@@ -288,23 +293,29 @@ def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_d
         raise RuntimeError(f"{kind}: base outfit has no armature")
 
     keep_body = ARCHER_BODY if kind == "archer" else FIGHTER_BODY
+    skin_anchor = next((o for o in body_objects if o.type == "MESH" and o.name == "Ranger_Body"), None)
+    if skin_anchor is None:
+        candidates = [o for o in body_objects if o.type == "MESH"]
+        skin_anchor = max(candidates, key=lambda o: len(o.data.polygons)) if candidates else None
+    if skin_anchor is None:
+        raise RuntimeError(f"{kind}: base outfit has no skinned mesh anchor")
     keep_selected_meshes(body_objects, keep_body, decimation=FIGHTER_DECIMATION if kind == "fighter" else None)
 
     head_objects = import_glb(head_path)
     head_nodes = [o.name for o in head_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
-    keep_selected_meshes(head_objects, {o.name for o in head_objects if o.type == "MESH"}, target_armature, FIGHTER_DECIMATION if kind == "fighter" else None)
+    keep_selected_meshes(head_objects, {o.name for o in head_objects if o.type == "MESH"}, target_armature, skin_anchor, FIGHTER_DECIMATION if kind == "fighter" else None)
     remove_source_nodes(head_nodes, target_armature)
 
     hair_objects = import_glb(hair_path)
     hair_nodes = [o.name for o in hair_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
     keep_hair = ARCHER_HAIR if kind == "archer" else FIGHTER_HAIR
-    keep_selected_meshes(hair_objects, keep_hair, target_armature, FIGHTER_DECIMATION if kind == "fighter" else None)
+    keep_selected_meshes(hair_objects, keep_hair, target_armature, skin_anchor, FIGHTER_DECIMATION if kind == "fighter" else None)
     remove_source_nodes(hair_nodes, target_armature)
 
     if armour_path != "NONE":
         armour_objects = import_glb(armour_path)
         armour_nodes = [o.name for o in armour_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
-        keep_selected_meshes(armour_objects, FIGHTER_ARMOUR, target_armature, FIGHTER_DECIMATION)
+        keep_selected_meshes(armour_objects, FIGHTER_ARMOUR, target_armature, skin_anchor, FIGHTER_DECIMATION)
         remove_source_nodes(armour_nodes, target_armature)
 
     apply_palette(kind)

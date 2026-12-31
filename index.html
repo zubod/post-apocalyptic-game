@@ -430,7 +430,10 @@ const botControlClaims=new WeakMap();
 function botControlAvailable(target,kind,now){
  if(!target?.userData?.alive)return false;const u=target.userData,claim=botControlClaims.get(target);
  if(claim&&claim.until>now)return false;
- if(kind==='stun'||kind==='freeze')return (u.hardCCUntil||0)<=now&&(u.controlResistUntil||0)<=now;
+ if(kind==='stun'||kind==='freeze'){
+  const drCount=now>=(u.controlDRResetAt||0)?0:(u.controlDRCount||0);
+  return drCount<3&&(u.hardCCUntil||0)<=now&&(u.controlResistUntil||0)<=now;
+ }
  return (u.slowUntil||0)<=now+.18;
 }
 function reserveBotControl(target,kind,now){if(target)botControlClaims.set(target,{kind,until:now+.82})}

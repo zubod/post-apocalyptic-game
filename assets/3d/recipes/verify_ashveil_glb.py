@@ -10,7 +10,11 @@ def main(path, expected_height=1.85, tolerance=0.20):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
     details = []
-    for obj in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+    # Measure only skeleton-bound meshes; preview geometry must not affect the gate.
+    skinned = [o for o in bpy.context.scene.objects if o.type == "MESH" and any(m.type == "ARMATURE" for m in o.modifiers)]
+    if not skinned:
+        raise RuntimeError("GLB re-import contains no armature-skinned meshes")
+    for obj in skinned:
         evaluated = obj.evaluated_get(depsgraph)
         mesh = evaluated.to_mesh()
         if mesh is None:
@@ -30,7 +34,7 @@ def main(path, expected_height=1.85, tolerance=0.20):
     print("ASHVEIL_GLB_REIMPORT_BOUNDS", {
         "file": path, "min": tuple(round(v, 4) for v in lo),
         "max": tuple(round(v, 4) for v in hi), "height": round(height, 4),
-        "mesh_details": details,
+        "skinned_mesh_count": len(skinned), "mesh_details": details,
     })
     if abs(height - expected_height) > tolerance:
         raise RuntimeError(f"Exported GLB evaluated height {height:.3f}m is outside {expected_height:.2f}±{tolerance:.2f}m")

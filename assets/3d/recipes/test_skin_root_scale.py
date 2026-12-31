@@ -23,6 +23,7 @@ def bounds_of_skinned_meshes():
 
 
 def main(out_path):
+    print("ASHVEIL_SCALE_PROBE_REVISION", "root-hierarchy-regression-v2")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     arm_data = bpy.data.armatures.new("ScaleProbeRig")
     arm = bpy.data.objects.new("ScaleProbeRig", arm_data)

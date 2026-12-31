@@ -1,3 +1,4 @@
+# Stage 184: preview the CC0 Quaternius standard rigged bases before custom class outfitting.
 import bpy
 import os
 import sys

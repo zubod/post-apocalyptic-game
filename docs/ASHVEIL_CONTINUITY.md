@@ -2369,3 +2369,14 @@
 - Validation: embedded module V8 syntax compilation passed; exact loader and substitution blocks were removed. No browser/WebGL/iPhone test performed.
 - Publication: code committed to `ashveil-development`; Render staging redeploy requested separately after commit. No production deployment.
 - Next: improve/replace assets to a quality demonstrably above the original models before integrating them; review each asset visually before runtime substitution.
+
+
+## Stage 183 — 31.12.2026 — Automated hero-art benchmark pipeline
+
+- Active branch for this ASHVEIL work: `ashveil-development`. This stage does not alter `main`, `ashveil-moba`, Production, or the other Render service.
+- Added `assets/3d/recipes/hero_showcase.py`, an isolated deterministic Blender Asset Forge recipe for fighter, mage and archer variants. Each starts from the tool's rigged human base and adds class-specific armor, robes/leather, weapon props and PBR/emissive materials.
+- Added `.github/workflows/ashveil-hero-art.yml`. It installs Blender 4.5.3 and the MIT-licensed `blender-asset-forge` package in GitHub Actions, exports three GLBs and six-view preview sheets, then checks triangle and bone limits. No paid generation service is used.
+- Recipe and workflow commits: `9f7ef7a4ba69d897b900e97fa8106ee6df354d4c`, `f1459569078409432722d7cfa5a26d6abc1052f3`, `dfeb5f7eb0790ef0154bca182ec3c6a1cceb652e`.
+- Validation so far: workflow file is active in GitHub; two push-triggered runs were observed in progress. Build output and visual quality are not yet verified. No browser, WebGL or iPhone test was performed.
+- Runtime status: unchanged. Existing hero models and their animation path remain authoritative; the new GLBs are benchmark candidates only. No Render deployment was triggered.
+- Next: obtain and inspect the Actions artifact; correct any recipe/build errors; compare all three previews with current game heroes at gameplay camera scale. Do not integrate or publish unless visual quality is demonstrably better.

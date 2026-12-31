@@ -54,3 +54,11 @@ A new isolated art-production pipeline was added after the first GLB blockout wa
 - Existing procedural hero models, animation code, combat, skills and UI are unchanged. No deployment was made.
 - The recipe uses a 12,000-triangle upper budget and 24-bone upper budget per hero; these are technical ceilings, not proof of visual quality.
 - Next: inspect the three rendered sheets and GLB reports, fix visible issues, verify rig/geometry, then create a separate in-game preview only after the models clearly outperform the existing heroes. Preserve the existing heroes as fallback.
+
+
+### Benchmark diagnostics update (31.12.2026)
+
+- First fighter export completed: 797.3 KB GLB, 6,198 triangles, 21 bones, 3 materials, 2 weights/vertex, height 1.822 m. Polygon, skeleton, material, weight and size budgets passed.
+- The geometric quality gate rejected four floating/disconnected pieces. The model is not approved for integration.
+- Workflow was hardened so fighter/mage/archer builds continue independently after a per-model error, diagnostics always run, and the GLB/PNG artifacts are uploaded even when checks fail. This prevents a single failed fighter check from hiding mage and archer results.
+- The next full run is still in progress; only the fighter step has completed so far. Its visual preview and the other two model reports are not yet inspected.

@@ -182,3 +182,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Visual previews also show T-pose / incomplete equipment; fighter footwear needs correction. No candidate is approved for runtime integration.
 - Next: fix the mesh/armature transform bake and validate dimensions from the exported GLB itself; then attach CC0 weapon props and create pose/animation previews.
 - Existing runtime hero models remain untouched. No Render deployment.
+
+
+### Run 43 — exported GLB re-import quality gate (31.12.2026)
+
+- Added `assets/3d/recipes/verify_ashveil_glb.py`: imports each exported candidate into a clean Blender scene, evaluates the skinned meshes and measures the resulting world-space height.
+- The workflow now runs this check on every candidate GLB after export; target height is 1.85 m with a ±0.20 m tolerance.
+- This replaces reliance on pre-export Blender measurements and raw unskinned vertex bounds from third-party GLB inspectors.
+- Workflow update is committed; the first automated result is pending. Until the re-import check passes, no hero candidate is approved for integration.
+- Runtime models and Render staging remain untouched.

@@ -2498,3 +2498,11 @@
 - Updated humanoid preview/export selection to exclude preview floor geometry. Commits: `04378aebf4e4e9e7b2137211a9bb9581afc7ca73`, `c057324bb8f07cd76520c704d2ebc3a0649d626c`, `6fc37508f553b15e135325877c8c0037d4d429ce`.
 - Runs 47–49 were auto-triggered by the commits; Run 49 is the latest combined validation. Awaiting actual output.
 - Existing runtime models, game combat and staging remain untouched.
+
+### Stage 187 — Runs 47–49 and benchmark workflow stabilization (31.12.2026)
+
+- Runs 47, 48 and 49 completed. Runs 47/48 failed; Run 49 failed at the re-import dimension gate. The validator now reports a real exported-skin error instead of the previous false success.
+- Archer GLB re-import bounds: Z 0.6595…1.85 m, evaluated height 1.1905 m; target 1.85 m ±0.20 m. The pipeline stops on this first invalid file, so Fighter/Mage final dimensions are not established by these runs.
+- Candidate artifacts remain isolated and unapproved. No runtime model replacement, combat changes, staging deployment, or production changes.
+- Changed `.github/workflows/ashveil-hero-art.yml` to manual `workflow_dispatch` only, avoiding automatic duplicate Blender builds on each incremental recipe commit. Commit `491259a34d581b1649632e6a9b06993fccc4de4e`.
+- Next: create a minimal reproducible skinned-mesh export test and inspect GLB node transforms plus inverse-bind matrices. Preserve strict final-size validation; do not lower the target or integrate candidates until all three exports pass and their previews are visually approved.

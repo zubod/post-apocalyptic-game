@@ -8,8 +8,8 @@ A first procedural low-poly dark-fantasy asset batch was created as a single mas
 - 3 creatures/guardians: ash wolf, rift brute, gate warden.
 - 4 environment/objective pieces: rebirth tree, essence plant, basalt cluster, rift shrine.
 - 5 equipment pieces: iron sword, rune staff, hunter bow, round shield, warden helmet.
-- 10 reusable skill-effect meshes: fire orb, frost nova, gravity well, chain lightning, thunder counter, fan volley, ice seal, shadow dash, rune trap, heal aegis.
-- Total: 25 separate GLB files plus one 96-geometry master scene.
+- 27 card-specific skill-effect meshes covering the full existing skill roster, including projectile, area, dash, control, mark, chain, defensive and multi-wave families.
+- Total: 42 separate GLB files plus one 161-geometry master scene.
 
 ## Style and technical notes
 
@@ -19,8 +19,8 @@ The current batch is a **procedural visual blockout**, not final sculpted produc
 
 ## Validation
 
-- All 25 individual GLBs re-imported successfully.
-- Master GLB re-imported successfully and contains 96 geometry nodes.
+- All 42 individual GLBs re-imported successfully.
+- Master GLB re-imported successfully and contains 161 geometry nodes.
 - ZIP archive integrity check passed.
 - Browser/Three.js rendering and mobile-device visual tests have not yet been performed.
 

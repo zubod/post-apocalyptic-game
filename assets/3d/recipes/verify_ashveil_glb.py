@@ -15,6 +15,10 @@ def main(path, expected_height=1.85, tolerance=0.02):
     if not skinned:
         raise RuntimeError("GLB re-import contains no armature-skinned meshes")
     for obj in skinned:
+        # Compare undeformed bind-mesh bounds with evaluated armature output.
+        # This distinguishes a broken exported skin deformation from a bad
+        # source/root transform without relaxing the height gate.
+        raw_points = [obj.matrix_world @ vertex.co for vertex in obj.data.vertices]
         evaluated = obj.evaluated_get(depsgraph)
         mesh = evaluated.to_mesh()
         if mesh is None:
@@ -24,7 +28,9 @@ def main(path, expected_height=1.85, tolerance=0.02):
             points.extend(world_points)
             lo = Vector((min(p.x for p in world_points), min(p.y for p in world_points), min(p.z for p in world_points)))
             hi = Vector((max(p.x for p in world_points), max(p.y for p in world_points), max(p.z for p in world_points)))
-            details.append((obj.name, round((hi-lo).z, 4), len(mesh.vertices)))
+            raw_lo = min((v.z for v in raw_points), default=0.0)
+            raw_hi = max((v.z for v in raw_points), default=0.0)
+            details.append((obj.name, round((hi-lo).z, 4), round(raw_hi-raw_lo, 4), len(mesh.vertices)))
         evaluated.to_mesh_clear()
     if not points:
         raise RuntimeError("GLB re-import produced no measurable mesh vertices")

@@ -225,7 +225,7 @@ def setup_render(out_path, armature):
     cam = bpy.context.object
     cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = scale * 1.55
+    cam.data.ortho_scale = scale * 1.12
     scene.camera = cam
 
     for name, offset, power, size in [

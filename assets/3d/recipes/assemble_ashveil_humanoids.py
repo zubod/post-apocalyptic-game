@@ -178,7 +178,7 @@ def normalize_character(armature, meshes, target_height=1.85):
             "parent_inverse": [list(row) for row in obj.matrix_parent_inverse],
             "basis": [list(row) for row in obj.matrix_basis],
         } for obj in meshes[:3]],
-    })
+    }, flush=True)
 
     bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0))
     root = bpy.context.object

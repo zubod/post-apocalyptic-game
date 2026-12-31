@@ -100,3 +100,13 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - The hair asset is a separate mesh set, intended to be fitted to the matching head/skeleton.
 - The Dawn Mage source preview is only the head/upper-body portion in isolation. It needs its mage wardrobe and hood assets to become a complete character.
 - Added a glTF asset inspector to report mesh names, triangle counts, materials, animation clips and joint names. Added unique output names so male/female Ranger and hair previews do not overwrite each other. A new run includes the Mage wardrobe and hoods. Skeleton compatibility is not yet confirmed.
+
+
+### Skeleton compatibility report
+
+- Quaternius Universal Base Characters, Quaternius Ranger outfits, Quaternius hair and the modular field-armour GLB share the same 65-joint skeleton and matching bone names (`root`, `pelvis`, `spine_01`…`Head`, arms, hands/fingers and legs). They can share one rig by remapping skin indices by bone name, following the documented CC0-compatible wearable workflow.
+- `ranger.glb` is a library of separate outfit variants, not one single outfit. It contains distinct `Ranger_*`, `Traveller_*`, `Warden_*`, `Penitent_Cowl` and `Wayfarer_Hood` meshes. The archer prototype should select only the Ranger set.
+- `armour.glb` is a library of armour variants: Field, Hide, Mail and Plate pieces, plus Gate body, Tassets, Great Brow/Storm Crest and Gorget. The fighter prototype should select a coherent set (initial candidate: Plate body/shoulders/cuffs/knees/boots plus the matching helm and tassets), not render the whole library at once.
+- `hair.glb` contains nine separate hairstyles/beard meshes on the same 65-joint rig. Choose one style per hero.
+- `dawn-mage.glb` uses a different 130-joint rig with cloth/skirt/hair chains and includes 50+ clips, including idle/run, dodge, hit/defeat and several mage casts. Its body/face/hair meshes total roughly 40k triangles before adding the wardrobe. It is a separate mage pipeline and will need mobile optimization and a wardrobe/hood assembly.
+- A simple Three.js-compatible fit method is now identified: remap each wearable's skin indices from its source joint order to the base skeleton's joint order by matching bone names, then bind the wearable mesh to the shared skeleton. This is preferable to rigid primitive attachments.

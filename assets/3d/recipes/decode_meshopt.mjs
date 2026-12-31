@@ -1,5 +1,5 @@
 import { NodeIO } from '@gltf-transform/core';
-import { EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 
 const [input, output] = process.argv.slice(2);
@@ -9,7 +9,7 @@ if (!input || !output) {
 
 await MeshoptDecoder.ready;
 const io = new NodeIO()
-  .registerExtensions([EXTMeshoptCompression])
+  .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 
 const document = await io.read(input);

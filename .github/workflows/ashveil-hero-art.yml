@@ -58,14 +58,26 @@ jobs:
           grep -q 'CC0 1.0 Universal' /tmp/dawn-mage-license.txt
           grep -q 'CC0 1.0' /tmp/quaternius-outfits-license.txt
           grep -F 'public/models/wear/man/armour.glb' /tmp/lost-storm-assets.md | grep -q 'CC0 1.0'
+          mkdir -p /tmp/gltf-tools /tmp/lost-storm-decoded
+          npm init -y --prefix /tmp/gltf-tools
+          npm install --prefix /tmp/gltf-tools --no-audit --no-fund @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0
+          cp assets/3d/recipes/decode_meshopt.mjs /tmp/gltf-tools/decode_meshopt.mjs
+          FILES="
+            public/models/characters/dawn-mage.glb
+            public/models/wear/man/armour.glb
+            public/models/wear/man/ranger.glb
+            public/models/wear/woman/ranger.glb
+            public/models/wear/man/hair.glb
+            public/models/wear/woman/hair.glb
+          "
+          DECODED=""
+          for file in $FILES; do
+            name="$(basename "$file")"
+            node /tmp/gltf-tools/decode_meshopt.mjs "$OUT/$file" "/tmp/lost-storm-decoded/$name"
+            DECODED="$DECODED /tmp/lost-storm-decoded/$name"
+          done
           mkdir -p artifacts/external-assets
-          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_asset_collection.py -- artifacts/external-assets \
-            "$OUT/public/models/characters/dawn-mage.glb" \
-            "$OUT/public/models/wear/man/armour.glb" \
-            "$OUT/public/models/wear/man/ranger.glb" \
-            "$OUT/public/models/wear/woman/ranger.glb" \
-            "$OUT/public/models/wear/man/hair.glb" \
-            "$OUT/public/models/wear/woman/hair.glb"
+          "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/preview_asset_collection.py -- artifacts/external-assets $DECODED
 
       - name: Upload preview sheet and GLB files
         if: always()

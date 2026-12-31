@@ -67,6 +67,12 @@ def rebind_mesh(mesh, target_armature):
     mesh.parent = target_armature
     mesh.matrix_world = world
     bone_names = set(target_armature.data.bones.keys())
+    for group in list(mesh.vertex_groups):
+        if group.name in bone_names:
+            continue
+        candidates = [name for name in bone_names if group.name.startswith(name + ".")]
+        if candidates:
+            group.name = max(candidates, key=len)
     missing = sorted({group.name for group in mesh.vertex_groups} - bone_names)
     if missing:
         raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")

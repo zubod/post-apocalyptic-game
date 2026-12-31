@@ -234,3 +234,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Added transform tracing to the humanoid assembly recipe to capture armature world/basis matrices and representative mesh parent, world, parent-inverse and basis matrices before normalization. This diagnostic change has not yet been executed in a subsequent run.
 - Run 50 artifact retained: ashveil-hero-art-benchmark (artifact ID 18348022499). No candidate approved; runtime hero models and Render staging untouched.
 - Workflow remains manual-dispatch only. Next: use the source-rig transform data to reproduce the imported hierarchy in a focused probe, then correct normalization and revalidate all three GLBs. Keep the 1.85 m gate strict.
+
+
+### Run 51 preparation — shared export root (31.12.2026)
+
+- Reviewed the Run 50 evidence and the humanoid rebind path. The current strategy scales the armature as a parent while imported meshes retain their own parent-inverse transforms; that is a plausible source of scale cancellation in the exported skin hierarchy, but it is not yet proven by a new Blender run.
+- Updated both humanoid and Mage normalization recipes so a common `ASHVEIL_CharacterRoot` parents the armature and every skinned mesh. Each object's world matrix is preserved before applying the common root scale/translation. This makes the scale owner explicit for both skin and geometry rather than relying on imported mesh-parent inverses.
+- Commits: humanoid recipe `f7246623a14f13a3f94af40f3fd54832c3b08f6a`; Mage recipe `df878a98d5525c655957f17a8e1cdc6f0f08ece1`. Added `flush=True` to the transform trace in `b6d13e595eadb2f51bf35bd7d29d4959cd8f84e5`.
+- A scoped trigger attempt did not produce a confirmed workflow run. The workflow was restored to `workflow_dispatch` only in `10585dff293c33fc6778310df4414b6a0a342b07`; no further automatic build or Render deployment is claimed.
+- No candidate has passed the new strategy yet. Existing in-game models remain unchanged. Next: execute the full Blender benchmark through an authorized manual workflow run, inspect re-imported dimensions for all three characters, then continue pose/weapon/visual quality work only if the strict 1.85 m gate passes.

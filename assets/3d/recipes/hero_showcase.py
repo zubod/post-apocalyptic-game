@@ -96,7 +96,7 @@ def build(ctx):
         # Long layered robe, shoulder mantle and luminous arcane trim.
         m.lathe([(0.19, 0.0), (0.23, 0.08), (0.25, 0.34), (0.205, 0.62)],
                 at=(0, 0.005, pelvis[2] - 0.04), segments=24,
-                colors=["#27263c", "#302b4d", "#39345a", "#29253f"])
+                colors=["#27263c", "#302b4d", "#39345a"])
         m.sphere(0.225, at=(0, -0.018, chest[2]), scale=(1.0, 0.58, 1.1),
                  subdiv=3, color="#34304e")
         m.torus(0.19, 0.014, at=(0, -0.12, chest[2] + 0.07),
@@ -186,9 +186,6 @@ def build(ctx):
             m.cylinder(0.006, 0.56, at=(0.015 + n * 0.018, 0.16, pelvis[2] + 0.53),
                        segments=6, color=BONE)
 
-    # Shared restrained detailing: readable from the actual mobile game camera.
-    for side in (-1, 1):
-        m.sphere(0.018, at=(side * 0.055, -0.205, 1.54),
-                 subdiv=2, color=GOLD).material("metal")
+    # Keep every decorative piece physically intersecting its supporting mesh.
     m.weather(ctx.rng, edge_wear=0.025, cavity=0.18, ground_ao=0.12, face_jitter=0.008)
     return h.rig(m.done(smooth_angle=52))

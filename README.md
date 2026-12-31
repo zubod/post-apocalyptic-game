@@ -952,3 +952,8 @@ The initial hero GLB runtime integration was reverted in Stage 182 because the p
 ## 3D hero art benchmark
 
 An isolated Blender pipeline is being prepared for three original rigged class models (fighter, mage, archer). Sources live in `assets/3d/recipes/`; the automated preview/build workflow is `.github/workflows/ashveil-hero-art.yml`. The output is a visual benchmark only: current in-game heroes are not replaced unless the new models pass multi-angle and gameplay-camera quality review.
+
+
+## 3D character art pipeline
+
+The first procedural blockout hero models were rejected and are not used by the runtime. Current work benchmarks CC0 Quaternius humanoid bases, modular fantasy outfits/hair, and a CC0 mage source through automated Blender previews. New assets remain isolated until they pass visual and mobile-quality review. See `docs/ASHVEIL_3D_ASSETS.md` and `docs/ASHVEIL_CONTINUITY.md`.

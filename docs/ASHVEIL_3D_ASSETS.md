@@ -225,3 +225,12 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Commits: probe 3bee13e69664f334ed70dc7588e89b56b2c1fc9f; workflow gate 5ce226d05f5c4c518ca11ec78f01e8bfae8a2348.
 - The new probe has not yet been run. Workflow is manual-only; no automatic build was started by these commits. Runtime models, game systems, Render staging and Production remain untouched.
 - Next: manually dispatch the benchmark to run the minimal probe; if it passes, investigate source rig/object bind transforms in the real GLBs; if it fails, fix the root-scale/export strategy in isolation. Keep the 1.85 m gate strict.
+
+
+### Run 50 — isolated scale probe and source-rig diagnosis (31.12.2026)
+
+- Ran the Blender 4.5.3 minimal skinned-root-scale probe in GitHub Actions. It passed: the exported and re-imported two-metre skinned mesh measured exactly 1.850 m after a 0.925 root scale.
+- The full candidate build completed for Mage, Archer and Fighter, but the strict post-export validation failed on Archer at 1.1905 m (Z 0.6595…1.85 m). This proves the basic Blender/glTF root-scale path works; the remaining defect is specific to imported source rig / mesh transforms or skin bind data.
+- Added transform tracing to the humanoid assembly recipe to capture armature world/basis matrices and representative mesh parent, world, parent-inverse and basis matrices before normalization. This diagnostic change has not yet been executed in a subsequent run.
+- Run 50 artifact retained: ashveil-hero-art-benchmark (artifact ID 18348022499). No candidate approved; runtime hero models and Render staging untouched.
+- Workflow remains manual-dispatch only. Next: use the source-rig transform data to reproduce the imported hierarchy in a focused probe, then correct normalization and revalidate all three GLBs. Keep the 1.85 m gate strict.

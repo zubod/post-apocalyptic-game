@@ -1,0 +1,255 @@
+import bpy
+import os
+import sys
+from mathutils import Vector
+
+ARCHER_BODY = {
+    "Ranger_Pauldron", "Ranger_Arms", "Ranger_Bracers", "Ranger_Body",
+    "Ranger_Belt_1", "Ranger_Belt_2", "Ranger_Feet", "Ranger_Hood", "Ranger_Legs",
+}
+ARCHER_HAIR = {"Hair_Woman_Long"}
+
+FIGHTER_BODY = {
+    "Ranger_Arms", "Ranger_Body", "Ranger_Belt_2", "Ranger_Feet",
+    "Ranger_Legs",
+}
+FIGHTER_HAIR = {"Hair_SimpleParted", "Beard_Short"}
+FIGHTER_ARMOUR = {
+    "Plate_Body", "Tassets", "Plate_Shoulders", "Gorget",
+    "Hide_Cuffs", "Hide_Knees", "Hide_Boots", "Great_Brow", "Storm_Crest",
+}
+
+def import_glb(path):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    return [obj for obj in bpy.data.objects if obj not in before]
+
+def delete_objects(objects):
+    bpy.ops.object.select_all(action="DESELECT")
+    live = []
+    for obj in objects:
+        try:
+            if bpy.data.objects.get(obj.name) is not None:
+                live.append(obj)
+        except ReferenceError:
+            pass
+    for obj in live:
+        obj.select_set(True)
+    if live:
+        bpy.ops.object.delete(use_global=False)
+
+def remove_source_nodes(names, target_armature):
+    for name in names:
+        obj = bpy.data.objects.get(name)
+        if obj is not None and obj != target_armature and obj.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}:
+            delete_objects([obj])
+
+def rebind_mesh(mesh, target_armature):
+    world = mesh.matrix_world.copy()
+    arm_mods = [m for m in mesh.modifiers if m.type == "ARMATURE"]
+    if not arm_mods:
+        arm_mods = [mesh.modifiers.new(name="ASHVEIL Shared Rig", type="ARMATURE")]
+    for mod in arm_mods:
+        mod.object = target_armature
+    mesh.parent = target_armature
+    mesh.matrix_world = world
+    bone_names = set(target_armature.data.bones.keys())
+    for group in list(mesh.vertex_groups):
+        if group.name in bone_names:
+            continue
+        candidates = [name for name in bone_names if group.name.startswith(name + ".")]
+        if candidates:
+            group.name = max(candidates, key=len)
+    missing = sorted({group.name for group in mesh.vertex_groups} - bone_names)
+    if missing:
+        raise RuntimeError(f"{mesh.name} has unmapped vertex groups: {missing[:12]}")
+
+def keep_selected_meshes(objects, keep_names, target_armature=None):
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        if obj.name in keep_names:
+            if target_armature:
+                rebind_mesh(obj, target_armature)
+        else:
+            delete_objects([obj])
+
+def tint_material(mat, tint, metallic=None, roughness=None):
+    if not mat.use_nodes:
+        mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if not bsdf:
+        return
+    base = bsdf.inputs.get("Base Color")
+    if base:
+        incoming = [link for link in mat.node_tree.links if link.to_socket == base]
+        if incoming:
+            source = incoming[0].from_socket
+            for link in incoming:
+                mat.node_tree.links.remove(link)
+            mix = nodes.new("ShaderNodeMixRGB")
+            mix.blend_type = "MULTIPLY"
+            mix.inputs["Fac"].default_value = 1.0
+            mix.inputs["Color1"].default_value = tint
+            mat.node_tree.links.new(source, mix.inputs["Color2"])
+            mat.node_tree.links.new(mix.outputs["Color"], base)
+        else:
+            base.default_value = tint
+    if metallic is not None:
+        bsdf.inputs["Metallic"].default_value = metallic
+    if roughness is not None:
+        bsdf.inputs["Roughness"].default_value = roughness
+
+def apply_palette(kind):
+    if kind == "archer":
+        palette = {
+            "MI_Ranger": ((0.055, 0.15, 0.105, 1), 0.0, 0.82),
+            "trim": ((0.38, 0.27, 0.12, 1), 0.25, 0.55),
+            "lining": ((0.06, 0.075, 0.07, 1), 0.0, 0.86),
+            "strap": ((0.13, 0.075, 0.04, 1), 0.0, 0.78),
+            "MI_Hair_1": ((0.07, 0.035, 0.018, 1), 0.0, 0.78),
+            "MI_Hair_2": ((0.07, 0.035, 0.018, 1), 0.0, 0.78),
+        }
+    else:
+        palette = {
+            "MI_Ranger": ((0.045, 0.05, 0.065, 1), 0.0, 0.86),
+            "trim": ((0.40, 0.29, 0.13, 1), 0.3, 0.48),
+            "lining": ((0.025, 0.03, 0.04, 1), 0.0, 0.88),
+            "strap": ((0.10, 0.055, 0.03, 1), 0.0, 0.82),
+            "forge_trim": ((0.52, 0.36, 0.14, 1), 0.58, 0.36),
+            "forge_steel": ((0.12, 0.16, 0.22, 1), 0.78, 0.3),
+            "forge_strap": ((0.09, 0.045, 0.025, 1), 0.0, 0.84),
+            "forge_lining": ((0.025, 0.03, 0.04, 1), 0.0, 0.9),
+            "forge_links": ((0.26, 0.3, 0.36, 1), 0.82, 0.4),
+            "MI_Hair_1": ((0.045, 0.025, 0.015, 1), 0.0, 0.8),
+            "MI_Hair_2": ((0.045, 0.025, 0.015, 1), 0.0, 0.8),
+        }
+    for mat in bpy.data.materials:
+        if mat.name in palette:
+            tint, metallic, roughness = palette[mat.name]
+            tint_material(mat, tint, metallic, roughness)
+
+def setup_render(out_path):
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    points = []
+    for obj in meshes:
+        ev = obj.evaluated_get(depsgraph)
+        mesh = ev.to_mesh()
+        points.extend(ev.matrix_world @ v.co for v in mesh.vertices)
+        ev.to_mesh_clear()
+    lo = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+    hi = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+    center = (lo + hi) * 0.5
+    scale = max((hi - lo).x, (hi - lo).y, (hi - lo).z, 1.0)
+
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.eevee.taa_render_samples = 32
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 1200
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.view_settings.view_transform = "AgX"
+
+    bpy.ops.mesh.primitive_plane_add(size=max(6.0, scale * 4), location=(center.x, center.y, 0.0))
+    floor = bpy.context.object
+    floor.name = "PreviewFloor"
+    floor_mat = bpy.data.materials.new("PreviewFloorMat")
+    floor_mat.use_nodes = True
+    floor_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.055, 0.065, 0.085, 1)
+    floor_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+    floor.data.materials.append(floor_mat)
+
+    world = bpy.data.worlds.new("ASHVEIL Preview World") if not bpy.data.worlds else bpy.data.worlds[0]
+    scene.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.12, 0.14, 0.19, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
+
+    bpy.ops.object.camera_add(location=center + Vector((scale * 2.2, -scale * 3.2, scale * 1.3)))
+    cam = bpy.context.object
+    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = scale * 1.55
+    scene.camera = cam
+
+    for name, offset, power, size in [
+        ("Key", (scale * 1.5, -scale * 2.0, scale * 2.6), 1200, scale * 1.4),
+        ("Fill", (-scale * 2.0, -scale * 0.7, scale * 1.1), 600, scale * 1.8),
+        ("Rim", (scale * 0.2, scale * 2.0, scale * 2.2), 1400, scale * 1.2),
+    ]:
+        bpy.ops.object.light_add(type="AREA", location=center + Vector(offset))
+        lamp = bpy.context.object
+        lamp.name = name
+        lamp.data.energy = power
+        lamp.data.shape = "DISK"
+        lamp.data.size = size
+        lamp.rotation_euler = (center - lamp.location).to_track_quat("-Z", "Y").to_euler()
+
+    scene.render.filepath = out_path
+    bpy.ops.render.render(write_still=True)
+    return meshes, target_armature, (hi - lo).z
+
+def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_dir):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    body_objects = import_glb(body_path)
+    target_armature = next((o for o in body_objects if o.type == "ARMATURE"), None)
+    if target_armature is None:
+        raise RuntimeError(f"{kind}: base outfit has no armature")
+
+    keep_body = ARCHER_BODY if kind == "archer" else FIGHTER_BODY
+    keep_selected_meshes(body_objects, keep_body)
+
+    head_objects = import_glb(head_path)
+    head_nodes = [o.name for o in head_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
+    keep_selected_meshes(head_objects, {o.name for o in head_objects if o.type == "MESH"}, target_armature)
+    remove_source_nodes(head_nodes, target_armature)
+
+    hair_objects = import_glb(hair_path)
+    hair_nodes = [o.name for o in hair_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
+    keep_hair = ARCHER_HAIR if kind == "archer" else FIGHTER_HAIR
+    keep_selected_meshes(hair_objects, keep_hair, target_armature)
+    remove_source_nodes(hair_nodes, target_armature)
+
+    if armour_path != "NONE":
+        armour_objects = import_glb(armour_path)
+        armour_nodes = [o.name for o in armour_objects if o.type in {"ARMATURE", "EMPTY", "CAMERA", "LIGHT"}]
+        keep_selected_meshes(armour_objects, FIGHTER_ARMOUR, target_armature)
+        remove_source_nodes(armour_nodes, target_armature)
+
+    apply_palette(kind)
+    os.makedirs(preview_dir, exist_ok=True)
+    preview_path = os.path.join(preview_dir, f"ashveil_{kind}_candidate.png")
+    meshes, armature, height = setup_render(preview_path)
+
+    os.makedirs(os.path.dirname(out_glb), exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    armature.select_set(True)
+    for obj in meshes:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.export_scene.gltf(
+        filepath=out_glb,
+        export_format="GLB",
+        use_selection=True,
+        export_animations=True,
+        export_skins=True,
+    )
+
+    triangles = sum(sum(len(poly.vertices) - 2 for poly in obj.data.polygons) for obj in meshes)
+    print("ASHVEIL_HUMANOID_ASSEMBLED", {
+        "class": kind,
+        "mesh_objects": len(meshes),
+        "triangles": triangles,
+        "bones": len(armature.data.bones),
+        "height": round(height, 3),
+        "glb": out_glb,
+    })
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    if len(argv) != 7:
+        raise SystemExit("usage: assemble_ashveil_humanoids.py -- <archer|fighter> <body.glb> <head.glb> <hair.glb> <armour.glb|NONE> <out.glb> <preview_dir>")
+    build(*argv)

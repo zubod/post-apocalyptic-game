@@ -1709,6 +1709,7 @@ function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;
+ playerRespawning=false;playerRespawnAt=0;playerRespawnUntil=0;respawnDisplaySecond=-1;player.visible=true;$('respawnTimer').classList.remove('show');$('respawnTimer').textContent='';hp=maxHp;playerShield=0;updatePlayerShieldVisual(0);
  matchMode=window.__ASHVEIL_MENU?.mode||matchMode;
  applyArenaMap();
  matchTeamSize=window.__ASHVEIL_MENU?.teamSize||matchTeamSize;

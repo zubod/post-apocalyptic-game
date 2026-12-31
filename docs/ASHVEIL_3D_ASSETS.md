@@ -210,3 +210,18 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Disabled automatic `push` triggering in `.github/workflows/ashveil-hero-art.yml`; the benchmark is now `workflow_dispatch` only. This prevents every incremental recipe edit from launching three redundant expensive Blender builds. New runs must be deliberately dispatched after a coherent fix is ready.
 - Workflow commit: `491259a34d581b1649632e6a9b06993fccc4de4e`. No runtime changes and no Render deployment.
 - Next: isolate the GLTF skin/root scale behavior in a minimal Blender export/re-import test; compare armature node transforms, mesh node transforms and inverse-bind matrices. Do not mask the problem by weakening the 1.85 m gate.
+
+
+### Runs 47–49 — complete re-import measurements and visual rejection (31.12.2026)
+
+- Corrected the earlier run summary: Run 47 was marked green only because Blender swallowed validation exceptions; its logs contain the same failed dimensions. Run 48 and Run 49 correctly failed after exception propagation was added.
+- Run 47's logged evaluated GLB heights:
+  - Archer: 1.1905 m (Z 0.6595…1.85).
+  - Fighter: 1.1836 m (Z 0.6664…1.85).
+  - Mage: 1.1087 m (Z 0.7413…1.85).
+- Run 49's strict validation gate stopped at Archer (1.1905 m), so that run did not validate the later files. Run 47 is the source for the three per-class measurements above.
+- Inspected the Run 49 preview renders: Archer and Fighter remain in T-pose; Mage is in a narrow, arms-forward pose; all three occupy too little of the 1200×1200 image. Fighter boots still look detached/incorrect. No weapon props are attached. These are not accepted as production-quality hero models.
+- Added assets/3d/recipes/test_skin_root_scale.py, a minimal rigged two-metre mesh export/re-import probe with a known 0.925 root scale (expected final height 1.85 m). Added it as a mandatory first step in the manual benchmark workflow. This isolates Blender/glTF skin-root transform behavior before downloading/assembling the full licensed asset set.
+- Commits: probe 3bee13e69664f334ed70dc7588e89b56b2c1fc9f; workflow gate 5ce226d05f5c4c518ca11ec78f01e8bfae8a2348.
+- The new probe has not yet been run. Workflow is manual-only; no automatic build was started by these commits. Runtime models, game systems, Render staging and Production remain untouched.
+- Next: manually dispatch the benchmark to run the minimal probe; if it passes, investigate source rig/object bind transforms in the real GLBs; if it fails, fix the root-scale/export strategy in isolation. Keep the 1.85 m gate strict.

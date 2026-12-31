@@ -1,7 +1,7 @@
 import bpy
 import os
 import sys
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 def import_glb(path):
     before = set(bpy.data.objects)

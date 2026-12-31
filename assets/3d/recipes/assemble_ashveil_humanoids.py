@@ -183,8 +183,9 @@ def normalize_character(armature, meshes, target_height=1.85):
     return root
 
 
-def setup_render(out_path, armature):
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+def setup_render(out_path, armature, character_meshes):
+    # Keep preview floor and lighting helpers out of camera bounds and GLB export.
+    meshes = list(character_meshes)
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
     for obj in meshes:
@@ -277,7 +278,7 @@ def build(kind, body_path, head_path, hair_path, armour_path, out_glb, preview_d
     preview_path = os.path.join(preview_dir, f"ashveil_{kind}_candidate.png")
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     root = normalize_character(target_armature, meshes, 1.85)
-    meshes, armature, height = setup_render(preview_path, target_armature)
+    meshes, armature, height = setup_render(preview_path, target_armature, meshes)
 
     os.makedirs(os.path.dirname(out_glb), exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")

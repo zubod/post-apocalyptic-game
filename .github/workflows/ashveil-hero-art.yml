@@ -1,4 +1,4 @@
-name: Build ASHVEIL hero art previews
+name: Build ASHVEIL hero art previews # bind-pose diagnostics
 
 on:
   workflow_dispatch:

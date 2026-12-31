@@ -132,3 +132,11 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - The Lost Storm male and female head GLBs use the exact same 65-joint skeleton as the Ranger/armour/hair assets.
 - Male head package: `Head` 11,376 tris, `Eyebrows` 2,216, `Eyes` 768. Female: `Head` 3,338, `Eyebrows` 1,480, `Eyes` 768.
 - This completes the modular assembly plan for fighter/archer: Ranger body outfit + matching head/face + selected hair/hood + optional armour, all on the same 65-bone rig. The male head will need some polygon reduction for mobile.
+
+
+### First assembled Mage candidate — rejected pending lower-body fix
+
+- The first assembled Mage GLB exported successfully: 11 skinned mesh objects, 29,772 triangles, 130 bones and 53 animation actions. The build took about 43 seconds for GLB export after rendering two pose previews.
+- Visual review rejected this candidate: the selected robe mesh was only an upper-body piece, leaving a large gap between torso and legs; the hood also retained a pale material because Blender created suffixed duplicate material names.
+- Updated the assembly recipe to use the Gala robe, a plate skirt/trim/underlayer, decimated woven legs, boots and gloves; material tinting now normalizes Blender duplicate suffixes so hood/robe pieces share the intended dark indigo and muted gold palette.
+- This revised Mage candidate has not yet been rendered or approved.

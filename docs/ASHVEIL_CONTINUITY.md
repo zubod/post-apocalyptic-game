@@ -2408,3 +2408,11 @@
 - Added a glTF inspection script to report mesh/material/animation/joint data and changed preview naming to avoid male/female asset overwrites.
 - Current Actions runs 23–26 are evaluating unique male/female previews, skeleton compatibility, and the mage wardrobe/hood assets. No model is approved for game use yet.
 - Runtime remains unchanged and no Render deployment was made.
+
+
+### Stage 184 follow-up — skeleton compatibility confirmed
+
+- The Quaternius base body, Ranger outfit library, hair library and armour library share the same 65-joint humanoid skeleton with matching bone names. Wearables can be attached by remapping source skin indices to the base skeleton by bone name, then binding the mesh to the shared skeleton.
+- `ranger.glb` contains multiple separate outfit variants; only the `Ranger_*` pieces should be selected for the archer. `armour.glb` contains Field/Hide/Mail/Plate variants; a coherent Plate set is the initial fighter candidate. `hair.glb` contains nine hair/beard styles.
+- `dawn-mage.glb` uses a distinct 130-joint rig and already includes 50+ clips (idle/run, dodge, hit/defeat and mage casts). Its current body/hair base is about 40k triangles before wardrobe; it will need a separate mobile-optimization pass. Mage wardrobe/hood compatibility is pending.
+- This confirms a practical assembly path for fighter and archer without manual per-vertex re-rigging. No runtime changes or deployment yet.

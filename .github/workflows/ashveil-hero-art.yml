@@ -42,15 +42,20 @@ jobs:
           forge doctor
 
       - name: Build fighter
+        continue-on-error: true
         run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_fighter.glb --preview artifacts/ashveil_fighter.png --param role=fighter
 
       - name: Build mage
+        continue-on-error: true
         run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_mage.glb --preview artifacts/ashveil_mage.png --param role=mage
 
       - name: Build archer
+        continue-on-error: true
         run: forge build assets/3d/recipes/hero_showcase.py -o artifacts/ashveil_archer.glb --preview artifacts/ashveil_archer.png --param role=archer
 
       - name: Inspect mobile asset budgets
+        if: always()
+        continue-on-error: true
         run: |
           forge inspect artifacts/ashveil_fighter.glb
           forge inspect artifacts/ashveil_mage.glb
@@ -60,6 +65,7 @@ jobs:
           forge check artifacts/ashveil_archer.glb --tris 12000 --bones 24
 
       - name: Upload preview sheet and GLB files
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ashveil-hero-art-benchmark

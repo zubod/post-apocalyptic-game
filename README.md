@@ -965,3 +965,9 @@ An isolated Blender pipeline is being prepared for three original rigged class m
 ## 3D character art pipeline
 
 The first procedural blockout hero models were rejected and are not used by the runtime. Current work benchmarks CC0 Quaternius humanoid bases, modular fantasy outfits/hair, and a CC0 mage source through automated Blender previews. New assets remain isolated until they pass visual and mobile-quality review. See `docs/ASHVEIL_3D_ASSETS.md` and `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 229 — Living Voxel death debris
+
+- Death cubes now collapse into a tighter heap, continue falling until every particle settles on the arena floor, and no longer freeze mid-air due to a simulation timeout.
+- Preserves the death-location spectator view and reassembles the hero on respawn. See `docs/ASHVEIL_CONTINUITY.md` for the stage log.

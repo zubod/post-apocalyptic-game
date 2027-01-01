@@ -3058,5 +3058,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Added low, broken Living Voxel root ridges and small fern fans at selected outer wall-foot pockets, creating a more organic transition between the fortress edge and forest floor.
 - Root and fern cubes are each batched into one InstancedMesh. Details remain below ankle height and outside the central combat lanes; no collision, movement, map dimensions, gameplay, skills or bot behavior changed.
 - Validation: embedded game module syntax — PASS; root/fern batching and insertion — PASS; existing wall collision and lane-clearance logic retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
-- Code commit: fe20a8755877323634062d2185211fa73c6aab30; README commit: 29c5b97ce6130695795e2dd0c2fbfbd99939a286. Staging deployment pending.
+- Code commit: fe20a8755877323634062d2185211fa73c6aab30; README commit: 20d1efdc1a6a1272d1a5b207d87e49443466abf4. Render staging deployment `dep-dcrtq5ijnfac73a2tijg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=247.
 - Next: inspect the new edge transitions in a real device render, then tune density and silhouette only where needed.

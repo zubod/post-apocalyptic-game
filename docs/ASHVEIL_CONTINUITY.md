@@ -2928,3 +2928,13 @@
 - Code commit: `97d795cd44a265f9590dee48c83e2c51a0c1d5fd`. README updated in `93e39f04b69a59eb6b26b8e1dc27a7a7e5d0787e`.
 - Staging deployment pending. Production, `main`, `ashveil-moba` and the separate Render PvP service were not changed.
 - Next: continue the Living Voxel conversion of remaining arena environment visuals and audit cluster sizes/draw calls before adding more detail.
+
+## Stage 235 — Harmonized natural arena palette (2027-01-01)
+
+- Interpreted the requested “more agronomic” arena colors as a request for a more harmonious, natural palette. Shifted the world backdrop and fog from purple-charcoal to deep forest green; changed the arena floor to muted moss-stone.
+- Recolored voxel perimeter walls, caps and stone trims into coordinated moss/olive stone and warm limestone. Updated lane lanterns and their lights to restrained warm amber rather than saturated orange.
+- Rebalanced the two objective trees into distinct but related natural tones (sage green for the allied side, muted terracotta for the opposing side). Barrier panels/posts now use softened sage/green glass, and hazard ground/crystal colors are less purple/orange while remaining distinguishable.
+- Gameplay, collision, geometry, team ownership, hazard timing/damage, skills, buttons and class palettes were not changed.
+- Validation: embedded game module syntax — PASS; structural checks for background, floor, wall, barrier, tree and hazard palette updates — PASS. No real browser/WebGL render or iPhone visual/performance test was performed.
+- Code commit: pending; README and continuity journal updated for this stage. Staging publication pending.
+- Next: inspect the palette on the phone and adjust saturation/contrast if any team or hazard cue becomes hard to distinguish.

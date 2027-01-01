@@ -2936,5 +2936,5 @@
 - Rebalanced the two objective trees into distinct but related natural tones (sage green for the allied side, muted terracotta for the opposing side). Barrier panels/posts now use softened sage/green glass, and hazard ground/crystal colors are less purple/orange while remaining distinguishable.
 - Gameplay, collision, geometry, team ownership, hazard timing/damage, skills, buttons and class palettes were not changed.
 - Validation: embedded game module syntax — PASS; structural checks for background, floor, wall, barrier, tree and hazard palette updates — PASS. No real browser/WebGL render or iPhone visual/performance test was performed.
-- Code commit: pending; README and continuity journal updated for this stage. Staging publication pending.
+- Code commit: `5539751d03ac17f7d942e500e2a06cfb66f162b1`; README commit: `d756ccdb62e728e7826f1aac412bd8c51a2c0187`. Staging deployment `dep-dcrro3lckfvc73dtpoj0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=235.
 - Next: inspect the palette on the phone and adjust saturation/contrast if any team or hazard cue becomes hard to distinguish.

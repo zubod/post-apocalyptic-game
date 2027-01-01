@@ -2801,4 +2801,4 @@
 - Preserved the overlapping soft-particle silhouette and the existing per-particle InstancedMesh representation. All three class presets use the same anatomical ratios scaled to their own height and width.
 - Validation: module syntax parsed; structural checks confirmed all 12 landmarks and arm/leg joint rotations; a lightweight runtime smoke test instantiated Fighter (500 particles), Archer (675) and Mage (1,030), exercised idle/attack/cast/guard/dash/hit/death/victory updates, and confirmed finite transforms for all particles.
 - No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; this remains isolated to the `?livingVoxel=1` preview.
-- Code commit: 52336669e1ef403c3d0da778c61009752257f366. Staging deployment pending.
+- Code commit: 52336669e1ef403c3d0da778c61009752257f366. Staging deployment `dep-dcrq5vui0phs73c7g0v0` confirmed `live` on 2027-01-01. Test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=223. The deployed commit includes this module change and the Stage 223 journal entry.

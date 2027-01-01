@@ -1219,3 +1219,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Follow-up correction: the Living Voxel action synchronizer previously capped cast animation playback at 2 seconds. Raised the cap only for `fan` to 3 seconds, so its sword assembly receives the full 0.8 seconds and the full 2-second sweep instead of compressing the choreography. Other skills retain their prior cap. Index follow-up commit: `af10e7ba4ac0094c25cd26e711418b9c0649d4ef`.
 
 - Next: build the same readable prepare → form prop/effect → release → follow-through → recovery choreography for the other existing skills, starting with Mage projectile/sigil skills and Archer bow actions, without adding abilities.
+
+
+## Stage 259 — 3D canvas visibility and WebGL recovery (2027-01-02)
+- Made the Three.js canvas explicitly fixed to the viewport, full-size, behind the interface, and non-interactive; raised the UI to a deliberate higher stacking layer. This removes ambiguity from the previous implicit DOM/CSS stacking order.
+- Added WebGL context restoration handling: remember whether a match was active before context loss, restore renderer size/pixel ratio and camera projection after the context returns, and resume the previous active state.
+- Centralized viewport resizing and listen to both window and `visualViewport` resize plus `pageshow`, improving iPhone viewport recovery after browser chrome/orientation changes.
+- No gameplay, skill, cooldown, map, or combat logic changed.
+- Validation: embedded module syntax and structural checks — PASS. No real browser/WebGL or iPhone visual test was available; the exact client-side trigger has therefore not been confirmed.
+- Code commit: `10a7d12b5dd6d1c61d02f04ab20077ce0b69586d`. Staging deployment pending.

@@ -3181,3 +3181,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded module parsed with `AsyncFunction` — PASS; structural checks for canvas positioning, UI stacking, context restore and viewport listeners — PASS. No real browser/WebGL/iPhone test was performed, so the exact client-side cause (stacking, viewport sizing, or a lost context) remains unconfirmed.
 - Branch: `ashveil-development`. Code commit: `10a7d12b5dd6d1c61d02f04ab20077ce0b69586d`. README commit: `54f621cd0e587c5b0ce5453421ac81c16c40b417`. Render staging deployment `dep-dcs0fq8473hc73fkvrrg` — `live`; latest README publication-status commit: `c6b6ba00f3f11e4b072ed28a451e6418f293b394`.
 - Next: verify staging deployment, then ask the user to reopen the test build and confirm whether the arena is visible; if still blank, use the new context/console diagnostics and investigate the exact runtime/WebGL failure before changing gameplay code.
+
+
+## Stage 260 — isolated render-loop recovery (2027-01-02)
+- User confirmed Stage 259 did not fix the blank arena; UI/buttons/cooldowns still worked.
+- Inspection of `frame()` found a concrete recovery-path flaw: when the normal frame body threw, the catch block retried `updateCameraPosition`, `syncAshveilPreviewModel`, and `syncLivingVoxelPreviewModel` before calling render. A persistent exception in a synchroniser could make the fallback fail at the same point on every frame, leaving the renderer uncalled while independent UI callbacks remained active.
+- Changed only the exception fallback: it now tries a guarded camera update, then calls `renderer.render(scene,camera)` directly without re-running either preview synchroniser. If this isolated render fails, it displays the actual error and stores it in `window.__ASHVEIL_LAST_RENDER_ERROR` for diagnosis.
+- Main frame path, gameplay rules, abilities, damage, cooldowns, map and bot AI unchanged. No assets/history removed.
+- Validation: embedded module parsed — PASS; structural checks verify both sync calls are absent from fallback, direct renderer call is present, and render failure is surfaced — PASS. No actual browser/WebGL/iPhone test was available.
+- Branch `ashveil-development`; code commit `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`; README commit `7c8150a13e80c0c90aa43af33ff582e260420364`. Staging deployment pending.
+- Next: deploy to staging and ask user to reload. If still blank, read the surfaced renderer error text to isolate the remaining device-specific failure.

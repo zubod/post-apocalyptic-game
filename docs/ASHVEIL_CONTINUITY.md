@@ -2676,3 +2676,33 @@
 - Code commit: 6ad6adfd6509e67029959e2911de540b82376df4 (after an initial implementation commit 1ebf26dc76c62e041f23bddb2154df561830b933).
 - JavaScript module syntax check passed. The preview has not yet been visually verified in a browser/iPhone; Render staging deploy is pending.
 - Next: deploy this isolated staging fix, then confirm the visible model. Do not claim runtime success until observed.
+
+
+
+## Stage 214 — Unified Living Voxel art direction and hero model reboot (2027-01-01)
+
+### Global visual direction
+- The whole game must converge on one coherent voxel visual language: heroes, vegetation, trees, rocks, buildings, props, terrain details, map objects, projectiles, spell effects and environmental effects must all be built from voxel/cube particles. Do not mix the Living Voxel heroes with the old smooth/low-poly world as the intended final art direction.
+- Character silhouettes must remain soft, irregular and particle-based rather than becoming rigid, sharply outlined block humanoids. Individual cubes should have their own motion and slight positional/orientation variation, while the overall cloud remains readable as a character.
+- Treat each cube as an independently animated particle. For mobile performance, an instanced renderer is acceptable only if every cube retains its own persistent state, phase, colour, position and animation; do not turn the model into a single rigid mesh.
+- Future character shop additions must be modular voxel clusters that attach to the particle body and become part of its silhouette and motion (example supplied by the user: an upgraded third arm). This is a future extensibility requirement, not a shop feature to implement now.
+- Skills and VFX must use the same visual grammar. Example fireball sequence: the caster first reaches an arm forward; a compact fireball made of small fire-coloured cubes forms/emerges from the hand and travels; at its endpoint, a rounded burning area remains, with red/orange/yellow cubes jumping and falling chaotically to suggest flames. This is a direction example, not a request to add a new skill.
+
+### Three existing hero classes — no fourth class
+- Fighter (Боец): largest hero; dark charcoal/near-black cube palette; lower particle density than the other classes; medium/steady particle mobility. Target height is approximately the current in-game Mage model's height.
+- Mage (Маг): smallest hero; very dense particles; high particle mobility; blue/cyan/violet palette.
+- Archer (Стрелок): slightly below average size, between Fighter and Mage; moderate density and medium mobility; green/brown palette.
+- Relative size, particle count/density, cube size and mobility are class parameters in one shared Living Voxel system, not three unrelated modelling pipelines.
+- Existing ASHVEIL class roster, combat rules and skill inventory remain unchanged. No new class, skill, or button is authorized by this art-direction change.
+
+### Scale baseline and initial modelling targets
+- Current hero geometry reaches approximately 2.24 local units before the existing 1.5 root scale, giving an estimated in-game height of about 3.36 world units. This is a source-code estimate, not yet a measured runtime bounding box.
+- Initial target heights: Fighter ~3.36 units (match old Mage); Archer ~2.96 units (about 0.88× Fighter); Mage ~2.62 units (about 0.78× Fighter). Verify actual rendered bounds and ground contact in the isolated preview before treating these as final.
+- Keep the existing standard models as fallback. The discontinued external GLB/Blender candidate pipeline remains archived; do not resume it.
+
+### Implementation plan and acceptance gates
+- Begin with one shared procedural Living Voxel hero system and three class presets, tested in a separate ?livingVoxel=1 staging preview. Normal gameplay and production must remain unchanged until approved.
+- First prototype should demonstrate persistent per-cube motion, soft non-rigid silhouette, class-specific scale/palette/density/mobility, idle and locomotion response, and stable floor alignment. Add modular attachment sockets to the design so future purchased voxel appendages can merge with the body.
+- Profile particle counts and frame time on mobile before replacing any existing model. Keep the existing character and collision/gameplay logic authoritative during preview.
+- Subsequent milestones: connect combat actions to voxel deformations; implement class weapon silhouettes as particle clusters; develop matching projectile/impact/fire VFX; then convert vegetation and map props to the same style.
+- No new model has been accepted or deployed by this entry. This stage records the user's approved direction and initial measurable targets; implementation and visual/mobile validation remain pending.

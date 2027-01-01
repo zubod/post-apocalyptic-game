@@ -52,17 +52,38 @@ function buildForms(){
  ell(0,1.425,.002,.177,.125,.095,0);
  ell(0,1.365,-.002,.166,.115,.091,0);
  ell(0,1.305,-.004,.139,.105,.080,0);
+ // Soft costal arcs: paired shallow rib contours beneath the pectoral region.
+ for(const s of [-1,1]){
+  limb(s*.075,1.405,.080,s*.119,1.375,.068,.009,.010,0);
+  limb(s*.119,1.375,.068,s*.145,1.335,.050,.009,.010,0);
+  limb(s*.070,1.335,.079,s*.112,1.315,.069,.007,.008,0);
+ }
  // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
  limb(-.132,1.485,.047,0,1.465,.064,.018,.018,0);
  limb(0,1.465,.064,.132,1.485,.047,.018,.018,0);
  ell(0,1.405,.083,.022,.072,.016,0);
  ell(-.052,1.205,.064,.048,.067,.018,0);ell(.052,1.205,.064,.048,.067,.018,0);
- // Bust volume follows the chest wall, not two detached spheres.
- ell(-.071,1.375,.050,.070,.061,.041,0);ell(.071,1.375,.050,.070,.061,.041,0);
- // Waist and abdominal wall, narrower than both rib cage and pelvis.
+ // Breast anatomy: broad roots blend into the pectoral/chest wall, with
+ // gentle forward projection and a natural lower-pole transition.
+ ell(-.071,1.378,.050,.073,.060,.043,0);ell(.071,1.378,.050,.073,.060,.043,0);
+ ell(-.071,1.357,.069,.068,.054,.047,0);ell(.071,1.357,.069,.068,.054,.047,0);
+ // Soft inframammary transitions, kept subtle rather than cut-in grooves.
+ limb(-.137,1.330,.084,-.070,1.315,.105,.009,.009,0);
+ limb(.070,1.315,.105,.137,1.330,.084,.009,.009,0);
+ // Waist and abdominal wall: tapered linea alba, paired rectus columns,
+ // understated segmental planes and obliques integrated into the torso.
  ell(0,1.225,-.002,.112,.135,.071,0);
  ell(0,1.145,-.002,.119,.105,.076,0);
- // Subtle navel detail, kept flush and non-protruding.
+ ell(-.030,1.192,.067,.034,.078,.013,0);ell(.030,1.192,.067,.034,.078,.013,0);
+ ell(0,1.192,.078,.005,.080,.004,0);
+ for(const yy of [1.235,1.185,1.135]){
+  limb(-.060,yy+.006,.075,0,yy-.002,.082,.006,.006,0);
+  limb(0,yy-.002,.082,.060,yy+.006,.075,.006,.006,0);
+ }
+ // External oblique contours run inward from the lower ribs toward the iliac crest.
+ limb(-.135,1.315,.046,-.104,1.205,.062,.012,.012,0);
+ limb(.135,1.315,.046,.104,1.205,.062,.012,.012,0);
+ // Lower abdominal softness and subtle navel detail, kept flush.
  ell(0,1.145,.074,.0065,.009,.006,3);
  ell(0,1.075,-.004,.139,.085,.084,0);
  // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.

@@ -3455,3 +3455,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module compiled successfully; five structural assertions PASS (portrait-only override, reduced zone, top-left audio, right-edge attack with half-button inset, preserved joystick clamping). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Recovery branch: `ashveil-pre-portrait-controls-refine-20270102`. Branch: `ashveil-development`. Code commit: `8187c76776f0b52040ae407c114c821f01a05278`. Staging deployment pending.
 - Next: deploy to the existing ASHVEIL staging service and check the portrait layout on a touch device, especially simultaneous movement and attack input.
+
+
+### Stage 285 — Portrait skill-button diagonal (2027-01-02)
+
+- Used the user's marked screenshot as the placement reference. In portrait/coarse-pointer mode, the four existing skill buttons now rise diagonally from lower-left to upper-right, in activation order bottom-to-top: skill 1 at the lower position, skill 2 directly above it, skill 3 farther right and higher, skill 4 near the right edge and highest.
+- Dash is positioned immediately to the left of skill 1. All five existing controls are independently fixed-positioned so the flex action row cannot pull them back toward the center.
+- The existing basic-attack placement and top-left sound control are unchanged. Landscape layout is not overridden. No new skills/buttons, gameplay effects, cooldowns or balance changes.
+- Validation: embedded game module compiled successfully; six structural assertions PASS (four ascending positions, dash left of skill 1, portrait-only scope). No browser visual, WebGL, multi-touch or iPhone runtime test performed.
+- Recovery branch: `ashveil-pre-skill-button-layout-20270102`. Branch: `ashveil-development`. Code commit: `58e8d7d0f1c0bdbf39754bd80c1cd00c23fbd6b2`. Staging deployment pending.
+- Next: deploy and inspect the portrait layout on a touch device, including overlaps with basic attack and the safe-area inset.

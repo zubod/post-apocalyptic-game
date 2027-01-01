@@ -1121,3 +1121,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; wall panel/ivy structure and shared batching — PASS; arena-boundary registration retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
 - Code commit: efd77440f348f1bf5931cd1a47db9fe6efa1bda7. Render staging deployment `dep-dcrtueegekts739vjeqg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=248.
 - Next: assess wall-face readability and the overall landscape composition in a real device render before adding further ornament.
+
+
+### Stage 249 — Combat animation sequencing
+
+- Added three repeating basic-attack animation variants with class-specific arm, shoulder, torso and support-leg trajectories.
+- Repeated attacks and casts of the same skill now reliably restart their animation through event sequence counters for the player and bots.
+- Improved pose routing for existing projectile, channel, sweep and movement skills; preserved current abilities, cooldowns, damage and controls.
+- JavaScript syntax and structural checks passed. No real browser/WebGL or iPhone visual/performance test performed. Work remains on `ashveil-development`; staging deployment pending.

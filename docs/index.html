@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#panel{position:fixed;z-index:3;left:10px;right:10px;top:10px;padding:10px;border:1px solid #ffffff20;border-radius:14px;background:#101a28df;backdrop-filter:blur(12px)}#title{font-weight:750;font-size:15px}#sub{font-size:11px;color:#aab8ca;margin-top:2px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #ffffff24;background:#25364a;color:#f4f7fc;padding:8px 11px;border-radius:9px;font-weight:650}button:active{background:#42617d}#stats{font-size:12px;color:#a9d9cf;margin-top:8px}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
-<div id="panel"><div id="title">LIVING VOXEL 4.1 · HIGH-DENSITY ANATOMY · PREVIEW</div><div id="sub">Увеличенная детализация: кубики в 4 раза меньше · анатомически уточнённая форма · натуральные оттенки кожи</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
+<div id="panel"><div id="title">LIVING VOXEL 4.2 · ANATOMICAL FORM · PREVIEW</div><div id="sub">Анатомическая проработка объёма: грудная клетка, талия, таз, конечности и лицо · высокая плотность вокселей</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
 const stats=document.getElementById('stats');
@@ -30,46 +30,89 @@ function ell(x,y,z,rx,ry,rz,kind){forms.push({type:0,x,y,z,rx,ry,rz,kind});}
 function limb(ax,ay,az,bx,by,bz,rx,rz,kind){forms.push({type:1,ax,ay,az,bx,by,bz,rx,rz,kind});}
 function buildForms(){
  forms.length=0;
- // head, neck and hair cap
- ell(0,1.735,0,.105,.145,.095,0);ell(0,1.83,-.012,.112,.065,.105,2);
- // Facial planes: cheekbones, jaw, chin, nose bridge and nose tip. All remain skin voxels.
- ell(-.052,1.718,.052,.049,.052,.049,0);ell(.052,1.718,.052,.049,.052,.049,0);
- ell(0,1.652,.055,.068,.045,.054,0);ell(0,1.713,.091,.018,.047,.025,0);ell(0,1.681,.108,.027,.019,.027,0);
- ell(-.108,1.735,0,.018,.037,.025,0);ell(.108,1.735,0,.018,.037,.025,0);
- ell(0,1.575,0,.052,.09,.052,0);
- // shoulders and chest: natural taper into waist
- ell(0,1.455,0,.211,.125,.108,1);
- ell(0,1.365,.002,.178,.125,.096,1);
- ell(0,1.285,0,.139,.125,.086,1);
- ell(0,1.205,0,.119,.155,.079,1);
- ell(0,1.105,0,.139,.105,.091,1);
- // pelvis and hips
- ell(0,.975,0,.194,.125,.112,1);
- ell(0,.895,0,.178,.105,.101,1);
- // arms, slightly away from torso; upper arm, elbow, forearm and hands
- limb(-.205,1.47,.005,-.285,1.235,.015,.066,.061,0);
- limb(-.285,1.235,.015,-.325,1.015,.035,.052,.048,0);
- ell(-.333,.955,.043,.045,.085,.043,0);
- limb(.205,1.47,.005,.285,1.235,.015,.066,.061,0);
- limb(.285,1.235,.015,.325,1.015,.035,.052,.048,0);
- ell(.333,.955,.043,.045,.085,.043,0);
- // legs with subtle thigh / knee / calf / ankle shaping
- limb(-.094,.88,0,-.116,.55,.008,.091,.085,0);
- ell(-.116,.51,.008,.066,.085,.067,0);
- limb(-.116,.49,.008,-.125,.13,.025,.059,.059,0);
- ell(-.125,.075,.075,.068,.07,.125,1);
- limb(.094,.88,0,.116,.55,.008,.091,.085,0);
- ell(.116,.51,.008,.066,.085,.067,0);
- limb(.116,.49,.008,.125,.13,.025,.059,.059,0);
- ell(.125,.075,.075,.068,.07,.125,1);
- // fitted athletic one-piece garment panels; keep skin visible on head, arms and lower legs
- ell(0,1.39,.018,.191,.19,.103,1);
- ell(0,1.08,.012,.137,.16,.09,1);
- ell(0,.96,.012,.177,.105,.103,1);
- // hair volume behind head and down nape
- ell(0,1.72,-.055,.12,.17,.07,2);
- limb(-.07,1.77,-.06,-.105,1.52,-.045,.045,.047,2);
- limb(.07,1.77,-.06,.105,1.52,-.045,.045,.047,2);
+ // Adult feminine figure: anatomical masses are separated by landmarks,
+ // with continuous overlaps so the voxel surface reads as one sculpted body.
+ // Head and neck
+ ell(0,1.744,0,.101,.139,.091,0);
+ ell(0,1.835,-.018,.108,.064,.101,2);
+ ell(0,1.775,-.058,.112,.105,.065,2);
+ ell(0,1.586,0,.047,.093,.047,0);
+ // Facial planes: brow, cheekbones, jaw, chin, nose bridge and ears.
+ ell(-.049,1.728,.052,.045,.045,.041,0);ell(.049,1.728,.052,.045,.045,.041,0);
+ ell(0,1.681,.055,.061,.041,.048,0);
+ ell(0,1.651,.055,.052,.027,.046,0);
+ ell(-.105,1.744,0,.017,.032,.022,0);ell(.105,1.744,0,.017,.032,.022,0);
+ ell(0,1.711,.087,.014,.038,.023,0);ell(0,1.684,.104,.022,.017,.023,0);
+ // Neck transitions into trapezius and shoulder girdle.
+ ell(0,1.515,-.004,.061,.105,.058,0);
+ ell(0,1.485,-.035,.112,.075,.052,1);
+ ell(-.172,1.475,0,.091,.092,.092,1);ell(.172,1.475,0,.091,.092,.092,1);
+ // Rib cage: broad upper thorax tapering to the lower costal margin.
+ ell(0,1.425,.002,.177,.125,.095,1);
+ ell(0,1.365,-.002,.166,.115,.091,1);
+ ell(0,1.305,-.004,.143,.105,.082,1);
+ // Bust volume follows the chest wall, not two detached spheres.
+ ell(-.073,1.375,.055,.078,.073,.052,1);ell(.073,1.375,.055,.078,.073,.052,1);
+ // Waist and abdominal wall, narrower than both rib cage and pelvis.
+ ell(0,1.225,-.002,.112,.135,.071,1);
+ ell(0,1.145,-.002,.119,.105,.076,1);
+ ell(0,1.075,-.004,.139,.085,.084,1);
+ // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
+ ell(0,.995,-.006,.177,.116,.099,1);
+ ell(0,.925,-.012,.187,.091,.105,1);
+ ell(-.105,.925,-.058,.096,.105,.095,1);ell(.105,.925,-.058,.096,.105,.095,1);
+ // Deltoids, upper arms, elbows, forearms, wrists and palms.
+ ell(-.207,1.465,0,.071,.082,.071,0);
+ limb(-.218,1.438,0,-.267,1.245,.006,.058,.055,0);
+ ell(-.267,1.235,.006,.054,.057,.052,0);
+ limb(-.267,1.225,.006,-.306,1.045,.025,.047,.046,0);
+ ell(-.309,1.015,.034,.039,.061,.034,0);
+ ell(-.314,.957,.043,.039,.061,.025,0);
+ ell(.207,1.465,0,.071,.082,.071,0);
+ limb(.218,1.438,0,.267,1.245,.006,.058,.055,0);
+ ell(.267,1.235,.006,.054,.057,.052,0);
+ limb(.267,1.225,.006,.306,1.045,.025,.047,.046,0);
+ ell(.309,1.015,.034,.039,.061,.034,0);
+ ell(.314,.957,.043,.039,.061,.025,0);
+ // Palms and separated fingers create readable hands at voxel scale.
+ ell(-.314,.916,.049,.043,.052,.025,0);ell(.314,.916,.049,.043,.025,0);
+ for(let s of [-1,1]){
+  const cx=s*.314;
+  for(let j=0;j<4;j++){
+   const ox=(j-1.5)*.018;
+   limb(cx+ox,.895,.052,cx+ox*1.12,.842-(j===0||j===3?.012:0),.054,.008,.008,0);
+  }
+  limb(cx-s*.027,.922,.05,cx-s*.048,.879,.062,.011,.011,0);
+ }
+ // Thighs: broad proximal volume, narrowing toward the knees.
+ limb(-.091,.885,-.004,-.111,.59,.002,.086,.081,0);
+ ell(-.111,.585,.002,.071,.091,.071,0);
+ ell(-.111,.535,.009,.061,.067,.064,0);
+ limb(-.111,.505,.009,-.119,.235,.018,.057,.058,0);
+ // Calf bellies sit high and taper toward the Achilles / ankle.
+ ell(-.119,.405,-.006,.058,.115,.061,0);
+ limb(-.119,.345,-.002,-.124,.105,.018,.039,.043,0);
+ ell(-.124,.092,.052,.041,.052,.043,0);
+ ell(-.124,.055,.088,.061,.044,.112,0);
+ limb(.091,.885,-.004,.111,.59,.002,.086,.081,0);
+ ell(.111,.585,.002,.071,.091,.071,0);
+ ell(.111,.535,.009,.061,.067,.064,0);
+ limb(.111,.505,.009,.119,.235,.018,.057,.058,0);
+ ell(.119,.405,-.006,.058,.115,.061,0);
+ limb(.119,.345,-.002,.124,.105,.018,.039,.043,0);
+ ell(.124,.092,.052,.041,.052,.043,0);
+ ell(.124,.055,.088,.061,.044,.112,0);
+ // Clothing panels follow the anatomical silhouette without flattening the waist/hips.
+ ell(0,1.405,.018,.166,.145,.091,1);
+ ell(0,1.285,.008,.132,.115,.079,1);
+ ell(0,1.175,.006,.116,.115,.074,1);
+ ell(0,1.035,.008,.158,.135,.093,1);
+ ell(0,.955,.008,.178,.085,.095,1);
+ // Back musculature and hair mass / locks.
+ ell(0,1.405,-.061,.132,.142,.043,1);
+ ell(0,1.205,-.054,.105,.175,.035,1);
+ limb(-.065,1.79,-.063,-.092,1.555,-.05,.038,.039,2);
+ limb(.065,1.79,-.063,.092,1.555,-.05,.038,.039,2);
 }
 buildForms();
 function field(x,y,z){

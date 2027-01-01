@@ -346,6 +346,11 @@ function hidePlayerBodyForPreview(target){
  const rings=target.userData.teamRing;
  target.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
 }
+function restorePlayerBodyForPreview(target){
+ if(!target)return;
+ const rings=target.userData.teamRing;
+ target.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=true});
+}
 function syncAshveilPreviewModel(){
  if(!ASHVEIL_PREVIEW_SCENE_MODEL)return;
  ASHVEIL_PREVIEW_SCENE_MODEL.position.set(
@@ -376,7 +381,8 @@ function applyAshveilPreviewModel(){
   say('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
  },undefined,error=>{
   console.warn('ASHVEIL candidate model failed to load',error);
-  if(ASHVEIL_PREVIEW_TAG)ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗКИ GLB · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА';
+  restorePlayerBodyForPreview(player);
+  if(ASHVEIL_PREVIEW_TAG)ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗКИ GLB · ШТАТНАЯ МОДЕЛЬ ВОССТАНОВЛЕНА';
  });
 }
 if(ASHVEIL_MODEL_PREVIEW){
@@ -386,7 +392,7 @@ if(ASHVEIL_MODEL_PREVIEW){
  document.body.appendChild(ASHVEIL_PREVIEW_TAG);
  hidePlayerBodyForPreview(player);
  if(ASHVEIL_GLTF_LOADER)applyAshveilPreviewModel();
- else ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗЧИКА GLTF · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА';
+ else {restorePlayerBodyForPreview(player);ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗЧИКА GLTF · ШТАТНАЯ МОДЕЛЬ ВОССТАНОВЛЕНА';}
 }
 function clearPlayerPendingSkills(){
  for(let i=skillProjectiles.length-1;i>=0;i--){const p=skillProjectiles[i];scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}

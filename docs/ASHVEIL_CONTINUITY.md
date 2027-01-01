@@ -3040,5 +3040,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Added fourteen weathered, stepped Living Voxel outcrops along the outer forest boundary, with layered stone faces, moss shelves, short exposed roots and small talus stones. Their varied heights create a more deliberate natural skyline behind the existing escarpments.
 - All static cubes are combined into one InstancedMesh cluster. The landmarks remain on the outer margins; no central lane, collision, movement, map dimensions, combat rules, skills or bot behavior changed.
 - Validation: embedded game module syntax — PASS; deterministic outcrop generation and one-cluster batching — PASS. No browser/WebGL render, full-match test or iPhone visual/performance test was performed.
-- Code commit: f37229de829f2004b233d2c4ef7ed3181d535b68. Staging deployment pending.
+- Code commit: f37229de829f2004b233d2c4ef7ed3181d535b68. Render staging deployment `dep-dcrtismi0phs73chtbig` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=245.
 - Next: continue shaping the arena's environmental composition with restrained Living Voxel details, preserving open sightlines and mobile performance.

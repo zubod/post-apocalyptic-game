@@ -189,14 +189,30 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
   add(px,.09,-d*.42,.4,0x414d43);add(px,.09,d*.42,.4,0x414d43);
   add(px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
  }
- // Periodic projecting buttresses give the wall a deliberate rhythm.
- const buttressEvery=Math.max(1,Math.round(2.7/step));
+ // Recessed lower course, projecting buttresses and a stepped parapet give the wall a crafted fortress silhouette.
+ const buttressEvery=Math.max(1,Math.round(2.45/step));
  for(let ix=0;ix<=cols;ix+=buttressEvery){
   const px=-w/2+ix*w/cols;
   for(let side of [-1,1]){
    for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+.11),.43,iy%2?0x74775e:0x85836c);
    add(px,h+.35,side*(d*.5+.11),.48,0xb0a17e);
   }
+  // Broad stone shoulder and a darker inset band on the visible face.
+  add(px,h+.22,0,.52,0xa69b7a);
+  if(ix%2===0)for(let side of [-1,1])add(px,.48,side*(d*.5+.065),.22,0x414d43);
+ }
+ // Broken crenels alternate with low coping stones; avoid a perfectly flat wall top.
+ const crownEvery=Math.max(1,Math.round(1.7/step));
+ for(let ix=0;ix<cols;ix++){
+  const px=-w/2+(ix+.5)*w/cols;
+  add(px,h+.19,0,.4,ix%5===0?0xb0a17e:0x918b70);
+  if(ix%crownEvery===0)add(px,h+.48,0,.46,ix%3===0?0xb0a17e:0x89866f);
+ }
+ // Sparse moss and pale mineral seams break up the masonry without turning it noisy.
+ for(let ix=1;ix<cols;ix+=5){
+  const px=-w/2+ix*w/cols,side=ix%2?1:-1;
+  add(px,.62,side*(d*.5+.055),.13,0x718456);
+  if(ix%3===1)add(px,h-.28,side*(d*.5+.06),.12,0x9d987e);
  }
  const mesh=createVoxelCluster(pts,0x68725d);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  (arenaStaticRoot||scene).add(group);arenaWalls.push({x,z,hw:w/2,hd:d/2,rotation,mesh:group,cap:null,mapKey});return group
@@ -415,7 +431,7 @@ function addArenaBoundary(){
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
- const grass=[],stones=[],moss=[];
+ const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[];
  const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
  // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
  for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
@@ -437,8 +453,29 @@ function addArenaGroundCover(){
    moss.push([px,.035,pz,.22+hash(x,z,34)*.16,0,hash(x,z,35),0,0x566d48]);
   }
  }
- const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48);
- for(const mesh of [grassMesh,stoneMesh,mossMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+ // A worn, broken stone track gives the open floor texture while leaving the central combat line unobstructed.
+ for(let x=-5.4;x<=5.4;x+=.62)for(let z=-47;z<=47;z+=1.38){
+  const ax=Math.abs(x),roll=hash(x,z,41);
+  if(ax<2.25||roll<.68)continue;
+  const px=x+(hash(x,z,42)-.5)*.28,pz=z+(hash(x,z,43)-.5)*.56;
+  const size=.13+hash(x,z,44)*.14;
+  laneFragments.push([px,.045+hash(x,z,45)*.025,pz,size,0,hash(x,z,46)*Math.PI*.5,0,roll>.91?0xa39a7f:roll>.79?0x777d68:0x656e5d]);
+  if(roll>.86){
+   const ox=(hash(x,z,47)-.5)*.35,oz=(hash(x,z,48)-.5)*.32;
+   laneFragments.push([px+ox,.055,pz+oz,size*.55,0,hash(x,z,49),0,0xaaa184]);
+  }
+ }
+ // Low root-like moss seams soften the transition from stone paths to the outer grass.
+ for(let side of [-1,1])for(let z=-46;z<=46;z+=2.2){
+  if(hash(side*8.2,z,51)<.43)continue;
+  const x=side*(7.1+hash(side*8.2,z,52)*.7);
+  for(let j=0;j<3;j++){
+   const a=hash(x,z,j+53)*Math.PI*2,r=.12+j*.1;
+   edgeRoots.push([x+Math.cos(a)*r,.035,z+Math.sin(a)*r,.11+hash(x,z,j+57)*.08,0,a,0,j===0?0x566d48:0x718456]);
+  }
+ }
+ const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48),trackMesh=createVoxelCluster(laneFragments,0x777b69),rootMesh=createVoxelCluster(edgeRoots,0x566d48);
+ for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
 }
 
 addArenaBoundary();

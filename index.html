@@ -260,7 +260,7 @@ function createVoxelCluster(points,defaultColor=0x9b8060){
 function makeVoxelProjectile(color=0x83c9e8,count=22,size=.12,elongated=false){
  const pts=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.08+Math.sqrt(i/count)*.28,y=(Math.random()-.5)*.24;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,size*(.72+Math.random()*.55),Math.random()*.6,Math.random()*Math.PI,Math.random()*.6,color])}
  if(elongated)for(let i=0;i<5;i++)pts.push([0,(i-2)*size*.9,0,size*.9,0,0,0,color]);
- const group=new T.Group();group.add(createVoxelCluster(pts,color));return group;
+ return createVoxelCluster(pts,color);
 }
 
 function tree(x,z,color){
@@ -1311,10 +1311,14 @@ function triggerBotHitReaction(enemy,kind='slash',source=null){
  }
 }
 function damageBot(enemy,amount,effect,source=player,damageType=null){if(!enemy?.userData.alive)return 0;damageType=damageType||resolveDamageType(source,effect);enemy.userData.lastDamageType=damageType;if(source?.position&&(arenaWallBlocksPath(source.position.x,source.position.z,enemy.position.x,enemy.position.z)||barrierBlocksPath(source.position.x,source.position.z,enemy.position.x,enemy.position.z)))return 0;let moonBonus=0;if(source===player&&effect!=='dot'&&enemy===moonMarkedTarget&&clock.elapsedTime<moonMarkUntil&&damageType===DAMAGE_TYPES.MAGIC){moonBonus=16;clearMoonMark();applyControl(enemy,'slow',.85,.78);visualTargetImpact(enemy,0xc3a7ff,1.08);spawnSkillParticles(enemy.position.x,.95,enemy.position.z,0xc3a7ff,9,1.1,1.25,.34)}let dmg=Math.max(1,Math.round((amount+moonBonus)*1.2));if(effect==='mark'&&enemy===markedTarget)dmg=Math.round(dmg*1.2);dmg=absorbBotShield(enemy,dmg);if(dmg<=0){visualTargetImpact(enemy,0x83c9e8,.78);return 0}recordDamageContribution(enemy,source,dmg);enemy.userData.hp-=dmg;const reaction=effect==='heavy'?'heavy':effect==='electric'?'electric':effect==='freeze'?'freeze':effect==='magic'?'magic':'slash';triggerBotHitReaction(enemy,reaction,source);visualTargetImpact(enemy,reaction==='freeze'?0x9beaff:reaction==='electric'?0xffe58b:reaction==='heavy'?0xffc27a:reaction==='magic'?0xb9a7ff:0xe9d2b0,reaction==='heavy'?1.2:1);showDamageNumber(enemy,dmg,false,effect==='heavy'?'heavy':'normal');if(enemy===sparkTarget&&enemy.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(dmg*.2)));if(enemy.userData.hp<=0){recordArenaKill(enemy,source);enemy.userData.alive=false;enemy.visible=false;enemy.userData.respawnAt=clock.elapsedTime+7;reward(24)}return dmg}
-function visualZone(x,z,r,color,duration){const mesh=new T.Mesh(new T.CircleGeometry(r,36),new T.MeshBasicMaterial({color,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.07,z);mesh.scale.setScalar(.86);scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh}
+function visualZone(x,z,r,color,duration){
+ const pts=[],step=Math.max(.22,r/8);for(let xx=-r;xx<=r;xx+=step)for(let zz=-r;zz<=r;zz+=step){const d=Math.hypot(xx,zz);if(d<=r&&((Math.floor((xx+r)/step)+Math.floor((zz+r)/step))%2===0||d>r*.78))pts.push([xx,.055,zz,.09,0,0,0,color])}
+ const mesh=createVoxelCluster(pts,color);mesh.position.set(x,0,z);mesh.renderOrder=4;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:.86});return mesh;
+}
 function visualFan(origin,dir,radius,duration,color,halfAngle=Math.PI/3){
- const mesh=new T.Mesh(new T.CircleGeometry(radius,40,-halfAngle,halfAngle*2),new T.MeshBasicMaterial({color,transparent:true,opacity:.32,side:T.DoubleSide,depthWrite:false}));
- const flat=dir.clone();flat.y=0;if(flat.lengthSq()<.0001)flat.set(0,0,-1);flat.normalize();const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(-flat.z,flat.x));mesh.quaternion.copy(yaw).multiply(tilt);mesh.position.set(origin.x,.075,origin.z);mesh.scale.setScalar(.94);scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh;
+ const flat=dir.clone();flat.y=0;if(flat.lengthSq()<.0001)flat.set(0,0,-1);flat.normalize();const pts=[],count=42;
+ for(let i=0;i<count;i++){const a=-halfAngle+(i/(count-1))*halfAngle*2,r=radius*(.22+Math.random()*.76),x=Math.sin(a)*r,z=-Math.cos(a)*r;pts.push([x,.07+(i%3)*.025,z,.09+Math.random()*.045,0,a,0,color])}
+ const mesh=createVoxelCluster(pts,color);mesh.position.set(origin.x,0,origin.z);mesh.rotation.y=Math.atan2(-flat.x,-flat.z);mesh.scale.setScalar(.94);scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
 }
 function visualChainLink(from,to,color,width=.2,duration=.28){
  const a=from.clone();a.y=1.12;const b=to.clone();b.y=1.12;
@@ -1329,9 +1333,9 @@ function visualChainLink(from,to,color,width=.2,duration=.28){
  return mesh;
 }
 function visualBeam(from,to,color,duration=.24){
- const a=from.clone();a.y=1.15;const b=to.clone();b.y=1.15;
- const mesh=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color,transparent:true,opacity:.9}));
- scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});return mesh;
+ const a=from.clone();a.y=1.15;const b=to.clone();b.y=1.15;const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,len=Math.hypot(dx,dy,dz)||1,n=Math.max(3,Math.min(42,Math.ceil(len/.22))),pts=[];
+ for(let i=0;i<=n;i++){const t=i/n;pts.push([a.x+dx*t,a.y+dy*t,a.z+dz*t,.085+(i%3)*.012,0,t*8,0,color]);}
+ const mesh=createVoxelCluster(pts,color);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
 }
 function visualSkillCharge(type,color,duration=.48){
  trimSkillVfxBudget('trajectory',24,1);
@@ -1682,7 +1686,7 @@ function castAbility(slotIndex=0){
  const phase=heavyPhaseProfiles[a.type]||skillPhaseProfiles[a.type]||[.28,.68,.86];const rootedSkills=['fireball','storm','frost','gravity','quake','blood'];if(rootedSkills.includes(a.type))castLockUntil=clock.elapsedTime+phase[2]*.5*CAST_MOVEMENT_LOCK_SCALE*(a.type==='gravity'?.5:1);skillAnimWindup=phase[0];skillAnimRecover=phase[1];castAnim=phase[2];skillAnimElapsed=0;skillAnimDuration=phase[2];skillAnimType=a.type;visualSkillCharge(a.type,aimColor,Math.max(.5,phase[0]));attackAnim=Math.max(attackAnim,.38);player.userData.revealedUntil=clock.elapsedTime+2.2;const foes=liveEnemies();let hit=0;
  const radial=(range,fn)=>foes.filter(e=>e.position.distanceTo(player.position)<=range).forEach(e=>{fn(e);hit++});
  switch(a.type){
- case 'fireball':{visualBeam(player.position,castPoint,0xffa05a,.55);visualZone(castPoint.x,castPoint.z,a.radius,0xff783d,.7);const mesh=new T.Mesh(new T.SphereGeometry(.34,14,12),new T.MeshStandardMaterial({color:0xff9a42,emissive:0xd83d18,emissiveIntensity:1.35,roughness:.35}));mesh.position.set(player.position.x,1.05,player.position.z);scene.add(mesh);skillProjectiles.push({mesh,dir:dir.clone(),speed:15,travel:0,max:castDist,damage:a.damage,radius:a.radius,trailColor:0xffa05a});break}
+ case 'fireball':{visualBeam(player.position,castPoint,0xffa05a,.55);visualZone(castPoint.x,castPoint.z,a.radius,0xff783d,.7);const mesh=makeVoxelProjectile(0xff9a42,34,.15,true);mesh.position.set(player.position.x,1.05,player.position.z);scene.add(mesh);skillProjectiles.push({mesh,dir:dir.clone(),speed:15,travel:0,max:castDist,damage:a.damage,radius:a.radius,trailColor:0xffa05a});break}
  case 'moon':{const target=autoTarget;if(target){clearMoonMark();moonMarkedTarget=target;moonMarkUntil=clock.elapsedTime+4;moonMarkVisual=new T.Mesh(new T.TorusGeometry(.58,.045,6,28),new T.MeshBasicMaterial({color:0xc3a7ff,transparent:true,opacity:.82,depthWrite:false}));moonMarkVisual.rotation.x=Math.PI/2;moonMarkVisual.position.set(0,1.68,0);target.add(moonMarkVisual);skillEffects.push({kind:'moonMark',mesh:moonMarkVisual,time:4,max:4,target});visualZone(target.position.x,target.position.z,1.05,0xa994ff,1.1);visualAimReticle(target.position.x,target.position.z,1.05,0xa994ff,dir,.38);spawnSkillParticles(target.position.x,1.05,target.position.z,0xb6a6ff,10,1.2,1.6,.38)}break}
  case 'rift':{visualSkillTrajectory(player.position,castPoint,0x82d6e8,.13,.34);skillEffects.push({kind:'rift',time:.2,max:.2,originX:player.position.x,originZ:player.position.z,dirX:dir.x,dirZ:dir.z,range:castDist,damage:a.damage});break}
  case 'mirror':{const ox=player.position.x,oz=player.position.z;movePlayerBy(dir.x*castDist,dir.z*castDist);visualZone(ox,oz,skillSize(1.7),0x8bc4e0,1.5);break}

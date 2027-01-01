@@ -988,3 +988,15 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Validation: embedded ES module syntax — PASS; unique definitions for core voxel helpers and converted visual functions — PASS; particle/pulse lifecycle structure — PASS; basic projectile damage-type and speed path retained — PASS; plant harvest/payout functions retained — PASS. No real browser/WebGL, full-match or iPhone visual test performed.
 - Changes only on ashveil-development. Staging deployment pending. main, ashveil-moba, Production and the separate Render PvP service were not changed.
 - Next: inspect the voxel effects and vegetation in the staging preview; tune cube density, readability and mobile performance based on actual visual feedback.
+
+
+### Stage 232 — Living Voxel arena architecture
+
+- Converted arena perimeter walls and wall caps to surface-built voxel blocks while preserving their existing transforms, map-key activation and collision metadata.
+- Rebuilt both team bases: courtyard paving, perimeter walls, gate posts, towers, keep, roof tiers and accent stones now use clustered cubes in the existing team palettes.
+- Converted arena paving tiles, rune markers and lane lanterns to voxel clusters. Lantern point lights remain in place.
+- Replaced the wireframe spherical shield with a cube-shell aura. Existing shield visibility, pulse, charge and hit-flash timing are retained.
+- Added shared voxel block/ring builders on top of the existing InstancedMesh cluster renderer.
+- Validation: embedded module syntax — PASS; wall collision records and both base spawn calls — PASS; voxel floor/runes/lanterns/shield structure — PASS; shield animation/fade logic retained — PASS. No real browser/WebGL or iPhone visual/performance test performed.
+- Changes only on ashveil-development. Staging deployment pending; no Production, main or separate PvP service changes.
+- Next: visual review in the mobile preview; refine density and performance based on actual device feedback.

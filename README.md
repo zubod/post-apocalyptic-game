@@ -1175,3 +1175,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; Living Voxel module syntax — PASS; deterministic cardinal-direction checks (forward/back/left/right) for captured world aim and local visual orientation — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
 - Code commit and staging deployment recorded below.
 - Next: verify the skill in the staging match and continue refining the class-specific recovery-to-idle transitions.
+
+### Stage 255 — Smooth attack/cast recovery tail (2027-01-02)
+
+- Removed the abrupt pose snap at the exact moment the attack/cast animation timer expires. The last active action pose now remains available for a short 0.18-second visual settling tail, then its recovery offsets ease out smoothly into the normal idle/locomotion motion.
+- Applied the tail to the existing class-specific attack and cast recovery offsets. The actual skill timers, damage windows, cooldowns, movement, controls and gameplay event timing are unchanged; the tail is presentation-only. Starting a new action cancels the previous tail cleanly.
+- Validation: Living Voxel module syntax — PASS; state-transition checks for active action → recovery tail → idle, including immediate retrigger — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
+- Changes only on `ashveil-development`; no new skills/cards/buttons, no bot-AI work, and no Production/main changes. Staging deployment pending.
+- Next: continue refining class-specific attack follow-through and grounded locomotion transitions without changing combat rules.

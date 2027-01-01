@@ -107,20 +107,16 @@ def tint_material(mat, tint, metallic=None, roughness=None):
     if not bsdf:
         return
     base = bsdf.inputs.get("Base Color")
-    if base:
-        # Keep the exported GLB within glTF's supported material graph.
-        # The previous MixRGB-over-texture graph rendered correctly in Blender
-        # but exported as white in the re-imported GLB animation previews.
-        # Use a stable PBR base-color factor; normal/roughness/metallic maps
-        # and all skinned geometry remain intact.
-        for link in list(mat.node_tree.links):
-            if link.to_socket == base:
-                mat.node_tree.links.remove(link)
+    # Never disconnect a source colour texture to force a palette tint:
+    # that destroys the authored albedo and was the leading suspect behind
+    # the washed-out re-imported animation previews. Apply tint only to
+    # untextured materials; keep all linked glTF-compatible PBR inputs intact.
+    if base and not base.is_linked:
         base.default_value = tint
-    if metallic is not None:
-        bsdf.inputs["Metallic"].default_value = metallic
-    if roughness is not None:
-        bsdf.inputs["Roughness"].default_value = roughness
+    for socket_name, value in (("Metallic", metallic), ("Roughness", roughness)):
+        socket = bsdf.inputs.get(socket_name)
+        if value is not None and socket is not None and not socket.is_linked:
+            socket.default_value = value
 
 def apply_palette(kind):
     if kind == "archer":

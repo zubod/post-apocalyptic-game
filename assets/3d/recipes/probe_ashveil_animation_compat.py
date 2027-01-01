@@ -223,3 +223,5 @@ if __name__ == "__main__":
     if len(argv) not in (2, 3):
         raise SystemExit("usage: probe_ashveil_animation_compat.py -- <candidate.glb> <animations.zip> [preview_dir]")
     main(*argv)
+
+# Stage 207 probe: retain upstream texture-node diagnostics for the next Actions render.

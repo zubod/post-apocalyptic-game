@@ -75,16 +75,16 @@ function buildForms(){
  // in the abdominal surface, not as a raised bead or dark attached object.
  ell(0,1.075,-.004,.132,.085,.068,0);
  // Pelvic bowl and iliac flare; keep the pelvis compact and continuous.
- ell(0,.995,-.014,.166,.106,.075,0);
- ell(0,.925,-.018,.164,.082,.075,0);
+ ell(0,.995,-.014,.164,.104,.071,0);
+ ell(0,.925,-.018,.162,.080,.069,0);
  // Lower abdomen narrows gradually into the pubic/inguinal region.
  // Remove the isolated forward oval that created a ring-like shelf.
  ell(0,1.005,.004,.124,.082,.061,0);
  ell(0,.955,.008,.106,.056,.054,0);
  // Lower abdomen blends into the pelvic bowl without a raised central pad.
  // The inguinal region is shaped by the continuous pelvis and thigh volumes below.
- // Reduced posterior gluteal lobes: less projection and width, blended into pelvis.
- ell(-.092,.925,-.052,.078,.084,.070,0);ell(.092,.925,-.052,.078,.084,.070,0);
+ // Further reduced gluteal lobes: flatter posterior contour and a tighter lateral silhouette.
+ ell(-.086,.922,-.045,.066,.073,.052,0);ell(.086,.922,-.045,.066,.073,.052,0);
  // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
  ell(-.188,1.465,0,.058,.078,.061,0);ell(.188,1.465,0,.058,.078,.061,0);
  limb(-.195,1.438,0,-.239,1.215,.008,.046,.043,0);
@@ -195,9 +195,9 @@ function field(x,y,z){
   // avoiding a sharp split or any protruding central detail.
   best+=groove(segmentDistance(x,y,side*.035,.865,side*.073,.805),.014,.00055);
  }
- // A shallow, softly blended oval navel recess, positioned on the front abdominal
- // surface. Smooth subtraction avoids a sharp rim or detached voxel fragments.
- const nx=x/.014, ny=(y-1.145)/.016, nz=(z-.083)/.022;
+ // A shallow, softly blended oval navel recess, lowered on the abdominal wall.
+ // Smooth subtraction avoids a sharp rim or detached voxel fragments.
+ const nx=x/.014, ny=(y-1.115)/.016, nz=(z-.081)/.022;
  const navelDistance=(Math.sqrt(nx*nx+ny*ny+nz*nz)-1)*.014;
  const cut=-navelDistance, blend=.008;
  const h=Math.max(blend-Math.abs(best-cut),0)/blend;
@@ -236,7 +236,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.1 · GLUTEAL & INGUINAL SCULPT 2027-01-02';
+ stats.textContent='LIVING VOXEL 5.2 · GLUTEAL REDUCTION & LOWER NAVEL 2027-01-02';
  
 }
 function loadPhotoColorMap(){

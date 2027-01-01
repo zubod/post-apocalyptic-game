@@ -1235,4 +1235,4 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Replaced the fallback path: after a frame-update exception it now attempts only a guarded camera update and a direct `renderer.render(scene,camera)`, deliberately bypassing both model synchronisers. If the renderer itself fails, the actual render error is surfaced in the on-screen message and stored in `window.__ASHVEIL_LAST_RENDER_ERROR`.
 - Normal frame path and gameplay systems remain unchanged; no skill, damage, cooldown, map or bot-AI changes.
 - Validation: embedded module syntax — PASS; structural checks confirm fallback bypasses both model sync functions, directly calls render, and exposes renderer errors — PASS. No real browser/WebGL/iPhone test was performed.
-- Code commit: `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`. Staging deployment pending.
+- Code commit: `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`. Staging deployment `dep-dcs0hrjrjlhs73aqn05g` — `live`.

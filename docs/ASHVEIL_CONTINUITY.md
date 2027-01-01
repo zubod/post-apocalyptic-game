@@ -2743,3 +2743,12 @@
 - Static checks: game module passed AsyncFunction syntax parse; Living Voxel module passed syntax parse; verified all three class keys exist, player class selection rebuild hook exists, squad bot creation and cleanup hooks exist, and all Living Voxel entities are updated each frame.
 - Not yet verified: actual browser rendering, whether the colour correction displays correctly under the game lighting, the in-game class-switch interaction, bot visual coverage after a match starts, and iPhone frame rate. No default models changed. This fix is still isolated to `?livingVoxel=1`.
 - Next: publish the corrected staging build, verify the player and all bots use their own class presets, then tune the three silhouettes and performance based on actual visual feedback.
+
+
+
+## Stage 218 — Remove stale player particle model on class switch (2027-01-01)
+
+- Follow-up source inspection found an additional concrete cause of the “same model” report: the Living Voxel preview is a separate scene object, but `selectClass()` replaced the player without first disposing the previous player's scene-level particle model. The old model could therefore remain visible while a new one was created, making the selection appear unchanged or duplicated.
+- Fixed `selectClass()` to remove/dispose the old player's Living Voxel entity before replacing the player object. The new class-specific preview is then created against the new player and receives the chosen class key.
+- Combined with Stage 217, the corrected build now uses instance colours, creates matching models for squad bots, synchronizes all preview entities, and removes stale player/bot previews on replacement/respawn.
+- Static syntax and structural checks passed before this final one-line lifecycle correction; no browser rendering test has been performed. The prior Stage 217 deployment was live, but this Stage 218 commit still requires a new staging deployment.

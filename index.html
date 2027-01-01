@@ -2259,10 +2259,10 @@ function returnHeldBasicSpear(p){
  p.returning=true;p.returnDelay=.075;p.returnElapsed=0;p.returnSpeed=34;p.target=null;
 }
 function getHeldSpearHandPosition(p){
- const holder=p?.holder,wrist=holder?.userData?.skeleton?.rightWrist;
- if(holder&&wrist){
+ const holder=p?.holder,pivot=holder?.userData?.basicPropPivot;
+ if(holder&&pivot){
   holder.updateMatrixWorld(true);
-  return holder.localToWorld(new T.Vector3(wrist.x+.10,wrist.y+.08,wrist.z+.13));
+  return pivot.getWorldPosition(new T.Vector3());
  }
  return player.position.clone().add(new T.Vector3(Math.sin(face)*.72,1.42,-Math.cos(face)*.72));
 }

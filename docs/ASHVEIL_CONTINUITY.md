@@ -3431,3 +3431,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax PASS; Living Voxel module syntax PASS; eight structural assertions PASS (camera distance/height/look target, shared hero scale, both arm clouds, shoulder pivots, elbow/wrist pivots and sockets). No browser/WebGL, match, visual, performance or iPhone runtime test performed.
 - Recovery branch: `ashveil-pre-hero-camera-scale-20270102`. Branch: `ashveil-development`. Code commits: Living Voxel `70ebbe2038d7a1f24b2efca29e0d7c53284148cc`; game camera/scale `e3f0857fa37c4edb1c64778754f88cb44dc76bfa`. Staging deployment pending.
 - Next: visually verify the new silhouette and camera framing in a live match, especially mobile skill-button clearance and whether enlarged weapon props remain comfortably proportioned.
+
+
+### Stage 283 — Steeper camera and floating mobile joystick (2027-01-02)
+
+- Tilted the follow camera farther downward by raising its height from 20.1 to 22.4 while preserving the closer 19.9 follow distance and smooth tracking.
+- Added a dedicated lower-left touch zone for movement. Touching anywhere inside the zone relocates the joystick base under the finger (clamped so the full base remains inside the zone); dragging continues to drive movement and releasing/cancelling resets the stick. The transparent zone sits below action controls so attack and skill buttons remain tappable.
+- Shifted the joystick's initial resting position upward and slightly right. The touch zone allows the player to choose a more comfortable thumb position dynamically.
+- Enlarged the basic-attack button and moved it upward and slightly left within the action cluster; mobile sizing is explicitly retained in the narrow-screen rule.
+- No changes to movement response, attack damage/cooldown, skills, buttons count, combat balance, hitboxes, bot AI or map.
+- Validation: embedded game module syntax PASS; seven structural assertions PASS (camera angle, touch zone, finger-follow positioning, pointer capture, joystick resting offset, attack size and placement). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Recovery branch: `ashveil-pre-floating-joystick-camera-ui-20270102`. Branch: `ashveil-development`. Code commit: `cfa45858647810738a454d4f0b53fba5d8b95a75`. Staging deployment pending.
+- Next: verify on a touch device that joystick relocation is comfortable and does not interfere with simultaneous attack/skill presses; adjust zone dimensions only if needed.

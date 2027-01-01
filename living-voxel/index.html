@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.8 — Fine Dense Voxels</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.9 — Refined Central Recess</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -227,7 +227,7 @@ function field(x,y,z){
  }
  // A tiny, softly blended central recess preserves the natural fabric contour.
  // Keep it shallow and localized: no raised center and no paired side bulges.
- best+=.00072*Math.exp(-Math.pow(x/.013,2)-Math.pow((y-.928)/.017,2))*frontWeight;
+ best+=.00105*Math.exp(-Math.pow(x/.0115,2)-Math.pow((y-.936)/.024,2))*frontWeight;
  // A shallow, softly blended oval navel recess, lowered on the abdominal wall.
  // Smooth subtraction avoids a sharp rim or detached voxel fragments.
  const nx=x/.014, ny=(y-1.115)/.016, nz=(z-.081)/.022;
@@ -270,7 +270,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.8 · FINE DENSE VOXELS 2027-01-02';
+ stats.textContent='LIVING VOXEL 5.9 · REFINED CENTRAL RECESS 2027-01-02';
  
 }
 function loadPhotoColorMap(){

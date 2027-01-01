@@ -1236,3 +1236,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Normal frame path and gameplay systems remain unchanged; no skill, damage, cooldown, map or bot-AI changes.
 - Validation: embedded module syntax — PASS; structural checks confirm fallback bypasses both model sync functions, directly calls render, and exposes renderer errors — PASS. No real browser/WebGL/iPhone test was performed.
 - Code commit: `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`. Staging deployment `dep-dcs0hrjrjlhs73aqn05g` — `live`.
+
+
+### Stage 261 — Living Voxel animation recovery after frame faults (2027-01-02)
+
+- User reported that Stage 260 restored the arena image, but bot/player Living Voxel bodies remained static while their gameplay entities, team rings and abilities continued moving/working.
+- Diagnosis from the observed behavior: the Stage 260 exception fallback rendered the scene but deliberately skipped `syncLivingVoxelPreviewModel(dt)`. This explains why gameplay entities moved while their detached Living Voxel scene models stayed at their last transforms and stopped animating. The exact original exception still needs to be captured from the client.
+- Updated the fallback to run Living Voxel model synchronization independently after a main-frame exception, then synchronize the optional preview model, update the camera and render. Model-sync failure is caught separately so it cannot silently suppress the remaining recovery steps.
+- Added a visible on-screen frame diagnostic with the first failing frame's message, Living Voxel recovery status and frame-fault count. This avoids relying on iPhone browser developer tools or the hidden `#msg` element.
+- Normal frame path and gameplay systems remain unchanged. No skill, damage, cooldown, map, bot-AI or progression changes.
+- Validation: embedded module syntax — PASS; structural checks confirm the fallback now calls Living Voxel sync, continues to render, and creates a visible diagnostic panel — PASS. No real browser/WebGL/iPhone test was performed.
+- Code commit: `d826e773a07009d926b5f31c2f60b75f0db46742`. Staging deployment pending.
+- Next: verify the player and bot models animate in staging; if the diagnostic panel appears, use its exact error text to fix the original frame exception rather than masking it.

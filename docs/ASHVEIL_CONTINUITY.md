@@ -2752,3 +2752,13 @@
 - Fixed `selectClass()` to remove/dispose the old player's Living Voxel entity before replacing the player object. The new class-specific preview is then created against the new player and receives the chosen class key.
 - Combined with Stage 217, the corrected build now uses instance colours, creates matching models for squad bots, synchronizes all preview entities, and removes stale player/bot previews on replacement/respawn.
 - Static syntax and structural checks passed before this final one-line lifecycle correction; no browser rendering test has been performed. The prior Stage 217 deployment was live, but this Stage 218 commit still requires a new staging deployment.
+
+
+
+## Stage 219 — Publish corrected Living Voxel preview (2027-01-01)
+
+- Deployed Stage 217–218 fixes to Render staging service `ashveil-expanded-map-preview`.
+- Deployment `dep-dcrpqfflk1mc73atc4hg` confirmed `live` for code commit `a09868ad9ec654878414ab7057ff4811097698d8`.
+- Current test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=219
+- This deployment includes the InstancedMesh colour correction, per-entity Living Voxel models for player and squad bots, bot/player synchronization, and cleanup of the previous player's preview during class selection.
+- Render publication is confirmed. Actual WebGL appearance and mobile frame rate remain unverified until tested in a browser/device. Normal game mode without `livingVoxel=1` is unchanged.

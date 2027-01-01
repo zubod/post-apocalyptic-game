@@ -70,6 +70,21 @@ def setup_camera_and_lights():
 
 
 def render_action_preview(target_rig, action, out_path):
+    # Render only the skinned meshes belonging to the candidate GLB. FBX importers
+    # can leave source meshes linked through auxiliary collections; explicitly
+    # hide every other mesh so previews cannot accidentally show the mannequin.
+    target_meshes = []
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        bound = any(mod.type == "ARMATURE" and mod.object == target_rig for mod in obj.modifiers)
+        weighted = any(group.name in target_rig.data.bones for group in obj.vertex_groups)
+        obj.hide_render = not (bound and weighted)
+        if bound and weighted:
+            target_meshes.append(obj.name)
+    if not target_meshes:
+        raise RuntimeError("No target GLB skinned meshes found for animation preview")
+    print("ASHVEIL_PREVIEW_TARGET_MESHES", target_meshes, flush=True)
     target_rig.animation_data_create()
     target_rig.animation_data.action = action
     # Blender 4.4+ actions use slots. Assigning only the Action can leave the

@@ -24,7 +24,7 @@ const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
 // without turning the surface into spheres or changing voxel spacing.
 const cubeGeo=(()=>{
  const g=new THREE.BoxGeometry(1,1,1,4,4,4), p=g.attributes.position;
- const bevel=.105, inner=.5-bevel;
+ const bevel=.235, inner=.5-bevel;
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   const cx=THREE.MathUtils.clamp(x,-inner,inner);

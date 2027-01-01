@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.8 — Soft Beveled Voxels</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 7.0 — Neighbor-Clipped Outer Voxels</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -279,20 +279,66 @@ function makeVoxels(){
   }
   frontier=next;
  }
+ // Preserve the outermost voxel cells separately. Their cube faces are
+ // replaced by locally sampled, SDF-clipped patches; inner shell layers remain.
+ const outer=new Set(frontier);
  pts=pts.filter(q=>shell.has(key(ix(q),iy(q),iz(q))));
- const count=pts.length;
+ const outerPts=pts.filter(q=>outer.has(key(ix(q),iy(q),iz(q))));
+ const innerPts=pts.filter(q=>!outer.has(key(ix(q),iy(q),iz(q))));
+ const count=innerPts.length;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
  const dummy=new THREE.Object3D();
  base=new Array(count);kinds=new Array(count);
  for(let i=0;i<count;i++){
-  const q=pts[i];base[i]=[q.x,q.y,q.z];kinds[i]=q.kind;
+  const q=innerPts[i];base[i]=[q.x,q.y,q.z];kinds[i]=q.kind;
   dummy.position.set(q.x,q.y,q.z);dummy.scale.setScalar(voxelScale);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
   const front=!occupied.has(ix(q)+','+iy(q)+','+(iz(q)+1));
   inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,front));
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
- if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.8 · SOFT BEVELED VOXELS 2027-01-02';
+
+ // Marching tetrahedra per outer voxel cell. Shared edge samples are welded,
+ // so individually clipped cells join into one continuous surface.
+ const positions=[], colors=[], indices=[], vertexMap=new Map();
+ const half=spacing*.5, corners=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+ const tetra=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+ const addVertex=(p,c)=>{
+  const k=p.map(v=>Math.round(v*1e6)).join(',');
+  if(vertexMap.has(k))return vertexMap.get(k);
+  const id=positions.length/3;vertexMap.set(k,id);
+  positions.push(p[0],p[1],p[2]);colors.push(c.r,c.g,c.b);return id;
+ };
+ const surfaceMat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04,vertexColors:true});
+ for(const q of outerPts){
+  const cp=corners.map(v=>[q.x+v[0]*half,q.y+v[1]*half,q.z+v[2]*half]);
+  const values=cp.map(v=>field(v[0],v[1],v[2]).d);
+  const c=colorFor(q.x,q.y,q.z,q.kind,0,false);
+  const edgePoint=(a,b)=>{
+   const va=values[a],vb=values[b],t=THREE.MathUtils.clamp(va/(va-vb),0,1);
+   return [cp[a][0]+(cp[b][0]-cp[a][0])*t,cp[a][1]+(cp[b][1]-cp[a][1])*t,cp[a][2]+(cp[b][2]-cp[a][2])*t];
+  };
+  for(const tet of tetra){
+   const inside=tet.filter(i=>values[i]<=0),outside=tet.filter(i=>values[i]>0);
+   if(!inside.length||!outside.length)continue;
+   let tris=[];
+   if(inside.length===1){const a=inside[0];tris=[[edgePoint(a,outside[0]),edgePoint(a,outside[1]),edgePoint(a,outside[2])]];}
+   else if(inside.length===3){const a=outside[0];tris=[[edgePoint(a,inside[0]),edgePoint(a,inside[2]),edgePoint(a,inside[1])]];}
+   else{
+    const a=inside[0],b=inside[1],c0=outside[0],d=outside[1];
+    const ac=edgePoint(a,c0),ad=edgePoint(a,d),bc=edgePoint(b,c0),bd=edgePoint(b,d);
+    tris=[[ac,ad,bd],[ac,bd,bc]];
+   }
+   for(const tri of tris){const ids=tri.map(p=>addVertex(p,c));indices.push(ids[0],ids[1],ids[2]);}
+  }
+ }
+ const smoothGeo=new THREE.BufferGeometry();
+ smoothGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ smoothGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ smoothGeo.setIndex(indices);smoothGeo.computeVertexNormals();
+ const smoothSurface=new THREE.Mesh(smoothGeo,surfaceMat);smoothSurface.castShadow=true;smoothSurface.receiveShadow=true;
+ const group=new THREE.Group();group.add(inst,smoothSurface);
+ if(mesh)root.remove(mesh);mesh=group;root.add(mesh);
+ stats.textContent='LIVING VOXEL 7.0 · NEIGHBOR-CLIPPED OUTER VOXELS 2027-01-02';
  
 }
 function loadPhotoColorMap(){

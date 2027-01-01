@@ -2946,5 +2946,5 @@
 - Shifted hemisphere/ground lighting from a cool violet cast to soft sage daylight with a warm neutral key light, supporting the Stage 235 natural arena palette.
 - Preserved dark-patch polygons, stealth detection/visibility rules, barrier collision metadata, map activation and gameplay. No new skills, buttons, cards, damage types or bot-AI changes.
 - Validation: embedded game module syntax — PASS; voxel foliage and translucent barrier structure — PASS; dark-zone registration and barrier collision metadata — PASS; legacy bush/rock primitives removed from dark patches — PASS. No real browser/WebGL render, match or iPhone visual/performance test was performed.
-- Code commit: pending; README and continuity journal updated for this stage. Staging publication pending.
+- Code commit: `6756786a53e8f6c47e3468aa1ad6794b91489027`; README commit: `6b5b0a2c5823d6202a054758c47f40a8274e0b32`. Staging deployment `dep-dcrrvjfb9u1s73bkpvsg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=236.
 - Next: inspect the denser vegetation and barrier transparency in the staging build, then continue with remaining environmental props while monitoring mobile draw calls.

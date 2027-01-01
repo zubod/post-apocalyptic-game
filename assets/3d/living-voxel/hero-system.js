@@ -56,7 +56,7 @@ function buildRegions(h,w,d) {
     // Long thigh-to-ankle envelopes; the pelvis overlaps only the upper ends.
     {c:[-w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"leftLeg"},
     {c:[w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"rightLeg"},
-    {c:[0,h*.59,0],r:[w*.46,h*.34,d*.44],weight:0.10,part:"halo"}
+    {c:[0,h*.62,0],r:[w*.46,h*.26,d*.44],weight:0.10,part:"halo"}
   ];
 }
 

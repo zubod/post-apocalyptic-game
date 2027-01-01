@@ -3204,3 +3204,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded module compiled with `AsyncFunction` — PASS; structural checks for isolated Living Voxel sync, independent rendering and visible error reporting — PASS. No actual browser/WebGL/iPhone test was available.
 - Branch `ashveil-development`; code commit `d826e773a07009d926b5f31c2f60b75f0db46742`; README update committed separately. Render staging deployment pending.
 - Next: verify that player and bots animate in the staging build. If the diagnostic panel appears, use its exact message to locate and fix the original frame exception.
+
+
+## Stage 262 — Fix Living Voxel animation temporal-dead-zone error (2027-01-02)
+
+- User reported visible diagnostic: `Cannot access 'isCast' before initialization`; `LIVING VOXEL` synchronization failed and frame-fault count continued rising.
+- Exact source located in `assets/3d/living-voxel/hero-system.js`: `fanWeaponAction=isCast&&castType==="fan"` was evaluated before the `const isCast` and `const castType` declarations later in the same update scope. This is a JavaScript temporal-dead-zone ReferenceError and explains the per-frame animation failure.
+- Moved the existing attack/cast state declarations (`isAttack`, `attackStyle`, `attackVariant`, `isCast`, `castType`) before `fanWeaponAction`. Values and animation behavior are unchanged; only initialization order was corrected.
+- No changes to combat mechanics, skills, damage, cooldowns, map, controls, bot AI or progression. No assets/history removed.
+- Validation: Living Voxel module compiled with `AsyncFunction` after stripping module export modifiers — PASS; structural check verifies `isCast` is declared exactly once and before its first use — PASS. No actual browser/WebGL/iPhone test was available.
+- Branch `ashveil-development`; code commit `d52d7aa85f29a7ba6d759ef56f61b0827e1ed240`; README update committed separately. Render staging deployment pending.
+- Next: verify that player and bot Living Voxel particles animate and that the visible frame-fault count remains stable.

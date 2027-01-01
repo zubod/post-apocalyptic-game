@@ -2706,3 +2706,19 @@
 - Profile particle counts and frame time on mobile before replacing any existing model. Keep the existing character and collision/gameplay logic authoritative during preview.
 - Subsequent milestones: connect combat actions to voxel deformations; implement class weapon silhouettes as particle clusters; develop matching projectile/impact/fire VFX; then convert vegetation and map props to the same style.
 - No new model has been accepted or deployed by this entry. This stage records the user's approved direction and initial measurable targets; implementation and visual/mobile validation remain pending.
+
+
+
+## Stage 215 — First shared Living Voxel hero system and isolated preview mode (2027-01-01)
+
+- Added `assets/3d/living-voxel/hero-system.js`, a shared procedural system for all three existing classes. Each particle has persistent per-cube position, phase, scale and colour state; the renderer uses one InstancedMesh draw call while updating every cube's transform independently each frame. This is a mobile-oriented implementation of independent particles, not a single rigid merged mesh.
+- Added first class presets:
+  - Fighter: 690 particles, target height 3.36, large silhouette, low density, dark charcoal palette, mobility coefficient 0.31.
+  - Archer: 930 particles, target height 2.96, medium density, green/brown palette, mobility coefficient 0.49.
+  - Mage: 1,420 particles, target height 2.62, very high density, blue/cyan/violet palette, mobility coefficient 0.84.
+- Generated particles from overlapping volumetric regions with loose halo particles and per-particle oscillation to avoid a crisp rigid outline. Added idle/walk response plus action hooks for cast, attack, hit, dash and death. Added five named attachment sockets and an attachment method as a foundation for future modular voxel add-ons; no shop feature is implemented.
+- Added isolated `?livingVoxel=1` mode to `index.html`. It loads the new procedural system, hides only the legacy hero body while preserving the team ring, follows the existing player position/facing, and rebuilds the preview when one of the three existing classes is selected. Normal gameplay remains on the existing hero models when the query flag is absent. The discontinued GLB preview remains separate.
+- Added disposal of replaced preview models to avoid leaking geometry/material resources when switching classes.
+- Validation performed: the complete game module passed an AsyncFunction syntax parse; the Living Voxel module passed a syntax parse and a runtime smoke test against a Three.js-compatible interface mock. The smoke test created and updated all three classes and verified particle counts, five attachment sockets, and class parameters.
+- Not yet verified: actual WebGL rendering, visual silhouette, real Three.js integration, frame time, ground contact, and iPhone performance. The prototype has not been approved to replace default models. No deployment has been triggered yet.
+- Next: deploy only the isolated staging preview, inspect the three silhouettes and floor alignment, tune density/cube size/organic motion, and profile mobile performance before connecting combat animations or converting map objects.

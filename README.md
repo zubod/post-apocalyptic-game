@@ -1078,3 +1078,5 @@ The first procedural blockout hero models were rejected and are not used by the 
 ### Stage 243 — Stepped Living Voxel terrain escarpments (2027-01-01)
 
 Added low stepped rock shelves along the arena's outer side strips, with varied stone tones, sparse moss ledges and small upright vegetation accents. The terrain is one batched InstancedMesh cluster, remains below hero height and does not change wall collision, paths, combat lanes or gameplay. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual/performance test was performed. Code commit: `3c16e92022f26d46e4b59b71a1a2da39300991ac`. Staging deployment pending.
+
+Stage 243 staging deployment: `dep-dcrt46e8bjmc739bl9j0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=243. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.

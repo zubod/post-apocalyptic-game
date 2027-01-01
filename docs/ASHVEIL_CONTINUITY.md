@@ -3060,3 +3060,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; root/fern batching and insertion — PASS; existing wall collision and lane-clearance logic retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
 - Code commit: fe20a8755877323634062d2185211fa73c6aab30; README commit: 20d1efdc1a6a1272d1a5b207d87e49443466abf4. Render staging deployment `dep-dcrtq5ijnfac73a2tijg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=247.
 - Next: inspect the new edge transitions in a real device render, then tune density and silhouette only where needed.
+
+
+## Stage 248 — Heraldic wall recesses and voxel ivy (2027-01-01)
+
+- Added shallow framed stone tablets at intervals along the long perimeter walls, with muted moss/limestone crests and broken hanging ivy strands.
+- All details are appended to the existing perimeter-wall point batch and rendered in its existing InstancedMesh; no extra per-panel meshes or draw calls. Original wall footprint, collision boundary, map dimensions, lanes and gameplay are unchanged.
+- Validation: embedded game module syntax — PASS; wall panel/ivy structure and shared batching — PASS; arena-boundary registration retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
+- Code commit: efd77440f348f1bf5931cd1a47db9fe6efa1bda7; README commit: c1f7d798b09914e2f604bd2dda9be246506b7433. Staging deployment pending.
+- Next: assess wall-face readability and the overall landscape composition in a real device render before adding further ornament.

@@ -2835,3 +2835,14 @@
 - No actual browser/WebGL or iPhone visual/performance test has been performed. Changes remain isolated to the `?livingVoxel=1` preview; default models and normal gameplay are unchanged.
 - Biomechanics references: PM&R KnowledgeNow, “Biomechanics of Normal Gait” (updated 2025-03-20); VA/DoD gait analysis reference (2025 draft); “Gait Analysis Using Wearable Sensors” (PMC3304165).
 - Code commit: ef23fc891c858e4f80fe404872e0fb271efe6b6d. Staging deployment pending.
+
+
+## Stage 227 — Correct Living Voxel body proportions (2027-01-01)
+
+- Researched adult figure-proportion references. The classical 7.5–8-head guide places the pelvis/crotch close to half the total height; the legs account for roughly the lower half, with thigh and lower-leg segments of broadly comparable length. Used as a visual target rather than a rigid anatomical rule. References: U.S. Navy figure-drawing training material; Drawspace, “Body Proportions from Infant to Adult”; Jagiellonian University anatomy introduction.
+- Rebuilt the shared class silhouette around that proportion: raised the pelvis landmark from 34.5% to 49% of model height, raised knees to 25.5%, retained ankles at 5.5%, and moved shoulders/elbows/wrists upward to match the shortened torso. Head mass is now centred at 92.5% of height with an approximately 1/8-height radius.
+- Shortened the torso by redistributing its particle volumes: compact upper chest, reduced abdomen, and a distinct smaller pelvis mass. Raised and vertically narrowed the soft halo so it no longer fills the lower torso/upper-leg region and visually masks the longer legs. Increased leg particle envelope height to reach the pelvis without changing total model height or stretching the leg mesh.
+- Updated attachment sockets with the new shoulder/back positions. Preserved all three class heights, widths, depths, particle counts, palettes and mobility coefficients; normal gameplay mode and fallback models are untouched.
+- Validation: module syntax parsed; structural checks confirmed the head/pelvis/leg/shoulder ratios and unchanged class height presets. Runtime smoke test instantiated Fighter (500), Archer (675) and Mage (1,030), advanced each for 360 frames, and confirmed every particle received a transform and hip/knee/ankle landmarks remain ordered. No real browser/WebGL visual or iPhone test has been performed.
+- Code commits: af45ed3f96a6518045814a9fa871536f698d13fc (proportion rebuild), 52d6591d2123b07e1933f21afdbb091b99be1206 (halo refinement). Staging deployment pending.
+- Next: inspect the new silhouettes in the isolated preview; tune shoulder width, torso volume and lower-leg taper from actual visual feedback before moving on to foot-ground contact and coordinated gait.

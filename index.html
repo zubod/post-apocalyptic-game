@@ -340,23 +340,38 @@ function hero(color,scale=1){
 function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(model.userData.teamRing){model.userData.teamRing.fill.material.color.setHex(c);model.userData.teamRing.edge.material.color.setHex(c)}}
 let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplaySecond=-1;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});
 const ASHVEIL_MODEL_PREVIEW=new URLSearchParams(location.search).get('modelPreview')==='1';
-let ASHVEIL_PREVIEW_TAG=null;
-function applyAshveilPreviewModel(target){
- if(!ASHVEIL_MODEL_PREVIEW||!ASHVEIL_GLTF_LOADER||!target)return;
+let ASHVEIL_PREVIEW_TAG=null,ASHVEIL_PREVIEW_SCENE_MODEL=null,ASHVEIL_PREVIEW_OFFSET=new T.Vector3();
+function hidePlayerBodyForPreview(target){
+ if(!ASHVEIL_MODEL_PREVIEW||!target)return;
+ const rings=target.userData.teamRing;
+ target.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
+}
+function syncAshveilPreviewModel(){
+ if(!ASHVEIL_PREVIEW_SCENE_MODEL)return;
+ ASHVEIL_PREVIEW_SCENE_MODEL.position.set(
+  player.position.x+ASHVEIL_PREVIEW_OFFSET.x,
+  player.position.y+ASHVEIL_PREVIEW_OFFSET.y,
+  player.position.z+ASHVEIL_PREVIEW_OFFSET.z
+ );
+ ASHVEIL_PREVIEW_SCENE_MODEL.rotation.y=player.rotation.y+Math.PI;
+ ASHVEIL_PREVIEW_SCENE_MODEL.visible=player.visible;
+}
+function applyAshveilPreviewModel(){
+ if(!ASHVEIL_MODEL_PREVIEW||!ASHVEIL_GLTF_LOADER||ASHVEIL_PREVIEW_SCENE_MODEL)return;
+ if(ASHVEIL_PREVIEW_TAG)ASHVEIL_PREVIEW_TAG.textContent='ЗАГРУЗКА GLB · ЛУЧНИК...';
  const previewLoader=new ASHVEIL_GLTF_LOADER();
  previewLoader.load('/assets/3d/experimental/ashveil_archer_preview.glb',gltf=>{
-  if(target!==player)return;
   const candidate=gltf.scene;
   candidate.name='ASHVEIL_Experimental_Archer';
-  candidate.rotation.y=Math.PI;
-  candidate.scale.setScalar(.6667);
+  candidate.scale.setScalar(1);
   candidate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
   const bounds=new T.Box3().setFromObject(candidate);
-  if(Number.isFinite(bounds.min.y))candidate.position.y-=bounds.min.y;
-  const rings=target.userData.teamRing;
-  target.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
-  target.add(candidate);
-  target.userData.previewModel=candidate;
+  const center=bounds.getCenter(new T.Vector3());
+  ASHVEIL_PREVIEW_OFFSET.set(-center.x,-bounds.min.y,-center.z);
+  scene.add(candidate);
+  ASHVEIL_PREVIEW_SCENE_MODEL=candidate;
+  hidePlayerBodyForPreview(player);
+  syncAshveilPreviewModel();
   if(ASHVEIL_PREVIEW_TAG)ASHVEIL_PREVIEW_TAG.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК';
   say('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
  },undefined,error=>{
@@ -366,10 +381,11 @@ function applyAshveilPreviewModel(target){
 }
 if(ASHVEIL_MODEL_PREVIEW){
  ASHVEIL_PREVIEW_TAG=document.createElement('div');
- ASHVEIL_PREVIEW_TAG.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЗАГРУЗКА...';
+ ASHVEIL_PREVIEW_TAG.textContent='ЗАГРУЗКА GLB · ЛУЧНИК...';
  Object.assign(ASHVEIL_PREVIEW_TAG.style,{position:'fixed',top:'max(54px,calc(env(safe-area-inset-top) + 48px))',left:'50%',transform:'translateX(-50%)',zIndex:'9999',padding:'8px 12px',border:'1px solid #c5a46d',borderRadius:'8px',background:'#17151df2',color:'#f0d7aa',fontSize:'10px',fontWeight:'800',letterSpacing:'.04em',whiteSpace:'nowrap',pointerEvents:'none',textShadow:'0 1px 3px #000'});
  document.body.appendChild(ASHVEIL_PREVIEW_TAG);
- if(ASHVEIL_GLTF_LOADER)applyAshveilPreviewModel(player);
+ hidePlayerBodyForPreview(player);
+ if(ASHVEIL_GLTF_LOADER)applyAshveilPreviewModel();
  else ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗЧИКА GLTF · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА';
 }
 function clearPlayerPendingSkills(){
@@ -787,7 +803,7 @@ const classData={
 let classConfig=classData[selectedClass];
 function selectClass(key){
  if(active||!classData[key])return;selectedClass=key;classConfig=classData[key];
- const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)applyAshveilPreviewModel(player);
+ const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);
  document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('active',b.dataset.class===key));
  $('classMeta').textContent=classConfig.desc+' · Пассив: '+classConfig.passiveName+' — '+classConfig.passiveDesc;$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;ui();
 }
@@ -1906,7 +1922,7 @@ for(const p of plants)if(p.userData.alive){
  p.position.y=.035+Math.sin(clock.elapsedTime*2+p.userData.phase)*.025;
 }
 }
-updateCombatIndicators();aimCameraYaw=T.MathUtils.damp(aimCameraYaw,aimCameraYawTarget,6,dt);const cameraYaw=aimCameraYaw,cameraDistance=21.42;camera.position.set(player.position.x+Math.sin(cameraYaw)*cameraDistance,18.63,player.position.z+Math.cos(cameraYaw)*cameraDistance);camera.lookAt(player.position.x-Math.sin(cameraYaw)*2.9,.1,player.position.z-Math.cos(cameraYaw)*2.9);renderer.render(scene,camera);
+updateCombatIndicators();aimCameraYaw=T.MathUtils.damp(aimCameraYaw,aimCameraYawTarget,6,dt);const cameraYaw=aimCameraYaw,cameraDistance=21.42;camera.position.set(player.position.x+Math.sin(cameraYaw)*cameraDistance,18.63,player.position.z+Math.cos(cameraYaw)*cameraDistance);camera.lookAt(player.position.x-Math.sin(cameraYaw)*2.9,.1,player.position.z-Math.cos(cameraYaw)*2.9);syncAshveilPreviewModel();renderer.render(scene,camera);
 }catch(err){frameFaults++;window.__ASHVEIL_LAST_FRAME_ERROR=String(err?.stack||err?.message||err);if(frameFaults===1){console.error('ASHVEIL frame recovered after runtime error',err);say('СБОЙ ОБНОВЛЕНИЯ · ИГРА ПРОДОЛЖАЕТСЯ')}try{updateDashButton();if(active&&!matchWon&&!choiceActive&&!shopOpen){const locked=playerRespawning||clock.elapsedTime<castLockUntil,mag=locked?0:Math.min(1,Math.hypot(move.x,move.y)),speed=6.5*equipmentMoveSpeed;if(locked){move.x=0;move.y=0;moveVelocityX=0;moveVelocityZ=0}else{moveVelocityX=T.MathUtils.damp(moveVelocityX,move.x*speed,mag>0?13:17,dt);moveVelocityZ=T.MathUtils.damp(moveVelocityZ,move.y*speed,mag>0?13:17,dt)}if(Math.hypot(moveVelocityX,moveVelocityZ)>.08){const target=Math.atan2(moveVelocityX,-moveVelocityZ);face=target;player.rotation.y=T.MathUtils.damp(player.rotation.y,Math.PI-target,8,dt);movePlayerBy(moveVelocityX*dt,moveVelocityZ*dt);resolvePlayerContacts()}else{moveVelocityX=0;moveVelocityZ=0}}updateCombatIndicators();aimCameraYaw=T.MathUtils.damp(aimCameraYaw,aimCameraYawTarget,6,dt);const cameraYaw=aimCameraYaw,cameraDistance=21.42;camera.position.set(player.position.x+Math.sin(cameraYaw)*cameraDistance,18.63,player.position.z+Math.cos(cameraYaw)*cameraDistance);camera.lookAt(player.position.x-Math.sin(cameraYaw)*2.9,.1,player.position.z-Math.cos(cameraYaw)*2.9);renderer.render(scene,camera)}catch(fallbackError){console.error('ASHVEIL fallback frame failed',fallbackError)}}}
 document.addEventListener('dblclick',e=>{e.preventDefault();},{passive:false});document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;say('ГРАФИЧЕСКИЙ КОНТЕКСТ ПОТЕРЯН · ПЕРЕЗАГРУЗИ СТРАНИЦУ')});
 frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.shadowMap.enabled=innerWidth>700});ui();updateMatchStats();window.__ASHVEIL_READY=true;document.getElementById('msg').textContent='';

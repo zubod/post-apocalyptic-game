@@ -929,7 +929,7 @@ function attachLivingVoxelEntity(target,classKey,relativeScale=1){
  model.name='ASHVEIL_LivingVoxel_'+classKey;
  model.scale.setScalar(relativeScale);
  model.position.copy(target.position);
- model.rotation.y=target.rotation.y+Math.PI;
+ model.rotation.y=target.rotation.y;
  model.userData.previewTarget=target;
  model.userData.previewRelativeScale=relativeScale;
  model.userData.previewLastPosition=target.position.clone();
@@ -967,7 +967,7 @@ function syncLivingVoxelPreviewModel(dt){
   if(!target||!model)continue;
   const u=target.userData||{},isPlayer=target===player;
   model.position.copy(target.position);
-  model.rotation.y=target.rotation.y+Math.PI;
+  model.rotation.y=target.rotation.y;
   model.visible=target.visible!==false||(isPlayer&&playerRespawning)||(!isPlayer&&u.alive===false);
   const previous=model.userData.previewLastPosition;
   const distance=previous?target.position.distanceTo(previous):0;

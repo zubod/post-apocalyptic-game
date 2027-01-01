@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.4 — Expanded Central Recess</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.5 — Five-Layer Outer Shell</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -260,7 +260,29 @@ function makeVoxels(){
  const count=pts.length;voxelScale=spacing*1.025;
  const occupied=new Set();
  const ix=q=>Math.round((q.x+.48)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.205)/spacing);
- for(const q of pts)occupied.add(ix(q)+','+iy(q)+','+iz(q));
+ const key=(x,y,z)=>x+','+y+','+z;
+ for(const q of pts)occupied.add(key(ix(q),iy(q),iz(q)));
+ // Keep only the five outer voxel layers. Start at exposed voxels and
+ // expand inward through occupied neighbours, so hidden core cubes are omitted.
+ let shell=new Set(), frontier=new Set();
+ const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ for(const q of pts){
+  const x=ix(q),y=iy(q),z=iz(q),k=key(x,y,z);
+  if(dirs.some(([dx,dy,dz])=>!occupied.has(key(x+dx,y+dy,z+dz)))){shell.add(k);frontier.add(k);}
+ }
+ for(let layer=1;layer<5;layer++){
+  const next=new Set();
+  for(const k of frontier){
+   const parts=k.split(',').map(Number);
+   for(const [dx,dy,dz] of dirs){
+    const nk=key(parts[0]+dx,parts[1]+dy,parts[2]+dz);
+    if(occupied.has(nk)&&!shell.has(nk)){shell.add(nk);next.add(nk);}
+   }
+  }
+  frontier=next;
+ }
+ pts=pts.filter(q=>shell.has(key(ix(q),iy(q),iz(q))));
+ const count=pts.length;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
  const dummy=new THREE.Object3D();
  base=new Array(count);kinds=new Array(count);
@@ -272,7 +294,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.4 · EXPANDED CENTRAL RECESS 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.5 · FIVE-LAYER OUTER SHELL 2027-01-02';
  
 }
 function loadPhotoColorMap(){

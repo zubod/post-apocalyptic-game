@@ -74,17 +74,17 @@ function buildForms(){
  // Lower abdominal softness; the navel is sculpted as a shallow recess
  // in the abdominal surface, not as a raised bead or dark attached object.
  ell(0,1.075,-.004,.132,.085,.068,0);
- // Pelvic bowl and iliac flare; keep the pelvis compact and continuous.
- ell(0,.995,-.014,.164,.104,.071,0);
- ell(0,.925,-.018,.162,.080,.069,0);
- // Lower abdomen narrows gradually into the pubic/inguinal region.
- // Remove the isolated forward oval that created a ring-like shelf.
- ell(0,1.005,.004,.124,.082,.061,0);
- ell(0,.955,.008,.106,.056,.054,0);
+ // Pelvic bowl and iliac flare; one continuous volume prevents paired
+ // semicircular side lobes between the lower abdomen and groin.
+ ell(0,.982,-.014,.162,.142,.069,0);
+ // The lower abdomen narrows into the groin with a long, even side contour.
+ // These shallow anterior forms blend into the continuous pelvic bowl.
+ ell(0,1.005,.004,.121,.078,.058,0);
+ ell(0,.955,.008,.104,.052,.051,0);
  // Lower abdomen blends into the pelvic bowl without a raised central pad.
  // The inguinal region is shaped by the continuous pelvis and thigh volumes below.
- // Further reduced gluteal lobes: flatter posterior contour and a tighter lateral silhouette.
- ell(-.086,.922,-.045,.066,.073,.052,0);ell(.086,.922,-.045,.066,.073,.052,0);
+ // Slightly restore gluteal fullness while keeping the rear projection restrained.
+ ell(-.088,.922,-.047,.072,.078,.058,0);ell(.088,.922,-.047,.072,.078,.058,0);
  // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
  ell(-.188,1.465,0,.058,.078,.061,0);ell(.188,1.465,0,.058,.078,.061,0);
  limb(-.195,1.438,0,-.239,1.215,.008,.046,.043,0);
@@ -236,7 +236,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.2 · GLUTEAL REDUCTION & LOWER NAVEL 2027-01-02';
+ stats.textContent='LIVING VOXEL 5.3 · PELVIC FLANK FLOW 2027-01-02';
  
 }
 function loadPhotoColorMap(){

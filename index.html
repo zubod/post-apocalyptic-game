@@ -266,6 +266,23 @@ function createVoxelCluster(points,defaultColor=0x9b8060){
  for(let i=0;i<points.length;i++){const p=points[i],size=p[3]||.12;dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(p[4]||0,p[5]||0,p[6]||0);dummy.scale.set(size,size,size);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);color.setHex(p[7]??defaultColor);mesh.setColorAt(i,color)}
  mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;return mesh;
 }
+function enableVoxelDrift(mesh,amplitude=.055){
+ if(!mesh?.isInstancedMesh||mesh.userData.independentVoxelMotion)return mesh;
+ const count=mesh.count,base=new Array(count),phase=new Float32Array(count),speed=new Float32Array(count),axis=new Float32Array(count),dummy=new T.Object3D(),p=new T.Vector3(),q=new T.Quaternion(),sc=new T.Vector3();
+ for(let i=0;i<count;i++){mesh.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(p,q,sc);base[i]={x:p.x,y:p.y,z:p.z,q:q.clone(),sx:sc.x,sy:sc.y,sz:sc.z};phase[i]=(i*2.399963)%(Math.PI*2);speed[i]=1.1+(i%7)*.23;axis[i]=(i%3)-1;}
+ mesh.userData.independentVoxelMotion={base,phase,speed,axis,amplitude,dummy};
+ return mesh;
+}
+function updateIndependentVoxels(mesh,now,progress,fade){
+ const motion=mesh.userData.independentVoxelMotion;if(!motion)return;
+ const {base,phase,speed,axis,amplitude,dummy}=motion;
+ for(let i=0;i<base.length;i++){const b=base[i],a=phase[i],w=now*speed[i]+a;
+  dummy.position.set(b.x+Math.sin(w*.83)*amplitude*.24,b.y+Math.sin(w)*amplitude*(.55+progress*.7),b.z+Math.cos(w*.71)*amplitude*.24);
+  dummy.quaternion.copy(b.q);dummy.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(axis[i]||.3,1,axis[i]*.37).normalize(),Math.sin(w)*.16));
+  const pulse=1+Math.sin(w*1.7)*.09*fade;dummy.scale.set(b.sx*pulse,b.sy*pulse,b.sz*pulse);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+ }
+ mesh.instanceMatrix.needsUpdate=true;
+}
 function voxelBlock(parent,x,y,z,w,h,d,color,step=.34){
  const pts=[],nx=Math.max(1,Math.ceil(w/step)),ny=Math.max(1,Math.ceil(h/step)),nz=Math.max(1,Math.ceil(d/step)),sx=w/nx,sy=h/ny,sz=d/nz,base=new T.Color(color);
  for(let ix=0;ix<=nx;ix++)for(let iy=0;iy<=ny;iy++)for(let iz=0;iz<=nz;iz++){
@@ -1378,7 +1395,7 @@ function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
  const pts=[],n=Math.max(18,Math.min(56,Math.round(radius*24)));
  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=radius*(.68+(i%3)*.045);pts.push([Math.cos(a)*r,.12+(i%2)*.025,Math.sin(a)*r,.11,0,a,0,color]);}
  for(let i=0;i<Math.max(8,Math.floor(n*.42));i++){const a=i/Math.max(8,Math.floor(n*.42))*Math.PI*2,r=radius*.43;pts.push([Math.cos(a)*r,.15,Math.sin(a)*r,.07,0,-a,0,0xffffff]);}
- const mesh=createVoxelCluster(pts,color);mesh.position.set(x,0,z);mesh.renderOrder=6;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});
+ const mesh=enableVoxelDrift(createVoxelCluster(pts,color),.075);mesh.position.set(x,0,z);mesh.renderOrder=6;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});
 }
 function trimSkillVfxBudget(kind,maxCount,incoming=1){
  const active=skillEffects.filter(e=>e.kind===kind&&e.time>0);
@@ -1408,18 +1425,18 @@ function visualZone(x,z,r,color,duration){
 function visualFan(origin,dir,radius,duration,color,halfAngle=Math.PI/3){
  const flat=dir.clone();flat.y=0;if(flat.lengthSq()<.0001)flat.set(0,0,-1);flat.normalize();const pts=[],count=42;
  for(let i=0;i<count;i++){const a=-halfAngle+(i/(count-1))*halfAngle*2,r=radius*(.22+Math.random()*.76),x=Math.sin(a)*r,z=-Math.cos(a)*r;pts.push([x,.07+(i%3)*.025,z,.09+Math.random()*.045,0,a,0,color])}
- const mesh=createVoxelCluster(pts,color);mesh.position.set(origin.x,0,origin.z);mesh.rotation.y=Math.atan2(-flat.x,-flat.z);mesh.scale.setScalar(.94);scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
+ const mesh=enableVoxelDrift(createVoxelCluster(pts,color),.065);mesh.position.set(origin.x,0,origin.z);mesh.rotation.y=Math.atan2(-flat.x,-flat.z);mesh.scale.setScalar(.94);scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
 }
 function visualChainLink(from,to,color,width=.2,duration=.28){
  const a=from.clone();a.y=1.12;const b=to.clone();b.y=1.12;const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len,pts=[];
  for(let i=0;i<=18;i++){const t=i/18,side=Math.sin(t*Math.PI*3)*Math.min(.34,len*.075);pts.push([a.x+dx*t+px*side,a.y+Math.sin(t*Math.PI*3)*.10,a.z+dz*t+pz*side,.10,0,t*8,0,color]);}
- const mesh=createVoxelCluster(pts,color);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});
+ const mesh=enableVoxelDrift(createVoxelCluster(pts,color),.05);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});
  skillImpactPulse(b.x,b.z,color,.72,duration*.9);spawnSkillParticles(b.x,.95,b.z,color,5,.82,1.05,duration*.8);return mesh;
 }
 function visualBeam(from,to,color,duration=.24){
  const a=from.clone();a.y=1.15;const b=to.clone();b.y=1.15;const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,len=Math.hypot(dx,dy,dz)||1,n=Math.max(3,Math.min(42,Math.ceil(len/.22))),pts=[];
  for(let i=0;i<=n;i++){const t=i/n;pts.push([a.x+dx*t,a.y+dy*t,a.z+dz*t,.085+(i%3)*.012,0,t*8,0,color]);}
- const mesh=createVoxelCluster(pts,color);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
+ const mesh=enableVoxelDrift(createVoxelCluster(pts,color),.045);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
 }
 function visualSkillCharge(type,color,duration=.48){
  trimSkillVfxBudget('trajectory',24,1);const pts=[],heavy=['storm','frost','gravity','blood','thundergrip','quake','volley'].includes(type),rings=heavy?3:2;
@@ -1818,7 +1835,7 @@ function updateSkillEffects(dt){
    e.mesh.instanceMatrix.needsUpdate=true;e.mesh.material.opacity=.95*fade;
   }else if(e.kind==='voxelPulse'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.3),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.3),0,1),pulse=.82+progress*.48;
-   e.mesh.scale.setScalar(pulse);e.mesh.rotation.y+=dt*(2.2+progress*2);e.mesh.position.y=.08+Math.sin(now*12)*.025;e.mesh.traverse(node=>{if(node.material)node.material.opacity=fade});
+   e.mesh.scale.setScalar(pulse);e.mesh.rotation.y+=dt*(2.2+progress*2);e.mesh.position.y=.08+Math.sin(now*12)*.025;updateIndependentVoxels(e.mesh,now,progress,fade);e.mesh.traverse(node=>{if(node.material)node.material.opacity=fade});
   }else if(e.kind==='particles'&&e.mesh){
    const attr=e.mesh.geometry.getAttribute('position'),p=attr.array,v=e.velocities;
    for(let n=0;n<v.length/3;n++){p[n*3]+=v[n*3]*dt;p[n*3+1]+=v[n*3+1]*dt;p[n*3+2]+=v[n*3+2]*dt;v[n*3+1]-=3.4*dt}

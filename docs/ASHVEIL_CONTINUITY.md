@@ -3248,3 +3248,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax compiled after removing ES-module export modifiers — PASS; structural checks for all six Mage spell families, shoulder/elbow drive, both-arm/torso response and existing skill coverage — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
 - Code commits: `6eca1cfdc510951917e5284debcbc6d60f51542b` and follow-up syntax fix `93f2fac23201ec27a38437863e701da37a256d19`. Render staging deployment pending.
 - Next: continue with Fighter's remaining existing defensive and chain/sweep skill choreography, then assess all three classes together in the staging build.
+
+
+### Stage 266 — Class-specific basic attack choreography (2027-01-02)
+
+- Fighter: refined the bare-hand basic strike into a shoulder/elbow-led punch with a clearer preparation, extension and follow-through. The three existing combo variants remain, with variant-dependent arm trajectory and torso/weight response; no weapon prop is used.
+- Mage: added a persistent hand-held Living Voxel energy orb and a ready stance with the right arm bent at the elbow, retained while idle, walking and running. On a basic attack the orb leaves the hand as the existing magic projectile; the hand/orb silhouette briefly clears, then the orb reforms for the next attack.
+- Archer: added a persistent voxel spear in the right hand and a ready carry/aim stance while idle, walking and running. Basic attacks throw an elongated voxel spear from the hand line, with the existing physical projectile movement and hit resolution; the held spear reforms for the next attack.
+- Added class-specific hand-line projectile origins. Mage orb and Archer spear use existing basic-attack damage values, cooldowns, range/target selection and hit callbacks. Bot class models inherit the same held-prop and basic-attack pose behaviour through the shared Living Voxel action system.
+- Fixed two declaration-order/self-reference hazards in the Living Voxel update path encountered while integrating the new ready poses: the Mage cast family now reads `bowCast` only after declaration, and gait blending no longer has a self-referential local declaration.
+- Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for Mage orb, Archer spear, persistent ready arms, Fighter elbow-led punch, hand-origin projectile launch, existing damage types, and declaration order — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
+- Files: `assets/3d/living-voxel/hero-system.js`, `index.html`. Main code commits: `a7a8d273391f96b723d8c42bca7c1cc376a8edde`, `b04b16d78720123983228208d03b05fcc147f415`, with follow-up correctness/polish commits `560f53b5260ae7d776fac6930f41483c4460728f`, `8f4a967e6aeacca0228019d34a5101bdcb03b329`, `6386c07212f94328baa690e9e03888c9c46ce4fb`. Render staging deployment pending.
+- Next: verify class attack silhouettes in the staging build, then continue fine-tuning the timing and recovery based on observed results.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.0 — Stronger Central Recess</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.1 — Camera & Lighting</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -14,6 +14,9 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 scene.add(new THREE.HemisphereLight(0xc9e3ff,0x263040,.72));
 const key=new THREE.DirectionalLight(0xffe6d2,3.0);key.position.set(-2.2,5.5,2.8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-1.8;key.shadow.camera.right=1.8;key.shadow.camera.top=2.2;key.shadow.camera.bottom=-.35;key.shadow.camera.near=.1;key.shadow.camera.far=12;key.shadow.bias=-.00025;key.shadow.normalBias=.025;key.shadow.radius=4;scene.add(key);
 const rim=new THREE.DirectionalLight(0x69b8ff,.55);rim.position.set(3,2,-4);scene.add(rim);
+// Additional soft directional sources reveal the upper rear and front voxel surfaces.
+const topBack=new THREE.DirectionalLight(0x9fc8ff,1.05);topBack.position.set(0,4.8,-2.6);scene.add(topBack);
+const topFront=new THREE.DirectionalLight(0xffdfc8,.78);topFront.position.set(0,4.2,2.4);scene.add(topFront);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMaterial({color:0x101b28,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.025;ground.receiveShadow=true;scene.add(ground);
 const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.018;scene.add(floor);
 const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
@@ -269,7 +272,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.0 · STRONGER CENTRAL RECESS 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.1 · CAMERA & LIGHTING 2027-01-02';
  
 }
 function loadPhotoColorMap(){
@@ -300,11 +303,11 @@ function loadPhotoColorMap(){
 makeVoxels();
 let down=false,lastX=0,lastY=0,pinch=0;
 renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
-renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.72,Math.min(1.15,pitch-(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});
+renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;yaw-=(e.clientX-lastX)*.008;pitch=Math.max(-.72,Math.min(1.15,pitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});
 renderer.domElement.addEventListener('pointerup',()=>down=false);renderer.domElement.addEventListener('pointercancel',()=>down=false);
-renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(2.4,Math.min(8,distance+e.deltaY*.004));},{passive:true});
+renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(1.35,Math.min(8,distance+e.deltaY*.004));},{passive:true});
 let touchDist=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)touchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
-renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance=Math.max(2.4,Math.min(8,distance-(d-touchDist)*.012));touchDist=d;}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance=Math.max(1.35,Math.min(8,distance-(d-touchDist)*.012));touchDist=d;}},{passive:true});
 function animate(){
  requestAnimationFrame(animate);
  const targetY=.94;

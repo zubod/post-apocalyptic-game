@@ -2722,3 +2722,12 @@
 - Validation performed: the complete game module passed an AsyncFunction syntax parse; the Living Voxel module passed a syntax parse and a runtime smoke test against a Three.js-compatible interface mock. The smoke test created and updated all three classes and verified particle counts, five attachment sockets, and class parameters.
 - Not yet verified: actual WebGL rendering, visual silhouette, real Three.js integration, frame time, ground contact, and iPhone performance. The prototype has not been approved to replace default models. No deployment has been triggered yet.
 - Next: deploy only the isolated staging preview, inspect the three silhouettes and floor alignment, tune density/cube size/organic motion, and profile mobile performance before connecting combat animations or converting map objects.
+
+
+
+## Stage 216 — Publish isolated Living Voxel prototype to staging (2027-01-01)
+
+- Triggered a manual deployment of the existing Render staging service `ashveil-expanded-map-preview` (service `srv-dcqkr0ajnfac73frd2vg`; auto-deploy remains disabled). Deployment `dep-dcrpjdflk1mc73asmeeg` is confirmed `live` for commit `9a24e43a7b830564fc5364d1668c1869ea01615b`.
+- Isolated preview URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1 . The normal game URL without the query flag continues to use the existing standard models.
+- The available external page checker could not open the Render URL, so this is a confirmed Render deployment, not a confirmed browser/WebGL visual test. No iPhone performance or visual acceptance is claimed.
+- Next: user can inspect the three class variants using the existing class selector; collect feedback on silhouettes, colour, density, movement and scale. Then tune the particle presets and validate on mobile. Do not replace default models until approved.

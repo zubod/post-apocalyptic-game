@@ -1,4 +1,4 @@
-name: Build ASHVEIL hero art previews # FBX object cleanup diagnostics
+name: Build ASHVEIL hero art previews # candidate-only mesh render validation
 
 on:
   workflow_dispatch:

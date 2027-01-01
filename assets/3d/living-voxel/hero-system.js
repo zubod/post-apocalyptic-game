@@ -358,8 +358,8 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
           x+=side*h*(anticipation*.012-strike*.025)*Math.max(.15,normalizedY);
         }
         if(isCast){
-          z-=h*(channelCast ? .018 : projectileCast ? .025 : .012)*castLift*(normalizedY>.45?1:.25);
-          y+=h*(channelCast ? .018 : .008)*castLift*(normalizedY>.5?1:.2);
+          z-=h*(channelCast ? .018 : projectileCast ? .025 : .012)*castLiftAmount*(normalizedY>.45?1:.25);
+          y+=h*(channelCast ? .018 : .008)*castLiftAmount*(normalizedY>.5?1:.2);
         }
       }
       let actionLean=0,actionLift=0,actionTwist=0,actionSpread=0;

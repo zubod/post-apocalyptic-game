@@ -102,6 +102,20 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     dummy.updateMatrix();
     mesh.setMatrixAt(i,dummy.matrix);
   }
+  // Normalize the generated cloud vertically so the class preset height is measurable
+  // and its lowest cube rests on y=0 rather than floating above the arena.
+  let minY=Infinity,maxY=-Infinity;
+  for(let i=0;i<preset.count;i++){const y=base[i*3+1];minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+  const yScale=(h-preset.cube)/(Math.max(.001,maxY-minY));
+  for(let i=0;i<preset.count;i++){
+    const ix=i*3;
+    base[ix+1]=(base[ix+1]-minY)*yScale+preset.cube*scales[i]*.5;
+    dummy.position.set(base[ix],base[ix+1],base[ix+2]);
+    const s=preset.cube*scales[i];
+    dummy.scale.set(s/preset.cube,s/preset.cube,s/preset.cube);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i,dummy.matrix);
+  }
   mesh.instanceMatrix.needsUpdate=true;
   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
 
@@ -122,10 +136,10 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   };
   group.userData.modules=[];
   group.userData.attachVoxelModule=function(module,socket="back"){
-    const anchor=this.userData.voxelSockets[socket]||this.userData.voxelSockets.back;
+    const anchor=group.userData.voxelSockets[socket]||group.userData.voxelSockets.back;
     module.position.copy(anchor);
-    this.add(module);
-    this.userData.modules.push({module,socket});
+    group.add(module);
+    group.userData.modules.push({module,socket});
     return module;
   };
 

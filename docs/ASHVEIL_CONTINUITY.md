@@ -3377,3 +3377,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded `index.html` module syntax PASS; structural assertion confirms both orientation assignments use the target yaw with no extra half-turn. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Index commit: `0d3f8b15bb835a36a23d09339339554059c1ad6c`. Staging deployment pending.
 - Next: verify forward/backward movement and all four turning directions in the mobile staging preview.
+
+
+## Stage 278 — Correct weapon handedness, articulated hand props and Mage orb throw (2027-01-02)
+
+- Corrected the Living Voxel anatomical side mapping for the model's local +Z forward convention: the physical right arm/wrist is now the local -X side. Arm particle regions and named shoulder/elbow/wrist landmarks now agree, so Mage and Archer weapons are held in the character's right hand rather than the visually opposite hand.
+- Replaced the static weapon anchor with a per-frame right-wrist pose derived from the same shoulder pitch, shoulder rotation and elbow bend used by the articulated arm particles. Held Mage orb and Archer spear now follow the animated hand through locomotion, basic attacks and casting. The returning Archer spear now homes to the live animated weapon pivot rather than a fixed wrist coordinate.
+- Mage basic attacks now detach the exact 22-cube orb held in the hand, launch that same mesh toward the target, and on hit / wall or barrier contact / invalid target / timeout reattach it directly to the hand. It does not fly back: it materializes in the hand with a short 0.22-second scale-in. Existing projectile speed, damage, range, cooldown, hit resolution, skills and buttons are unchanged.
+- No new skills, buttons, cards, bot AI or PvE content added. No balance or progression changes.
+- Validation: `hero-system.js` module syntax PASS; embedded `index.html` module syntax PASS; structural checks PASS for physical-right mapping, animated wrist anchoring, Mage orb detach/flight/restore/materialization, all three orb termination paths, and Archer return-to-live-hand target. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commits: `d9135a7414b3fda9691e73c1fcf9f14e79831153` (initial Living Voxel hand/orb APIs), `7d8e9ea3d7b15400bd00f97d1a554764b965ff56` (update ordering), `14aae9504dfb1a55bb67ebd248000af8ec16b829` (Mage orb projectile lifecycle), `795ed6be60804ab8a9473ef56c8f5cbe177feaea` (Archer live-hand return target). Staging deployment pending.
+- Next: visually verify right-hand placement, hand/weapon synchronization, Mage throw flight and instant materialization on the mobile staging build.

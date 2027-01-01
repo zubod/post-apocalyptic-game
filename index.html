@@ -1809,8 +1809,12 @@ function updateSkillEffects(dt){
    e.mesh.scale.setScalar((e.baseScale||1)*(.9+.1*Math.sin(now*13))*(.88+.12*progress));
    e.mesh.traverse(node=>{if(node.material&&node.material.userData.baseOpacity!==undefined)node.material.opacity=node.material.userData.baseOpacity*fade*(.78+.22*Math.sin(now*11));});
   }else if(e.kind==='voxelParticles'&&e.mesh){
-   const p=e.voxelPositions,v=e.velocities,dummy=e.voxelDummy||(e.voxelDummy=new T.Object3D()),fade=T.MathUtils.clamp(e.time/(e.max||.5),0,1);
-   for(let n=0;n<v.length/3;n++){p[n*3]+=v[n*3]*dt;p[n*3+1]+=v[n*3+1]*dt;p[n*3+2]+=v[n*3+2]*dt;v[n*3+1]-=3.4*dt;dummy.position.set(p[n*3],p[n*3+1],p[n*3+2]);dummy.rotation.set(now*2+n,now*1.4+n*.7,now*1.8);const scale=.72+fade*.28;dummy.scale.setScalar(scale);dummy.updateMatrix();e.mesh.setMatrixAt(n,dummy.matrix)}
+   const p=e.voxelPositions,v=e.velocities,dummy=e.voxelDummy||(e.voxelDummy=new T.Object3D()),fade=T.MathUtils.clamp(e.time/(e.max||.5),0,1),bounced=e.voxelBounced||(e.voxelBounced=new Uint8Array(v.length/3));
+   for(let n=0;n<v.length/3;n++){
+    const ix=n*3;p[ix]+=v[ix]*dt;p[ix+1]+=v[ix+1]*dt;p[ix+2]+=v[ix+2]*dt;v[ix+1]-=3.4*dt;
+    if(p[ix+1]<.035){p[ix+1]=.035;if(!bounced[n]&&Math.abs(v[ix+1])>.24){v[ix+1]=Math.abs(v[ix+1])*.26;bounced[n]=1}else v[ix+1]=0;v[ix]*=.72;v[ix+2]*=.72}
+    const spin=1+(n%5)*.17;dummy.position.set(p[ix],p[ix+1],p[ix+2]);dummy.rotation.set(now*1.65*spin+n,now*1.12*(1+(n%7)*.09)+n*.7,now*1.48*(1+(n%3)*.2));const scale=.68+fade*.32;dummy.scale.setScalar(scale);dummy.updateMatrix();e.mesh.setMatrixAt(n,dummy.matrix)
+   }
    e.mesh.instanceMatrix.needsUpdate=true;e.mesh.material.opacity=.95*fade;
   }else if(e.kind==='voxelPulse'&&e.mesh){
    const progress=1-T.MathUtils.clamp(e.time/(e.max||.3),0,1),fade=T.MathUtils.clamp(e.time/(e.max||.3),0,1),pulse=.82+progress*.48;

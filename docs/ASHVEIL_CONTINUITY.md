@@ -3281,3 +3281,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module compiled with `AsyncFunction` after removing ES-module export modifiers — PASS; structural checks for class-specific hit/dodge/guard profiles, limb reactions and existing action names — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `956d5bea0e5bf972b4f1bdeb900240b87f50c4b6`. Render staging deployment pending.
 - Next: continue with smoother action-to-locomotion transitions and class-specific recovery, then return to unique existing skill accents where useful.
+
+
+### Stage 269 — Low-profile voxel terrain shelves (2027-01-02)
+
+- Continued the Living Voxel environment pass, focusing on the otherwise broad, flat transition between the playable floor and the outer forest shoulders.
+- Added irregular, shallow broken-stone shelf patches on both side margins. Each patch combines varied stone tones, small overlapping plates and thin moss seams to create more natural terrain breakup and a stronger ground-to-rock transition.
+- Kept the relief ankle-low and positioned it in the side shoulders (local |x| approximately 5.55–6.47), leaving the central combat corridor visually open. The new stones and moss are assembled into two shared voxel clusters rather than individual scene objects.
+- No collision, movement, pathing, walls, hazards, plant placement, damage, abilities, bot AI or camera logic changed. No new skills, cards or buttons; no Blender/GLB pipeline resumed.
+- Validation: embedded game module syntax — PASS; structural checks for the new batched meshes, side-margin placement and low profile — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `770b0ee64fbb238320e457a07d0c996a8b741dd4`. Render staging deployment pending.
+- Next: build up more distinct natural landmarks and terrain transitions in the outer forest margins, while keeping sightlines and the central lane clear.

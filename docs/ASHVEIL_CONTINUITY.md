@@ -2938,3 +2938,13 @@
 - Validation: embedded game module syntax — PASS; structural checks for background, floor, wall, barrier, tree and hazard palette updates — PASS. No real browser/WebGL render or iPhone visual/performance test was performed.
 - Code commit: `5539751d03ac17f7d942e500e2a06cfb66f162b1`; README commit: `d756ccdb62e728e7826f1aac412bd8c51a2c0187`. Staging deployment `dep-dcrro3lckfvc73dtpoj0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=235.
 - Next: inspect the palette on the phone and adjust saturation/contrast if any team or hazard cue becomes hard to distinguish.
+
+## Stage 236 — Voxel stealth groves and barrier details (2027-01-01)
+
+- Rebuilt the foliage and scattered stones inside existing stealth/dark patches as one batched Living Voxel cluster per patch. Replaced the previous low-poly icosahedron bushes and dodecahedron stones with irregular independent cube particles in deep forest greens and muted moss-stone.
+- Rebuilt expanded arena barrier panels as translucent voxel fields, their two support posts as a single cube cluster, and the top sigil as a voxel ring. Kept the barrier group position, width-based collision metadata and map placement unchanged.
+- Shifted hemisphere/ground lighting from a cool violet cast to soft sage daylight with a warm neutral key light, supporting the Stage 235 natural arena palette.
+- Preserved dark-patch polygons, stealth detection/visibility rules, barrier collision metadata, map activation and gameplay. No new skills, buttons, cards, damage types or bot-AI changes.
+- Validation: embedded game module syntax — PASS; voxel foliage and translucent barrier structure — PASS; dark-zone registration and barrier collision metadata — PASS; legacy bush/rock primitives removed from dark patches — PASS. No real browser/WebGL render, match or iPhone visual/performance test was performed.
+- Code commit: pending; README and continuity journal updated for this stage. Staging publication pending.
+- Next: inspect the denser vegetation and barrier transparency in the staging build, then continue with remaining environmental props while monitoring mobile draw calls.

@@ -405,7 +405,7 @@ function syncLivingVoxelPreviewModel(dt){
   if(!target||!model)continue;
   model.position.copy(target.position);
   model.rotation.y=target.rotation.y+Math.PI;
-  model.visible=target.visible!==false;
+  model.visible=target.visible!==false||(target===player&&playerRespawning);
   const previous=model.userData.previewLastPosition;
   const distance=previous?target.position.distanceTo(previous):0;
   const speed=dt>0?Math.min(1,distance/dt/6.5):0;

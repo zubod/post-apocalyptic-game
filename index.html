@@ -1321,16 +1321,10 @@ function visualFan(origin,dir,radius,duration,color,halfAngle=Math.PI/3){
  const mesh=createVoxelCluster(pts,color);mesh.position.set(origin.x,0,origin.z);mesh.rotation.y=Math.atan2(-flat.x,-flat.z);mesh.scale.setScalar(.94);scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});return mesh;
 }
 function visualChainLink(from,to,color,width=.2,duration=.28){
- const a=from.clone();a.y=1.12;const b=to.clone();b.y=1.12;
- const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
- const points=[a];const bends=3;
- for(let i=1;i<bends;i++){const t=i/bends,side=(i%2?1:-1)*Math.min(.34,len*.075);points.push(new T.Vector3(a.x+dx*t+px*side,1.12+(i%2)*.12,a.z+dz*t+pz*side))}
- points.push(b);
- const mesh=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color,transparent:true,opacity:.96}));
- mesh.renderOrder=10;scene.add(mesh);skillEffects.push({mesh,time:duration,max:duration});
- skillImpactPulse(b.x,b.z,color,.72,duration*.9);
- spawnSkillParticles(b.x,.95,b.z,color,5,.82,1.05,duration*.8);
- return mesh;
+ const a=from.clone();a.y=1.12;const b=to.clone();b.y=1.12,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len,pts=[];
+ for(let i=0;i<=18;i++){const t=i/18,side=Math.sin(t*Math.PI*3)*Math.min(.34,len*.075);pts.push([a.x+dx*t+px*side,a.y+Math.sin(t*Math.PI*3)*.10,a.z+dz*t+pz*side,.10,0,t*8,0,color]);}
+ const mesh=createVoxelCluster(pts,color);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});
+ skillImpactPulse(b.x,b.z,color,.72,duration*.9);spawnSkillParticles(b.x,.95,b.z,color,5,.82,1.05,duration*.8);return mesh;
 }
 function visualBeam(from,to,color,duration=.24){
  const a=from.clone();a.y=1.15;const b=to.clone();b.y=1.15;const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,len=Math.hypot(dx,dy,dz)||1,n=Math.max(3,Math.min(42,Math.ceil(len/.22))),pts=[];
@@ -1364,11 +1358,9 @@ function visualSkillTrajectory(from,to,color=0xcbb58a,width=.16,duration=.28){
  }
 }
 function spawnProjectileWake(projectile){
- const dir=projectile.dir,side=new T.Vector3(-dir.z,0,dir.x),p=projectile.mesh.position,back=p.clone().addScaledVector(dir,-.42);
- const points=[back.clone().addScaledVector(side,-.13),p.clone(),back.clone().addScaledVector(side,.13)];
- trimSkillVfxBudget('trajectory',24,1);
- const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:projectile.trailColor||0xffa05a,transparent:true,opacity:.82,depthWrite:false}));
- line.renderOrder=10;scene.add(line);skillEffects.push({kind:'trajectory',mesh:line,time:.2,max:.2,baseOpacity:.82});
+ const dir=projectile.dir,side=new T.Vector3(-dir.z,0,dir.x),p=projectile.mesh.position,back=p.clone().addScaledVector(dir,-.42),pts=[];
+ for(let i=0;i<9;i++){const t=i/8,offset=(i%2?1:-1)*.075;pts.push([back.x+(p.x-back.x)*t+side.x*offset,p.y+(Math.random()-.5)*.11,back.z+(p.z-back.z)*t+side.z*offset,.075,0,t*4,0,projectile.trailColor||0xffa05a]);}
+ trimSkillVfxBudget('trajectory',24,1);const mesh=createVoxelCluster(pts,projectile.trailColor||0xffa05a);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:.2,max:.2,baseScale:1});
 }
 function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
  const pts=[],n=Math.max(18,Math.min(56,Math.round(radius*24)));

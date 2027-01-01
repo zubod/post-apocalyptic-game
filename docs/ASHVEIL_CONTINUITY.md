@@ -2615,3 +2615,21 @@
 - Animation preview camera changed to orthographic framing and lower light energy so the full character should occupy more of the image with less overexposure. These probe changes are committed but not yet run/visually validated.
 - No runtime models changed, no game integration, no Render deployment. Existing in-game models remain authoritative.
 - Next: run the updated probe against current branch HEAD; inspect image-node diagnostics and new animation previews. Only after pose quality, material appearance, weapons, and class-specific silhouette are accepted should integration be considered.
+
+
+
+## Stage 208 — Restore the humanoid assembly script after a failed candidate run (2027-01-01)
+- Workflow run 92 (53124456819) failed at generated-file verification because the Fighter/Archer assembly script had accidentally been replaced by a comment-only blob while creating a technical push commit. Only the Mage candidate was produced; this run does not validate the humanoid material fix.
+- The full Fighter/Archer assembly script was restored from the preceding complete commit, including the candidate-only Fighter footwear change and constant Mix-node material handling. Restore commit: a079195477b35374033fdd6b68053199b86bfa22.
+- The mistake affected only the candidate asset-generation script on ashveil-development. It did not touch index.html, runtime game models, other branches, or Render. No deployment was performed.
+- Next: run a complete Blender build from the restored script and inspect all three candidates and animation previews.
+
+## Stage 209 — Full candidate rebuild and visual review (2027-01-01)
+- Workflow run 93 (53125884632), job 164511316440, completed successfully from restored commit a079195477b35374033fdd6b68053199b86bfa22. Artifact 18395763590 (ashveil-hero-art-benchmark) downloaded and inspected.
+- All three candidate GLBs were generated and passed strict re-imported skinned-height validation at 1.85 m: Fighter 17 skinned meshes, Archer 13, Mage 13. All six combat-animation pose previews rendered: idle with sword action, walk, sword slash, sword block, hit reaction, and dodge roll. The 36 FBX clip inventory remains bone-name compatible with all 65 target bones.
+- Visual inspection: Fighter now has normal ranger boots (no malformed pointed plate boots), detailed silver plate armour, cloth, leather, and face. Archer has a coherent green hooded ranger outfit, detailed straps/arm guards/boots, and readable textures. Their static candidate previews still show bind/T-pose and do not yet include their actual weapons.
+- Animation previews now visibly deform the intended Fighter candidate and retain its armour/skin/cloth appearance; the previous pale/white mannequin-like discrepancy is materially improved. The sword-slash pose preview still has no sword prop, so weapon alignment and combat presentation are not validated.
+- Mage remains below acceptance: the preview shows a small, awkwardly posed character with poor composition. Mage requires a better base pose/framing and class silhouette/prop pass.
+- Material diagnostics still show Mix nodes for several constant-colour materials after GLB re-import, while texture-driven materials report packed image sources. Visual previews demonstrate improved material appearance for Fighter/Archer, but a full PBR fidelity audit is still pending.
+- No candidate is approved for runtime integration. Existing in-game models remain authoritative and unchanged. No runtime/gameplay changes, no Render deployment, no Production changes.
+- Next: improve candidate rest poses and Mage composition, validate weapon props/hand attachment and export, then run a fresh visual/technical benchmark. Preserve current game models until all gates pass.

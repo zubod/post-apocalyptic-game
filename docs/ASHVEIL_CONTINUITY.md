@@ -3443,3 +3443,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax PASS; seven structural assertions PASS (camera angle, touch zone, finger-follow positioning, pointer capture, joystick resting offset, attack size and placement). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Recovery branch: `ashveil-pre-floating-joystick-camera-ui-20270102`. Branch: `ashveil-development`. Code commit: `cfa45858647810738a454d4f0b53fba5d8b95a75`. Staging deployment pending.
 - Next: verify on a touch device that joystick relocation is comfortable and does not interfere with simultaneous attack/skill presses; adjust zone dimensions only if needed.
+
+
+### Stage 284 — Portrait-first mobile control placement (2027-01-02)
+
+- Kept the touch-control refinement explicitly scoped to portrait orientation on coarse-pointer devices; the existing landscape rotation prompt remains unchanged.
+- Reduced the floating movement joystick's active touch zone from 68vw / 58vh (up to 300px wide) to 42vw / 36vh (up to 180px wide). Finger relocation and pointer capture remain unchanged, and the 116px visual joystick still fits within the touch zone on typical phone widths.
+- Moved the sound toggle from the lower-left area to the top-left corner, respecting the device safe-area inset.
+- Anchored the 76px basic-attack button independently to the right edge in portrait mode: right inset is 38px (exactly half its diameter), and its bottom offset is raised to 68px plus the safe-area inset. This avoids dependence on the bottom action-cluster layout that previously left it near the lower center.
+- No changes to movement response, attack damage/cooldown, skills, buttons count, combat balance, hitboxes, bot AI or map.
+- Validation: embedded game module compiled successfully; five structural assertions PASS (portrait-only override, reduced zone, top-left audio, right-edge attack with half-button inset, preserved joystick clamping). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Recovery branch: `ashveil-pre-portrait-controls-refine-20270102`. Branch: `ashveil-development`. Code commit: `8187c76776f0b52040ae407c114c821f01a05278`. Staging deployment pending.
+- Next: deploy to the existing ASHVEIL staging service and check the portrait layout on a touch device, especially simultaneous movement and attack input.

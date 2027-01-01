@@ -173,9 +173,9 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const ix=i*3,px=base[ix],py=base[ix+1],pz=base[ix+2],phase=phases[i];
         const radial=Math.hypot(px,pz)||.001,burst=.65+(phase/(Math.PI*2))*.9;
         debrisPosition[ix]=px;debrisPosition[ix+1]=py;debrisPosition[ix+2]=pz;
-        debrisVelocity[ix]=(px/radial*.75+Math.sin(phase*1.7)*.7)*burst;
-        debrisVelocity[ix+1]=(1.15+Math.abs(Math.sin(phase))*1.55)*burst;
-        debrisVelocity[ix+2]=(pz/radial*.75+Math.cos(phase*1.3)*.7)*burst;
+        debrisVelocity[ix]=(px/radial*1.55+Math.sin(phase*1.7)*1.1)*burst;
+        debrisVelocity[ix+1]=(1.45+Math.abs(Math.sin(phase))*2.0)*burst;
+        debrisVelocity[ix+2]=(pz/radial*1.55+Math.cos(phase*1.3)*1.1)*burst;
       }
     }else if(name==="respawn"){
       debrisActive=false;respawnActive=true;respawnElapsed=0;
@@ -266,7 +266,6 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const rs=preset.cube*scales[i]*(.18+.82*rp);
         dummy.scale.set(rs/preset.cube,rs/preset.cube,rs/preset.cube);
         dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-        if(respawnElapsed>=actionDuration)respawnActive=false;
         continue;
       }
       // Joint-driven limb articulation: particles are projected onto anatomical segments.
@@ -434,6 +433,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       dummy.updateMatrix();
       mesh.setMatrixAt(i,dummy.matrix);
     }
+    if(respawnActive&&respawnElapsed>=actionDuration)respawnActive=false;
     mesh.instanceMatrix.needsUpdate=true;
   };
   return group;

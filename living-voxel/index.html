@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.0 — Form Study</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.4 — Facial Sculpt</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -33,16 +33,38 @@ function buildForms(){
  forms.length=0;
  // Reference-proportioned feminine figure: use broad continuous masses and restrained landmarks,
  // avoiding hard seams or isolated anatomical bumps at this voxel scale.
- // Head and neck
- ell(0,1.744,0,.096,.150,.087,0);
+ // Head and neck: rounded cranium, gently narrowing lower face and a soft chin.
+ ell(0,1.752,0,.096,.146,.087,0);
  ell(0,1.838,-.018,.112,.075,.105,2);
  ell(0,1.775,-.058,.119,.110,.070,2);
+ // Forehead and temples blend into cheekbones; the jaw narrows toward the chin.
+ ell(0,1.795,.037,.071,.061,.047,0);
+ ell(-.073,1.744,.022,.027,.049,.043,0);ell(.073,1.744,.022,.027,.049,.043,0);
+ ell(-.047,1.718,.055,.036,.039,.030,0);ell(.047,1.718,.055,.036,.039,.030,0);
+ ell(0,1.675,.035,.064,.067,.053,0);
+ ell(0,1.628,.060,.040,.026,.034,0);
+ // Ears sit flush with the temples rather than projecting as round knobs.
+ ell(-.097,1.737,.004,.012,.027,.018,0);ell(.097,1.737,.004,.012,.027,.018,0);
+ // Nose: a narrow bridge, softly rounded tip and subtle alar wings.
+ ell(0,1.724,.090,.010,.035,.017,0);
+ ell(0,1.693,.108,.015,.012,.014,0);
+ ell(-.012,1.687,.103,.008,.008,.009,0);ell(.012,1.687,.103,.008,.008,.009,0);
+ // Eyes: small almond-shaped whites, warm irises and fine upper lash lines.
+ ell(-.036,1.758,.080,.019,.008,.006,4);ell(.036,1.758,.080,.019,.008,.006,4);
+ ell(-.036,1.758,.086,.0058,.0062,.0038,5);ell(.036,1.758,.086,.0058,.0062,.0038,5);
+ ell(-.036,1.758,.089,.0028,.0042,.0022,7);ell(.036,1.758,.089,.0028,.0042,.0022,7);
+ limb(-.057,1.772,.080,-.016,1.773,.081,.0048,.0048,3);
+ limb(.016,1.773,.081,.057,1.772,.080,.0048,.0048,3);
+ // Upper and lower eyelids keep the eyes integrated into the face.
+ limb(-.056,1.756,.082,-.016,1.753,.082,.0038,.0038,8);
+ limb(.016,1.753,.082,.056,1.756,.082,.0038,.0038,8);
+ // Lips: restrained cupid's bow and a fuller lower lip, aligned to the photo.
+ ell(0,1.663,.091,.022,.006,.006,6);
+ ell(0,1.655,.091,.018,.006,.006,6);
+ // Philtrum and soft mouth-corner transitions.
+ limb(-.006,1.686,.093,-.004,1.674,.095,.0028,.003,0);
+ limb(.006,1.686,.093,.004,1.674,.095,.0028,.003,0);
  ell(0,1.586,0,.047,.093,.047,0);
- // Facial planes: brow, cheekbones, jaw, chin, nose bridge and ears.
- ell(-.049,1.728,.052,.045,.045,.041,0);ell(.049,1.728,.052,.045,.045,.041,0);
- ell(0,1.681,.055,.061,.041,.048,0);
- ell(0,1.651,.055,.052,.027,.046,0);
- ell(-.105,1.744,0,.017,.032,.022,0);ell(.105,1.744,0,.017,.032,.022,0);
  ell(0,1.711,.087,.014,.038,.023,0);ell(0,1.684,.104,.022,.017,.023,0);
  // Neck transitions into trapezius and shoulder girdle.
  ell(0,1.515,-.004,.061,.105,.058,0);
@@ -205,8 +227,9 @@ function field(x,y,z){
  return {d:best,kind};
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){
- // Temporary uniform sculpt pass: all voxels use one mid skin tone.
- return new THREE.Color(0xc99d88);
+ // Restrained facial material accents at voxel scale; skin remains the dominant tone.
+ const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a};
+ return new THREE.Color(colors[kind]??0xc99d88);
 }
 function makeVoxels(){
  stats.textContent='Расчёт объёма и плотной сетки…';
@@ -236,7 +259,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.3 · PELVIC FLANK FLOW 2027-01-02';
+ stats.textContent='LIVING VOXEL 5.4 · FACIAL SCULPT 2027-01-02';
  
 }
 function loadPhotoColorMap(){

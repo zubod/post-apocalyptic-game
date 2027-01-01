@@ -368,16 +368,32 @@ function addExpandedBarrier(x,z,width=3.2){
 // Expanded arena follows the supplied hand sketch: four diagonal walls,
 // two curved central walls, paired cross-lane wall/barrier groups and stealth pockets.
 function addArenaArc(cx,cz,rx,rz,upper=true){
- const height=2.55,thickness=.59,steps=48,sign=upper?-1:1,outerX=rx+thickness/2,outerZ=rz+thickness/2,innerX=Math.max(.2,rx-thickness/2),innerZ=Math.max(.2,rz-thickness/2),shape=new T.Shape();
- for(let i=0;i<=steps;i++){const a=i/steps*Math.PI,x=cx+Math.cos(a)*outerX,z=cz+sign*Math.sin(a)*outerZ;if(i===0)shape.moveTo(x,z);else shape.lineTo(x,z)}
- for(let i=steps;i>=0;i--){const a=i/steps*Math.PI,x=cx+Math.cos(a)*innerX,z=cz+sign*Math.sin(a)*innerZ;shape.lineTo(x,z)}
- shape.closePath();
- const geometry=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:steps});
- const wallMesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0x59634f,roughness:.88,metalness:.03}));
- wallMesh.rotation.x=Math.PI/2;wallMesh.position.y=height;wallMesh.castShadow=true;wallMesh.receiveShadow=true;arenaStaticRoot.add(wallMesh);
- const trimShape=new T.Shape();for(let i=0;i<=steps;i++){const a=i/steps*Math.PI,x=cx+Math.cos(a)*(outerX+.07),z=cz+sign*Math.sin(a)*(outerZ+.07);if(i===0)trimShape.moveTo(x,z);else trimShape.lineTo(x,z)}for(let i=steps;i>=0;i--){const a=i/steps*Math.PI,x=cx+Math.cos(a)*(outerX-.12),z=cz+sign*Math.sin(a)*(outerZ-.12);trimShape.lineTo(x,z)}trimShape.closePath();
- const trimGeo=new T.ExtrudeGeometry(trimShape,{depth:.2,bevelEnabled:false,curveSegments:steps}),trim=new T.Mesh(trimGeo,new T.MeshStandardMaterial({color:0x918b70,roughness:.84}));trim.rotation.x=Math.PI/2;trim.position.y=.2;arenaStaticRoot.add(trim);
- wallMesh.userData.mapKey='expanded';trim.userData.mapKey='expanded';wallMesh.userData.arcWall=true;trim.userData.arcWall=true;
+ const height=2.55,thickness=.59,steps=64,sign=upper?-1:1,outerX=rx+thickness/2,outerZ=rz+thickness/2,innerX=Math.max(.2,rx-thickness/2),innerZ=Math.max(.2,rz-thickness/2);
+ // The curved wall is assembled from staggered voxel courses; collision remains on the original segmented path below.
+ const wallPoints=[],trimPoints=[],palette=[0x4d594a,0x59634f,0x69715c,0x777b65,0x89866f,0x9b9278];
+ for(let i=0;i<=steps;i++){
+  const a=i/steps*Math.PI,co=Math.cos(a),si=Math.sin(a),ox=cx+co*outerX,oz=cz+sign*si*outerZ,ix=cx+co*innerX,iz=cz+sign*si*innerZ;
+  const x=(ox+ix)*.5,z=(oz+iz)*.5,variation=(i*5)%palette.length;
+  for(let row=0;row<8;row++){
+   const y=.18+row*.32;
+   for(let depth=0;depth<3;depth++){
+    const t=(depth-1)*.19,px=x+co*t,pz=z+sign*si*t;
+    wallPoints.push([px,y,pz,.31,0,a,0,palette[(variation+row*2+depth)%palette.length]]);
+   }
+  }
+  trimPoints.push([x,height+.13,z,.43,0,a,0,i%5===0?0xb0a17e:0x918b70]);
+  if(i%8===0){
+   for(let row=0;row<9;row++){
+    const y=.22+row*.32;
+    wallPoints.push([x+co*.08,y,z+sign*si*.08,.43,0,a,0,row%3===0?0x8e8a70:0x747a63]);
+   }
+   trimPoints.push([x,height+.48,z,.5,0,a,0,0xaaa080]);
+  }
+ }
+ const group=new T.Group();
+ const wallMesh=createVoxelCluster(wallPoints,0x59634f);wallMesh.castShadow=true;wallMesh.receiveShadow=true;group.add(wallMesh);
+ const trimMesh=createVoxelCluster(trimPoints,0x918b70);trimMesh.castShadow=true;group.add(trimMesh);
+ group.userData.mapKey='expanded';group.userData.arcWall=true;group.userData.voxelArc=true;arenaStaticRoot.add(group);
  const collisionSteps=24;for(let i=0;i<collisionSteps;i++){const a0=i/collisionSteps*Math.PI,a1=(i+1)/collisionSteps*Math.PI,am=(a0+a1)/2,x=cx+Math.cos(am)*rx,z=cz+sign*Math.sin(am)*rz,dx=-Math.sin(am)*rx,dz=sign*Math.cos(am)*rz,len=Math.hypot(dx,dz)*(a1-a0),angle=Math.atan2(-dz,dx),collider=addArenaWall(x,z,len+.12,thickness*2,height,'expanded',angle);collider.visible=false;const record=arenaWalls[arenaWalls.length-1];record.collisionOnly=true;record.mesh.visible=false}
 }
 // Restored to the original Stage 106 layout; only the arena's overall width scale remains expanded.

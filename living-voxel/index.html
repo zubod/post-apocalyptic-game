@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 4.5 — Solid Voxels & Shadows</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 4.6 — Photo Reference Anatomy</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#panel{position:fixed;z-index:3;left:10px;right:10px;top:10px;padding:10px;border:1px solid #ffffff20;border-radius:14px;background:#101a28df;backdrop-filter:blur(12px)}#title{font-weight:750;font-size:15px}#sub{font-size:11px;color:#aab8ca;margin-top:2px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #ffffff24;background:#25364a;color:#f4f7fc;padding:8px 11px;border-radius:9px;font-weight:650}button:active{background:#42617d}#stats{font-size:12px;color:#a9d9cf;margin-top:8px}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
-<div id="panel"><div id="title">LIVING VOXEL 4.5 · SOLID VOXELS · SOFT SHADOWS</div><div id="sub">Неподвижные плотно состыкованные кубики · верхний свет · тени на теле и полу</div><div class="row"><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
+<div id="panel"><div id="title">LIVING VOXEL 4.6 · PHOTO-BASED PROPORTIONS</div><div id="sub">Более мелкие неподвижные кубики · пропорции и оттенки кожи по фото · без одежды</div><div class="row"><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
 const stats=document.getElementById('stats');
@@ -18,12 +18,12 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardM
 const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.018;scene.add(floor);
 const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
-let mesh=null, base=[], kinds=[], voxelScale=.0065, palette=0, yaw=0, pitch=0, distance=4.7;
+let mesh=null, base=[], kinds=[], voxelScale=.0048, palette=0, yaw=0, pitch=0, distance=4.7;
 const root=new THREE.Group();scene.add(root);
 const palettes=[
- {skin:[0xd6a18b,0xe5b49b,0xc98e7b],cloth:[0x263d58,0x385c7d,0x182b40],hair:[0x30221e,0x493027,0x211918],accent:[0xb88b63,0xd3aa7b]},
- {skin:[0xc78f78,0xe0aa8f,0xb97e6c],cloth:[0x4c263d,0x713b59,0x321c32],hair:[0x241d29,0x39263b,0x17141f],accent:[0xd2a1ad,0xe4c0c6]},
- {skin:[0xd8b18d,0xe9c5a1,0xc79a78],cloth:[0x315044,0x4c7460,0x20392f],hair:[0x76502d,0x986a3d,0x4d321f],accent:[0xc9a66e,0xe1c38b]}
+ {skin:[0x956b59,0xb88f79,0xc99a82,0xd8b29c,0xe5c5b0],cloth:[0x263d58,0x385c7d,0x182b40],hair:[0x30221e,0x493027,0x211918],accent:[0xb88b63,0xd3aa7b]},
+ {skin:[0x956b59,0xb88f79,0xc99a82,0xd8b29c,0xe5c5b0],cloth:[0x4c263d,0x713b59,0x321c32],hair:[0x241d29,0x39263b,0x17141f],accent:[0xd2a1ad,0xe4c0c6]},
+ {skin:[0x956b59,0xb88f79,0xc99a82,0xd8b29c,0xe5c5b0],cloth:[0x315044,0x4c7460,0x20392f],hair:[0x76502d,0x986a3d,0x4d321f],accent:[0xc9a66e,0xe1c38b]}
 ];
 // Ellipsoids describe the volume, not a flat silhouette. The overlapping forms blend at voxel scale.
 const forms=[];
@@ -34,9 +34,9 @@ function buildForms(){
  // Adult feminine figure: anatomical masses are separated by landmarks,
  // with continuous overlaps so the voxel surface reads as one sculpted body.
  // Head and neck
- ell(0,1.744,0,.101,.139,.091,0);
- ell(0,1.835,-.018,.108,.064,.101,2);
- ell(0,1.775,-.058,.112,.105,.065,2);
+ ell(0,1.744,0,.096,.150,.087,0);
+ ell(0,1.838,-.018,.112,.075,.105,2);
+ ell(0,1.775,-.058,.119,.110,.070,2);
  ell(0,1.586,0,.047,.093,.047,0);
  // Facial planes: brow, cheekbones, jaw, chin, nose bridge and ears.
  ell(-.049,1.728,.052,.045,.045,.041,0);ell(.049,1.728,.052,.045,.045,.041,0);
@@ -47,14 +47,14 @@ function buildForms(){
  // Neck transitions into trapezius and shoulder girdle.
  ell(0,1.515,-.004,.061,.105,.058,0);
  ell(0,1.485,-.035,.112,.075,.052,0);
- ell(-.172,1.475,0,.091,.092,.092,0);ell(.172,1.475,0,.091,.092,.092,0);
+ ell(-.150,1.475,0,.076,.085,.078,0);ell(.150,1.475,0,.076,.085,.078,0);
  // Rib cage: broad upper thorax tapering to the lower costal margin.
  ell(0,1.425,.002,.177,.125,.095,0);
  ell(0,1.365,-.002,.166,.115,.091,0);
  ell(0,1.305,-.004,.139,.105,.080,0);
  // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
- limb(-.145,1.485,.047,0,1.465,.064,.018,.018,0);
- limb(0,1.465,.064,.145,1.485,.047,.018,.018,0);
+ limb(-.132,1.485,.047,0,1.465,.064,.018,.018,0);
+ limb(0,1.465,.064,.132,1.485,.047,.018,.018,0);
  ell(0,1.405,.083,.022,.072,.016,0);
  ell(-.052,1.205,.064,.048,.067,.018,0);ell(.052,1.205,.064,.048,.067,.018,0);
  // Bust volume follows the chest wall, not two detached spheres.
@@ -68,18 +68,18 @@ function buildForms(){
  ell(0,.925,-.012,.178,.091,.101,0);
  ell(-.099,.925,-.058,.091,.101,.091,0);ell(.099,.925,-.058,.091,.101,.091,0);
  // Deltoids, upper arms, elbows, forearms, wrists and palms.
- ell(-.207,1.465,0,.067,.078,.067,0);
- ell(.207,1.465,0,.067,.078,.067,0);
+ ell(-.190,1.465,0,.058,.075,.060,0);
+ ell(.190,1.465,0,.058,.075,.060,0);
  // Biceps and triceps contours blend into the upper-arm cylinders.
  ell(-.244,1.345,.018,.048,.093,.047,0);ell(.244,1.345,.018,.048,.093,.047,0);
  ell(-.289,1.125,.026,.041,.073,.039,0);ell(.289,1.125,.026,.041,.073,.039,0);
- limb(-.218,1.438,0,-.267,1.245,.006,.058,.055,0);
+ limb(-.198,1.438,0,-.252,1.245,.006,.052,.050,0);
  ell(-.267,1.235,.006,.054,.057,.052,0);
  limb(-.267,1.225,.006,-.306,1.045,.025,.047,.046,0);
  ell(-.309,1.015,.034,.039,.061,.034,0);
  ell(-.314,.957,.043,.039,.061,.025,0);
  ell(.207,1.465,0,.071,.082,.071,0);
- limb(.218,1.438,0,.267,1.245,.006,.058,.055,0);
+ limb(.198,1.438,0,.252,1.245,.006,.052,.050,0);
  ell(.267,1.235,.006,.054,.057,.052,0);
  limb(.267,1.225,.006,.306,1.045,.025,.047,.046,0);
  ell(.309,1.015,.034,.039,.061,.034,0);
@@ -153,17 +153,17 @@ function colorFor(x,y,z,kind,index){
 }
 function makeVoxels(){
  stats.textContent='Расчёт объёма и плотной сетки…';
- let spacing=.0065, pts=[];
+ let spacing=.0048, pts=[];
  for(let attempt=0;attempt<5;attempt++){
   pts=[];
   const h=spacing*.5;
   for(let y=.025;y<=1.91;y+=spacing)for(let x=-.48;x<=.48;x+=spacing)for(let z=-.205;z<=.205;z+=spacing){
    const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
   }
-  if(pts.length>=240000)break;spacing*=.91;
+  if(pts.length>=300000)break;spacing*=.91;
  }
  // If the shape produces an unusually high count, retain a dense, spatially even subset.
- if(pts.length>240000){const stride=pts.length/240000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
+ if(pts.length>300000){const stride=pts.length/300000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
  const count=pts.length;voxelScale=spacing*1.015;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
  const dummy=new THREE.Object3D();

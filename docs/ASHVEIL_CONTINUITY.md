@@ -3388,3 +3388,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: `hero-system.js` module syntax PASS; embedded `index.html` module syntax PASS; structural checks PASS for physical-right mapping, animated wrist anchoring, Mage orb detach/flight/restore/materialization, all three orb termination paths, and Archer return-to-live-hand target. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commits: `d9135a7414b3fda9691e73c1fcf9f14e79831153` (initial Living Voxel hand/orb APIs), `7d8e9ea3d7b15400bd00f97d1a554764b965ff56` (update ordering), `14aae9504dfb1a55bb67ebd248000af8ec16b829` (Mage orb projectile lifecycle), `795ed6be60804ab8a9473ef56c8f5cbe177feaea` (Archer live-hand return target). Staging deployment pending.
 - Next: visually verify right-hand placement, hand/weapon synchronization, Mage throw flight and instant materialization on the mobile staging build.
+
+
+### Stage 279 — Wider arm silhouette and committed basic-attack facing (2027-01-02)
+
+- Moved both Living Voxel arm particle clouds farther outward from the torso and shifted the shared shoulder, elbow and wrist landmarks outward. This creates a visible gap between arms and body for Fighter, Mage and Archer while keeping the articulated arm animation and held weapon anchored to the updated right wrist.
+- Basic attacks now turn the player immediately toward the selected target/object using the same forward-yaw convention as movement. Applied in both Arena and PvE, including melee hits, ranged shots, guards, plants and the enemy tree.
+- Added a 0.30-second movement lock at the start of a valid basic attack. Existing joystick/keyboard intent is preserved during the brief lock, so held movement can resume afterward; dash and other ability rules are otherwise unchanged.
+- No new skills/buttons/cards, no damage/cooldown/range changes, no bot-AI or PvE expansion. Existing projectile launch origins continue to use the animated right hand.
+- Validation: module syntax checks, source-structure assertions for all three classes, target-facing branches and exact 0.30-second movement lock — pending. No real browser/WebGL or iPhone visual test performed yet.
+- Branch: `ashveil-development`; staging deployment pending.
+- Next: verify arm separation and attack-facing feel in the staging match, then tune only if the visual result needs it.

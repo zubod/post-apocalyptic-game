@@ -2596,3 +2596,12 @@
 - Validation status: source edits committed; no fresh Blender workflow run was available from the connected GitHub actions controls in this step. The previous successful run validates only the earlier commit, so neither the footwear change nor the added material diagnostics is claimed as tested.
 - Integration/deployment: none. Existing in-game models remain authoritative and unchanged.
 - Next: obtain a fresh workflow run on the current branch head; inspect the Fighter footwear preview and material report, then fix animation-preview appearance before considering any candidate for runtime use.
+
+
+## Stage 206 — Preserve source PBR textures in hero candidates (2027-01-01)
+- Corrected the candidate material palette routine: it no longer disconnects linked Base Color, Metallic, or Roughness texture inputs. Palette factors are applied only to untextured sockets; authored albedo and PBR maps remain connected for glTF export. This removes a destructive material operation rather than guessing at new colours.
+- Change committed in `assets/3d/recipes/assemble_ashveil_humanoids.py`: `7281f9a4096c583fa55da5f166cddad2664236e4`.
+- Static source review: the material routine now preserves every linked PBR input and only writes defaults to unlinked sockets. No Blender run is available against this commit yet, so the visual effect and GLB round-trip remain unverified.
+- Fighter footwear experiment from Stage 205 remains in place (Ranger_Feet retained, Plate_Boots omitted) and is likewise awaiting a fresh build.
+- No runtime models changed, no game integration, no Render deployment. Existing in-game models remain authoritative.
+- Next: obtain a fresh Blender Actions run on the current branch head; inspect the exported GLB material report, Fighter footwear, and six animated previews before any candidate is considered for integration.

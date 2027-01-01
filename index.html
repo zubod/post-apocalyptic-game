@@ -163,9 +163,42 @@ for(const side of [-1,1])for(let z=-34;z<=34;z+=17){const lamp=new T.Group();lam
 let arenaMapScale=1,arenaMapWidthScale=1,selectedArenaMap='expanded',arenaStaticRoot=null;const arenaWalls=[],arenaBarriers=[];
 function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  h*=.75;d*=.5;const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;
- voxelBlock(group,0,h/2,0,w,h,d,0x59634f,.34);voxelBlock(group,0,h+.09,0,w+.12,.18,d+.12,0x918b70,.28);
- for(const side of [-1,1]){voxelBlock(group,side*(w/2-.16),h*.52,0,.2,h*.94,d+.08,0x74775e,.28);voxelBlock(group,side*(w/2-.16),h+.22,0,.34,.22,d+.18,0xa69b7a,.24)}
- for(let zz=-d/2+.28;zz<d/2;zz+=.72)voxelBlock(group,0,h+.2,zz,Math.min(.48,w*.22),.2,.25,0xa69b7a,.22);
+ const pts=[],step=.34,rows=Math.max(2,Math.ceil(h/step)),cols=Math.max(2,Math.ceil(w/step));
+ const stone=[0x59634f,0x626c57,0x727866,0x7d806a,0x89866f,0x9a9277];
+ const add=(px,py,pz,size,color)=>pts.push([px,py,pz,size,0,0,0,color]);
+ // Deep foundation and two staggered exposed masonry faces.
+ for(let ix=0;ix<cols;ix++){
+  const px=-w/2+(ix+.5)*w/cols,stagger=ix%2?step*.5:0;
+  add(px,.12,0,.39,0x4b5548);
+  for(let side of [-1,1]){
+   for(let iy=0;iy<rows;iy++){
+    const py=.28+iy*step,variation=(ix*13+iy*7+(side+1)*5)%stone.length;
+    add(px,py,side*(d*.5+.015),.31,stone[variation]);
+    if((ix+iy+(side===1?1:0))%3===0)add(px+step*.23,py+.12,side*(d*.5+.025),.13,0x85836c);
+   }
+  }
+  if(ix%Math.max(1,Math.round(2.4/step))===0){
+   for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,0,.42,iy%3?0x747a63:0x85836c);
+  }
+  // Broken moss seams on the top-facing shoulders.
+  if(ix%4===1)add(px,h+.06,(ix%2?1:-1)*d*.34,.16,0x657a50);
+ }
+ // Continuous stepped footing and broad coping stones.
+ for(let ix=0;ix<cols;ix++){
+  const px=-w/2+(ix+.5)*w/cols;
+  add(px,.09,-d*.42,.4,0x414d43);add(px,.09,d*.42,.4,0x414d43);
+  add(px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
+ }
+ // Periodic projecting buttresses give the wall a deliberate rhythm.
+ const buttressEvery=Math.max(1,Math.round(2.7/step));
+ for(let ix=0;ix<=cols;ix+=buttressEvery){
+  const px=-w/2+ix*w/cols;
+  for(let side of [-1,1]){
+   for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+.11),.43,iy%2?0x74775e:0x85836c);
+   add(px,h+.35,side*(d*.5+.11),.48,0xb0a17e);
+  }
+ }
+ const mesh=createVoxelCluster(pts,0x68725d);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  (arenaStaticRoot||scene).add(group);arenaWalls.push({x,z,hw:w/2,hd:d/2,rotation,mesh:group,cap:null,mapKey});return group
 }
 
@@ -347,38 +380,69 @@ addDarkPatch(-7.4,0,2,'expanded',darkPocketShapes.leftMid);addDarkPatch(7.4,0,2,
 // Visible perimeter: dark fortress masonry with crenellations and corner watchtowers.
 // The inner stone face sits just beyond the existing movement clamp on both maps.
 function addArenaBoundary(){
- const group=new T.Group(),wallMat=0x34343b,trimMat=0x77716b,shadowMat=0x24252c,accentMat=0x9b8054;
- const wallH=3.15,thick=.45,halfX=9.9,halfZ=49.9;
- function block(x,y,z,w,h,d,color){box(group,x,y,z,w,h,d,color)}
- function run(x,z,w,d,alongZ){
-  block(x,wallH/2,z,w,wallH,d,wallMat);
-  block(x,wallH+.08,z,w+.12,.18,d+.12,trimMat);
-  block(x,1.35,z,w+.025,.12,d+.025,shadowMat);
-  const span=alongZ?d:w,count=Math.floor(span/2.65);
-  for(let i=0;i<=count;i++){
-   const p=-span/2+(i+.5)*span/(count+1);
-   const bx=x+(alongZ?0:p),bz=z+(alongZ?p:0);
-   block(bx,wallH+.48,bz,alongZ?.82:1.02,.78,alongZ?1.02:.82,trimMat);
-   block(bx,wallH+.9,bz,alongZ?.48:.62,.08,alongZ?.62:.48,accentMat);
-  }
-  const towers=alongZ?Math.floor(span/9):Math.floor(span/8);
-  for(let i=0;i<=towers;i++){
-   const p=-span/2+i*span/towers,bx=x+(alongZ?0:p),bz=z+(alongZ?p:0);
-   block(bx,wallH+.22,bz,1.22,.44,1.22,trimMat);
-   block(bx,wallH+.48,bz,.78,.12,.78,accentMat);
+ const group=new T.Group(),pts=[],wallH=3.15,thick=.45,halfX=9.9,halfZ=49.9;
+ const palette=[0x343d38,0x465147,0x566252,0x65705d,0x78806a,0x8c8a70,0xa09376];
+ const add=(x,y,z,size,color)=>pts.push([x,y,z,size,0,0,0,color]);
+ function run(cx,cz,span,alongZ){
+  const count=Math.ceil(span/.34),rows=Math.ceil(wallH/.34);
+  for(let i=0;i<count;i++){
+   const p=-span/2+(i+.5)*span/count;
+   const x=cx+(alongZ?0:p),z=cz+(alongZ?p:0),v=(i*7)%palette.length;
+   for(let side of [-1,1]){
+    for(let j=0;j<rows;j++){
+     const y=.18+j*.34,offset=side*(thick*.5+.025);
+     add(x,y,z+(alongZ?offset:0),.34,palette[(v+j*3+(side===1?2:0))%palette.length]);
+     if(j===0&&i%3===0)add(x,y+.13,z+(alongZ?offset*1.12:0),.16,0x657a50);
+    }
+   }
+   if(i%2===0)add(x,wallH+.08,z,.43,i%8===0?0xa09376:0x817f69);
+   // Broken, restrained battlements rather than a continuous flat parapet.
+   if(i%8===0)add(x,wallH+.48,z,.68,0x8c8a70);
+   if(i%8===0)add(x,wallH+.83,z,.39,0xb09d78);
   }
  }
- run(-halfX,0,thick,halfZ*2,true);run(halfX,0,thick,halfZ*2,true);
- run(0,-halfZ,halfX*2,thick,false);run(0,halfZ,halfX*2,thick,false);
- // Heavier corner bastions make the arena boundary readable from a distance.
+ run(-halfX,0,halfZ*2,true);run(halfX,0,halfZ*2,true);
+ run(0,-halfZ,halfX*2,false);run(0,halfZ,halfX*2,false);
+ // Layered corner bastions with inset stone bands.
  for(const x of [-halfX,halfX])for(const z of [-halfZ,halfZ]){
-  block(x,2.05,z,1.75,4.1,1.75,shadowMat);
-  block(x,4.2,z,1.95,.28,1.95,trimMat);
-  block(x,4.55,z,1.25,.42,1.25,accentMat);
+  for(let level=0;level<13;level++){
+   const y=.18+level*.34,size=level%4===0?.92:.76;
+   add(x,y,z,size,level%3===0?0x343d38:palette[(level+2)%palette.length]);
+  }
+  add(x,4.55,z,1.02,0xa09376);add(x,4.92,z,.62,0xb09d78);
  }
+ const mesh=createVoxelCluster(pts,0x566252);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
+function addArenaGroundCover(){
+ const grass=[],stones=[],moss=[];
+ const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
+ // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
+ for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
+  const ax=Math.abs(x),chance=ax<2.8?.018:ax<5.4?.085:ax<7.2?.24:.48;
+  if(hash(x,z)<chance){
+   const px=x+(hash(x,z,1)-.5)*.24,pz=z+(hash(x,z,2)-.5)*.32;
+   const tuft=2+(hash(x,z,3)*3|0),green=[0x526b45,0x65794d,0x7c8754,0x8b9060];
+   for(let j=0;j<tuft;j++){
+    const a=hash(x,z,j+4)*Math.PI*2,r=hash(x,z,j+8)*.16;
+    grass.push([px+Math.cos(a)*r,.055+hash(x,z,j+12)*.075,pz+Math.sin(a)*r,.065+hash(x,z,j+16)*.045,0,a,0,green[(j+Math.floor(hash(x,z,9)*4))%green.length]]);
+   }
+  }
+  if(Math.abs(x)>5.5&&hash(x,z,21)>.88){
+   const px=x+(hash(x,z,22)-.5)*.4,pz=z+(hash(x,z,23)-.5)*.5;
+   stones.push([px,.045,pz,.14+hash(x,z,24)*.13,0,hash(x,z,25)*Math.PI,0,hash(x,z,26)>.5?0x777b69:0x928d75]);
+  }
+  if(Math.abs(x)>7.1&&hash(x,z,31)>.94){
+   const px=x+(hash(x,z,32)-.5)*.3,pz=z+(hash(x,z,33)-.5)*.4;
+   moss.push([px,.035,pz,.22+hash(x,z,34)*.16,0,hash(x,z,35),0,0x566d48]);
+  }
+ }
+ const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48);
+ for(const mesh of [grassMesh,stoneMesh,mossMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+}
+
 addArenaBoundary();
+addArenaGroundCover();
 function applyArenaMap(){selectedArenaMap='expanded';arenaMapScale=1.35;arenaMapWidthScale=1.575;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap&&!w.collisionOnly;for(const node of arenaStaticRoot.children)if(node.userData?.arcWall)node.visible=node.userData.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap;for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[0,-24],[-7.15,-24],[7.15,-24],[0,-18.5],[-7.15,-18.5],[7.15,-18.5],[0,-13],[-7.15,-13],[7.15,-13],[0,13],[-7.15,13],[7.15,13],[0,18.5],[-7.15,18.5],[7.15,18.5],[0,24],[-7.15,24],[7.15,24]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=spot[0],pz=spot[1];p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
 
 const hpBars=[],damageSprites=[]; // Инициализируем реестр до создания героя: addHealthBar вызывается сразу при старте.

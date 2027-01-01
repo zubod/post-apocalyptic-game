@@ -3400,3 +3400,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Branch: `ashveil-development`; code commits: `afae8722e09a290b6369e24d83e7935e3c74ffd3` (Living Voxel arms), `1bdee06ed81a7d976d288d08e307683a2b9f18e5` (attack facing and movement lock). Journal commit follows. Render staging deployment `dep-dcs2ssf40ujc73am5iug` — LIVE.
 - Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=279.
 - Next: verify arm separation and attack-facing feel in the staging match, then tune only if the visual result needs it.
+
+
+### Stage 280 — Unified basic-attack cooldown across classes (2027-01-02)
+
+- Standardized the player's basic-attack cooldown for Fighter, Mage and Archer to a shared 1.00-second base interval. Previously Archer used 1.00s, Mage 0.52s and Fighter 0.48s.
+- The shared formula remains responsive to the existing attack-speed upgrade multiplier: cooldown = 1.00 / attackCooldownFactor. This also fixes Archer's previous 1.00-second minimum clamp, which prevented its 12% Quick Draw upgrade from shortening the cooldown. The existing Mage and Archer attack-speed upgrades now apply consistently against the same base interval.
+- No changes to attack damage, range, projectile speed, attack animation, critical cadence, skill cooldowns, skills/cards/buttons, damage types, bot AI, map or PvE content.
+- Validation: embedded game module compiled successfully with AsyncFunction after removing import lines — PASS; structural checks confirmed one shared 1.00-second base formula and removal of the three class-specific base values — PASS. No browser/WebGL, full-match or iPhone runtime test performed.
+- Recovery branch: `ashveil-pre-unified-basic-attack-cd-20270102`. Branch: `ashveil-development`. Code commit: `a1c9f63130231767e571b632fe6d6cf4b0e4b6cb`. Render staging deployment pending.
+- Next: deploy to the existing ASHVEIL staging service and test all three classes' attack cadence in a match.

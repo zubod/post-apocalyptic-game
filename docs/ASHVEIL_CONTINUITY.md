@@ -3012,3 +3012,12 @@
 - Code commit: `893b8b6b214fa67d75fef6019118ec6efa7df2e5`.
 - Next: continue harmonizing the outer terrain silhouette and environmental transitions, with particular care to preserve open combat sightlines.
 - Render staging deployment `dep-dcrst07b9u1s73bnjbo0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=242. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+## Stage 243 — Stepped Living Voxel terrain escarpments (2027-01-01)
+
+- Added low stepped rock shelves in the arena's outer side strips to create a more natural transition between the open combat floor and the forest boundary. The profile uses staggered stone layers, restrained olive/limestone variation, sparse moss shelves and small upright vegetation accents.
+- All static terrain cubes are batched into one InstancedMesh cluster. The escarpments remain low-profile and outside the central combat lanes; no collision records, pathfinding, wall geometry, combat rules or map dimensions changed.
+- Validation: embedded ES module syntax — PASS; single-cluster terrain construction — PASS; insertion under the scaled arena static root — PASS; existing collision resolver retained — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commit: `3c16e92022f26d46e4b59b71a1a2da39300991ac`. Staging deployment pending.
+- Next: inspect the terrain silhouette and spacing in the staging render before adding further environmental density.

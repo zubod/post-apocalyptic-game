@@ -2976,3 +2976,5 @@
 - Validation: embedded game module syntax — PASS; checks confirm independent transform capture, per-instance matrix updates and integration into four effect families — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
 - Code commit: `100d2673bd3815b759919ef43fb84007a156ef74`. Staging deployment pending.
 - Next: continue refining class-specific attack and skill presentation while keeping the Living Voxel visual language consistent and preserving combat rules.
+
+- Render staging deployment `dep-dcrshnlckfvc73e09t80` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=239. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

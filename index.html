@@ -539,6 +539,35 @@ function addArenaBoundary(){
  }
  run(-halfX,0,halfZ*2,true);run(halfX,0,halfZ*2,true);
  run(0,-halfZ,halfX*2,false);run(0,halfZ,halfX*2,false);
+ // Stage 246: projecting wall piers, stepped plinths and inset slit details.
+ // These are architectural surface details only; the original collision boundary is untouched.
+ for(const side of [-1,1]){
+  for(let z=-halfZ+5;z<halfZ;z+=5.8){
+   const x=side*halfX;
+   for(let level=0;level<10;level++){
+    const y=.22+level*.34;
+    add(x+side*.22,y,z,.48,level%3===0?0x8c8a70:0x69745a);
+    if(level===0||level===9)add(x+side*.29,y,z,.62,0xa09376);
+   }
+   add(x+side*.27,3.72,z,.72,0x9b9278);
+   add(x+side*.31,3.98,z,.48,0xb09d78);
+   // Narrow dark recess and pale sill give each pier a readable stone-face rhythm.
+   add(x+side*.255,1.92,z+.72,.22,0x343d38);
+   add(x+side*.29,1.55,z+.72,.29,0x9b9278);
+  }
+  for(let x=-halfX+5;x<halfX;x+=5.8){
+   const z=side*halfZ;
+   for(let level=0;level<10;level++){
+    const y=.22+level*.34;
+    add(x,y,z+side*.22,.48,level%3===0?0x8c8a70:0x69745a);
+    if(level===0||level===9)add(x,y,z+side*.29,.62,0xa09376);
+   }
+   add(x,3.72,z+side*.27,.72,0x9b9278);
+   add(x,3.98,z+side*.31,.48,0xb09d78);
+   add(x+.72,1.92,z+side*.255,.22,0x343d38);
+   add(x+.72,1.55,z+side*.29,.29,0x9b9278);
+  }
+ }
  // Layered corner bastions with inset stone bands.
  for(const x of [-halfX,halfX])for(const z of [-halfZ,halfZ]){
   for(let level=0;level<13;level++){

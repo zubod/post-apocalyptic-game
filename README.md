@@ -1297,3 +1297,8 @@ Living Voxel hit, dodge/dash and guard/block reactions now have distinct Fighter
 ### Latest basic-attack milestone — Stage 275
 
 The Archer now throws the exact Living Voxel spear held in the right hand. The same 19-cube mesh flies to the target, breaks off with an impact burst on walls/barriers, or completes its hit/miss path, then returns to the current wrist and reattaches. Return speed and a failsafe are tuned to restore it before the existing 1-second minimum basic-attack cooldown; Mage's orb and Fighter's punch remain unchanged. JavaScript syntax and structural checks passed; no browser/WebGL or iPhone visual test was performed. Staging is live: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=275 (deployment dep-dcs2cu6gekts73aa73l0). Full record: docs/ASHVEIL_CONTINUITY.md.
+
+
+### Stage 276 — Archer spear flight visibility fix
+
+Fixed the animation update hiding the detached spear on the frame after release. The exact held spear now remains visible while travelling to the target and during its return to the hand. JavaScript syntax checks passed; visual browser/iPhone verification remains pending. Staging deployment pending. Full record: docs/ASHVEIL_CONTINUITY.md.

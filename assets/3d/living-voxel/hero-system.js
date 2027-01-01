@@ -3,15 +3,15 @@
 // budget low without merging the particles into one rigid surface.
 const PRESETS = {
   fighter: {
-    height: 3.36, count: 690, cube: 0.072, width: 0.98, depth: 0.58,
+    height: 3.528, count: 500, cube: 0.090, width: 1.078, depth: 0.638,
     mobility: 0.31, palette: [0x11151a,0x1d232a,0x303840,0x48515a,0x687078]
   },
   archer: {
-    height: 2.96, count: 930, cube: 0.060, width: 0.78, depth: 0.49,
+    height: 3.108, count: 675, cube: 0.075, width: 0.858, depth: 0.539,
     mobility: 0.49, palette: [0x344c31,0x536b3b,0x78824b,0x765238,0x9b8052,0xb0a06a]
   },
   mage: {
-    height: 2.62, count: 1420, cube: 0.047, width: 0.68, depth: 0.46,
+    height: 2.751, count: 1030, cube: 0.05875, width: 0.748, depth: 0.506,
     mobility: 0.84, palette: [0x28275f,0x41449a,0x4f67c6,0x368eae,0x58c4d2,0x8056c7,0xa18add]
   }
 };

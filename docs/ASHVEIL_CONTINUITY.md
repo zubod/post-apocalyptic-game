@@ -2605,3 +2605,13 @@
 - Fighter footwear experiment from Stage 205 remains in place (Ranger_Feet retained, Plate_Boots omitted) and is likewise awaiting a fresh build.
 - No runtime models changed, no game integration, no Render deployment. Existing in-game models remain authoritative.
 - Next: obtain a fresh Blender Actions run on the current branch head; inspect the exported GLB material report, Fighter footwear, and six animated previews before any candidate is considered for integration.
+
+
+## Stage 207 — Animation preview readability and material-source diagnostics (2027-01-01)
+- Run 87 (53119121560) completed successfully on commit `7281f9a4096c583fa55da5f166cddad2664236e4`; artifact `18394321718` was downloaded and visually inspected.
+- The 1.85 m ±0.02 m re-imported skinned-height gate passed for all three candidates: Fighter 1.85 m / 17 skinned meshes, Archer 1.85 m / 13, Mage 1.85 m / 13. Fighter footwear now reads as ordinary ranger boots rather than the previous malformed pointed plate boots.
+- Visual result remains below acceptance: Fighter and Archer are still in T-pose; Mage pose/framing is awkward; the six animation previews are too small and washed out. No candidate is integrated.
+- Re-import diagnostics show Base Color inputs are linked, but the reported default factors are 0.8 and metallic/roughness sockets report defaults. This alone does not establish whether source images are loaded or whether lighting is responsible for the pale preview. Stage 207 extends diagnostics to identify upstream image nodes, image dimensions/packing, and linked metallic/roughness inputs.
+- Animation preview camera changed to orthographic framing and lower light energy so the full character should occupy more of the image with less overexposure. These probe changes are committed but not yet run/visually validated.
+- No runtime models changed, no game integration, no Render deployment. Existing in-game models remain authoritative.
+- Next: run the updated probe against current branch HEAD; inspect image-node diagnostics and new animation previews. Only after pose quality, material appearance, weapons, and class-specific silhouette are accepted should integration be considered.

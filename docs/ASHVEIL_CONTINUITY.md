@@ -3009,5 +3009,6 @@
 - Replaced the remaining smooth extruded semicircular wall visuals with Living Voxel masonry. The arc now has staggered stone courses, three-depth wall faces, periodic projecting buttresses, and broken coping/c renel details. Both wall and trim are batched voxel clusters.
 - Kept the original arc center/radii/orientation and the existing 24-segment collision approximation. Existing map visibility metadata is retained; no movement or combat rules changed.
 - Validation: embedded game module syntax — PASS; curved wall and trim voxel clusters — PASS; staggered courses/buttresses — PASS; collision segment generation and map visibility metadata — PASS. No real browser/WebGL render, full match or iPhone visual/performance test performed.
-- Code commit: `893b8b6b214fa67d75fef6019118ec6efa7df2e5`. Staging deployment pending.
+- Code commit: `893b8b6b214fa67d75fef6019118ec6efa7df2e5`.
 - Next: continue harmonizing the outer terrain silhouette and environmental transitions, with particular care to preserve open combat sightlines.
+- Render staging deployment `dep-dcrst07b9u1s73bnjbo0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=242. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

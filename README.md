@@ -1258,3 +1258,6 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: module syntax compiled after removing ES-module export modifiers — PASS; structural check confirms a single `isCast` declaration now precedes `fanWeaponAction` — PASS. No real browser/WebGL/iPhone test was performed.
 - Code commit: `d52d7aa85f29a7ba6d759ef56f61b0827e1ed240`. Staging deployment pending.
 - Next: verify player and bot particle animations recover and that the frame-fault counter no longer increases.
+
+
+- Stage 265: refined Mage Living Voxel spell choreography for existing orb/projectile, sigil, chain, Rift, Gravity and sustained restorative casts; syntax and structural checks passed. Staging deployment pending.

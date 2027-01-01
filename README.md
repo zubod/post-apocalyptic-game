@@ -1073,3 +1073,8 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Preserved the original curved wall path, map visibility metadata and all 24-segment collision approximations; gameplay movement and path blocking are unchanged.
 - Validation: embedded game module syntax — PASS; voxel curved wall/trim clusters — PASS; staggered courses and buttresses — PASS; collision segment construction and arc map metadata — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed. Staging deployment pending.
 - Render staging deployment `dep-dcrst07b9u1s73bnjbo0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=242. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+### Stage 243 — Stepped Living Voxel terrain escarpments (2027-01-01)
+
+Added low stepped rock shelves along the arena's outer side strips, with varied stone tones, sparse moss ledges and small upright vegetation accents. The terrain is one batched InstancedMesh cluster, remains below hero height and does not change wall collision, paths, combat lanes or gameplay. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual/performance test was performed. Code commit: `3c16e92022f26d46e4b59b71a1a2da39300991ac`. Staging deployment pending.

@@ -1312,3 +1312,8 @@ Corrected the 180-degree orientation offset that made the Living Voxel model fac
 ### Stage 278 — Right-hand weapons and Mage orb throw
 
 Corrected anatomical right-hand mapping for Living Voxel characters, made held Mage/Archer weapons follow the articulated wrist, and changed Mage basic attack to throw the exact held orb and materialize it back in the hand on impact (no return flight). JavaScript syntax and structural checks passed; no browser/WebGL or iPhone visual test was performed. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest combat milestone — Stage 279
+
+Living Voxel arms have been moved farther from the torso for clearer silhouettes across all three classes. Valid basic attacks now turn the player toward the selected target/object and briefly lock movement for 0.30 seconds at attack start, while preserving held joystick/keyboard intent for resumption. JavaScript and structural validation completed; visual browser/iPhone verification pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

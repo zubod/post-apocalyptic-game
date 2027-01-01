@@ -2771,3 +2771,13 @@
 - New target heights: Fighter 3.528, Archer 3.108, Mage 2.751. New widths/depths: Fighter 1.078/0.638, Archer 0.858/0.539, Mage 0.748/0.506.
 - Source syntax check passed after editing. No browser/WebGL or iPhone visual/performance test has been performed. Default models remain unchanged; this is only the isolated `?livingVoxel=1` preview.
 - Code commit: `ce9be1bdc04451d6c128e734de9ba5c56216b2ef`. Staging deployment requested separately; record its result when confirmed.
+
+
+## Stage 221 — Living Voxel action animation pass (2027-01-01)
+
+- Expanded the shared particle animation system with distinct procedural poses for idle breathing, walking/running gait, basic/heavy attack, cast/channel, physical/heavy/magical hit reactions, dodge/dash, guard/block, death, respawn, victory, and interaction.
+- Added full-body response patterns: alternating limb motion, forward run lean, arm counter-swing, attack reach, casting lift, guard brace, hit recoil, dodge tuck/spread, death collapse, and respawn lift. Per-particle state and InstancedMesh rendering remain intact.
+- Connected gameplay state to Living Voxel action triggers for the player and squad bots: player attack/cast/dodge/guard/hit/death/respawn, plus bot attack/hit/death state. Death animation remains visible during the player's respawn transition.
+- Static syntax checks passed for the embedded game module and Living Voxel module. Structural checks confirm all animation states and player/bot action bridges.
+- No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; changes are limited to the isolated Living Voxel preview.
+- Code commits: `43825200d286863e1bce311c8690d64d7dad0f6a` (animation system), `1e01920a8eb72f27c8b24237b09c88c15d45fb34` and `2a927c5cd8e77b8a19a2ef1455cfb9120181fd31` (gameplay integration and death visibility). Staging deployment pending.

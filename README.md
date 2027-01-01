@@ -1332,3 +1332,8 @@ Living Voxel hit reactions now displace the particle body away from the actual a
 ### Latest visual milestone — Stage 282
 
 Fighter, Mage and Archer Living Voxel arms now sit farther from the torso with matching shoulder, elbow, wrist and weapon anchors. All heroes are 6% larger. The follow camera is closer and slightly more top-down while retaining smooth tracking. Syntax and eight structural checks passed; no browser/WebGL or iPhone visual test was performed. Recovery branch: `ashveil-pre-hero-camera-scale-20270102`. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest mobile-controls milestone — Stage 283
+
+The follow camera is tilted farther downward. Movement now uses a floating joystick that relocates to the initial touch point within a dedicated lower-left touch zone, with clamping and pointer capture; the resting position is also raised and shifted right. The basic-attack button is larger and moved upward/left. Embedded JavaScript syntax and seven structural checks passed; no browser/WebGL or iPhone runtime test was performed. Recovery branch: `ashveil-pre-floating-joystick-camera-ui-20270102`. Full record: `docs/ASHVEIL_CONTINUITY.md`.

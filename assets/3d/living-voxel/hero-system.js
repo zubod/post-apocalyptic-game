@@ -170,7 +170,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const runBlend=THREE.MathUtils.clamp((stride-.72)/.28,0,1);
     const walkBlend=THREE.MathUtils.clamp((stride-.035)/.48,0,1)*(1-runBlend*.18);
     const idle=Math.max(0,1-walkBlend);
-    const gaitFrequency=1.45+runBlend*1.05;
+    const gaitFrequency=1.25+runBlend*.70;
     gaitPhase+=Math.max(0,Math.min(dt,.05))*Math.PI*2*gaitFrequency*walkBlend;
     for(let i=0;i<preset.count;i++){
       const ix=i*3,bx=base[ix],by=base[ix+1],bz=base[ix+2],phase=phases[i];
@@ -184,9 +184,11 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const isLeg=part==="leftLeg"||part==="rightLeg";
       const isArm=part==="leftArm"||part==="rightArm";
       const isCore=part==="core"||part==="halo"||part==="head";
-      let x=bx+wave*mobility*.009+fine*mobility*.004;
-      let y=by+wave*mobility*.007+fine*mobility*.003;
-      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007;
+      // Keep leg particles calm: the gait drives the limb, while only a tiny local shimmer remains.
+      const particleMotion=isLeg?.22:1;
+      let x=bx+wave*mobility*.009*particleMotion+fine*mobility*.004*particleMotion;
+      let y=by+wave*mobility*.007*particleMotion+fine*mobility*.003*particleMotion;
+      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007*particleMotion;
       // Joint-driven limb articulation: particles are projected onto anatomical segments.
       const rotateZ=(px,py,pz,pivot,angle)=>{const dx=px-pivot.x,dy=py-pivot.y,c=Math.cos(angle),sn=Math.sin(angle);return [pivot.x+dx*c-dy*sn,pivot.y+dx*sn+dy*c,pz]};
       const rotateX=(px,py,pz,pivot,angle)=>{const dy=py-pivot.y,dz=pz-pivot.z,c=Math.cos(angle),sn=Math.sin(angle);return [px,pivot.y+dy*c-dz*sn,pivot.z+dy*sn+dz*c]};
@@ -205,16 +207,27 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const left=part==="leftLeg",prefix=left?"left":"right";
         const hip=skeleton[prefix+"Hip"],knee=skeleton[prefix+"Knee"];
         const t=THREE.MathUtils.clamp((hip.y-by)/Math.max(.001,hip.y-skeleton[prefix+"Ankle"].y),0,1);
+        const sidePhase=((gaitPhase/(Math.PI*2)+(left?0:.5))%1+1)%1;
+        const stance=sidePhase<.62;
+        const swingProgress=stance?0:(sidePhase-.62)/.38;
+        const swingEase=swingProgress*swingProgress*(3-2*swingProgress);
         const swing=(left?gait:gaitOpposite)*gaitAmp;
-        const hipAngle=swing*.25+((activeAction==="dash"||activeAction==="dodge")?-.18*actionFade:0);
-        const kneeAngle=Math.max(0,swing)*-.085+((activeAction==="dash"||activeAction==="dodge")?-.32*actionFade:0);
+        const hipAngle=swing*.19+((activeAction==="dash"||activeAction==="dodge")?-.18*actionFade:0);
+        const kneeBend=stance?0:Math.sin(Math.PI*swingProgress);
+        const kneeAngle=-kneeBend*.15*gaitAmp+((activeAction==="dash"||activeAction==="dodge")?-.32*actionFade:0);
         let p=rotateX(x,y,z,hip,hipAngle);
         if(t>.43){const kneePivot=rotateX(knee.x,knee.y,0,hip,hipAngle);p=rotateX(p[0],p[1],p[2],{x:knee.x,y:kneePivot[1],z:kneePivot[2]},kneeAngle*((t-.43)/.57))}
         x=p[0];y=p[1];z=p[2];
+        // Two-phase foot path: planted foot travels back with the stride; only the swing phase lifts it.
+        const footTravel=stance?(0.5-sidePhase/.62):(-.5+swingEase);
+        const footLift=stance?0:Math.sin(Math.PI*swingProgress)*.032*h*gaitAmp;
+        const lowerLegWeight=THREE.MathUtils.clamp((.48-normalizedY)/.32,0,1);
+        z+=footTravel*.075*h*gaitAmp*lowerLegWeight;
+        y+=footLift*lowerLegWeight;
       }
       // Idle breathing and a soft, continuous particle drift.
       const breath=Math.sin(time*2.15+normalizedY*2.4)*.012*h*idle;
-      if(isLeg&&turnBlend>.01&&walkBlend<.08){const side=part==="leftLeg"?-1:1;z+=side*turnBlend*.012*h*Math.sin(time*1.7);x+=turnBlend*.006*h*side;}
+      if(isLeg&&turnBlend>.01&&walkBlend<.08){const side=part==="leftLeg"?-1:1;x-=side*turnBlend*.0025*h;z+=turnBlend*.003*h;}
       y+=breath*(normalizedY>.43?1:.35);
       z+=Math.sin(time*1.7+phase)*.008*h*idle;
       // Walk/run: alternating legs, counter-swinging arms and a subtle forward lean.
@@ -222,17 +235,19 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const leg=isLeg,arm=isArm;
       if(leg){
         const legSwing=part==="leftLeg"?gait:gaitOpposite;
-        y+=Math.max(0,legSwing)*gaitAmp*.042*h;
-        z+=legSwing*gaitAmp*.062*h;
-        x+=legSwing*gaitAmp*.006*h*(part==="leftLeg"?-1:1);
+        y+=Math.max(0,legSwing)*gaitAmp*.018*h;
+        z+=legSwing*gaitAmp*.026*h;
+        x+=legSwing*gaitAmp*.003*h*(part==="leftLeg"?-1:1);
       }else if(arm){
         const armSwing=part==="leftArm"?gaitOpposite:gait;
         z+=armSwing*gaitAmp*.032*h;
         x+=armSwing*gaitAmp*.008*h*(part==="leftArm"?-1:1);
       }
       if(isCore){
-        y+=Math.sin(gaitPhase*2)*gaitAmp*.006*h;
-        z-=runBlend*.018*h*(normalizedY>.35?.65:.15);
+        const weightShift=Math.sin(gaitPhase)*gaitAmp*.009*h;
+        x+=weightShift*(normalizedY<.48?.55:.18);
+        y+=Math.sin(gaitPhase*2)*gaitAmp*.004*h;
+        z-=runBlend*.012*h*(normalizedY>.35?.65:.15);
       }
       let actionLean=0,actionLift=0,actionTwist=0,actionSpread=0;
       if(activeAction==="cast"||activeAction==="channel"||activeAction==="skill"){
@@ -278,7 +293,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const s=preset.cube*scales[i]*(1+wave*mobility*.035+actionSpread);
       dummy.position.set(x,y,z);
       dummy.rotation.set(
-        wave*mobility*.10+(leg?gait*gaitAmp*.24:arm?(part==="leftArm"?gaitOpposite:gait)*gaitAmp*.09:0)+actionLean*.7,
+        wave*mobility*.10+(leg?gait*gaitAmp*.13:arm?(part==="leftArm"?gaitOpposite:gait)*gaitAmp*.09:0)+actionLean*.7,
         phase+time*mobility*.06+actionTwist,
         fine*mobility*.10+(leg?gait*gaitAmp*.12:arm?(part==="leftArm"?gaitOpposite:gait)*gaitAmp*.08:0)+actionTwist*(bx<0?-1:1)
       );

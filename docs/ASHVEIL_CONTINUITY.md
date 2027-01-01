@@ -2892,3 +2892,15 @@
 - Validation: embedded ES module syntax — PASS; required helper/visual function uniqueness — PASS; voxel particle and pulse update branches — PASS; basic projectile path still carries its original damage type/speed — PASS; plant harvest and payout functions remain present — PASS. Browser/WebGL rendering, full match and iPhone performance/visual quality were not tested.
 - Code commits: see branch history for Stage 231 incremental commits. Latest index commit: 65a7a8e15542288b953309cdb73edac810831fcb.
 - Next: review the preview for voxel density/readability, then refine only issues confirmed by visual inspection.
+
+
+## Stage 232 — Living Voxel arena architecture (2027-01-01)
+
+- Added a reusable surface voxel-block builder and a voxel-ring builder using the existing InstancedMesh cluster renderer.
+- Converted arena perimeter wall visuals and decorative caps to voxel blocks. Existing wall transforms, active-map keys and collision records are preserved.
+- Rebuilt both team bases in the Living Voxel style: courtyard paving, perimeter walls, gate posts, towers, keep, tiered roofs and accent blocks. Ally/enemy color palettes remain distinct.
+- Converted the arena's stone paving tiles, rune markers and lane lanterns to cube clusters. Existing point lights remain attached to lanterns.
+- Replaced the shield's wireframe sphere with a cube-shell aura. Existing visibility, pulse, charge and hit-flash logic remains.
+- Validation: embedded ES module syntax — PASS; arena wall collision metadata — PASS; both base creation calls — PASS; paving/rune/lantern/shield structure — PASS; shield fade/pulse code retained — PASS. No browser/WebGL render, full-match test or iPhone performance test was performed.
+- Code commits: Stage 232 index commits 51b06dd887f8f4e472f1f120d9f4a903df6b85b8 and b0ca35996abc0fba458b10c7f34be2260c8618cf. Staging deployment pending.
+- Next: visually review the arena and shield on the staging preview; tune cube scale/density and mobile frame time based on actual feedback.

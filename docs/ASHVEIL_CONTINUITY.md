@@ -2916,3 +2916,15 @@
 - Code commit: `d76ff01b8b62f1f7f00d68dd89b96a8cb52115c2`. README updated in `838c1007bea81304506b63f389447327f66a717e`.
 - Staging deployment pending. Production, `main`, `ashveil-moba` and the separate Render PvP service were not changed.
 - Next: continue converting remaining environment props and functional hazard visuals to the Living Voxel style, while keeping the clean arena floor and controlling draw-call/instance growth.
+
+
+## Stage 234 — Living Voxel environmental hazards (2027-01-01)
+
+- Converted existing arena hazard footprints from flat CircleGeometry decals to sparse, low-profile cube fields. The warning/danger perimeter is now a cube-based voxel ring.
+- Replaced five low-poly cone crystals around each hazard with irregular stacked cube spires, batched into an InstancedMesh cluster.
+- Kept the hazard's existing ground opacity states, ring pulse/scale, point-light intensity, 8-second cycle timing, warning/live windows, radius, map scaling, player damage, class damage reduction and event messages unchanged.
+- No new hazards, skills, buttons, cards, damage types, gameplay rules, PvE content or bot-AI changes.
+- Validation: embedded ES module syntax — PASS; legacy CircleGeometry/TorusGeometry/ConeGeometry hazard shapes removed — PASS; opacity animation, ring pulse and damage logic retained — PASS. No real browser/WebGL render, match or iPhone visual/performance test was performed.
+- Code commit: `97d795cd44a265f9590dee48c83e2c51a0c1d5fd`. README updated in `93e39f04b69a59eb6b26b8e1dc27a7a7e5d0787e`.
+- Staging deployment pending. Production, `main`, `ashveil-moba` and the separate Render PvP service were not changed.
+- Next: continue the Living Voxel conversion of remaining arena environment visuals and audit cluster sizes/draw calls before adding more detail.

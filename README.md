@@ -1021,3 +1021,5 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Changes only on ashveil-development. Staging deployment pending; no Production, main, ashveil-moba or separate Render PvP service changes.
 
 **Latest visual update — Stage 235:** Harmonized the arena palette around forest green, moss-stone, muted olive, warm limestone and restrained amber accents. Gameplay and collision remain unchanged.
+
+**Latest visual update — Stage 236:** Stealth-patch foliage and stones are now batched Living Voxel clusters; expanded barriers use translucent voxel panels and cube-built posts/sigils. Arena ambient lighting now has a natural sage tone. Gameplay/collision unchanged.

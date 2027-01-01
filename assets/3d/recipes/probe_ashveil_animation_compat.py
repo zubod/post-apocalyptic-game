@@ -42,16 +42,18 @@ def remove_imported_source(rig, actions, imported_objects):
 
 def setup_camera_and_lights():
     scene = bpy.context.scene
-    bpy.ops.object.camera_add(location=(3.4, -5.8, 2.45))
+    bpy.ops.object.camera_add(location=(3.0, -5.2, 2.65))
     camera = bpy.context.object
     direction = Vector((0, 0, 0.92)) - camera.location
     camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-    camera.data.lens = 52
+    # Use orthographic framing so the complete 1.85 m hero is large and readable.
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = 2.45
     scene.camera = camera
     for name, location, energy, size in [
-        ("Key", (2.5, -3.5, 5.0), 1500, 4.0),
-        ("Fill", (-3.0, -1.0, 2.8), 900, 3.0),
-        ("Rim", (0.5, 3.0, 4.0), 1800, 3.0),
+        ("Key", (2.5, -3.5, 5.0), 520, 4.0),
+        ("Fill", (-3.0, -1.0, 2.8), 240, 3.0),
+        ("Rim", (0.5, 3.0, 4.0), 620, 3.0),
     ]:
         bpy.ops.object.light_add(type="AREA", location=location)
         light = bpy.context.object
@@ -137,13 +139,31 @@ def main(candidate_glb, archive_path, preview_dir=None):
                 continue
             bsdf = next((node for node in mat.node_tree.nodes if node.type == "BSDF_PRINCIPLED"), None) if mat.use_nodes else None
             base = bsdf.inputs.get("Base Color") if bsdf else None
+            base_links = []
+            if base and base.is_linked:
+                for link in mat.node_tree.links:
+                    if link.to_socket == base:
+                        source = link.from_node
+                        image = getattr(source, "image", None)
+                        base_links.append({
+                            "node": source.name,
+                            "type": source.type,
+                            "image": image.name if image else None,
+                            "image_size": tuple(image.size) if image else None,
+                            "image_packed": bool(image and image.packed_file),
+                            "image_source": image.source if image else None,
+                            "from_socket": link.from_socket.name,
+                        })
             material_report.append({
                 "mesh": obj.name,
                 "material": mat.name,
                 "base_color": tuple(round(float(v), 4) for v in base.default_value) if base else None,
                 "base_color_linked": bool(base and base.is_linked),
+                "base_color_sources": base_links,
                 "metallic": round(float(bsdf.inputs["Metallic"].default_value), 4) if bsdf else None,
+                "metallic_linked": bool(bsdf and bsdf.inputs["Metallic"].is_linked) if bsdf else None,
                 "roughness": round(float(bsdf.inputs["Roughness"].default_value), 4) if bsdf else None,
+                "roughness_linked": bool(bsdf and bsdf.inputs["Roughness"].is_linked) if bsdf else None,
             })
     print("ASHVEIL_REIMPORTED_TARGET_MATERIALS", material_report, flush=True)
     print("ASHVEIL_TARGET_RIG", target_rig.name, len(target_bones), flush=True)

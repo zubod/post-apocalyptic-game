@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.7 — Startup Performance Fix</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.8 — Original Voxel Density Restored</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -165,27 +165,9 @@ function buildForms(){
  limb(.065,1.79,-.063,.092,1.555,-.05,.038,.039,2);
 }
 buildForms();
-// Spatially index the primitive forms so each voxel sample checks only nearby shapes.
-const formCell=.08, formBuckets=new Map();
-const formKey=(x,y,z)=>Math.floor((x+1)/formCell)+','+Math.floor((y+1)/formCell)+','+Math.floor((z+1)/formCell);
-for(const f of forms){
- const pad=.014;
- const minX=(f.type===0?f.x-f.rx:Math.min(f.ax,f.bx)-f.rx)-pad;
- const maxX=(f.type===0?f.x+f.rx:Math.max(f.ax,f.bx)+f.rx)+pad;
- const minY=(f.type===0?f.y-f.ry:Math.min(f.ay,f.by)-f.rx)-pad;
- const maxY=(f.type===0?f.y+f.ry:Math.max(f.ay,f.by)+f.rx)+pad;
- const minZ=(f.type===0?f.z-f.rz:Math.min(f.az,f.bz)-f.rz)-pad;
- const maxZ=(f.type===0?f.z+f.rz:Math.max(f.az,f.bz)+f.rz)+pad;
- for(let bx=Math.floor((minX+1)/formCell);bx<=Math.floor((maxX+1)/formCell);bx++)
- for(let by=Math.floor((minY+1)/formCell);by<=Math.floor((maxY+1)/formCell);by++)
- for(let bz=Math.floor((minZ+1)/formCell);bz<=Math.floor((maxZ+1)/formCell);bz++){
-  const k=bx+','+by+','+bz;let bucket=formBuckets.get(k);
-  if(!bucket){bucket=[];formBuckets.set(k,bucket);}bucket.push(f);
- }
-}
 function field(x,y,z){
  let best=1e9, kind=0;
- for(const f of (formBuckets.get(formKey(x,y,z))||[])){
+ for(const f of forms){
   let d;
   if(f.type===0){const dx=(x-f.x)/f.rx,dy=(y-f.y)/f.ry,dz=(z-f.z)/f.rz;d=(Math.sqrt(dx*dx+dy*dy+dz*dz)-1)*Math.min(f.rx,f.ry,f.rz);}
   else{
@@ -247,17 +229,18 @@ function colorFor(x,y,z,kind,index,isFrontSurface=false){
 }
 function makeVoxels(){
  stats.textContent='Расчёт объёма и плотной сетки…';
- // A slightly coarser sampling grid plus the spatial form index keeps startup responsive.
- let spacing=.0048, pts=[];
- const h=spacing*.5;
- for(let y=.025;y<=1.91;y+=spacing)for(let x=-.39;x<=.39;x+=spacing)for(let z=-.23;z<=.23;z+=spacing){
-  const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
+ let spacing=.0038, pts=[];
+ for(let attempt=0;attempt<5;attempt++){
+  pts=[];
+  const h=spacing*.5;
+  for(let y=.025;y<=1.91;y+=spacing)for(let x=-.48;x<=.48;x+=spacing)for(let z=-.205;z<=.205;z+=spacing){
+   const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
+  }
+  if(pts.length>=600000)break;spacing*=.91;
  }
- // If the shape produces an unusually high count, retain a dense, spatially even subset.
- if(pts.length>600000){const stride=pts.length/600000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
  voxelScale=spacing*1.025;
  const occupied=new Set();
- const ix=q=>Math.round((q.x+.39)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.23)/spacing);
+ const ix=q=>Math.round((q.x+.48)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.205)/spacing);
  const key=(x,y,z)=>x+','+y+','+z;
  for(const q of pts)occupied.add(key(ix(q),iy(q),iz(q)));
  // Keep only the five outer voxel layers. Start at exposed voxels and
@@ -292,7 +275,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.7 · STARTUP PERFORMANCE FIX 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.8 · ORIGINAL VOXEL DENSITY RESTORED 2027-01-02';
  
 }
 function loadPhotoColorMap(){

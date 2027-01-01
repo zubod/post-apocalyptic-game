@@ -147,47 +147,83 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   group.userData.setAction=function(name,strength=1,duration=.55){
     action=name;actionTime=duration;actionDuration=duration;actionStrength=strength;
   };
+  group.userData.getAction=()=>actionTime>0?action:"";
   group.userData.update=function(dt,time,locomotion=0){
     actionTime=Math.max(0,actionTime-dt);
     const actionFade=actionTime>0?Math.sin(Math.PI*(1-actionTime/actionDuration)):0;
     const activeAction=actionTime>0?action:"";
     const stride=THREE.MathUtils.clamp(locomotion,0,1);
     const mobility=preset.mobility;
+    const runBlend=THREE.MathUtils.clamp((stride-.58)/.42,0,1);
+    const walkBlend=Math.min(1,stride*1.65)*(1-runBlend*.45);
+    const idle=Math.max(0,1-stride);
     for(let i=0;i<preset.count;i++){
       const ix=i*3,bx=base[ix],by=base[ix+1],bz=base[ix+2],phase=phases[i];
-      const normalizedY=by/h;
+      const normalizedY=by/h,part=regionFor[i];
       const wave=Math.sin(time*(2.1+mobility*3.2)+phase+normalizedY*5.2);
       const fine=Math.sin(time*(4.4+mobility*5.4)+phase*1.7);
-      const gait=Math.sin(time*9.2+phase*.18+(bx<0?0:Math.PI));
+      const gait=Math.sin(time*(9.2+runBlend*4.8)+phase*.18+(bx<0?0:Math.PI));
+      const gaitAmp=walkBlend*(1+runBlend*.55);
       let x=bx+wave*mobility*.018+fine*mobility*.008;
       let y=by+wave*mobility*.014+fine*mobility*.006;
       let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.014;
-      // Locomotion travels through the whole cloud with a loose alternating gait.
-      x+=Math.sin(time*9+normalizedY*3+phase*.12)*stride*.025*h*(bx<0?-1:1);
-      y+=Math.max(0,gait)*stride*.035*h*(regionFor[i].includes("Leg")?1:.22);
-      z+=Math.sin(time*9+phase*.2)*stride*.022*h;
-      if(activeAction==="cast"&&regionFor[i]==="rightArm"){
-        z-=actionFade*actionStrength*.24*h;
-        y+=actionFade*actionStrength*.035*h;
-      }else if(activeAction==="attack"&&regionFor[i]==="rightArm"){
-        z-=actionFade*actionStrength*.29*h;
-        x+=actionFade*actionStrength*.035*h;
-      }else if(activeAction==="hit"){
-        const dx=bx,dy=by-h*.55,dz=bz;
-        const len=Math.hypot(dx,dy,dz)||1;
-        const push=actionFade*actionStrength*.10*h;
+      // Idle breathing and a soft, continuous particle drift.
+      const breath=Math.sin(time*2.15+normalizedY*2.4)*.012*h*idle;
+      y+=breath*(normalizedY>.43?1:.35);
+      z+=Math.sin(time*1.7+phase)*.008*h*idle;
+      // Walk/run: alternating legs, counter-swinging arms and a subtle forward lean.
+      const leg=part.includes("Leg"),arm=part.includes("Arm");
+      x+=Math.sin(time*(9.2+runBlend*4.8)+normalizedY*3+phase*.12)*gaitAmp*.025*h*(bx<0?-1:1);
+      if(leg){y+=Math.max(0,gait)*gaitAmp*.052*h;z+=Math.cos(time*(9.2+runBlend*4.8)+phase*.18)*gaitAmp*.065*h*(bx<0?1:-1)}
+      if(arm)z+=Math.sin(time*(9.2+runBlend*4.8)+phase*.18+(bx<0?Math.PI:0))*gaitAmp*.052*h;
+      z-=runBlend*.025*h*(normalizedY>.35?.65:.15);
+      let actionLean=0,actionLift=0,actionTwist=0,actionSpread=0;
+      if(activeAction==="cast"||activeAction==="channel"||activeAction==="skill"){
+        actionLean=.025;actionLift=normalizedY>.45?actionFade*.055*h:0;
+        if(arm&&part==="rightArm"){z-=actionFade*actionStrength*.28*h;y+=actionFade*actionStrength*.09*h;x+=actionFade*.035*h}
+        if(part==="leftArm"){z-=actionFade*.12*h;y+=actionFade*.07*h}
+      }else if(activeAction==="attack"||activeAction==="heavyAttack"){
+        const power=activeAction==="heavyAttack"?1.35:1;
+        actionLean=.045*power*actionFade;actionTwist=.09*power*actionFade;
+        if(arm&&part==="rightArm"){z-=actionFade*actionStrength*.34*h*power;y+=actionFade*.035*h;x+=actionFade*.045*h*power}
+        if(leg&&part==="rightLeg")z+=actionFade*.055*h;
+      }else if(activeAction==="hit"||activeAction==="heavyHit"||activeAction==="magicHit"){
+        const dx=bx,dy=by-h*.55,dz=bz,len=Math.hypot(dx,dy,dz)||1;
+        const power=activeAction==="heavyHit"?1.45:activeAction==="magicHit"?.82:1;
+        const push=actionFade*actionStrength*.13*h*power;
         x+=dx/len*push;y+=dy/len*push;z+=dz/len*push;
-      }else if(activeAction==="dash"){
-        z+=actionFade*actionStrength*.13*h;
+        actionLean=-.055*actionFade*power;actionTwist=.1*actionFade;
+      }else if(activeAction==="dash"||activeAction==="dodge"){
+        actionLean=.16*actionFade;actionSpread=.045*actionFade;
+        z+=actionFade*actionStrength*.2*h;
+        if(leg)y-=actionFade*.045*h;
+      }else if(activeAction==="guard"||activeAction==="block"){
+        actionLean=-.035*actionFade;
+        if(arm){z-=actionFade*.12*h;y+=actionFade*.09*h}
+        if(leg)y-=actionFade*.025*h;
       }else if(activeAction==="death"){
-        y-=actionFade*actionStrength*.17*h;
+        actionLean=.22*actionFade;actionSpread=.11*actionFade;
+        y-=actionFade*actionStrength*.24*h*(.45+normalizedY);
+        z+=actionFade*.045*h;
+      }else if(activeAction==="respawn"){
+        actionLift=actionFade*.2*h;
+        actionSpread=-.055*actionFade;
+      }else if(activeAction==="victory"){
+        actionLift=actionFade*.11*h;
+        if(arm){y+=actionFade*.15*h;z-=actionFade*.1*h}
+      }else if(activeAction==="interact"){
+        if(part==="rightArm"){z-=actionFade*.18*h;y-=actionFade*.055*h}
+        actionLean=.035*actionFade;
       }
-      const s=preset.cube*scales[i]*(1+wave*mobility*.045);
+      y+=actionLift;
+      z-=actionLean*h*(normalizedY>.4?1:.25);
+      x+=actionTwist*by/h*(bx<0?-1:1);
+      const s=preset.cube*scales[i]*(1+wave*mobility*.035+actionSpread);
       dummy.position.set(x,y,z);
       dummy.rotation.set(
-        wave*mobility*.18+stride*gait*.16,
-        phase+time*mobility*.12,
-        fine*mobility*.2+stride*gait*.12
+        wave*mobility*.18+gait*gaitAmp*.19+actionLean*.7,
+        phase+time*mobility*.12+actionTwist,
+        fine*mobility*.2+gait*gaitAmp*.16+actionTwist*(bx<0?-1:1)
       );
       dummy.scale.set(s/preset.cube,s/preset.cube,s/preset.cube);
       dummy.updateMatrix();

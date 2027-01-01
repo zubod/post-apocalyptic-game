@@ -468,6 +468,23 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
           y+=actionFade*(channelCast ? .12 : .045)*h;
           if(bowCast){z-=anticipation*.11*h-strike*.04*h;y+=anticipation*.025*h}
         }
+        // Class identity is expressed through the whole casting silhouette:
+        // Fighter anchors and drives, Archer draws a stable line, Mage opens both hands.
+        if(arm){
+          const isRight=part==="rightArm";
+          if(classKey==="fighter"){
+            if(isRight){z-=strike*.038*h*castGesture.brace;y+=strike*.012*h}
+            else {z+=anticipation*.026*h-strike*.012*h;y-=strike*.012*h}
+          }else if(classKey==="archer"){
+            if(isRight){z-=strike*.026*h;y+=anticipation*.008*h}
+            else {z+=anticipation*.052*h-strike*.018*h;y+=anticipation*.018*h}
+          }else{
+            const side=isRight?1:-1;
+            z-=h*(anticipation*.018+strike*(isRight?.032:.026))*castGesture.reach;
+            x+=side*h*(anticipation*.012+strike*.018);
+            y+=h*(anticipation*.012+strike*.020);
+          }
+        }
         if(slamCast&&leg){y-=anticipation*.045*h*castGesture.brace;z+=strike*.035*h*castGesture.brace}
         if(movementCast){actionLean=anticipation*-.025+strike*.10;actionSpread=.018*actionFade;}
         if(leg&&part==="rightLeg"&&(sweepCast||isAttack))z+=strike*(isAttack&&attackVariant===2?.085:.045)*h;

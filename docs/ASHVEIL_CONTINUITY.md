@@ -3238,3 +3238,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module compiled with `AsyncFunction` — PASS; structural checks confirm all four bow skills use the shared bow choreography, shoulder/elbow drive is present, and follow-through release is phase-linked — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `a5ee0eda456cca44f325324543ad50eadfd14f89`. Staging deployment pending.
 - Next: continue with Mage projectile and channel choreography, keeping each existing skill distinct without altering gameplay.
+
+
+### Stage 265 — Mage spell choreography (2027-01-02)
+
+- Refined existing Mage casts with distinct Living Voxel body language while retaining each skill's existing animation phase profile. Fireball/Frost/Ice/Ricochet use a gathered palm-orb preparation and forward release; Moon/Storm shape a broader sigil gesture; Spark/Chainbolt use a sharper asymmetric finger/arm snap; Rift uses a cross-body cut; Gravity gathers inward before a grounded two-hand release; Freeze/Heal/Mend/Renew use a calmer sustained gesture and recovery.
+- Connected these accents to both shoulder and elbow articulation, both arm particle clouds, upper-body twist and body lift/lean. The Mage now has a recognisable preparation → spell release → follow-through silhouette instead of relying on the generic open-arm cast alone.
+- Presentation-only changes in `assets/3d/living-voxel/hero-system.js`. Existing skill definitions, animation phase timings, effects, damage, cooldowns, range, status effects, movement, controls and bot AI are unchanged. No new skills, cards or buttons; no new damage types or PvE work.
+- Validation: Living Voxel module syntax compiled after removing ES-module export modifiers — PASS; structural checks for all six Mage spell families, shoulder/elbow drive, both-arm/torso response and existing skill coverage — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
+- Code commits: `6eca1cfdc510951917e5284debcbc6d60f51542b` and follow-up syntax fix `93f2fac23201ec27a38437863e701da37a256d19`. Render staging deployment pending.
+- Next: continue with Fighter's remaining existing defensive and chain/sweep skill choreography, then assess all three classes together in the staging build.

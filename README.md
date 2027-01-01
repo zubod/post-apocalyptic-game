@@ -1128,4 +1128,4 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Added three repeating basic-attack animation variants with class-specific arm, shoulder, torso and support-leg trajectories.
 - Repeated attacks and casts of the same skill now reliably restart their animation through event sequence counters for the player and bots.
 - Improved pose routing for existing projectile, channel, sweep and movement skills; preserved current abilities, cooldowns, damage and controls.
-- JavaScript syntax and structural checks passed. No real browser/WebGL or iPhone visual/performance test performed. Work remains on `ashveil-development`; staging deployment pending.
+- JavaScript syntax and structural checks passed. No real browser/WebGL or iPhone visual/performance test performed. Work remains on `ashveil-development`; Render staging deployment `dep-dcru4aei0phs73cjh1mg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=249.

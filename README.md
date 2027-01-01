@@ -1031,3 +1031,10 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Improved existing voxel combat particles: individual cubes now tumble at varied rates, receive a single damped floor bounce, clamp to the ground and lose horizontal speed through friction. This changes presentation only; skill timing, damage, cooldowns and particle budgets remain unchanged.
 - Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for secondary motion, head counter-rotation, attack recovery and per-particle bounce — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
 - Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+### Stage 238 — Voxel hit reactions and independent impact motion
+
+- Converted the remaining player-facing arena hit-confirm visuals from wireframe spheres, octahedra, icosahedra and a torus ring into Living Voxel clusters: target-hit halo, freeze cage, electric spark burst and heavy-hit ground ring.
+- Target-hit halo cubes now animate independently with per-cube bob, spin and pulse, instead of rotating as one rigid wireframe object. Existing hit timing, colors, feedback budgets and combat calculations are unchanged.
+- Validation: embedded game module syntax — PASS; all four legacy hit-reaction geometry checks — PASS; per-cube target animation metadata/oscillation/spin/instance-matrix updates — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
+- Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

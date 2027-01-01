@@ -976,3 +976,15 @@ The first procedural blockout hero models were rejected and are not used by the 
 ### Stage 230 — Death breakup spread
 
 - Restored outward radial breakup at half the original horizontal impulse, with a similarly reduced vertical launch. Compact floor settling and persistent death heap behavior remain in place.
+
+
+### Stage 231 — Living Voxel combat VFX and vegetation
+
+- Converted the visible skill language to voxel clusters: cast charges, rune/sigil circles, ground impact pulses, area zones, fan sectors, beams, chain links, slash arcs, projectile wakes, hit-confirm rings/contact flashes and airborne skill particles. Fireball projectiles now use a compact glowing cube cluster.
+- Converted player basic-attack impact signatures and ranged basic projectiles to voxel clusters while preserving the existing projectile movement, target selection, hit callbacks, damage type, speed, range and attack cooldown logic.
+- Rebuilt harvestable plants with cube stems, layered cube leaves, voxel buds and rare-plant crowns; rebuilt arena trees as voxel trunks and clustered cube canopies. Plant health, harvesting, rewards, respawn and interaction data remain unchanged.
+- Implemented shared createVoxelCluster() / makeVoxelProjectile() helpers using InstancedMesh so each visual group is rendered with a low draw-call count. Skill particle cubes retain per-cube positions and velocities and update independently.
+- No new skills, ability buttons, damage types, cards or gameplay rules added. No PvE expansion or bot-AI work.
+- Validation: embedded ES module syntax — PASS; unique definitions for core voxel helpers and converted visual functions — PASS; particle/pulse lifecycle structure — PASS; basic projectile damage-type and speed path retained — PASS; plant harvest/payout functions retained — PASS. No real browser/WebGL, full-match or iPhone visual test performed.
+- Changes only on ashveil-development. Staging deployment pending. main, ashveil-moba, Production and the separate Render PvP service were not changed.
+- Next: inspect the voxel effects and vegetation in the staging preview; tune cube density, readability and mobile performance based on actual visual feedback.

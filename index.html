@@ -1750,7 +1750,7 @@ function beginBasicAttackFacing(target){
 function attack(){
  if(!active||playerRespawning||cd>0||matchWon||choiceActive||shopOpen||clock.elapsedTime<fanCastUntil||clock.elapsedTime<castLockUntil)return;
  player.userData.revealedUntil=clock.elapsedTime+2.2;
- cd=selectedClass==='archer'?Math.max(1,1/(classConfig.attackCooldownFactor||1)):(selectedClass==='mage'?.52:.48)*(classConfig.attackCooldownFactor||1);attackAnim=.42;playerActionSerial++;
+ cd=1/(classConfig.attackCooldownFactor||1);attackAnim=.42;playerActionSerial++;
  basicCombo++;playerAttackVariant=(basicCombo-1)%3;const critical=selectedClass==='archer'&&basicCombo%3===0,ranged=selectedClass!=='fighter';
  const pveTarget=nearest(pveEnemies.filter(e=>!arenaWallBlocksPath(player.position.x,player.position.z,e.position.x,e.position.z)&&!barrierBlocksPath(player.position.x,player.position.z,e.position.x,e.position.z)),classConfig.range);
  if(matchMode==='pve'){

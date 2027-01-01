@@ -151,6 +151,30 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   };
   group.userData.skeleton=skeleton;
   group.userData.jointMap={shoulders:["leftShoulder","rightShoulder"],elbows:["leftElbow","rightElbow"],wrists:["leftWrist","rightWrist"],hips:["leftHip","rightHip"],knees:["leftKnee","rightKnee"],ankles:["leftAnkle","rightAnkle"]};
+  // A temporary voxel weapon is assembled at the right wrist for Fighter's
+  // Vortex of the Brand. Its cubes stay a separate InstancedMesh.
+  const fanWeaponPivot=new THREE.Group();
+  fanWeaponPivot.name="VortexBrandVoxelSword";
+  fanWeaponPivot.position.copy(skeleton.rightWrist);
+  const swordGeometry=new THREE.BoxGeometry(1,1,1);
+  const swordMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.48,metalness:.38});
+  const swordMesh=new THREE.InstancedMesh(swordGeometry,swordMaterial,17);
+  swordMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  swordMesh.frustumCulled=false;
+  const swordParts=[
+    [0,-.17,0,.105,0x443b37],[0,-.07,0,.09,0x8c765f],
+    [-.19,.075,0,.105,0xb6a184],[-.095,.075,0,.10,0xc7b394],[0,.075,0,.10,0xc7b394],[.095,.075,0,.10,0xb6a184],[.19,.075,0,.105,0x8c765f],
+    [0,.19,0,.12,0xb7b0a1],[0,.32,0,.115,0xc8c3b5],[0,.45,0,.11,0xd4cfc0],
+    [0,.58,0,.105,0xd8d4c7],[0,.71,0,.095,0xc8c3b5],[0,.82,0,.085,0xb7b0a1],
+    [0,.92,0,.075,0xd8d4c7],[0,1.005,0,.065,0xe4ddca],
+    [0,-.255,0,.09,0x665342],[0,.12,.045,.07,0x8b7b68]
+  ];
+  const swordDummy=new THREE.Object3D(),swordColor=new THREE.Color();
+  for(let i=0;i<swordParts.length;i++){const p=swordParts[i],size=p[3];swordDummy.position.set(p[0],p[1],p[2]);swordDummy.scale.set(size,size,size);swordDummy.updateMatrix();swordMesh.setMatrixAt(i,swordDummy.matrix);swordColor.setHex(p[4]);swordMesh.setColorAt(i,swordColor)}
+  swordMesh.instanceMatrix.needsUpdate=true;if(swordMesh.instanceColor)swordMesh.instanceColor.needsUpdate=true;
+  fanWeaponPivot.add(swordMesh);group.add(fanWeaponPivot);fanWeaponPivot.visible=false;
+  group.userData.fanWeaponPivot=fanWeaponPivot;
+
   group.userData.modules=[];
   group.userData.attachVoxelModule=function(module,socket="back"){
     const anchor=group.userData.voxelSockets[socket]||group.userData.voxelSockets.back;
@@ -212,6 +236,20 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     // Keep the final recovery pose alive for a brief tail after the gameplay
     // animation timer ends, then blend it smoothly back into the idle motion.
     const recoveryBlend=actionTime>0?recovery:smooth01(settleTime/settleDuration);
+    const fanWeaponAction=isCast&&castType==="fan";
+    if(fanWeaponAction){
+      const buildProgress=actionTime>0?smooth01(actionProgress/windupPhase):1-smooth01(settleTime/settleDuration);
+      const sweepProgress=THREE.MathUtils.clamp((actionProgress-windupPhase)/Math.max(.05,1-windupPhase),0,1);
+      const swingAngle=-1.02+Math.sin(sweepProgress*Math.PI*4)*.92;
+      fanWeaponPivot.visible=buildProgress>.015;
+      fanWeaponPivot.position.set(skeleton.rightWrist.x+.035,skeleton.rightWrist.y+.035,skeleton.rightWrist.z);
+      fanWeaponPivot.rotation.set(-.38,0,actionTime>0&&actionProgress<windupPhase?-.98+buildProgress*.24:swingAngle);
+      fanWeaponPivot.scale.set(.92,Math.max(.001,buildProgress),.92);
+    }else{
+      fanWeaponPivot.visible=false;
+      fanWeaponPivot.scale.set(.92,.001,.92);
+    }
+
     const isAttack=activeAction.startsWith("attack");
     const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
     const attackVariant=isAttack?Number(activeAction.split("-")[2]||0)%3:0;

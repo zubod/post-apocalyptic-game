@@ -2047,12 +2047,15 @@ const playerBasicProjectiles=[];
 function clearPlayerBasicProjectiles(){for(let i=playerBasicProjectiles.length-1;i>=0;i--)removePlayerBasicProjectileAt(i)}
 const playerProjectileDelta=new T.Vector3(),playerProjectileUp=new T.Vector3(0,1,0),playerProjectileDirection=new T.Vector3();
 function launchPlayerBasicProjectile(target,damage,onHit){
- const mage=selectedClass==='mage',color=mage?0x83c9e8:0xd9b477,origin=player.position.clone();origin.y=mage?1.48:1.28;
- const mesh=makeVoxelProjectile(color,mage?22:14,mage?.105:.09,!mage);mesh.position.copy(origin);
- const direction=playerProjectileDirection.set(target.position.x-origin.x,(target.position.y||0)+(target===enemyTree?2.45:1.08)-origin.y,target.position.z-origin.z).normalize();
- if(mage)mesh.scale.setScalar(1.05);else mesh.quaternion.setFromUnitVectors(playerProjectileUp,direction);
+ const mage=selectedClass==='mage',archer=selectedClass==='archer',color=mage?0x83c9e8:archer?0x9aaa6c:0xd9b477;
+ const origin=player.position.clone(),forwardX=Math.sin(face),forwardZ=-Math.cos(face);
+ // Release from the hand line, not the centre of the character.
+ origin.x+=forwardX*(mage?.66:.72);origin.z+=forwardZ*(mage?.66:.72);origin.y=mage?1.56:archer?1.42:1.28;
+ const mesh=makeVoxelProjectile(color,mage?22:archer?25:14,mage?.105:archer?.078:.09,!mage);mesh.position.copy(origin);
+ const direction=playerProjectileDirection.set(target.position.x-origin.x,(target.position.y||0)+(target===enemyTree?2.45:archer?1.18:1.08)-origin.y,target.position.z-origin.z).normalize();
+ if(mage)mesh.scale.setScalar(1.05);else{mesh.quaternion.setFromUnitVectors(playerProjectileUp,direction);if(archer)mesh.scale.set(1,1.12,1)}
  scene.add(mesh);
- playerBasicProjectiles.push({mesh,target,damage,onHit,damageType:mage?DAMAGE_TYPES.MAGIC:DAMAGE_TYPES.PHYSICAL,speed:mage?16:24,life:Math.max(1.1,player.position.distanceTo(target.position)/(mage?16:24)+.45),mage});
+ playerBasicProjectiles.push({mesh,target,damage,onHit,damageType:mage?DAMAGE_TYPES.MAGIC:DAMAGE_TYPES.PHYSICAL,speed:mage?16:24,life:Math.max(1.1,player.position.distanceTo(target.position)/(mage?16:24)+.45),mage,archer});
 }
 function removePlayerBasicProjectileAt(index){const p=playerBasicProjectiles[index];if(!p)return;scene.remove(p.mesh);disposeObject3D(p.mesh);playerBasicProjectiles.splice(index,1)}
 function updatePlayerBasicProjectiles(dt){

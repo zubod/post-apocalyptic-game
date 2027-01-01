@@ -1,0 +1,187 @@
+// ASHVEIL Living Voxel hero system — first isolated prototype.
+// Each cube has persistent per-particle state. InstancedMesh keeps the mobile draw-call
+// budget low without merging the particles into one rigid surface.
+const PRESETS = {
+  fighter: {
+    height: 3.36, count: 690, cube: 0.072, width: 0.98, depth: 0.58,
+    mobility: 0.31, palette: [0x11151a,0x1d232a,0x303840,0x48515a,0x687078]
+  },
+  archer: {
+    height: 2.96, count: 930, cube: 0.060, width: 0.78, depth: 0.49,
+    mobility: 0.49, palette: [0x344c31,0x536b3b,0x78824b,0x765238,0x9b8052,0xb0a06a]
+  },
+  mage: {
+    height: 2.62, count: 1420, cube: 0.047, width: 0.68, depth: 0.46,
+    mobility: 0.84, palette: [0x28275f,0x41449a,0x4f67c6,0x368eae,0x58c4d2,0x8056c7,0xa18add]
+  }
+};
+
+function seeded(seed) {
+  let x = seed >>> 0;
+  return function() {
+    x += 0x6D2B79F5;
+    let t = x;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function sampleEllipsoid(random, center, radii) {
+  // Rejection sampling produces a soft volumetric cloud, not a surface shell.
+  let x=0,y=0,z=0;
+  do {
+    x=random()*2-1; y=random()*2-1; z=random()*2-1;
+  } while (x*x+y*y+z*z>1);
+  const radial=0.68+random()*0.43;
+  return [
+    center[0]+x*radii[0]*radial,
+    center[1]+y*radii[1]*radial,
+    center[2]+z*radii[2]*radial
+  ];
+}
+
+function buildRegions(h,w,d) {
+  // Overlapping volumes deliberately soften anatomy and avoid crisp block-man silhouettes.
+  return [
+    {c:[0,h*.83,0],r:[w*.19,h*.085,d*.26],weight:0.105,part:"head"},
+    {c:[0,h*.61,0],r:[w*.34,h*.205,d*.32],weight:0.245,part:"core"},
+    {c:[0,h*.405,0],r:[w*.27,h*.125,d*.27],weight:0.095,part:"core"},
+    {c:[-w*.285,h*.625,0],r:[w*.145,h*.19,d*.19],weight:0.105,part:"leftArm"},
+    {c:[w*.285,h*.625,0],r:[w*.145,h*.19,d*.19],weight:0.105,part:"rightArm"},
+    {c:[-w*.145,h*.245,0],r:[w*.145,h*.205,d*.20],weight:0.105,part:"leftLeg"},
+    {c:[w*.145,h*.245,0],r:[w*.145,h*.205,d*.20],weight:0.105,part:"rightLeg"},
+    {c:[0,h*.54,0],r:[w*.49,h*.36,d*.47],weight:0.13,part:"halo"}
+  ];
+}
+
+export function createLivingVoxelHero(THREE, classKey="fighter") {
+  const preset=PRESETS[classKey]||PRESETS.fighter;
+  const h=preset.height,w=preset.width,d=preset.depth;
+  const random=seeded(classKey==="fighter"?1701:classKey==="archer"?2903:4109);
+  const regions=buildRegions(h,w,d);
+  const weights=regions.reduce((sum,r)=>sum+r.weight,0);
+  const geometry=new THREE.BoxGeometry(preset.cube,preset.cube,preset.cube);
+  const material=new THREE.MeshStandardMaterial({
+    color:0xffffff, roughness:.72, metalness:.08, vertexColors:true
+  });
+  const mesh=new THREE.InstancedMesh(geometry,material,preset.count);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled=false;
+  mesh.castShadow=false;
+  mesh.receiveShadow=false;
+  mesh.name="LivingVoxelParticles_"+classKey;
+  const dummy=new THREE.Object3D();
+  const base=new Float32Array(preset.count*3);
+  const phases=new Float32Array(preset.count);
+  const scales=new Float32Array(preset.count);
+  const palette=preset.palette;
+  const paletteColors=palette.map(c=>new THREE.Color(c));
+  const color=new THREE.Color();
+  const regionFor=[];
+  for(let i=0;i<preset.count;i++){
+    let pick=random()*weights,region=regions[0];
+    for(const candidate of regions){pick-=candidate.weight;if(pick<=0){region=candidate;break}}
+    const p=sampleEllipsoid(random,region.c,region.r);
+    // A few detached flecks make the contour breathe instead of ending at a hard edge.
+    const looseness=region.part==="halo"?1.24:1;
+    p[0]+=(random()-.5)*preset.cube*1.3*looseness;
+    p[1]+=(random()-.5)*preset.cube*1.3*looseness;
+    p[2]+=(random()-.5)*preset.cube*1.3*looseness;
+    base[i*3]=p[0];base[i*3+1]=p[1];base[i*3+2]=p[2];
+    phases[i]=random()*Math.PI*2;
+    scales[i]=.58+random()*.72;
+    regionFor[i]=region.part;
+    const c1=paletteColors[Math.floor(random()*paletteColors.length)];
+    color.copy(c1).multiplyScalar(.82+random()*.34);
+    mesh.setColorAt(i,color);
+    dummy.position.set(p[0],p[1],p[2]);
+    dummy.rotation.set(random()*.4,random()*.4,random()*.4);
+    const s=preset.cube*scales[i];
+    dummy.scale.set(s/preset.cube,s/preset.cube,s/preset.cube);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i,dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+
+  const group=new THREE.Group();
+  group.name="ASHVEIL_LivingVoxel_"+classKey;
+  group.add(mesh);
+  group.userData.classKey=classKey;
+  group.userData.targetHeight=h;
+  group.userData.particleCount=preset.count;
+  group.userData.particleDensity=classKey==="fighter"?"low":classKey==="mage"?"very-high":"medium";
+  group.userData.mobility=preset.mobility;
+  group.userData.voxelSockets={
+    leftShoulder:new THREE.Vector3(-w*.27,h*.66,0),
+    rightShoulder:new THREE.Vector3(w*.27,h*.66,0),
+    leftForearm:new THREE.Vector3(-w*.31,h*.48,0),
+    rightForearm:new THREE.Vector3(w*.31,h*.48,0),
+    back:new THREE.Vector3(0,h*.59,d*.38)
+  };
+  group.userData.modules=[];
+  group.userData.attachVoxelModule=function(module,socket="back"){
+    const anchor=this.userData.voxelSockets[socket]||this.userData.voxelSockets.back;
+    module.position.copy(anchor);
+    this.add(module);
+    this.userData.modules.push({module,socket});
+    return module;
+  };
+
+  let action="",actionTime=0,actionDuration=.55,actionStrength=0;
+  group.userData.setAction=function(name,strength=1,duration=.55){
+    action=name;actionTime=duration;actionDuration=duration;actionStrength=strength;
+  };
+  group.userData.update=function(dt,time,locomotion=0){
+    actionTime=Math.max(0,actionTime-dt);
+    const actionFade=actionTime>0?Math.sin(Math.PI*(1-actionTime/actionDuration)):0;
+    const activeAction=actionTime>0?action:"";
+    const stride=THREE.MathUtils.clamp(locomotion,0,1);
+    const mobility=preset.mobility;
+    for(let i=0;i<preset.count;i++){
+      const ix=i*3,bx=base[ix],by=base[ix+1],bz=base[ix+2],phase=phases[i];
+      const normalizedY=by/h;
+      const wave=Math.sin(time*(2.1+mobility*3.2)+phase+normalizedY*5.2);
+      const fine=Math.sin(time*(4.4+mobility*5.4)+phase*1.7);
+      const gait=Math.sin(time*9.2+phase*.18+(bx<0?0:Math.PI));
+      let x=bx+wave*mobility*.018+fine*mobility*.008;
+      let y=by+wave*mobility*.014+fine*mobility*.006;
+      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.014;
+      // Locomotion travels through the whole cloud with a loose alternating gait.
+      x+=Math.sin(time*9+normalizedY*3+phase*.12)*stride*.025*h*(bx<0?-1:1);
+      y+=Math.max(0,gait)*stride*.035*h*(regionFor[i].includes("Leg")?1:.22);
+      z+=Math.sin(time*9+phase*.2)*stride*.022*h;
+      if(activeAction==="cast"&&regionFor[i]==="rightArm"){
+        z-=actionFade*actionStrength*.24*h;
+        y+=actionFade*actionStrength*.035*h;
+      }else if(activeAction==="attack"&&regionFor[i]==="rightArm"){
+        z-=actionFade*actionStrength*.29*h;
+        x+=actionFade*actionStrength*.035*h;
+      }else if(activeAction==="hit"){
+        const dx=bx,dy=by-h*.55,dz=bz;
+        const len=Math.hypot(dx,dy,dz)||1;
+        const push=actionFade*actionStrength*.10*h;
+        x+=dx/len*push;y+=dy/len*push;z+=dz/len*push;
+      }else if(activeAction==="dash"){
+        z+=actionFade*actionStrength*.13*h;
+      }else if(activeAction==="death"){
+        y-=actionFade*actionStrength*.17*h;
+      }
+      const s=preset.cube*scales[i]*(1+wave*mobility*.045);
+      dummy.position.set(x,y,z);
+      dummy.rotation.set(
+        wave*mobility*.18+stride*gait*.16,
+        phase+time*mobility*.12,
+        fine*mobility*.2+stride*gait*.12
+      );
+      dummy.scale.set(s/preset.cube,s/preset.cube,s/preset.cube);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i,dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+  };
+  return group;
+}
+
+export const LIVING_VOXEL_PRESETS=PRESETS;

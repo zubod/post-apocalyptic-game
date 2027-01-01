@@ -28,9 +28,9 @@ def import_fbx(path):
     return rig, actions
 
 
-def remove_imported_source(rig, actions):
+def remove_imported_source(rig, actions, target_rig):
     for obj in list(bpy.context.scene.objects):
-        if obj != rig:
+        if obj != rig and obj != target_rig:
             bpy.data.objects.remove(obj, do_unlink=True)
     if rig:
         bpy.data.objects.remove(rig, do_unlink=True)
@@ -132,7 +132,7 @@ def main(candidate_glb, archive_path, preview_dir=None):
         if preview_dir and name in preview_names and actions and result["target_coverage"] >= 0.98:
             action = actions[0].copy()
             action.name = os.path.splitext(preview_names[name])[0]
-            remove_imported_source(rig, actions)
+            remove_imported_source(rig, actions, target_rig)
             render_action_preview(target_rig, action, os.path.join(preview_dir, preview_names[name]))
             bpy.data.actions.remove(action)
         else:

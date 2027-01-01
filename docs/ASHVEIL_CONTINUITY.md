@@ -3396,6 +3396,7 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Basic attacks now turn the player immediately toward the selected target/object using the same forward-yaw convention as movement. Applied in both Arena and PvE, including melee hits, ranged shots, guards, plants and the enemy tree.
 - Added a 0.30-second movement lock at the start of a valid basic attack. Existing joystick/keyboard intent is preserved during the brief lock, so held movement can resume afterward; dash and other ability rules are otherwise unchanged.
 - No new skills/buttons/cards, no damage/cooldown/range changes, no bot-AI or PvE expansion. Existing projectile launch origins continue to use the animated right hand.
-- Validation: module syntax checks, source-structure assertions for all three classes, target-facing branches and exact 0.30-second movement lock — pending. No real browser/WebGL or iPhone visual test performed yet.
-- Branch: `ashveil-development`; staging deployment pending.
+- Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; six structural assertions covering arm separation, facing helper, PvE and Arena target branches, exact 0.30-second lock, and preserved held movement input — PASS. No real browser/WebGL or iPhone visual test performed.
+- Branch: `ashveil-development`; code commits: `afae8722e09a290b6369e24d83e7935e3c74ffd3` (Living Voxel arms), `1bdee06ed81a7d976d288d08e307683a2b9f18e5` (attack facing and movement lock). Journal commit follows. Render staging deployment `dep-dcs2ssf40ujc73am5iug` — LIVE.
+- Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=279.
 - Next: verify arm separation and attack-facing feel in the staging match, then tune only if the visual result needs it.

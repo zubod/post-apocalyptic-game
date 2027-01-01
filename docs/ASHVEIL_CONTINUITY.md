@@ -3365,5 +3365,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - The existing projectile update continues to move that same mesh through world space toward the target and back to the current right wrist; reattachment clears the thrown flag and restores normal held-prop visibility.
 - No changes to projectile speed, return timing, attack cooldown, damage, range, hit/wall/barrier handling, skills, buttons, bots, map or progression.
 - Validation: `hero-system.js` module syntax PASS; embedded `index.html` module syntax PASS; structural assertion confirms detached state overrides hand-prop visibility. No browser/WebGL visual test or iPhone test performed.
-- Code commit: `ad6e42bc5eacf007a90f50d7ea56b4148aa1ded9`. Staging deployment pending.
+- Code commit: `ad6e42bc5eacf007a90f50d7ea56b4148aa1ded9`. Staging deployment `dep-dcs2fsuc6qcc73fk04fg` — LIVE. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=276.
 - Next: visually verify the full throw, impact and return loop in the mobile staging build.

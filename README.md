@@ -1340,3 +1340,6 @@ The follow camera is tilted farther downward. Movement now uses a floating joyst
 
 
 Latest ASHVEIL mobile UI milestone: Stage 284 refines portrait controls — smaller floating-joystick touch zone, sound toggle at the top-left, and basic attack fixed on the right edge with a half-button-width inset. See `docs/ASHVEIL_CONTINUITY.md` for validation and deployment status.
+
+
+Latest mobile control milestone: Stage 285 positions the four existing skills along the ascending diagonal marked in the reference screenshot, bottom-to-top, with dash immediately left of skill 1. See `docs/ASHVEIL_CONTINUITY.md` for validation and deployment status.

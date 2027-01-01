@@ -3226,3 +3226,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax compiled with `AsyncFunction` — PASS; structural checks confirm the same fan sweep phase drives weapon, shoulder pitch, shoulder rotation and elbow articulation — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
 - Branch: `ashveil-development`. Living Voxel code commit: `15726be26d3a6412b6671cf448f170ff6755b5c9`. Staging deployment pending.
 - Next: refine choreography for the remaining existing skills in small groups, retaining each skill's current gameplay timings and mechanics.
+
+
+## Stage 264 — Archer bow draw, aim and release choreography (2027-01-02)
+
+- Continued the planned choreography for existing skills, focusing on the Archer's bow-style actions: Pierce, Shards, Volley and Falcon.
+- Expanded the shared bow-cast classification to include Pierce and Shards, so all four existing bow actions use a coordinated draw/release pose instead of treating two as generic projectile casts.
+- Refined the draw phase: the support arm holds a steadier forward line while the drawing arm pulls farther back; shoulder pitch/rotation and elbow articulation now contribute together. Release and follow-through blend through the existing skill phase values, with a restrained wrist release rather than a wrist-only gesture.
+- The changes are presentation-only. Existing skill timing, projectiles, targeting, damage, cooldowns, movement, controls and hit logic remain unchanged.
+- No new skills, cards, buttons, damage types, PvE content or bot-AI changes.
+- Validation: Living Voxel module compiled with `AsyncFunction` — PASS; structural checks confirm all four bow skills use the shared bow choreography, shoulder/elbow drive is present, and follow-through release is phase-linked — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `a5ee0eda456cca44f325324543ad50eadfd14f89`. Staging deployment pending.
+- Next: continue with Mage projectile and channel choreography, keeping each existing skill distinct without altering gameplay.

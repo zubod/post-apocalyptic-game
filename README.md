@@ -1292,3 +1292,8 @@ Six inset Living Voxel waystone medallions now punctuate the central arena flank
 ### Latest animation milestone — Stage 268
 
 Living Voxel hit, dodge/dash and guard/block reactions now have distinct Fighter, Archer and Mage silhouettes, including directional recoil and coordinated limb/body responses. Existing gameplay triggers and combat rules are unchanged. Module syntax and structural checks passed; no real browser/WebGL or iPhone visual test was performed. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest basic-attack milestone — Stage 275
+
+The Archer now throws the exact Living Voxel spear held in the right hand. The same 19-cube mesh flies to the target, breaks off with an impact burst on walls/barriers, or completes its hit/miss path, then returns to the current wrist and reattaches. Return speed and a failsafe are tuned to restore it before the existing 1-second minimum basic-attack cooldown; Mage's orb and Fighter's punch remain unchanged. JavaScript syntax and structural checks passed; no browser/WebGL or iPhone visual test was performed. Full record: docs/ASHVEIL_CONTINUITY.md.

@@ -1311,6 +1311,38 @@ function triggerBotHitReaction(enemy,kind='slash',source=null){
  }
 }
 function damageBot(enemy,amount,effect,source=player,damageType=null){if(!enemy?.userData.alive)return 0;damageType=damageType||resolveDamageType(source,effect);enemy.userData.lastDamageType=damageType;if(source?.position&&(arenaWallBlocksPath(source.position.x,source.position.z,enemy.position.x,enemy.position.z)||barrierBlocksPath(source.position.x,source.position.z,enemy.position.x,enemy.position.z)))return 0;let moonBonus=0;if(source===player&&effect!=='dot'&&enemy===moonMarkedTarget&&clock.elapsedTime<moonMarkUntil&&damageType===DAMAGE_TYPES.MAGIC){moonBonus=16;clearMoonMark();applyControl(enemy,'slow',.85,.78);visualTargetImpact(enemy,0xc3a7ff,1.08);spawnSkillParticles(enemy.position.x,.95,enemy.position.z,0xc3a7ff,9,1.1,1.25,.34)}let dmg=Math.max(1,Math.round((amount+moonBonus)*1.2));if(effect==='mark'&&enemy===markedTarget)dmg=Math.round(dmg*1.2);dmg=absorbBotShield(enemy,dmg);if(dmg<=0){visualTargetImpact(enemy,0x83c9e8,.78);return 0}recordDamageContribution(enemy,source,dmg);enemy.userData.hp-=dmg;const reaction=effect==='heavy'?'heavy':effect==='electric'?'electric':effect==='freeze'?'freeze':effect==='magic'?'magic':'slash';triggerBotHitReaction(enemy,reaction,source);visualTargetImpact(enemy,reaction==='freeze'?0x9beaff:reaction==='electric'?0xffe58b:reaction==='heavy'?0xffc27a:reaction==='magic'?0xb9a7ff:0xe9d2b0,reaction==='heavy'?1.2:1);showDamageNumber(enemy,dmg,false,effect==='heavy'?'heavy':'normal');if(enemy===sparkTarget&&enemy.userData.sparkUntil>clock.elapsedTime)hp=Math.min(maxHp,hp+Math.max(1,Math.round(dmg*.2)));if(enemy.userData.hp<=0){recordArenaKill(enemy,source);enemy.userData.alive=false;enemy.visible=false;enemy.userData.respawnAt=clock.elapsedTime+7;reward(24)}return dmg}
+function spawnProjectileWake(projectile){
+ const dir=projectile.dir,side=new T.Vector3(-dir.z,0,dir.x),p=projectile.mesh.position,back=p.clone().addScaledVector(dir,-.42),pts=[];
+ for(let i=0;i<9;i++){const t=i/8,offset=(i%2?1:-1)*.075;pts.push([back.x+(p.x-back.x)*t+side.x*offset,p.y+(Math.random()-.5)*.11,back.z+(p.z-back.z)*t+side.z*offset,.075,0,t*4,0,projectile.trailColor||0xffa05a]);}
+ trimSkillVfxBudget('trajectory',24,1);const mesh=createVoxelCluster(pts,projectile.trailColor||0xffa05a);mesh.renderOrder=10;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:.2,max:.2,baseScale:1});
+}
+function skillImpactPulse(x,z,color,radius=1.5,duration=.48){
+ const pts=[],n=Math.max(18,Math.min(56,Math.round(radius*24)));
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=radius*(.68+(i%3)*.045);pts.push([Math.cos(a)*r,.12+(i%2)*.025,Math.sin(a)*r,.11,0,a,0,color]);}
+ for(let i=0;i<Math.max(8,Math.floor(n*.42));i++){const a=i/Math.max(8,Math.floor(n*.42))*Math.PI*2,r=radius*.43;pts.push([Math.cos(a)*r,.15,Math.sin(a)*r,.07,0,-a,0,0xffffff]);}
+ const mesh=createVoxelCluster(pts,color);mesh.position.set(x,0,z);mesh.renderOrder=6;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:1});
+}
+function trimSkillVfxBudget(kind,maxCount,incoming=1){
+ const active=skillEffects.filter(e=>e.kind===kind&&e.time>0);
+ while(active.length+incoming>maxCount){const oldest=skillEffects.find(e=>e.kind===kind&&e.time>0);if(!oldest)break;if(oldest.mesh?.parent)oldest.mesh.parent.remove(oldest.mesh);if(oldest.mesh)disposeObject3D(oldest.mesh);oldest.time=0;active.shift();}
+}
+function trimSkillParticleBudget(incomingCount){
+ const maxSystems=16,maxParticles=260;let systems=skillEffects.filter(e=>e.kind==='voxelParticles'&&e.time>0),total=systems.reduce((sum,e)=>sum+(e.particleCount||0),0);
+ while(systems.length>=maxSystems||total+incomingCount>maxParticles){const oldest=skillEffects.find(e=>e.kind==='voxelParticles'&&e.time>0);if(!oldest)break;if(oldest.mesh?.parent)oldest.mesh.parent.remove(oldest.mesh);if(oldest.mesh)disposeObject3D(oldest.mesh);oldest.time=0;total-=oldest.particleCount||0;systems=systems.filter(e=>e!==oldest);}
+}
+function spawnSkillParticles(x,y,z,color,count=14,power=2.1,lift=1.6,duration=.58){
+ count=Math.max(1,Math.min(24,Math.floor(count)));trimSkillParticleBudget(count);const positions=new Float32Array(count*3),velocities=new Float32Array(count*3),pts=[];
+ for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=.12+Math.random()*.42,k=power*(.35+Math.random()*.75);positions[i*3]=Math.cos(a)*r;positions[i*3+1]=Math.random()*.22;positions[i*3+2]=Math.sin(a)*r;velocities[i*3]=Math.cos(a)*k;velocities[i*3+1]=lift*(.45+Math.random()*.85);velocities[i*3+2]=Math.sin(a)*k;pts.push([positions[i*3],positions[i*3+1],positions[i*3+2],.085+Math.random()*.045,0,Math.random(),0,color]);}
+ const mesh=createVoxelCluster(pts,color);mesh.position.set(x,y,z);mesh.renderOrder=9;scene.add(mesh);skillEffects.push({kind:'voxelParticles',mesh,velocities,voxelPositions:positions,particleCount:count,time:duration,max:duration});
+}
+function visualRuneSigil(x,z,color,radius=1.35,duration=.62){
+ trimSkillVfxBudget('rune',10,1);const root=new T.Group();root.position.set(x,.105,z);
+ const makeRing=(r,count,size,tint)=>{const pts=[];for(let i=0;i<count;i++){const angle=i/count*Math.PI*2;pts.push([Math.cos(angle)*r,.025,Math.sin(angle)*r,size,0,angle,0,tint])}return createVoxelCluster(pts,tint)};
+ const ring=new T.Group();ring.add(makeRing(radius,48,.075,color));ring.add(makeRing(radius*.68,40,.055,0xffffff));root.add(ring);
+ const marks=new T.Group();for(let i=0;i<8;i++){const angle=i*Math.PI/4,pts=[];for(let j=0;j<4;j++){const r=radius*(.78+j*.105);pts.push([Math.cos(angle)*r,.035,Math.sin(angle)*r,.065,0,angle,0,color])}marks.add(createVoxelCluster(pts,color))}root.add(marks);
+ const sigil=new T.Group();for(let i=0;i<4;i++){const angle=i*Math.PI/2,pts=[];for(let j=0;j<4;j++){const r=radius*(.22+j*.11);pts.push([Math.cos(angle)*r,.045,Math.sin(angle)*r,.07,0,angle,0,0xffffff])}sigil.add(createVoxelCluster(pts,0xffffff))}root.add(sigil);
+ scene.add(root);skillEffects.push({kind:'rune',mesh:root,time:duration,max:duration,baseScale:1,marks,sigil});return root;
+}
 function visualZone(x,z,r,color,duration){
  const pts=[],step=Math.max(.22,r/8);for(let xx=-r;xx<=r;xx+=step)for(let zz=-r;zz<=r;zz+=step){const d=Math.hypot(xx,zz);if(d<=r&&((Math.floor((xx+r)/step)+Math.floor((zz+r)/step))%2===0||d>r*.78))pts.push([xx,.055,zz,.09,0,0,0,color])}
  const mesh=createVoxelCluster(pts,color);mesh.position.set(x,0,z);mesh.renderOrder=4;scene.add(mesh);skillEffects.push({kind:'voxelPulse',mesh,time:duration,max:duration,baseScale:.86});return mesh;

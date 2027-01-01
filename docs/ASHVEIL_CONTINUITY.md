@@ -3192,3 +3192,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Branch `ashveil-development`; code commit `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`; README commit `7c8150a13e80c0c90aa43af33ff582e260420364`. Staging deployment pending.
 - Render staging deployment `dep-dcs0hrjrjlhs73aqn05g` — `live`; latest README publication-status commit `4718e00059540b2e480571e0a3eb5ba14fbb9dac`.
 - Next: ask user to reload the staging build. If still blank, read the surfaced renderer error text to isolate the remaining device-specific failure.
+
+
+## Stage 261 — Living Voxel animation recovery after frame faults (2027-01-02)
+
+- User confirmed Stage 260 made the 3D arena visible, but player and bot Living Voxel bodies were frozen while detached team rings/gameplay entities moved and bots continued using abilities.
+- Root cause of the visible freeze in the Stage 260 fallback: it called `renderer.render(scene,camera)` but intentionally skipped `syncLivingVoxelPreviewModel(dt)`. Since Living Voxel models are independent scene-level objects, their transforms and particle animations therefore remained frozen while their underlying gameplay entities continued moving. The original exception that enters the fallback remains to be identified.
+- Updated the exception fallback to run `syncLivingVoxelPreviewModel(dt)` independently, with its own try/catch and stored error; it also independently attempts the optional Ashveil preview sync, camera update and render. A main-frame exception no longer automatically freezes the detached Living Voxel models.
+- Added a visible diagnostic panel outside the hidden legacy message element. It reports the first frame error, the Living Voxel sync result and the number of frame faults. If the isolated renderer fails, its error is appended to the same panel.
+- No changes to normal gameplay update order, skills, damage, cooldowns, map, controls, bot AI or progression. No assets/history removed.
+- Validation: embedded module compiled with `AsyncFunction` — PASS; structural checks for isolated Living Voxel sync, independent rendering and visible error reporting — PASS. No actual browser/WebGL/iPhone test was available.
+- Branch `ashveil-development`; code commit `d826e773a07009d926b5f31c2f60b75f0db46742`; README update committed separately. Render staging deployment pending.
+- Next: verify that player and bots animate in the staging build. If the diagnostic panel appears, use its exact message to locate and fix the original frame exception.

@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#panel{position:fixed;z-index:3;left:10px;right:10px;top:10px;padding:10px;border:1px solid #ffffff20;border-radius:14px;background:#101a28df;backdrop-filter:blur(12px)}#title{font-weight:750;font-size:15px}#sub{font-size:11px;color:#aab8ca;margin-top:2px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #ffffff24;background:#25364a;color:#f4f7fc;padding:8px 11px;border-radius:9px;font-weight:650}button:active{background:#42617d}#stats{font-size:12px;color:#a9d9cf;margin-top:8px}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
-<div id="panel"><div id="title">LIVING VOXEL 4.2 · ANATOMICAL FORM · PREVIEW</div><div id="sub">Анатомическая проработка объёма: грудная клетка, талия, таз, конечности и лицо · высокая плотность вокселей</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
+<div id="panel"><div id="title">LIVING VOXEL 4.3 · SLENDER ANATOMY · ORBIT CAMERA</div><div id="sub">Стройные пропорции и уточнённые анатомические переходы · свободная орбитальная камера</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
 const stats=document.getElementById('stats');
@@ -50,7 +50,12 @@ function buildForms(){
  // Rib cage: broad upper thorax tapering to the lower costal margin.
  ell(0,1.425,.002,.177,.125,.095,1);
  ell(0,1.365,-.002,.166,.115,.091,1);
- ell(0,1.305,-.004,.143,.105,.082,1);
+ ell(0,1.305,-.004,.139,.105,.080,1);
+ // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
+ limb(-.145,1.485,.047,0,1.465,.064,.018,.018,1);
+ limb(0,1.465,.064,.145,1.485,.047,.018,.018,1);
+ ell(0,1.405,.083,.022,.072,.016,1);
+ ell(-.052,1.205,.064,.048,.067,.018,1);ell(.052,1.205,.064,.048,.067,.018,1);
  // Bust volume follows the chest wall, not two detached spheres.
  ell(-.073,1.375,.055,.078,.073,.052,1);ell(.073,1.375,.055,.078,.073,.052,1);
  // Waist and abdominal wall, narrower than both rib cage and pelvis.
@@ -59,10 +64,14 @@ function buildForms(){
  ell(0,1.075,-.004,.139,.085,.084,1);
  // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
  ell(0,.995,-.006,.177,.116,.099,1);
- ell(0,.925,-.012,.187,.091,.105,1);
- ell(-.105,.925,-.058,.096,.105,.095,1);ell(.105,.925,-.058,.096,.105,.095,1);
+ ell(0,.925,-.012,.178,.091,.101,1);
+ ell(-.099,.925,-.058,.091,.101,.091,1);ell(.099,.925,-.058,.091,.101,.091,1);
  // Deltoids, upper arms, elbows, forearms, wrists and palms.
- ell(-.207,1.465,0,.071,.082,.071,0);
+ ell(-.207,1.465,0,.067,.078,.067,0);
+ ell(.207,1.465,0,.067,.078,.067,0);
+ // Biceps and triceps contours blend into the upper-arm cylinders.
+ ell(-.244,1.345,.018,.048,.093,.047,0);ell(.244,1.345,.018,.048,.093,.047,0);
+ ell(-.289,1.125,.026,.041,.073,.039,0);ell(.289,1.125,.026,.041,.073,.039,0);
  limb(-.218,1.438,0,-.267,1.245,.006,.058,.055,0);
  ell(-.267,1.235,.006,.054,.057,.052,0);
  limb(-.267,1.225,.006,-.306,1.045,.025,.047,.046,0);
@@ -88,6 +97,7 @@ function buildForms(){
  limb(-.091,.885,-.004,-.111,.59,.002,.086,.081,0);
  ell(-.111,.585,.002,.071,.091,.071,0);
  ell(-.111,.535,.009,.061,.067,.064,0);
+ ell(-.111,.415,.037,.036,.087,.043,0);
  limb(-.111,.505,.009,-.119,.235,.018,.057,.058,0);
  // Calf bellies sit high and taper toward the Achilles / ankle.
  ell(-.119,.405,-.006,.058,.115,.061,0);
@@ -97,6 +107,7 @@ function buildForms(){
  limb(.091,.885,-.004,.111,.59,.002,.086,.081,0);
  ell(.111,.585,.002,.071,.091,.071,0);
  ell(.111,.535,.009,.061,.067,.064,0);
+ ell(.111,.415,.037,.036,.087,.043,0);
  limb(.111,.505,.009,.119,.235,.018,.057,.058,0);
  ell(.119,.405,-.006,.058,.115,.061,0);
  limb(.119,.345,-.002,.124,.105,.018,.039,.043,0);
@@ -110,6 +121,9 @@ function buildForms(){
  ell(0,.955,.008,.178,.085,.095,1);
  // Back musculature and hair mass / locks.
  ell(0,1.405,-.061,.132,.142,.043,1);
+ // Scapular masses and lumbar transition, seen clearly from the rear orbit.
+ ell(-.095,1.405,-.083,.068,.108,.022,1);ell(.095,1.405,-.083,.068,.108,.022,1);
+ ell(0,1.245,-.068,.092,.115,.028,1);
  ell(0,1.205,-.054,.105,.175,.035,1);
  limb(-.065,1.79,-.063,-.092,1.555,-.05,.038,.039,2);
  limb(.065,1.79,-.063,.092,1.555,-.05,.038,.039,2);
@@ -141,18 +155,18 @@ function colorFor(x,y,z,kind,index){
 }
 function makeVoxels(){
  stats.textContent='Расчёт объёма и плотной сетки…';
- let spacing=.007, pts=[];
+ let spacing=.0065, pts=[];
  for(let attempt=0;attempt<5;attempt++){
   pts=[];
   const h=spacing*.5;
   for(let y=.025;y<=1.91;y+=spacing)for(let x=-.48;x<=.48;x+=spacing)for(let z=-.205;z<=.205;z+=spacing){
    const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
   }
-  if(pts.length>=220000)break;spacing*=.91;
+  if(pts.length>=240000)break;spacing*=.91;
  }
  // If the shape produces an unusually high count, retain a dense, spatially even subset.
- if(pts.length>220000){const stride=pts.length/220000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
- const count=pts.length;voxelScale=spacing*.46;
+ if(pts.length>240000){const stride=pts.length/240000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
+ const count=pts.length;voxelScale=spacing*.43;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  const dummy=new THREE.Object3D();
  base=new Array(count);kinds=new Array(count);phases=new Array(count);
@@ -172,10 +186,12 @@ document.getElementById('palette').onclick=()=>{palette=(palette+1)%palettes.len
 document.getElementById('rest').onclick=()=>mode='rest';
 document.getElementById('walk').onclick=()=>mode='walk';
 document.getElementById('pulse').onclick=()=>{mode='pulse';pulseAt=performance.now()/1000;};
+document.getElementById('camUp').onclick=()=>pitch=Math.min(1.15,pitch+.14);
+document.getElementById('camDown').onclick=()=>pitch=Math.max(-.72,pitch-.14);
 document.getElementById('reset').onclick=()=>{yaw=0;pitch=0;distance=4.7;};
 let down=false,lastX=0,lastY=0,pinch=0;
 renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
-renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.55,Math.min(.55,pitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});
+renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.72,Math.min(1.15,pitch-(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});
 renderer.domElement.addEventListener('pointerup',()=>down=false);renderer.domElement.addEventListener('pointercancel',()=>down=false);
 renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(2.4,Math.min(8,distance+e.deltaY*.004));},{passive:true});
 let touchDist=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)touchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
@@ -183,8 +199,9 @@ renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){co
 const clock=new THREE.Clock(),dummy=new THREE.Object3D();
 function animate(){
  requestAnimationFrame(animate);const t=clock.getElapsedTime();
- root.rotation.y=yaw;root.rotation.x=pitch;
- camera.position.set(0,1.0,distance);camera.lookAt(0,.94,0);
+ const targetY=.94;
+ camera.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,targetY+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);
+ camera.lookAt(0,targetY,0);
  if(mesh){
   for(let i=0;i<base.length;i++){
    const b=base[i],k=kinds[i],ph=phases[i];let x=b[0],y=b[1],z=b[2];

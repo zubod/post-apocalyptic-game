@@ -1103,3 +1103,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Details are appended to the existing batched perimeter-wall voxel cluster. Original wall footprint, collision boundary, map dimensions, lanes, gameplay, skills and bot behavior are unchanged.
 - Validation: embedded game module syntax — PASS; wall detail generation and original arena-boundary registration — PASS. No browser/WebGL render, full-match test or iPhone visual/performance test was performed.
 - Code commit: 81f98508cc1bbb865048c6bc12d6183fba3ea2d1. Render staging deployment `dep-dcrtn46c6qcc73f93geg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=246.
+
+
+## Stage 247 — Root buttresses and fern fans (2027-01-01)
+
+- Added low, broken Living Voxel root ridges and small fern fans at selected outer wall-foot pockets, creating a more organic transition between the fortress edge and forest floor.
+- Root and fern cubes are each batched into one InstancedMesh. Details remain below ankle height and outside the central combat lanes; no collision, movement, map dimensions, gameplay, skills or bot behavior changed.
+- Validation: embedded game module syntax — PASS; root/fern batching and insertion — PASS; existing wall collision and lane-clearance logic retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
+- Code commit: fe20a8755877323634062d2185211fa73c6aab30. Staging deployment pending.
+- Next: inspect the new edge transitions in a real device render, then tune density and silhouette only where needed.

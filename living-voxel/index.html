@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.5 — Five-Layer Outer Shell</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.6 — Atomic Heart Twin Mask</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -36,44 +36,29 @@ function buildForms(){
  forms.length=0;
  // Reference-proportioned feminine figure: use broad continuous masses and restrained landmarks,
  // avoiding hard seams or isolated anatomical bumps at this voxel scale.
- // Head and neck: rounded cranium, gently narrowing lower face and a soft chin.
+ // Head silhouette and the Twins-inspired full metallic faceplate.
+ // The skull remains softly feminine; all human facial landmarks are removed.
  ell(0,1.752,0,.096,.146,.087,0);
- ell(0,1.838,-.018,.112,.075,.105,2);
- ell(0,1.775,-.058,.119,.110,.070,2);
- // Forehead and temples blend into cheekbones; the jaw narrows toward the chin.
- ell(0,1.795,.037,.071,.061,.047,0);
- ell(-.073,1.744,.022,.027,.049,.043,0);ell(.073,1.744,.022,.027,.049,.043,0);
- ell(-.047,1.718,.055,.036,.039,.030,0);ell(.047,1.718,.055,.036,.039,.030,0);
- ell(0,1.675,.035,.064,.067,.053,0);
- ell(0,1.628,.060,.040,.026,.034,0);
- // Ears sit flush with the temples rather than projecting as round knobs.
- ell(-.097,1.737,.004,.012,.027,.018,0);ell(.097,1.737,.004,.012,.027,.018,0);
- // Nose: reduce forward projection and width; keep the bridge slim and the tip compact.
- ell(0,1.724,.086,.0075,.031,.0105,0);
- ell(0,1.694,.098,.0105,.0085,.009,0);
- ell(-.0085,1.688,.094,.0055,.0055,.006,0);ell(.0085,1.688,.094,.0055,.0055,.006,0);
- // Very soft nostril shadows, visible only at close range.
- ell(-.0065,1.685,.098,.0028,.0022,.0018,9);ell(.0065,1.685,.098,.0028,.0022,.0018,9);
- // Eyes: almond-shaped whites, smaller irises, defined pupils and softly arched brows.
- ell(-.036,1.758,.078,.018,.0075,.0048,4);ell(.036,1.758,.078,.018,.0075,.0048,4);
- ell(-.036,1.758,.0825,.0052,.0058,.0030,5);ell(.036,1.758,.0825,.0052,.0058,.0030,5);
- ell(-.036,1.758,.085,.0025,.0038,.0018,7);ell(.036,1.758,.085,.0025,.0038,.0018,7);
- limb(-.057,1.772,.078,-.016,1.774,.079,.0042,.0040,3);
- limb(.016,1.774,.079,.057,1.772,.078,.0042,.0040,3);
- // Subtle lower orbital transitions soften the eye sockets.
- limb(-.054,1.749,.078,-.018,1.747,.079,.0025,.0025,0);
- limb(.018,1.747,.079,.054,1.749,.078,.0025,.0025,0);
- // Upper and lower eyelids keep the eyes integrated into the face.
- limb(-.055,1.759,.080,-.016,1.755,.081,.0032,.0032,8);
- limb(.016,1.755,.081,.055,1.759,.080,.0032,.0032,8);
- // Lips: clearer cupid's bow, defined mouth line and softly fuller lower lip.
- ell(0,1.663,.087,.019,.0048,.0048,6);
- ell(0,1.655,.087,.016,.0052,.0045,6);
- limb(-.019,1.661,.088,0,1.660,.090,.0022,.0022,9);
- limb(0,1.660,.090,.019,1.661,.088,.0022,.0022,9);
- // Philtrum and soft mouth-corner transitions.
- limb(-.006,1.686,.093,-.004,1.674,.095,.0028,.003,0);
- limb(.006,1.686,.093,.004,1.674,.095,.0028,.003,0);
+ // Golden hair cap and swept rear volume.
+ ell(0,1.838,-.018,.112,.075,.105,11);
+ ell(0,1.775,-.058,.119,.110,.070,11);
+ // Continuous silver mask: broad forehead, smooth cheek plane and tapered jaw.
+ // Overlapping volumes create a single convex plate with no eyes, nose or mouth.
+ ell(0,1.752,.071,.077,.105,.034,10);
+ ell(0,1.690,.078,.057,.071,.031,10);
+ ell(0,1.646,.069,.035,.027,.025,10);
+ // Fine raised outer rim follows the mask perimeter without dividing its face.
+ ell(-.073,1.748,.057,.008,.083,.020,10);
+ ell(.073,1.748,.057,.008,.083,.020,10);
+ // Gold side locks and long braided sections frame the mask.
+ limb(-.087,1.810,-.005,-.108,1.690,-.025,.024,.025,11);
+ limb(-.108,1.690,-.025,-.103,1.565,-.035,.021,.022,11);
+ limb(.087,1.810,-.005,.108,1.690,-.025,.024,.025,11);
+ limb(.108,1.690,-.025,.103,1.565,-.035,.021,.022,11);
+ // Small red star emblem centred high on the forehead.
+ ell(0,1.827,.096,.010,.010,.005,12);
+ limb(-.014,1.827,.094,.014,1.827,.094,.0028,.0028,12);
+ limb(0,1.813,.094,0,1.841,.094,.0028,.0028,12);
  ell(0,1.586,0,.047,.093,.047,0);
  ell(0,1.711,.087,.014,.038,.023,0);ell(0,1.684,.104,.022,.017,.023,0);
  // Neck transitions into trapezius and shoulder girdle.
@@ -241,7 +226,7 @@ function field(x,y,z){
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){
  // Restrained facial material accents at voxel scale; skin remains the dominant tone.
- const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a};
+ const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a,10:0xbfc6ce,11:0xd5ad5d,12:0x9b1d2b};
  return new THREE.Color(colors[kind]??0xc99d88);
 }
 function makeVoxels(){
@@ -294,7 +279,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.5 · FIVE-LAYER OUTER SHELL 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.6 · ATOMIC HEART TWIN MASK 2027-01-02';
  
 }
 function loadPhotoColorMap(){

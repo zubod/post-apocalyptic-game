@@ -356,6 +356,38 @@ function tree(x,z,color){
 }
 const allyTree=tree(0,43,0x819b69),enemyTree=tree(0,-43,0x9a7660);
 arenaStaticRoot=new T.Group();for(const node of [...scene.children]){scene.remove(node);arenaStaticRoot.add(node)}arenaStaticRoot.remove(allyTree);arenaStaticRoot.remove(enemyTree);scene.add(arenaStaticRoot,allyTree,enemyTree);
+ // Stage 243: low stepped voxel escarpments soften the arena-to-forest boundary.
+ // They sit in the outer side strips, remain below hero height, and do not alter collision.
+ const escarpmentPoints=[];
+ for(const side of [-1,1]){
+  for(let segment=0;segment<9;segment++){
+   const z=-28+segment*7;
+   const bend=Math.sin(segment*1.73)*.55;
+   const baseX=side*(10.65+bend);
+   for(let layer=0;layer<5;layer++){
+    const y=.18+layer*.245,reach=1.05-layer*.13;
+    for(let k=0;k<11;k++){
+     const along=(k-5)*.29,noise=Math.sin((segment*19+k*7+layer*11)*.71)*.12;
+     const x=baseX+side*(reach*.38+noise),zz=z+along;
+     if((k+segment+layer)%7===0&&layer>1)continue;
+     const size=.24+((k*3+segment+layer)%4)*.035;
+     const palette=[0x4e5b49,0x59644e,0x69745a,0x777b63,0x89866f,0x9b9278];
+     const color=palette[(k+segment*2+layer*3)%palette.length];
+     escarpmentPoints.push([x,y,zz,size,0,(k%3-1)*.12,0,color]);
+    }
+   }
+   // Sparse moss shelves and upright grass-like voxel shoots.
+   for(let k=0;k<5;k++){
+    const xx=baseX+side*(.35+(k%2)*.34),zz=z+(k-2)*.78;
+    escarpmentPoints.push([xx,.16,zz,.28,0,0,0,0x71845b]);
+    if(k%2===0)for(let h=0;h<3;h++)escarpmentPoints.push([xx+side*.12,.3+h*.16,zz+(h-1)*.07,.105,0,side*.18,0,0x789064]);
+   }
+  }
+ }
+ const escarpments=createVoxelCluster(escarpmentPoints,0x59644e);
+ escarpments.castShadow=true;escarpments.receiveShadow=true;escarpments.userData.terrainDetail='outer-escarpments';
+ arenaStaticRoot.add(escarpments);
+
 function addExpandedBarrier(x,z,width=3.2){
  const g=new T.Group();g.position.set(x,0,z);
  const panelPoints=[];for(let px=-width/2;px<=width/2+.001;px+=.19)for(let py=.12;py<=2.62;py+=.19)panelPoints.push([px,py,0,.135,0,0,0,0x83a99a]);

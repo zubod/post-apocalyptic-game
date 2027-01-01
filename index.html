@@ -155,7 +155,7 @@ if(new URLSearchParams(location.search).get('modelPreview')==='1'){
 }
 const scene=new T.Scene();scene.background=new T.Color(0x202a23);scene.fog=new T.Fog(0x202a23,35,145);
 const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(firstRendererError){console.warn('ASHVEIL: retrying WebGL with mobile-safe settings',firstRendererError);renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default'})}renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
+scene.add(new T.HemisphereLight(0xb8c6a9,0x384333,2));const sun=new T.DirectionalLight(0xffe6c1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function box(parent,x,y,z,w,h,d,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
 const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x3d483b));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 // Clean arena floor: no decorative paving tiles, rune inlays or editor-style grid.
@@ -198,8 +198,14 @@ function addDarkPatch(x,z,r=2.25,mapKey='expanded',outline=null){
  if(outline){const shape=new T.Shape();outline.forEach(([px,pz],i)=>i?shape.lineTo(px,pz):shape.moveTo(px,pz));shape.closePath();shadeGeometry=new T.ShapeGeometry(shape,16)}else shadeGeometry=new T.CircleGeometry(r,48);
  const shade=new T.Mesh(shadeGeometry,new T.MeshBasicMaterial({color:0x080b10,transparent:true,opacity:.79,side:T.DoubleSide,depthWrite:false}));shade.rotation.x=outline?Math.PI/2:-Math.PI/2;g.add(shade);
  if(outline){const edgePoints=outline.map(([px,pz])=>new T.Vector3(px,.025,pz));g.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(edgePoints),new T.LineBasicMaterial({color:0x263b32,transparent:true,opacity:.52})))}else{const rim=new T.Mesh(new T.RingGeometry(r*.88,r*1.04,48),new T.MeshBasicMaterial({color:0x263b32,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false}));rim.rotation.x=-Math.PI/2;rim.position.y=.018;g.add(rim)}
- const candidates=[[0,0],[-.55,0],[.55,.25],[0,.65],[0,-.65],[-.7,.7],[.7,-.7],[-.7,-.7],[.7,.7],[0,1.05],[0,-1.05]];let placed=0;
- for(const [bx,bz] of candidates){if(outline&&(!pointInDarkPolygon(bx,bz,outline)||darkPolygonEdgeDistance(bx,bz,outline)<.48))continue;if(placed>=9)break;const bush=new T.Mesh(new T.IcosahedronGeometry(.34+(placed%3)*.11,1),mat(placed%2?0x18251e:0x101b19));bush.position.set(bx,.22+(placed%3)*.07,bz);bush.scale.set(.85,.58+(placed%3)*.1,1.15);g.add(bush);if(placed%3===0){const stone=new T.Mesh(new T.DodecahedronGeometry(.22,0),mat(0x282b2a));stone.position.set(bx*.72,.17,bz*.72);stone.scale.y=.65;g.add(stone)}placed++}
+ const candidates=[[0,0],[-.55,0],[.55,.25],[0,.65],[0,-.65],[-.7,.7],[.7,-.7],[-.7,-.7],[.7,.7],[0,1.05],[0,-1.05]];let placed=0;const foliagePoints=[];
+ for(const [bx,bz] of candidates){if(outline&&(!pointInDarkPolygon(bx,bz,outline)||darkPolygonEdgeDistance(bx,bz,outline)<.48))continue;if(placed>=9)break;
+  const h=.34+(placed%3)*.11,shade=placed%2?0x263c2e:0x1b3027;
+  for(let k=0;k<13;k++){const a=k*2.399963,rr=.08+Math.sqrt(k/13)*h*.72;foliagePoints.push([bx+Math.cos(a)*rr,.16+(k%4)*.105+(placed%3)*.035,bz+Math.sin(a)*rr,.12+(k%3)*.025,0,a*.25,0,shade])}
+  if(placed%3===0)for(let k=0;k<7;k++){const a=k*2.399963,rr=.11+Math.sqrt(k/7)*.19;foliagePoints.push([bx*.72+Math.cos(a)*rr,.12+(k%3)*.075,bz*.72+Math.sin(a)*rr,.105,0,a*.2,0,0x74775e])}
+  placed++
+ }
+ if(foliagePoints.length)g.add(createVoxelCluster(foliagePoints,0x263c2e));
  (arenaStaticRoot||scene).add(g);darkZones.push({x,z,r,outline,group:g,mapKey})
 }
 
@@ -284,7 +290,15 @@ function tree(x,z,color){
 }
 const allyTree=tree(0,43,0x819b69),enemyTree=tree(0,-43,0x9a7660);
 arenaStaticRoot=new T.Group();for(const node of [...scene.children]){scene.remove(node);arenaStaticRoot.add(node)}arenaStaticRoot.remove(allyTree);arenaStaticRoot.remove(enemyTree);scene.add(arenaStaticRoot,allyTree,enemyTree);
-function addExpandedBarrier(x,z,width=3.2){const g=new T.Group();g.position.set(x,0,z);const panel=new T.Mesh(new T.BoxGeometry(width,2.65,.16),new T.MeshStandardMaterial({color:0x83a99a,emissive:0x314e3e,emissiveIntensity:.75,transparent:true,opacity:.27,roughness:.38,depthWrite:false}));panel.position.y=1.32;g.add(panel);for(const side of [-1,1]){const post=new T.Mesh(new T.CylinderGeometry(.13,.18,2.9,8),mat(0x718b70));post.position.set(side*width/2,1.45,0);g.add(post)}const sigil=new T.Mesh(new T.TorusGeometry(.24,.045,6,20),new T.MeshBasicMaterial({color:0xc2d7ad}));sigil.position.y=2.9;g.add(sigil);arenaStaticRoot.add(g);arenaBarriers.push({x,z,hw:width/2,mesh:g})}
+function addExpandedBarrier(x,z,width=3.2){
+ const g=new T.Group();g.position.set(x,0,z);
+ const panelPoints=[];for(let px=-width/2;px<=width/2+.001;px+=.19)for(let py=.12;py<=2.62;py+=.19)panelPoints.push([px,py,0,.135,0,0,0,0x83a99a]);
+ const panel=createVoxelCluster(panelPoints,0x83a99a);panel.material.transparent=true;panel.material.opacity=.27;panel.material.depthWrite=false;panel.material.emissive=new T.Color(0x314e3e);panel.material.emissiveIntensity=.75;g.add(panel);
+ const postPoints=[];for(const side of [-1,1])for(let py=.12;py<=2.9;py+=.2)for(let k=0;k<4;k++){const a=k*Math.PI/2;postPoints.push([side*width/2+Math.cos(a)*.11,py,Math.sin(a)*.11,.16,0,a,0,0x718b70])}
+ g.add(createVoxelCluster(postPoints,0x718b70));
+ g.add(voxelRing(.24,2.9,16,.065,0xc2d7ad));
+ arenaStaticRoot.add(g);arenaBarriers.push({x,z,hw:width/2,mesh:g})
+}
 // Expanded arena follows the supplied hand sketch: four diagonal walls,
 // two curved central walls, paired cross-lane wall/barrier groups and stealth pockets.
 function addArenaArc(cx,cz,rx,rz,upper=true){

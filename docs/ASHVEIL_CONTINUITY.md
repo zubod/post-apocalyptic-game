@@ -2880,3 +2880,15 @@
 - Validation: module syntax parsed successfully. Deterministic 60 Hz simulation for Fighter (500), Archer (675) and Mage (1,030) produced 0 unsettled particles in all cases; all cubes contacted the floor and stopped within 1.28 seconds. Maximum horizontal radius from the death point was approximately 1.26 model units in this test. Visual/browser and iPhone checks remain pending.
 - Code commit: 1a87055501c4d7b7ee37ef6c8b6aa4a3aca61006. Staging deployment pending.
 - Next: collect user visual feedback on the revised breakup radius, then continue refining combat animation readability and Living Voxel lighting/material response.
+
+
+## Stage 231 — Living Voxel combat VFX and vegetation (2027-01-01)
+
+- Reworked the skill VFX vocabulary around cube clusters: cast charge motifs, runic sigils, ground pulses, area telegraphs/zones, fan sectors, beams, chain links, slash arcs, projectile wakes, hit-confirm rings/contact flashes and skill particle bursts. The fireball projectile is now a compact orange/red cube cluster with the existing projectile path and detonation logic.
+- Basic attacks now use voxel impact signatures and voxel ranged projectiles. Existing class-specific attack flow, target selection, projectile speed/lifetime, hit callbacks, physical/magical damage types and cooldowns were preserved.
+- Rebuilt harvestable plants from voxel stems, layered cube leaves, cube buds and rare crowns. Rebuilt arena trees from cube trunks and clustered voxel canopies. Plant health, harvesting, payout, respawn and health-bar attachment remain intact.
+- Added shared createVoxelCluster() and makeVoxelProjectile() helpers. Each cluster uses InstancedMesh to keep draw calls low; skill particles maintain independent per-cube position/velocity state and animate separately.
+- No new skills, cards, buttons, damage types, gameplay rules, PvE content or bot-AI changes.
+- Validation: embedded ES module syntax — PASS; required helper/visual function uniqueness — PASS; voxel particle and pulse update branches — PASS; basic projectile path still carries its original damage type/speed — PASS; plant harvest and payout functions remain present — PASS. Browser/WebGL rendering, full match and iPhone performance/visual quality were not tested.
+- Code commits: see branch history for Stage 231 incremental commits. Latest index commit: 65a7a8e15542288b953309cdb73edac810831fcb.
+- Next: review the preview for voxel density/readability, then refine only issues confirmed by visual inspection.

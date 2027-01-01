@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 7.2 — Solid Photo-Colored Voxel Shell</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 7.2 — Expanded Recess</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -227,7 +227,7 @@ function field(x,y,z){
   best+=groove(segmentDistance(x,y,side*.035,.865,side*.073,.805),.014,.00055);
  }
  // A broader, deeper central recess with a firmer transition; no raised center or paired side bulges.
- best+=.12075*Math.exp(-Math.pow(Math.abs(x)/.207,4)-Math.pow(Math.abs(y-.939)/.216,4))*frontWeight;
+ best+=.2415*Math.exp(-Math.pow(Math.abs(x)/.414,4)-Math.pow(Math.abs(y-.939)/.324,4))*frontWeight;
  // A shallow, softly blended oval navel recess, lowered on the abdominal wall.
  // Smooth subtraction avoids a sharp rim or detached voxel fragments.
  const nx=x/.014, ny=(y-1.115)/.016, nz=(z-.081)/.022;
@@ -311,7 +311,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 7.2 · SOLID PHOTO-COLORED VOXEL SHELL 2027-01-02';
+ stats.textContent='LIVING VOXEL 7.2 · EXPANDED RECESS 2027-01-02';
  
 }
 function loadPhotoColorMap(){

@@ -49,8 +49,9 @@ function buildRegions(h,w,d) {
     {c:[0,h*.405,0],r:[w*.27,h*.125,d*.27],weight:0.095,part:"core"},
     {c:[-w*.285,h*.625,0],r:[w*.145,h*.19,d*.19],weight:0.105,part:"leftArm"},
     {c:[w*.285,h*.625,0],r:[w*.145,h*.19,d*.19],weight:0.105,part:"rightArm"},
-    {c:[-w*.145,h*.245,0],r:[w*.145,h*.205,d*.20],weight:0.105,part:"leftLeg"},
-    {c:[w*.145,h*.245,0],r:[w*.145,h*.205,d*.20],weight:0.105,part:"rightLeg"},
+    // Separate thigh volumes intentionally leave a visible center gap; the pelvis still overlaps their upper ends.
+    {c:[-w*.195,h*.245,0],r:[w*.112,h*.205,d*.19],weight:0.105,part:"leftLeg"},
+    {c:[w*.195,h*.245,0],r:[w*.112,h*.205,d*.19],weight:0.105,part:"rightLeg"},
     {c:[0,h*.54,0],r:[w*.49,h*.36,d*.47],weight:0.13,part:"halo"}
   ];
 }
@@ -140,9 +141,9 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     leftShoulder:new THREE.Vector3(-w*.255,h*.685,0), rightShoulder:new THREE.Vector3(w*.255,h*.685,0),
     leftElbow:new THREE.Vector3(-w*.355,h*.595,0), rightElbow:new THREE.Vector3(w*.355,h*.595,0),
     leftWrist:new THREE.Vector3(-w*.415,h*.485,0), rightWrist:new THREE.Vector3(w*.415,h*.485,0),
-    leftHip:new THREE.Vector3(-w*.145,h*.345,0), rightHip:new THREE.Vector3(w*.145,h*.345,0),
-    leftKnee:new THREE.Vector3(-w*.16,h*.175,0), rightKnee:new THREE.Vector3(w*.16,h*.175,0),
-    leftAnkle:new THREE.Vector3(-w*.15,h*.055,0), rightAnkle:new THREE.Vector3(w*.15,h*.055,0)
+    leftHip:new THREE.Vector3(-w*.185,h*.345,0), rightHip:new THREE.Vector3(w*.185,h*.345,0),
+    leftKnee:new THREE.Vector3(-w*.205,h*.175,0), rightKnee:new THREE.Vector3(w*.205,h*.175,0),
+    leftAnkle:new THREE.Vector3(-w*.215,h*.055,0), rightAnkle:new THREE.Vector3(w*.215,h*.055,0)
   };
   group.userData.skeleton=skeleton;
   group.userData.jointMap={shoulders:["leftShoulder","rightShoulder"],elbows:["leftElbow","rightElbow"],wrists:["leftWrist","rightWrist"],hips:["leftHip","rightHip"],knees:["leftKnee","rightKnee"],ankles:["leftAnkle","rightAnkle"]};
@@ -172,6 +173,13 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const idle=Math.max(0,1-walkBlend);
     const gaitFrequency=1.25+runBlend*.70;
     gaitPhase+=Math.max(0,Math.min(dt,.05))*Math.PI*2*gaitFrequency*walkBlend;
+    const cycle=((gaitPhase/(Math.PI*2))%1+1)%1;
+    const sampleCurve=(keys,p)=>{for(let k=1;k<keys.length;k++){if(p<=keys[k][0]){const a=keys[k-1],b=keys[k],t=THREE.MathUtils.clamp((p-a[0])/(b[0]-a[0]),0,1),e=t*t*(3-2*t);return a[1]+(b[1]-a[1])*e}}return keys[keys.length-1][1]};
+    const legCurves=[
+      [[0,25],[.08,20],[.30,5],[.50,-10],[.62,-10],[.75,10],[.87,25],[1,25]],
+      [[0,5],[.08,15],[.30,5],[.50,8],[.62,35],[.75,60],[.87,25],[1,5]],
+      [[0,0],[.08,-8],[.30,5],[.50,12],[.62,18],[.75,5],[.87,0],[1,0]]
+    ];
     for(let i=0;i<preset.count;i++){
       const ix=i*3,bx=base[ix],by=base[ix+1],bz=base[ix+2],phase=phases[i];
       const normalizedY=by/h,part=regionFor[i];
@@ -207,22 +215,30 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const left=part==="leftLeg",prefix=left?"left":"right";
         const hip=skeleton[prefix+"Hip"],knee=skeleton[prefix+"Knee"];
         const t=THREE.MathUtils.clamp((hip.y-by)/Math.max(.001,hip.y-skeleton[prefix+"Ankle"].y),0,1);
-        const sidePhase=((gaitPhase/(Math.PI*2)+(left?0:.5))%1+1)%1;
-        const stance=sidePhase<.62;
-        const swingProgress=stance?0:(sidePhase-.62)/.38;
+        const sidePhase=(cycle+(left?0:.5))%1;
+        const stance=sidePhase<.60;
+        const swingProgress=stance?0:(sidePhase-.60)/.40;
         const swingEase=swingProgress*swingProgress*(3-2*swingProgress);
-        const swing=(left?gait:gaitOpposite)*gaitAmp;
-        const hipAngle=swing*.19+((activeAction==="dash"||activeAction==="dodge")?-.18*actionFade:0);
-        const kneeBend=stance?0:Math.sin(Math.PI*swingProgress);
-        const kneeAngle=-kneeBend*.15*gaitAmp+((activeAction==="dash"||activeAction==="dodge")?-.32*actionFade:0);
+        const phaseHip=sampleCurve(legCurves[0],sidePhase);
+        const phaseKnee=sampleCurve(legCurves[1],sidePhase);
+        const phaseAnkle=sampleCurve(legCurves[2],sidePhase);
+        const hipAngle=-phaseHip*Math.PI/180*gaitAmp+((activeAction==="dash"||activeAction==="dodge")?-.18*actionFade:0);
+        const kneeAngle=phaseKnee*Math.PI/180*gaitAmp+((activeAction==="dash"||activeAction==="dodge")?.32*actionFade:0);
+        const ankleAngle=phaseAnkle*Math.PI/180*gaitAmp;
         let p=rotateX(x,y,z,hip,hipAngle);
-        if(t>.43){const kneePivot=rotateX(knee.x,knee.y,0,hip,hipAngle);p=rotateX(p[0],p[1],p[2],{x:knee.x,y:kneePivot[1],z:kneePivot[2]},kneeAngle*((t-.43)/.57))}
+        const kneePivot=rotateX(knee.x,knee.y,0,hip,hipAngle);
+        if(t>.40)p=rotateX(p[0],p[1],p[2],{x:kneePivot[0],y:kneePivot[1],z:kneePivot[2]},kneeAngle*THREE.MathUtils.clamp((t-.40)/.60,0,1));
+        const ankle=skeleton[prefix+"Ankle"];
+        const anklePivot=rotateX(ankle.x,ankle.y,0,hip,hipAngle);
+        const lowerBlend=THREE.MathUtils.clamp((.19-normalizedY)/.14,0,1);
+        if(lowerBlend>.01)p=rotateX(p[0],p[1],p[2],{x:anklePivot[0],y:anklePivot[1],z:anklePivot[2]},-ankleAngle*lowerBlend);
         x=p[0];y=p[1];z=p[2];
-        // Two-phase foot path: planted foot travels back with the stride; only the swing phase lifts it.
-        const footTravel=stance?(0.5-sidePhase/.62):(-.5+swingEase);
-        const footLift=stance?0:Math.sin(Math.PI*swingProgress)*.032*h*gaitAmp;
+        // A 60/40 stance/swing cycle: the support foot rolls through the ground,
+        // then the knee folds to clear the floor before extending for heel contact.
+        const footTravel=stance?(0.5-sidePhase/.60):(-.5+swingEase);
+        const footLift=stance?0:Math.sin(Math.PI*swingProgress)*.055*h*gaitAmp;
         const lowerLegWeight=THREE.MathUtils.clamp((.48-normalizedY)/.32,0,1);
-        z+=footTravel*.075*h*gaitAmp*lowerLegWeight;
+        z+=footTravel*.115*h*gaitAmp*lowerLegWeight;
         y+=footLift*lowerLegWeight;
       }
       // Idle breathing and a soft, continuous particle drift.
@@ -235,18 +251,18 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const leg=isLeg,arm=isArm;
       if(leg){
         const legSwing=part==="leftLeg"?gait:gaitOpposite;
-        y+=Math.max(0,legSwing)*gaitAmp*.018*h;
-        z+=legSwing*gaitAmp*.026*h;
-        x+=legSwing*gaitAmp*.003*h*(part==="leftLeg"?-1:1);
+        y+=Math.max(0,legSwing)*gaitAmp*.012*h;
+        z+=legSwing*gaitAmp*.010*h;
+        x+=legSwing*gaitAmp*.002*h*(part==="leftLeg"?-1:1);
       }else if(arm){
         const armSwing=part==="leftArm"?gaitOpposite:gait;
         z+=armSwing*gaitAmp*.032*h;
         x+=armSwing*gaitAmp*.008*h*(part==="leftArm"?-1:1);
       }
       if(isCore){
-        const weightShift=Math.sin(gaitPhase)*gaitAmp*.009*h;
-        x+=weightShift*(normalizedY<.48?.55:.18);
-        y+=Math.sin(gaitPhase*2)*gaitAmp*.004*h;
+        const weightShift=Math.sin(gaitPhase)*gaitAmp*.015*h;
+        x+=weightShift*(normalizedY<.48?.72:.22);
+        y+=Math.sin(gaitPhase*2)*gaitAmp*.006*h;
         z-=runBlend*.012*h*(normalizedY>.35?.65:.15);
       }
       let actionLean=0,actionLift=0,actionTwist=0,actionSpread=0;

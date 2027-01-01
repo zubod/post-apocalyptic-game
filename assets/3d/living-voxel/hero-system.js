@@ -256,15 +256,16 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     return module;
   };
 
-  let action="",lastAction="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0,gaitBlend=0,runBlendSmooth=0,actionPhases=null,settleTime=0;
+  let action="",lastAction="",actionTime=0,actionDuration=.55,actionStrength=0,actionHitDirection={x:0,z:1},gaitPhase=0,gaitBlend=0,runBlendSmooth=0,actionPhases=null,settleTime=0;
   const settleDuration=.18;
   const debrisPosition=new Float32Array(preset.count*3),debrisVelocity=new Float32Array(preset.count*3);
   const debrisSettled=new Uint8Array(preset.count),debrisBounces=new Uint8Array(preset.count);
   let debrisActive=false,debrisElapsed=0,respawnActive=false,respawnElapsed=0;
   const smooth01=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
-  group.userData.setAction=function(name,strength=1,duration=.55,phaseProfile=null){
+  group.userData.setAction=function(name,strength=1,duration=.55,phaseProfile=null,hitDirection=null){
     const wasDead=debrisActive;
     action=name;lastAction=name;actionTime=duration;actionDuration=duration;actionStrength=strength;settleTime=0;
+    if(hitDirection&&Number.isFinite(hitDirection.x)&&Number.isFinite(hitDirection.z)){const length=Math.hypot(hitDirection.x,hitDirection.z)||1;actionHitDirection={x:hitDirection.x/length,z:hitDirection.z/length}}else actionHitDirection={x:0,z:1};
     actionPhases=phaseProfile?{windup:THREE.MathUtils.clamp(phaseProfile.windup,.06,.78),release:THREE.MathUtils.clamp(phaseProfile.release,.2,.94)}:null;
     if(name==="death"&&!wasDead){
       debrisActive=true;debrisElapsed=0;respawnActive=false;
@@ -746,11 +747,14 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         }
         if(leg&&part==="rightLeg")z+=h*(anticipation*-.018+strike*.065)*power;
       }else if(activeAction==="hit"||activeAction==="heavyHit"||activeAction==="magicHit"){
-        const dx=bx,dy=by-h*.55,dz=bz,len=Math.hypot(dx,dy,dz)||1;
+        const dy=by-h*.55,verticalLen=Math.hypot(dy,h*.55)||1;
         const power=activeAction==="heavyHit"?1.45:activeAction==="magicHit"?.82:1;
         const classResist=classKey==="fighter"?.78:classKey==="archer"?1.08:.94;
         const push=actionFade*actionStrength*.13*h*power*classResist;
-        x+=dx/len*push;y+=dy/len*push;z+=dz/len*push;
+        // Push the whole particle cloud away from the actual attacker, in model-local space.
+        x+=actionHitDirection.x*push*.82;
+        y+=dy/verticalLen*push*.24;
+        z+=actionHitDirection.z*push*.82;
         actionLean=-(classKey==="fighter"?.038:.055)*actionFade*power;
         actionTwist=(bx<0?-1:1)*.10*actionFade*power;
         if(isArm){

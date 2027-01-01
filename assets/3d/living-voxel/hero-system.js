@@ -134,6 +134,18 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     rightForearm:new THREE.Vector3(w*.31,h*.48,0),
     back:new THREE.Vector3(0,h*.59,d*.38)
   };
+  // Anatomical landmarks are shared across classes and scaled from each class preset.
+  // They are control pivots, not hard mesh boundaries: particles remain a soft, overlapping cloud.
+  const skeleton={
+    leftShoulder:new THREE.Vector3(-w*.255,h*.685,0), rightShoulder:new THREE.Vector3(w*.255,h*.685,0),
+    leftElbow:new THREE.Vector3(-w*.355,h*.595,0), rightElbow:new THREE.Vector3(w*.355,h*.595,0),
+    leftWrist:new THREE.Vector3(-w*.415,h*.485,0), rightWrist:new THREE.Vector3(w*.415,h*.485,0),
+    leftHip:new THREE.Vector3(-w*.145,h*.345,0), rightHip:new THREE.Vector3(w*.145,h*.345,0),
+    leftKnee:new THREE.Vector3(-w*.16,h*.175,0), rightKnee:new THREE.Vector3(w*.16,h*.175,0),
+    leftAnkle:new THREE.Vector3(-w*.15,h*.055,0), rightAnkle:new THREE.Vector3(w*.15,h*.055,0)
+  };
+  group.userData.skeleton=skeleton;
+  group.userData.jointMap={shoulders:["leftShoulder","rightShoulder"],elbows:["leftElbow","rightElbow"],wrists:["leftWrist","rightWrist"],hips:["leftHip","rightHip"],knees:["leftKnee","rightKnee"],ankles:["leftAnkle","rightAnkle"]};
   group.userData.modules=[];
   group.userData.attachVoxelModule=function(module,socket="back"){
     const anchor=group.userData.voxelSockets[socket]||group.userData.voxelSockets.back;
@@ -172,6 +184,31 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       let x=bx+wave*mobility*.009+fine*mobility*.004;
       let y=by+wave*mobility*.007+fine*mobility*.003;
       let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007;
+      // Joint-driven limb articulation: particles are projected onto anatomical segments.
+      const rotateZ=(px,py,pz,pivot,angle)=>{const dx=px-pivot.x,dy=py-pivot.y,c=Math.cos(angle),sn=Math.sin(angle);return [pivot.x+dx*c-dy*sn,pivot.y+dx*sn+dy*c,pz]};
+      const rotateX=(px,py,pz,pivot,angle)=>{const dy=py-pivot.y,dz=pz-pivot.z,c=Math.cos(angle),sn=Math.sin(angle);return [px,pivot.y+dy*c-dz*sn,pivot.z+dy*sn+dz*c]};
+      if(isArm){
+        const left=part==="leftArm",prefix=left?"left":"right";
+        const shoulder=skeleton[prefix+"Shoulder"],elbow=skeleton[prefix+"Elbow"],wrist=skeleton[prefix+"Wrist"];
+        const vx=wrist.x-shoulder.x,vy=wrist.y-shoulder.y;
+        const t=THREE.MathUtils.clamp(((bx-shoulder.x)*vx+(by-shoulder.y)*vy)/(vx*vx+vy*vy),0,1);
+        const swing=(left?gaitOpposite:gait)*gaitAmp;
+        const shoulderAngle=swing*.34+((activeAction==="attack"||activeAction==="heavyAttack")?-.22*actionFade:0)+((activeAction==="cast"||activeAction==="skill")?.18*actionFade:0);
+        const elbowAngle=.10+swing*.12+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+((activeAction==="cast"||activeAction==="skill")?-.24*actionFade:0);
+        let p=rotateZ(x,y,z,shoulder,shoulderAngle);
+        if(t>.42){const elbowT=(t-.42)/.58;const pivot=rotateZ(elbow.x,elbow.y,0,shoulder,shoulderAngle);p=rotateZ(p[0],p[1],p[2],{x:pivot[0],y:pivot[1]},elbowAngle*elbowT)}
+        x=p[0];y=p[1];z=p[2];
+      }else if(isLeg){
+        const left=part==="leftLeg",prefix=left?"left":"right";
+        const hip=skeleton[prefix+"Hip"],knee=skeleton[prefix+"Knee"];
+        const t=THREE.MathUtils.clamp((hip.y-by)/Math.max(.001,hip.y-skeleton[prefix+"Ankle"].y),0,1);
+        const swing=(left?gait:gaitOpposite)*gaitAmp;
+        const hipAngle=swing*.42+((activeAction==="dash"||activeAction==="dodge")?-.18*actionFade:0);
+        const kneeAngle=Math.max(0,swing)*-.16+((activeAction==="dash"||activeAction==="dodge")?-.32*actionFade:0);
+        let p=rotateX(x,y,z,hip,hipAngle);
+        if(t>.43){const kneePivot=rotateX(knee.x,knee.y,0,hip,hipAngle);p=rotateX(p[0],p[1],p[2],{x:knee.x,y:kneePivot[1],z:kneePivot[2]},kneeAngle*((t-.43)/.57))}
+        x=p[0];y=p[1];z=p[2];
+      }
       // Idle breathing and a soft, continuous particle drift.
       const breath=Math.sin(time*2.15+normalizedY*2.4)*.012*h*idle;
       y+=breath*(normalizedY>.43?1:.35);

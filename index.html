@@ -607,7 +607,7 @@ function addArenaBoundary(){
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
- const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[],forestFloorPatches=[],forestBloomStems=[],forestBloomHeads=[];
+ const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[],forestFloorPatches=[],forestBloomStems=[],forestBloomHeads=[],causewaySlabs=[],causewayInlays=[],causewaySeams=[];
  const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
  // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
  for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
@@ -743,6 +743,37 @@ function addArenaGroundCover(){
    }
   }
  }
+ // Stage 273: worn central causeway mosaics add texture to the open middle without obstructing combat.
+ // Three paired low paving islands sit beside, not inside, the primary fighting axis.
+ for(const side of [-1,1])for(let island=0;island<6;island++){
+  const z=-32+island*12.8+(hash(side,island,151)-.5)*1.25;
+  const cx=side*(3.45+hash(side,island,152)*.38);
+  const length=2.15+hash(side,island,153)*.65;
+  // Broken staggered slabs create an ancient path edge, with deliberate gaps.
+  for(let row=0;row<4;row++)for(let col=0;col<5;col++){
+   const roll=hash(cx+row,z+col,154);
+   if(roll<.2)continue;
+   const px=cx+(row-1.5)*.39+(hash(row,col,155)-.5)*.13;
+   const pz=z+(col-2)*(.25+length*.035)+(hash(px,col,156)-.5)*.12;
+   const size=.16+hash(px,pz,157)*.12;
+   const tint=roll>.82?0xaaa184:roll>.58?0x8e907b:roll>.36?0x777d6b:0x626e60;
+   causewaySlabs.push([px,.035+hash(px,pz,158)*.018,pz,size,0,(hash(px,pz,159)-.5)*.22,0,tint]);
+   if(roll>.73)causewaySlabs.push([px+side*.075,.065,pz+.045,size*.48,0,side*.12,0,0xb0a789]);
+  }
+  // Short broken inlay strokes hint at old wayfinding marks; no tall or emissive pieces.
+  for(let mark=0;mark<5;mark++){
+   const mz=z+(mark-2)*.34,offset=(hash(cx,mark,160)-.5)*.28;
+   causewayInlays.push([cx+offset,.052,mz,.075,0,side*.18,0,mark%2?0x9a8d69:0x829078]);
+   if(mark===1||mark===3)causewayInlays.push([cx+offset+side*.13,.05,mz+.08,.052,0,side*.5,0,0xb0a789]);
+  }
+  // Moss-darkened fissures soften each island's outline.
+  for(let seam=0;seam<7;seam++){
+   const angle=seam/6*Math.PI*2;
+   const px=cx+Math.cos(angle)*(.86+hash(cx,seam,161)*.2);
+   const pz=z+Math.sin(angle)*(.58+hash(z,seam,162)*.16);
+   causewaySeams.push([px,.028,pz,.085+hash(px,pz,163)*.045,0,angle,0,seam%3?0x596d4d:0x718052]);
+  }
+ }
  // Stage 269: shallow, broken stone shelves add readable terrain relief along both side shoulders.
  // Their profile stays ankle-low and outside the central combat corridor; all pieces are batched.
  for(const side of [-1,1])for(let pocket=0;pocket<15;pocket++){
@@ -802,8 +833,9 @@ function addArenaGroundCover(){
  const understoryLeafMesh=createVoxelCluster(understoryLeaves,0x5c794c),understoryStemMesh=createVoxelCluster(understoryStems,0x665342),forestMushroomMesh=createVoxelCluster(forestMushrooms,0xc08a5d);
  const forestFloorMesh=createVoxelCluster(forestFloorPatches,0x596d4d),forestBloomStemMesh=createVoxelCluster(forestBloomStems,0x617b62),forestBloomHeadMesh=createVoxelCluster(forestBloomHeads,0x9ca8a0);
  const terrainShelfMesh=createVoxelCluster(terrainShelves,0x626e5b),terrainMossMesh=createVoxelCluster(terrainMossSeams,0x566d48);
+ const causewaySlabMesh=createVoxelCluster(causewaySlabs,0x777d6b),causewayInlayMesh=createVoxelCluster(causewayInlays,0x9a8d69),causewaySeamMesh=createVoxelCluster(causewaySeams,0x596d4d);
  const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48),trackMesh=createVoxelCluster(laneFragments,0x777b69),rootMesh=createVoxelCluster(edgeRoots,0x566d48);
- for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,fallenRootwoodMesh,rootwoodMossMesh,understoryLeafMesh,understoryStemMesh,forestMushroomMesh,forestFloorMesh,forestBloomStemMesh,forestBloomHeadMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+ for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,causewaySlabMesh,causewayInlayMesh,causewaySeamMesh,fallenRootwoodMesh,rootwoodMossMesh,understoryLeafMesh,understoryStemMesh,forestMushroomMesh,forestFloorMesh,forestBloomStemMesh,forestBloomHeadMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
 }
 
 addArenaBoundary();

@@ -198,6 +198,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const channelCast=["storm","gravity","moon","bulwark","frost","rift","heal","mend","renew"].includes(castType);
     const sweepCast=["fan","blood","quake","thundergrip","ram","chain","huntdash","retreat"].includes(castType);
     const projectileCast=["fireball","pierce","net","shards","volley","ricochet","chainbolt","spark","mark","falcon"].includes(castType);
+    const castLiftAmount=isCast?(channelCast ? .58 : projectileCast ? .24 : .08):0;
     const stride=THREE.MathUtils.clamp(locomotion,0,1);
     const turnBlend=THREE.MathUtils.clamp(turning,0,1);
     const mobility=preset.mobility;
@@ -279,7 +280,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const swing=(left?gaitOpposite:gait)*gaitAmp;
         const attackPrep=isAttack?anticipation*(attackStyle==="fighter" ? .48 : .30):0;
         const attackDrive=isAttack?strike*(attackStyle==="fighter" ? -.78 : attackStyle==="archer" ? -.42 : -.58):0;
-        const castLift=isCast?(channelCast ? .58 : projectileCast ? .24 : .08):0;
+        const castLift=castLiftAmount;
         const castDrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18):0;
         const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*.20+castDrive)*(left?-.48:1);
         const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48):0)+(isCast?(castLift*.30+castDrive*.28)*(left?.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);

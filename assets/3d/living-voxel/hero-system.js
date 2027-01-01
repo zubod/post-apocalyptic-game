@@ -237,9 +237,10 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const isCore=part==="core"||part==="halo"||part==="head";
       // Keep leg particles calm: the gait drives the limb, while only a tiny local shimmer remains.
       const particleMotion=isLeg?.22:1;
-      let x=bx+wave*mobility*.009*particleMotion+fine*mobility*.004*particleMotion;
-      let y=by+wave*mobility*.007*particleMotion+fine*mobility*.003*particleMotion;
-      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007*particleMotion;
+      const secondaryWave=Math.sin(time*(3.1+mobility*2.8)+phase*1.35-normalizedY*2.1);
+      let x=bx+wave*mobility*.009*particleMotion+fine*mobility*.004*particleMotion+secondaryWave*mobility*.0025*(isArm?1:.28);
+      let y=by+wave*mobility*.007*particleMotion+fine*mobility*.003*particleMotion+secondaryWave*mobility*.002*(isArm?1:.22);
+      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007*particleMotion+secondaryWave*mobility*.0028*(isArm?1:.32);
       if(debrisActive){
         const delay=(phase/(Math.PI*2))*.075;
         const ds=preset.cube*scales[i];
@@ -307,9 +308,10 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const castLift=castLiftAmount;
         const castDrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18):0;
         const bowDraw=isCast&&bowCast?(left?-.24:.62)*(anticipation*.9+strike*.18):0;
-        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+bowDraw;
-        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48):0)+(isCast?(castLift*(channelCast ? .52 : .30)+castDrive*.28)*(left?.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
-        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift:projectileCast?-.34*castLift-.32*strike:sweepCast?-.22*castLift-.18*strike:-.22*castLift):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const attackRecovery=isAttack?recovery:0;
+        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+bowDraw+attackRecovery*(attackStyle==="fighter"?.075:.04);
+        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055):0)+(isCast?(castLift*(channelCast ? .52 : .30)+castDrive*.28)*(left?.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift:projectileCast?-.34*castLift-.32*strike:sweepCast?-.22*castLift-.18*strike:-.22*castLift):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
         let p=rotateX(x,y,z,shoulder,shoulderPitch);
         p=rotateZ(p[0],p[1],p[2],shoulder,shoulderAngle);
         if(t>.42){
@@ -359,6 +361,10 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       if(isLeg&&turnBlend>.01&&walkBlend<.08){const side=part==="leftLeg"?-1:1;x-=side*turnBlend*.0025*h;z+=turnBlend*.003*h;}
       y+=breath*(normalizedY>.43?1:.35);
       z+=Math.sin(time*1.7+phase)*.008*h*idle;
+      if(part==="head"){
+        y+=Math.sin(time*1.15+phase*.45)*.0055*h*idle;
+        z-=h*(isAttack?(anticipation*.004+strike*.009+followThrough*.003):isCast?castLiftAmount*.004:0);
+      }
       // Walk/run: alternating legs, counter-swinging arms and a subtle forward lean.
       // Keep torso/head/halo coherent: only limb regions receive alternating gait offsets.
       const leg=isLeg,arm=isArm;
@@ -452,9 +458,10 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       z-=actionLean*h*(normalizedY>.4?1:.25);
       if(isCore&&(isAttack||isCast)){
         const segment=THREE.MathUtils.clamp((normalizedY-.42)/.34,0,1);
-        const yaw=actionTwist*(.38+.62*segment);
+        const yaw=part==="head"?-actionTwist*.18:actionTwist*(.38+.62*segment);
         const cy=Math.cos(yaw),sy=Math.sin(yaw),oldX=x,oldZ=z;
         x=oldX*cy+oldZ*sy;z=-oldX*sy+oldZ*cy;
+        if(part==="head")y-=h*(anticipation*.004+strike*.006+followThrough*.002);
       }else if(isLeg&&isAttack){
         x+=actionTwist*by/h*(part==="leftLeg"?-.24:.24);
       }

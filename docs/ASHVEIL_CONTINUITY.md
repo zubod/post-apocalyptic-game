@@ -3420,3 +3420,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax PASS; Living Voxel module syntax PASS; seven structural assertions PASS (player/bot serial increments, hit-specific action serial dispatch, world-to-local direction conversion, direction storage, directional particle displacement, removal of radial self-push). No browser/WebGL, match, visual, performance or iPhone runtime test performed.
 - Recovery branch: `ashveil-pre-directional-hit-animation-20270102`. Branch: `ashveil-development`. Commits: `770ee8cc8869b0588293b3df071b1db8bc11c425` (game hit event sequencing and direction) and `ca3079ae3abba92f6f1a77983a73ff191ea1af65` (Living Voxel directional response). Render staging deployment pending.
 - Next: continue auditing class attack and locomotion transitions, then verify the hit-response timing and direction in a real match.
+
+
+### Stage 282 — Wider hero silhouettes, larger scale and closer overhead camera (2027-01-02)
+
+- Widened the Living Voxel arm silhouettes for Fighter, Mage and Archer: arm particle-cloud centers move outward from ±0.36w to ±0.405w and their lateral radius increases from 0.14w to 0.15w. Shoulder, elbow and wrist pivots are moved outward together (0.30/0.42/0.49w → 0.34/0.47/0.56w), with matching shoulder/forearm sockets. This keeps weapon and animation anchors aligned with the widened arms.
+- Increased the rendered scale of every attached Living Voxel hero by 6%, preserving the class size hierarchy and existing relative scale values.
+- Adjusted the follow camera to a closer and slightly more top-down view: horizontal follow distance 21.42 → 19.9, camera height 18.63 → 20.1, and forward look offset 2.9 → 2.7. Smooth yaw and follow damping are unchanged.
+- No changes to hitboxes, collision, movement speed, damage, cooldowns, skills, buttons, bot AI, map geometry or progression.
+- Validation: embedded game module syntax PASS; Living Voxel module syntax PASS; eight structural assertions PASS (camera distance/height/look target, shared hero scale, both arm clouds, shoulder pivots, elbow/wrist pivots and sockets). No browser/WebGL, match, visual, performance or iPhone runtime test performed.
+- Recovery branch: `ashveil-pre-hero-camera-scale-20270102`. Branch: `ashveil-development`. Code commits: Living Voxel `70ebbe2038d7a1f24b2efca29e0d7c53284148cc`; game camera/scale `e3f0857fa37c4edb1c64778754f88cb44dc76bfa`. Staging deployment pending.
+- Next: visually verify the new silhouette and camera framing in a live match, especially mobile skill-button clearance and whether enlarged weapon props remain comfortably proportioned.

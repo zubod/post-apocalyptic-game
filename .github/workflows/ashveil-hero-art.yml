@@ -159,6 +159,7 @@ jobs:
           if [ -s artifacts/candidates/ashveil_fighter_candidate.glb ]; then
             "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/probe_ashveil_animation_compat.py -- \
               artifacts/candidates/ashveil_fighter_candidate.glb /tmp/kinemiq-cc0-animations.zip artifacts/animation-previews
+  test "$(find artifacts/animation-previews -maxdepth 1 -name "*.png" -type f | wc -l)" -eq 6
           else
             echo "Fighter candidate unavailable; skipping animation compatibility probe"
           fi

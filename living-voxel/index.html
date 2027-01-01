@@ -81,8 +81,8 @@ function buildForms(){
  // Remove the isolated forward oval that created a ring-like shelf.
  ell(0,1.005,.004,.124,.082,.061,0);
  ell(0,.955,.008,.106,.056,.054,0);
- // A restrained central lower-abdominal plane follows the pelvic slope.
- ell(0,.965,.057,.046,.032,.008,0);
+ // Lower abdomen blends into the pelvic bowl without a raised central pad.
+ // The inguinal region is shaped by the continuous pelvis and thigh volumes below.
  ell(-.099,.925,-.058,.091,.101,.091,0);ell(.099,.925,-.058,.091,.101,.091,0);
  // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
  ell(-.188,1.465,0,.058,.078,.061,0);ell(.188,1.465,0,.058,.078,.061,0);
@@ -163,6 +163,32 @@ function field(x,y,z){
   }
   if(d<best){best=d;kind=f.kind;}
  }
+ // Very restrained surface sculpting: the reference shows soft abdominal
+ // tone, not a sharply segmented six-pack. These shallow SDF depressions
+ // suggest the linea alba, rectus borders and oblique transitions without
+ // creating raised strips or detached voxel fragments.
+ const frontWeight=Math.exp(-Math.pow((z-.066)/.020,2));
+ const segmentDistance=(px,py,ax,ay,bx,by)=>{
+  const vx=bx-ax,vy=by-ay;
+  const t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy)));
+  return Math.hypot(px-(ax+t*vx),py-(ay+t*vy));
+ };
+ const groove=(dist,width,depth)=>depth*Math.exp(-Math.pow(dist/width,2))*frontWeight;
+ // Central linea alba: faint and narrow.
+ best+=groove(Math.abs(x),.008,.0010)*Math.exp(-Math.pow((y-1.17)/.105,4));
+ // Rectus abdominis lateral borders, softened into the waist.
+ for(const side of [-1,1]){
+  best+=groove(segmentDistance(x,y,side*.046,1.275,side*.043,1.105),.009,.00115);
+  // Very faint transverse tendinous intersections; deliberately asymmetric
+  // in strength so they read as soft anatomy rather than a carved grid.
+  best+=groove(segmentDistance(x,y,side*.018,1.215,side*.060,1.215),.010,.00055);
+  best+=groove(segmentDistance(x,y,side*.020,1.165,side*.055,1.165),.010,.00042);
+  // External oblique transition toward the iliac crest.
+  best+=groove(segmentDistance(x,y,side*.075,1.255,side*.124,1.105),.012,.0010);
+  // Inguinal crease: a shallow V-shaped transition from lower abdomen
+  // toward the inner hip, not a hard seam or an added anatomical protrusion.
+  best+=groove(segmentDistance(x,y,side*.025,1.015,side*.118,.930),.012,.0016);
+ }
  // A shallow, softly blended oval navel recess, positioned on the front abdominal
  // surface. Smooth subtraction avoids a sharp rim or detached voxel fragments.
  const nx=x/.014, ny=(y-1.145)/.016, nz=(z-.083)/.022;
@@ -204,7 +230,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.0 · FORM STUDY';
+ stats.textContent='LIVING VOXEL 5.0 · ABDOMINAL SCULPT 2027-01-02';
  
 }
 function loadPhotoColorMap(){

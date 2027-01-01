@@ -123,6 +123,29 @@ def main(candidate_glb, archive_path, preview_dir=None):
     reset_scene()
     target_rig = import_glb(candidate_glb)
     target_bones = set(target_rig.data.bones.keys())
+    target_meshes = [
+        obj for obj in bpy.data.objects
+        if obj.type == "MESH" and any(
+            mod.type == "ARMATURE" and mod.object == target_rig for mod in obj.modifiers
+        )
+    ]
+    material_report = []
+    for obj in target_meshes:
+        for slot in obj.material_slots:
+            mat = slot.material
+            if mat is None:
+                continue
+            bsdf = next((node for node in mat.node_tree.nodes if node.type == "BSDF_PRINCIPLED"), None) if mat.use_nodes else None
+            base = bsdf.inputs.get("Base Color") if bsdf else None
+            material_report.append({
+                "mesh": obj.name,
+                "material": mat.name,
+                "base_color": tuple(round(float(v), 4) for v in base.default_value) if base else None,
+                "base_color_linked": bool(base and base.is_linked),
+                "metallic": round(float(bsdf.inputs["Metallic"].default_value), 4) if bsdf else None,
+                "roughness": round(float(bsdf.inputs["Roughness"].default_value), 4) if bsdf else None,
+            })
+    print("ASHVEIL_REIMPORTED_TARGET_MATERIALS", material_report, flush=True)
     print("ASHVEIL_TARGET_RIG", target_rig.name, len(target_bones), flush=True)
 
     inventory = []

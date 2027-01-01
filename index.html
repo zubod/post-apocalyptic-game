@@ -1513,32 +1513,17 @@ function visualTargetImpact(enemy,color=0xd9e8ff,strength=1){
  u.targetImpactEffect=effect;u.targetImpactMesh=mesh;u.targetImpactAt=now;skillEffects.push(effect);
 }
 function visualConfirmedSkillHit(enemy,color=0xd9e8ff,weight=1,impactKind='class'){
- if(!enemy?.userData?.alive)return;
- trimSkillVfxBudget('hitConfirm',24,3);
- const x=enemy.position.x,z=enemy.position.z;
- const classStyle=selectedClass==='fighter'?{count:7,power:1.55,lift:.88,inner:0xd9a078}:selectedClass==='archer'?{count:5,power:1.95,lift:.62,inner:0xb8c98c}:{count:9,power:1.2,lift:1.35,inner:0xc9dfff};
- const outer=new T.Mesh(new T.TorusGeometry(.48,.045,6,32),new T.MeshBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false}));
- outer.rotation.x=-Math.PI/2;outer.position.set(x,.19,z);outer.scale.setScalar(Math.max(.55,weight*.72));outer.renderOrder=8;scene.add(outer);
- skillEffects.push({kind:'hitConfirm',mesh:outer,time:.34,max:.34,baseScale:outer.scale.x,grow:1.75});
- const inner=new T.Mesh(new T.TorusGeometry(.27,.022,5,24),new T.MeshBasicMaterial({color:classStyle.inner,transparent:true,opacity:.78,depthWrite:false}));
- inner.rotation.x=-Math.PI/2;inner.position.set(x,.205,z);inner.scale.setScalar(Math.max(.5,weight*.62));inner.renderOrder=9;scene.add(inner);
- skillEffects.push({kind:'hitConfirm',mesh:inner,time:.24,max:.24,baseScale:inner.scale.x,grow:1.22});
- // A short-lived contact signature makes the hit readable even inside overlapping ground telegraphs.
- let contact;
- if(impactKind==='pierce'||selectedClass==='archer'){
-  contact=new T.Mesh(new T.SphereGeometry(.13,8,6),new T.MeshBasicMaterial({color,transparent:true,opacity:.96,depthWrite:false}));
-  contact.scale.set(.55,.18,2.25);contact.rotation.y=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z);
-  contact.position.set(x,.86,z);
- }else if(impactKind==='magic'||impactKind==='frost'||impactKind==='electric'||selectedClass==='mage'){
-  contact=new T.Mesh(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color,transparent:true,opacity:.94,depthWrite:false}));
-  contact.scale.setScalar(impactKind==='frost'?.8:1.05);contact.position.set(x,.92,z);
- }else{
-  contact=new T.Mesh(new T.TorusGeometry(.31,.035,5,20,Math.PI*1.35),new T.MeshBasicMaterial({color,transparent:true,opacity:.96,depthWrite:false}));
-  contact.position.set(x,.88,z);contact.rotation.z=Math.PI*.5;contact.rotation.y=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z);
- }
- contact.renderOrder=10;scene.add(contact);
- skillEffects.push({kind:'hitConfirm',mesh:contact,time:.22,max:.22,baseScale:1,baseScaleVector:contact.scale.clone(),grow:impactKind==='pierce'?.62:1.05,baseY:contact.position.y,lift:true,contactType:impactKind});
- spawnSkillParticles(x,.58,z,color,classStyle.count, classStyle.power,.72+classStyle.lift,.34);
+ if(!enemy?.userData?.alive)return;trimSkillVfxBudget('hitConfirm',24,3);
+ const x=enemy.position.x,z=enemy.position.z,classStyle=selectedClass==='fighter'?{count:7,power:1.55,lift:.88,inner:0xd9a078}:selectedClass==='archer'?{count:5,power:1.95,lift:.62,inner:0xb8c98c}:{count:9,power:1.2,lift:1.35,inner:0xc9dfff};
+ const makeRing=(radius,count,size,tint)=>{const pts=[];for(let i=0;i<count;i++){const a=i/count*Math.PI*2;pts.push([Math.cos(a)*radius,.02,Math.sin(a)*radius,size,0,a,0,tint])}return createVoxelCluster(pts,tint)};
+ const outer=makeRing(.48,32,.095,color);outer.position.set(x,.19,z);outer.scale.setScalar(Math.max(.55,weight*.72));outer.renderOrder=8;scene.add(outer);skillEffects.push({kind:'hitConfirm',mesh:outer,time:.34,max:.34,baseScale:outer.scale.x,grow:1.75});
+ const inner=makeRing(.27,24,.065,classStyle.inner);inner.position.set(x,.205,z);inner.scale.setScalar(Math.max(.5,weight*.62));inner.renderOrder=9;scene.add(inner);skillEffects.push({kind:'hitConfirm',mesh:inner,time:.24,max:.24,baseScale:inner.scale.x,grow:1.22});
+ let contact;const pts=[];
+ if(impactKind==='pierce'||selectedClass==='archer'){for(let i=0;i<13;i++)pts.push([0,(i-6)*.025,(i-6)*.13,.09,0,0,0,color]);contact=createVoxelCluster(pts,color);contact.scale.set(.55,.18,2.25);contact.rotation.y=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z);contact.position.set(x,.86,z);
+ }else if(impactKind==='magic'||impactKind==='frost'||impactKind==='electric'||selectedClass==='mage'){for(let i=0;i<16;i++){const a=i*2.399963,r=.08+Math.sqrt(i/16)*.2;pts.push([Math.cos(a)*r,Math.sin(i*1.7)*.15,Math.sin(a)*r,.105,0,a,0,color])}contact=createVoxelCluster(pts,color);contact.scale.setScalar(impactKind==='frost'?.8:1.05);contact.position.set(x,.92,z);
+ }else{for(let i=0;i<11;i++){const a=-1.05+i/10*2.1;pts.push([Math.sin(a)*.31,0,-Math.cos(a)*.31,.10,0,a,0,color])}contact=createVoxelCluster(pts,color);contact.position.set(x,.88,z);contact.rotation.z=Math.PI*.5;contact.rotation.y=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z)}
+ contact.renderOrder=10;scene.add(contact);skillEffects.push({kind:'hitConfirm',mesh:contact,time:.22,max:.22,baseScale:1,baseScaleVector:contact.scale.clone(),grow:impactKind==='pierce'?.62:1.05,baseY:contact.position.y,lift:true,contactType:impactKind});
+ spawnSkillParticles(x,.58,z,color,classStyle.count,classStyle.power,.72+classStyle.lift,.34);
 }
 const CAST_MOVEMENT_LOCK_SCALE=.65;
 function castAbility(slotIndex=0){

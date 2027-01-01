@@ -1228,3 +1228,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - No gameplay, skill, cooldown, map, or combat logic changed.
 - Validation: embedded module syntax and structural checks — PASS. No real browser/WebGL or iPhone visual test was available; the exact client-side trigger has therefore not been confirmed.
 - Code commit: `10a7d12b5dd6d1c61d02f04ab20077ce0b69586d`. Staging deployment `dep-dcs0fq8473hc73fkvrrg` — `live`.
+
+
+## Stage 260 — isolated render-loop recovery (2027-01-02)
+- Root-cause candidate found in `frame()`: the exception fallback repeated the same camera/model synchronisation calls as the failing main path before attempting `renderer.render()`. A persistent error in either preview-model synchroniser could therefore prevent both normal and fallback rendering while touch controls and cooldown callbacks continued independently.
+- Replaced the fallback path: after a frame-update exception it now attempts only a guarded camera update and a direct `renderer.render(scene,camera)`, deliberately bypassing both model synchronisers. If the renderer itself fails, the actual render error is surfaced in the on-screen message and stored in `window.__ASHVEIL_LAST_RENDER_ERROR`.
+- Normal frame path and gameplay systems remain unchanged; no skill, damage, cooldown, map or bot-AI changes.
+- Validation: embedded module syntax — PASS; structural checks confirm fallback bypasses both model sync functions, directly calls render, and exposes renderer errors — PASS. No real browser/WebGL/iPhone test was performed.
+- Code commit: `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`. Staging deployment pending.

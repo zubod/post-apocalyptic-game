@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.1 — Proportion Study</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.2 — Anatomical Refinement</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -29,6 +29,7 @@ const palettes=[
 const forms=[];
 function ell(x,y,z,rx,ry,rz,kind){forms.push({type:0,x,y,z,rx,ry,rz,kind});}
 function limb(ax,ay,az,bx,by,bz,rx,rz,kind){forms.push({type:1,ax,ay,az,bx,by,bz,rx,rz,kind});}
+function subtractEll(x,y,z,rx,ry,rz){forms.push({type:2,x,y,z,rx,ry,rz,kind:0});}
 function buildForms(){
  forms.length=0;
  // Proportions fitted to the supplied frontal reference. Overall height: 1.90 units.
@@ -47,6 +48,10 @@ function buildForms(){
  ell(0,1.580,0,.045,.080,.045,0);
  ell(0,1.565,-.015,.105,.052,.054,0);
  ell(-.151,1.558,0,.065,.060,.066,0);ell(.151,1.558,0,.065,.060,.066,0);
+ // Clavicles and the shallow suprasternal hollow, kept subtle at voxel scale.
+ limb(-.132,1.579,.043,-.025,1.555,.066,.009,.009,0);
+ limb(.025,1.555,.066,.132,1.579,.043,.009,.009,0);
+ ell(0,1.571,.061,.012,.010,.009,0);
  // Upper chest and bust: continuous chest-wall volumes, gently sloping to sternum.
  ell(0,1.490,-.002,.163,.104,.086,0);
  ell(0,1.435,-.003,.151,.090,.083,0);
@@ -54,16 +59,30 @@ function buildForms(){
  limb(-.125,1.555,.041,0,1.535,.058,.014,.014,0);
  limb(0,1.535,.058,.125,1.555,.041,.014,.014,0);
  ell(0,1.465,.076,.016,.056,.012,0);
+ // Soft inframammary transitions blend the bust into the rib cage.
+ limb(-.123,1.414,.052,-.055,1.399,.071,.008,.008,0);
+ limb(.055,1.399,.071,.123,1.414,.052,.008,.008,0);
  // Ribcage narrows progressively into a defined but soft waist.
  ell(0,1.385,-.004,.137,.091,.077,0);
  ell(0,1.310,-.004,.111,.091,.070,0);
  ell(0,1.245,-.003,.105,.080,.069,0);
+ // Front rib arcs and costal margin: faint relief, not hard raised ridges.
+ limb(-.116,1.375,.045,-.083,1.333,.064,.007,.008,0);
+ limb(.083,1.333,.064,.116,1.375,.045,.007,.008,0);
+ limb(-.105,1.326,.051,-.071,1.292,.064,.006,.007,0);
+ limb(.071,1.292,.064,.105,1.326,.051,.006,.007,0);
+ // Rectus abdominis columns and linea alba, softly blended into the abdominal wall.
+ ell(-.032,1.300,.062,.025,.045,.012,0);ell(.032,1.300,.062,.025,.045,.012,0);
+ ell(-.031,1.235,.065,.024,.038,.010,0);ell(.031,1.235,.065,.024,.038,.010,0);
+ ell(0,1.265,.068,.006,.100,.006,0);
  // Abdomen and pelvis: smooth transition, no abrupt spherical bulges.
  ell(0,1.180,-.004,.122,.083,.077,0);
  ell(0,1.115,-.006,.157,.091,.090,0);
  ell(0,1.065,-.010,.174,.075,.096,0);
  ell(-.087,1.075,-.045,.085,.085,.085,0);ell(.087,1.075,-.045,.085,.085,.085,0);
  ell(0,1.035,.056,.074,.040,.026,0);
+ // Subtle anterior pelvic landmarks; avoid sharp hip-bone knobs.
+ ell(-.112,1.105,.050,.022,.030,.012,0);ell(.112,1.105,.050,.022,.030,.012,0);
  // Arms: shoulders at the measured shoulder line, upper arms and forearms taper gradually.
  for(const s of [-1,1]){
   ell(s*.158,1.555,0,.061,.064,.060,0);
@@ -112,15 +131,22 @@ function buildForms(){
  // Posterior masses: restrained scapulae, lumbar curve and gluteal transition.
  ell(0,1.455,-.060,.123,.116,.040,0);
  ell(-.091,1.455,-.080,.058,.080,.020,0);ell(.091,1.455,-.080,.058,.080,.020,0);
+ ell(-.070,1.505,-.050,.058,.060,.024,0);ell(.070,1.505,-.050,.058,.060,.024,0);
  ell(0,1.285,-.062,.087,.128,.028,0);
  ell(0,1.135,-.060,.144,.115,.040,0);
+ // Gentle posterior pelvis and gluteal volumes; no separate spherical seams.
+ ell(-.080,1.070,-.075,.086,.090,.042,0);ell(.080,1.070,-.075,.086,.090,.042,0);
+ // A small navel recess is subtracted from the front abdominal surface.
+ subtractEll(0,1.205,.083,.012,.016,.014);
 }
 buildForms();
 function field(x,y,z){
  let best=1e9, kind=0;
  for(const f of forms){
   let d;
-  if(f.type===0){const dx=(x-f.x)/f.rx,dy=(y-f.y)/f.ry,dz=(z-f.z)/f.rz;d=(Math.sqrt(dx*dx+dy*dy+dz*dz)-1)*Math.min(f.rx,f.ry,f.rz);}
+  if(f.type===0 || f.type===2){const dx=(x-f.x)/f.rx,dy=(y-f.y)/f.ry,dz=(z-f.z)/f.rz;d=(Math.sqrt(dx*dx+dy*dy+dz*dz)-1)*Math.min(f.rx,f.ry,f.rz);
+   if(f.type===2){best=Math.max(best,-d);continue;}
+  }
   else{
    const vx=f.bx-f.ax,vy=f.by-f.ay,vz=f.bz-f.az;
    const t=Math.max(0,Math.min(1,((x-f.ax)*vx+(y-f.ay)*vy+(z-f.az)*vz)/(vx*vx+vy*vy+vz*vz)));
@@ -165,7 +191,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.1 · PROPORTION STUDY';
+ stats.textContent='LIVING VOXEL 5.2 · ANATOMICAL REFINEMENT';
  
 }
 function loadPhotoColorMap(){

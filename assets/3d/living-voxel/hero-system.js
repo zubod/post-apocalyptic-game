@@ -162,6 +162,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
 
   let action="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0;
   const debrisPosition=new Float32Array(preset.count*3),debrisVelocity=new Float32Array(preset.count*3);
+  const debrisSettled=new Uint8Array(preset.count),debrisBounces=new Uint8Array(preset.count);
   let debrisActive=false,debrisElapsed=0,respawnActive=false,respawnElapsed=0;
   const smooth01=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
   group.userData.setAction=function(name,strength=1,duration=.55){
@@ -171,11 +172,14 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       debrisActive=true;debrisElapsed=0;respawnActive=false;
       for(let i=0;i<preset.count;i++){
         const ix=i*3,px=base[ix],py=base[ix+1],pz=base[ix+2],phase=phases[i];
-        const radial=Math.hypot(px,pz)||.001,burst=.65+(phase/(Math.PI*2))*.9;
         debrisPosition[ix]=px;debrisPosition[ix+1]=py;debrisPosition[ix+2]=pz;
-        debrisVelocity[ix]=(px/radial*1.55+Math.sin(phase*1.7)*1.1)*burst;
-        debrisVelocity[ix+1]=(1.45+Math.abs(Math.sin(phase))*2.0)*burst;
-        debrisVelocity[ix+2]=(pz/radial*1.55+Math.cos(phase*1.3)*1.1)*burst;
+        debrisSettled[i]=0;debrisBounces[i]=0;
+        // A short inward collapse keeps the remains close to the death point.
+        // Small phase offsets prevent the heap from looking like a perfectly
+        // synchronized column while keeping horizontal travel tightly bounded.
+        debrisVelocity[ix]=-px*.78+Math.sin(phase*1.7)*.10;
+        debrisVelocity[ix+1]=.42+Math.abs(Math.sin(phase))*.48;
+        debrisVelocity[ix+2]=-pz*.78+Math.cos(phase*1.3)*.10;
       }
     }else if(name==="respawn"){
       debrisActive=false;respawnActive=true;respawnElapsed=0;
@@ -216,6 +220,8 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       [[0,5],[.08,15],[.30,5],[.50,8],[.62,35],[.75,60],[.87,25],[1,5]],
       [[0,0],[.08,-8],[.30,5],[.50,12],[.62,18],[.75,5],[.87,0],[1,0]]
     ];
+    // Advance the death clock once per frame (not once per particle).
+    if(debrisActive)debrisElapsed=Math.min(12,debrisElapsed+Math.max(0,dt));
     for(let i=0;i<preset.count;i++){
       const ix=i*3,bx=base[ix],by=base[ix+1],bz=base[ix+2],phase=phases[i];
       const normalizedY=by/h,part=regionFor[i];
@@ -234,26 +240,41 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       let y=by+wave*mobility*.007*particleMotion+fine*mobility*.003*particleMotion;
       let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007*particleMotion;
       if(debrisActive){
-        debrisElapsed=Math.min(2.2,debrisElapsed+dt/(preset.count||1));
-        const delay=(phase/(Math.PI*2))*.13;
-        if(debrisElapsed>delay&&debrisElapsed<1.55){
-          const step=Math.min(dt,.04);
-          debrisVelocity[ix+1]-=5.8*step;
-          debrisPosition[ix]+=debrisVelocity[ix]*step;
-          debrisPosition[ix+1]+=debrisVelocity[ix+1]*step;
-          debrisPosition[ix+2]+=debrisVelocity[ix+2]*step;
-          const floorY=preset.cube*scales[i]*.5;
-          if(debrisPosition[ix+1]<floorY){
-            debrisPosition[ix+1]=floorY;
-            if(Math.abs(debrisVelocity[ix+1])>.22)debrisVelocity[ix+1]*=-.22;else debrisVelocity[ix+1]=0;
-            debrisVelocity[ix]*=.72;debrisVelocity[ix+2]*=.72;
+        const delay=(phase/(Math.PI*2))*.075;
+        const ds=preset.cube*scales[i];
+        if(debrisElapsed>delay&&!debrisSettled[i]){
+          // Substep gravity and floor collision so low frame rates cannot tunnel
+          // particles through the arena floor. There is deliberately no timeout:
+          // every cube keeps simulating until it has physically settled.
+          const stepCount=Math.max(1,Math.min(5,Math.ceil(Math.max(0,dt)/.016)));
+          const step=Math.max(0,dt)/stepCount;
+          for(let sub=0;sub<stepCount;sub++){
+            debrisVelocity[ix+1]-=9.4*step;
+            debrisPosition[ix]+=debrisVelocity[ix]*step;
+            debrisPosition[ix+1]+=debrisVelocity[ix+1]*step;
+            debrisPosition[ix+2]+=debrisVelocity[ix+2]*step;
+            const floorY=ds*.866;
+            if(debrisPosition[ix+1]<=floorY){
+              debrisPosition[ix+1]=floorY;
+              if(debrisBounces[i]===0&&Math.abs(debrisVelocity[ix+1])>.34){
+                debrisVelocity[ix+1]=-debrisVelocity[ix+1]*.11;
+                debrisBounces[i]=1;
+              }else debrisVelocity[ix+1]=0;
+              debrisVelocity[ix]*=.62;debrisVelocity[ix+2]*=.62;
+            }
+            debrisVelocity[ix]*=.982;debrisVelocity[ix+2]*=.982;
           }
-          debrisVelocity[ix]*=.992;debrisVelocity[ix+2]*=.992;
+          const horizontalSpeed=Math.hypot(debrisVelocity[ix],debrisVelocity[ix+2]);
+          if(debrisPosition[ix+1]<=ds*.866+.0005&&Math.abs(debrisVelocity[ix+1])<.025&&horizontalSpeed<.035){
+            debrisPosition[ix+1]=ds*.866;
+            debrisVelocity[ix]=0;debrisVelocity[ix+1]=0;debrisVelocity[ix+2]=0;
+            debrisSettled[i]=1;
+          }
         }
         x=debrisPosition[ix];y=debrisPosition[ix+1];z=debrisPosition[ix+2];
         dummy.position.set(x,y,z);
-        dummy.rotation.set(phase+debrisElapsed*4.8,phase*.7+debrisElapsed*3.1,phase*1.3+debrisElapsed*5.2);
-        const ds=preset.cube*scales[i];
+        const tumble=debrisSettled[i]?0:Math.max(0,1-debrisElapsed*.9);
+        dummy.rotation.set(phase*.12+debrisElapsed*tumble*1.6,phase*.08+debrisElapsed*tumble*.9,phase*.10+debrisElapsed*tumble*1.3);
         dummy.scale.set(ds/preset.cube,ds/preset.cube,ds/preset.cube);
         dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
         continue;

@@ -332,40 +332,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       fanWeaponPivot.visible=false;
       fanWeaponPivot.scale.set(.92,.001,.92);
     }
-    if(basicReady){
-      const readyWalk=gaitBlend||0;
-      const release=basicAttackAction?THREE.MathUtils.clamp(basicRelease,0,1):0;
-      const throwDip=basicAttackAction&&classKey!=="archer"?Math.sin(Math.PI*smooth01(THREE.MathUtils.clamp((actionProgress-.16)/.68,0,1))):0;
-      const propVisible=THREE.MathUtils.clamp(1-throwDip*.97,0,1)*(activeAction==="death"||activeAction==="respawn"?0:1)*(classKey==="archer"&&basicSpearThrown?0:1);
-      basicPropPivot.visible=propVisible>.025;
-      // Keep the weapon anchored to the articulated right wrist.
-      const rs=skeleton.rightShoulder,re=skeleton.rightElbow,rw=skeleton.rightWrist;
-      const armSwing=gait*gaitAmp,readyArm=basicReady&&!isAttack&&!isCast?(classKey==="mage"?.30:.13):0;
-      const prep=isAttack?anticipation*(classKey==="fighter"?.48:.30):0;
-      const drive=isAttack?strike*(classKey==="fighter"?-.78:classKey==="archer"?(attackVariant===2?-.58:-.42):(attackVariant===1?-.72:attackVariant===2?-.46:-.58)):0;
-      const cdrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18)*castGesture.reach:0;
-      const sp=armSwing*.14+prep*.22+drive+castLiftAmount*(channelCast ? .48 : .20)+cdrive+readyArm+(bowCast ? .78*(anticipation*.92+strike*.12-followThrough*.10):0)+(isAttack?recoveryBlend*(classKey==="fighter"?.075:.04):0)+(isCast?castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018):0)+(mageSpellCast?(mageGather*(mageGravityCast?-.62:mageSigilCast?-.34:-.20)+mageRelease*(mageOrbCast?.42:mageChainCast?.52:mageRiftCast?.46:mageGravityCast?.30:mageSigilCast?.20:mageSustainCast?.12:.16)):0);
-      const sa=armSwing*.24+(bowCast ? .22*(anticipation*.72+bowRelease*.28):0)+(isAttack?(prep*.32+drive*.48+recoveryBlend*.055):0)+(isCast?(castLiftAmount*.30*castGesture.shoulder+cdrive*.28)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045):0)+(mageSpellCast?(mageGather*(mageGravityCast?.28:mageSigilCast?.42:.18)+mageRelease*(mageRiftCast?.44:mageChainCast?.28:mageOrbCast?.20:mageSigilCast?.12:.08)):0);
-      const ea=.10+armSwing*.08+(basicReady&&!isAttack&&!isCast?(classKey==="mage"?.78:.48):0)+(bowCast ? .86*anticipation-.16*bowRelease:0)+(isAttack?(prep*.62-strike*.58+followThrough*.14+recoveryBlend*.18):0)+(isCast?(bowCast?.72*anticipation:channelCast?-.54*castLiftAmount*castGesture.elbow:projectileCast?-.34*castLiftAmount*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLiftAmount*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLiftAmount*castGesture.elbow)+castSettle*(classKey==="mage"?-.045:classKey==="archer"?.075:.12):0)+(mageSpellCast?(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0);
-      const rx=(p,o,a)=>{const dy=p.y-o.y,dz=p.z-o.z,c=Math.cos(a),n=Math.sin(a);return new THREE.Vector3(p.x,o.y+dy*c-dz*n,o.z+dy*n+dz*c)};
-      const rz=(p,o,a)=>{const dx=p.x-o.x,dy=p.y-o.y,c=Math.cos(a),n=Math.sin(a);return new THREE.Vector3(o.x+dx*c-dy*n,o.y+dx*n+dy*c,p.z)};
-      let wristPose=rz(rx(rw,rs,sp),rs,sa),elbowPose=rz(rx(re,rs,sp),rs,sa);
-      wristPose=rx(wristPose,elbowPose,ea);
-      basicPropPivot.position.set(wristPose.x+(classKey==="mage"?.075:.10),wristPose.y+(classKey==="mage"?.12:.08),wristPose.z+(classKey==="mage"?.20:.13));
-      basicPropPivot.rotation.set(sp*.34+(classKey==="mage"?-.24:-.10),classKey==="mage"?.18:-.12,sa*.55+ea*.30+(classKey==="mage"?-.18:-.32));
-      const propScale=classKey==="mage" ? .92+.10*Math.sin(time*3.1):.94+.035*Math.sin(time*2.2);
-      basicPropPivot.scale.setScalar(propScale*Math.max(.001,propVisible));
-      if(classKey==="mage"&&basicOrbMaterialize<1){
-        basicOrbMaterialize=Math.min(1,basicOrbMaterialize+Math.max(0,dt)/.22);
-        const e=basicOrbMaterialize*basicOrbMaterialize*(3-2*basicOrbMaterialize);
-        basicOrbMesh.scale.setScalar(Math.max(.001,e));
-      }
-      if(classKey==="mage"){
-        basicOrbMesh.visible=basicOrbThrown||propVisible>.025;basicSpearMesh.visible=false;
-      }else{
-        basicOrbMesh.visible=false;basicSpearMesh.visible=basicSpearThrown||propVisible>.025;
-      }
-    }else basicPropPivot.visible=false;
+
 
     const channelCast=["storm","gravity","moon","bulwark","frost","ice","freeze","heal","mend","renew","iron"].includes(castType);
     const sweepCast=["fan","blood","quake","thundergrip","ram","chain","huntdash","retreat","rift"].includes(castType);
@@ -449,6 +416,41 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       [[0,5],[.08,15],[.30,5],[.50,8],[.62,35],[.75,60],[.87,25],[1,5]],
       [[0,0],[.08,-8],[.30,5],[.50,12],[.62,18],[.75,5],[.87,0],[1,0]]
     ];
+    if(basicReady){
+      const readyWalk=gaitBlend||0,gait=Math.sin(gaitPhase),gaitAmp=gaitBlend*(.72+runBlend*.28);
+      const bowRelease=bowCast?(strike*.72+followThrough*.28):0,castSettle=isCast?recoveryBlend:0;
+      const release=basicAttackAction?THREE.MathUtils.clamp(basicRelease,0,1):0;
+      const throwDip=basicAttackAction&&classKey!=="archer"?Math.sin(Math.PI*smooth01(THREE.MathUtils.clamp((actionProgress-.16)/.68,0,1))):0;
+      const propVisible=THREE.MathUtils.clamp(1-throwDip*.97,0,1)*(activeAction==="death"||activeAction==="respawn"?0:1)*(classKey==="archer"&&basicSpearThrown?0:1);
+      basicPropPivot.visible=propVisible>.025;
+      // Keep the weapon anchored to the articulated right wrist.
+      const rs=skeleton.rightShoulder,re=skeleton.rightElbow,rw=skeleton.rightWrist;
+      const armSwing=gait*gaitAmp,readyArm=basicReady&&!isAttack&&!isCast?(classKey==="mage"?.30:.13):0;
+      const prep=isAttack?anticipation*(classKey==="fighter"?.48:.30):0;
+      const drive=isAttack?strike*(classKey==="fighter"?-.78:classKey==="archer"?(attackVariant===2?-.58:-.42):(attackVariant===1?-.72:attackVariant===2?-.46:-.58)):0;
+      const cdrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18)*castGesture.reach:0;
+      const sp=armSwing*.14+prep*.22+drive+castLiftAmount*(channelCast ? .48 : .20)+cdrive+readyArm+(bowCast ? .78*(anticipation*.92+strike*.12-followThrough*.10):0)+(isAttack?recoveryBlend*(classKey==="fighter"?.075:.04):0)+(isCast?castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018):0)+(mageSpellCast?(mageGather*(mageGravityCast?-.62:mageSigilCast?-.34:-.20)+mageRelease*(mageOrbCast?.42:mageChainCast?.52:mageRiftCast?.46:mageGravityCast?.30:mageSigilCast?.20:mageSustainCast?.12:.16)):0);
+      const sa=armSwing*.24+(bowCast ? .22*(anticipation*.72+bowRelease*.28):0)+(isAttack?(prep*.32+drive*.48+recoveryBlend*.055):0)+(isCast?(castLiftAmount*.30*castGesture.shoulder+cdrive*.28)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045):0)+(mageSpellCast?(mageGather*(mageGravityCast?.28:mageSigilCast?.42:.18)+mageRelease*(mageRiftCast?.44:mageChainCast?.28:mageOrbCast?.20:mageSigilCast?.12:.08)):0);
+      const ea=.10+armSwing*.08+(basicReady&&!isAttack&&!isCast?(classKey==="mage"?.78:.48):0)+(bowCast ? .86*anticipation-.16*bowRelease:0)+(isAttack?(prep*.62-strike*.58+followThrough*.14+recoveryBlend*.18):0)+(isCast?(bowCast?.72*anticipation:channelCast?-.54*castLiftAmount*castGesture.elbow:projectileCast?-.34*castLiftAmount*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLiftAmount*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLiftAmount*castGesture.elbow)+castSettle*(classKey==="mage"?-.045:classKey==="archer"?.075:.12):0)+(mageSpellCast?(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0);
+      const rx=(p,o,a)=>{const dy=p.y-o.y,dz=p.z-o.z,c=Math.cos(a),n=Math.sin(a);return new THREE.Vector3(p.x,o.y+dy*c-dz*n,o.z+dy*n+dz*c)};
+      const rz=(p,o,a)=>{const dx=p.x-o.x,dy=p.y-o.y,c=Math.cos(a),n=Math.sin(a);return new THREE.Vector3(o.x+dx*c-dy*n,o.y+dx*n+dy*c,p.z)};
+      let wristPose=rz(rx(rw,rs,sp),rs,sa),elbowPose=rz(rx(re,rs,sp),rs,sa);
+      wristPose=rx(wristPose,elbowPose,ea);
+      basicPropPivot.position.set(wristPose.x+(classKey==="mage"?.075:.10),wristPose.y+(classKey==="mage"?.12:.08),wristPose.z+(classKey==="mage"?.20:.13));
+      basicPropPivot.rotation.set(sp*.34+(classKey==="mage"?-.24:-.10),classKey==="mage"?.18:-.12,sa*.55+ea*.30+(classKey==="mage"?-.18:-.32));
+      const propScale=classKey==="mage" ? .92+.10*Math.sin(time*3.1):.94+.035*Math.sin(time*2.2);
+      basicPropPivot.scale.setScalar(propScale*Math.max(.001,propVisible));
+      if(classKey==="mage"&&basicOrbMaterialize<1){
+        basicOrbMaterialize=Math.min(1,basicOrbMaterialize+Math.max(0,dt)/.22);
+        const e=basicOrbMaterialize*basicOrbMaterialize*(3-2*basicOrbMaterialize);
+        basicOrbMesh.scale.setScalar(Math.max(.001,e));
+      }
+      if(classKey==="mage"){
+        basicOrbMesh.visible=basicOrbThrown||propVisible>.025;basicSpearMesh.visible=false;
+      }else{
+        basicOrbMesh.visible=false;basicSpearMesh.visible=basicSpearThrown||propVisible>.025;
+      }
+    }else basicPropPivot.visible=false;
     // Advance the death clock once per frame (not once per particle).
     if(debrisActive)debrisElapsed=Math.min(12,debrisElapsed+Math.max(0,dt));
     for(let i=0;i<preset.count;i++){

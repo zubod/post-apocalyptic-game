@@ -186,6 +186,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   basicOrbMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   basicSpearMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const propDummy=new THREE.Object3D(),propColor=new THREE.Color();
+  let basicSpearThrown=false;
   const orbPalette=[0x4d83c9,0x68c8df,0x8c7be1,0xc0e9f2];
   for(let n=0;n<22;n++){
     const a=n*2.399963,r=n===0?.025:.075+Math.sqrt(n/22)*.16;
@@ -213,6 +214,22 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   basicOrbMesh.visible=classKey==="mage";basicSpearMesh.visible=classKey==="archer";
   basicPropPivot.visible=classKey==="mage"||classKey==="archer";
   group.userData.basicPropPivot=basicPropPivot;
+  group.userData.throwBasicSpear=function(worldPosition,worldQuaternion){
+    if(classKey!=="archer"||basicSpearThrown)return null;
+    const parent=group.parent;if(!parent)return null;
+    basicPropPivot.remove(basicSpearMesh);parent.add(basicSpearMesh);
+    basicSpearMesh.position.copy(worldPosition);basicSpearMesh.quaternion.copy(worldQuaternion);
+    basicSpearMesh.scale.set(1,1.12,1);basicSpearMesh.visible=true;basicSpearThrown=true;
+    return basicSpearMesh;
+  };
+  group.userData.returnBasicSpear=function(){
+    if(classKey!=="archer"||!basicSpearThrown)return false;
+    if(basicSpearMesh.parent)basicSpearMesh.parent.remove(basicSpearMesh);
+    basicPropPivot.add(basicSpearMesh);basicSpearMesh.position.set(0,0,0);
+    basicSpearMesh.quaternion.identity();basicSpearMesh.scale.set(1,1,1);
+    basicSpearMesh.visible=true;basicSpearThrown=false;return true;
+  };
+  group.userData.isBasicSpearThrown=()=>basicSpearThrown;
 
   group.userData.modules=[];
   group.userData.attachVoxelModule=function(module,socket="back"){
@@ -303,7 +320,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const readyWalk=gaitBlend||0;
       const release=basicAttackAction?THREE.MathUtils.clamp(basicRelease,0,1):0;
       const throwDip=basicAttackAction?Math.sin(Math.PI*smooth01(THREE.MathUtils.clamp((actionProgress-.16)/.68,0,1))):0;
-      const propVisible=THREE.MathUtils.clamp(1-throwDip*.97,0,1)*(activeAction==="death"||activeAction==="respawn"?0:1);
+      const propVisible=THREE.MathUtils.clamp(1-throwDip*.97,0,1)*(activeAction==="death"||activeAction==="respawn"?0:1)*(classKey==="archer"&&basicSpearThrown?0:1);
       basicPropPivot.visible=propVisible>.025;
       basicPropPivot.position.set(
         skeleton.rightWrist.x+(classKey==="mage"?.075:.10)+Math.sin(gaitPhase*.5)*readyWalk*.025,

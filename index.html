@@ -889,7 +889,7 @@ const classData={
 let classConfig=classData[selectedClass];
 function selectClass(key){
  if(active||!classData[key])return;selectedClass=key;classConfig=classData[key];
- const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);if(ASHVEIL_LIVING_VOXEL_PREVIEW)createLivingVoxelPreview(key);
+ const pos=player.position.clone();if(ASHVEIL_LIVING_VOXEL_PREVIEW)removeLivingVoxelEntity(player);scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);if(ASHVEIL_LIVING_VOXEL_PREVIEW)createLivingVoxelPreview(key);
  document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('active',b.dataset.class===key));
  $('classMeta').textContent=classConfig.desc+' · Пассив: '+classConfig.passiveName+' — '+classConfig.passiveDesc;$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;ui();
 }

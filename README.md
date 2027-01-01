@@ -1047,3 +1047,10 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Validation: embedded game module syntax and structural checks — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed. Staging deployment pending.
 
 - Render staging deployment `dep-dcrshnlckfvc73e09t80` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=239. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+### Stage 240 — MLBB-inspired voxel terrain and wall refinement
+
+- Rebuilt interior walls and the outer boundary as Living Voxel masonry with staggered stone courses, buttresses, layered coping, corner bastions and restrained moss accents. Removed the old low-poly box-based perimeter wall visuals.
+- Added low-profile voxel grass, embedded stones and moss along the arena margins and terrain pockets to reduce the empty-floor appearance without restoring decorative paving tiles or cluttering the main combat lanes.
+- All wall collision dimensions, transforms, map keys and path-blocking logic are preserved. Validation: embedded module syntax and structural/collision checks — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed. Staging deployment pending.

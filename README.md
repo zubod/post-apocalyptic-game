@@ -1045,3 +1045,5 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Cubes in area impacts, beam trails, fan attacks and chain links now have independent low-amplitude bob, rotation and pulse instead of moving only as one rigid cluster.
 - Per-instance transforms are updated through InstancedMesh; the motion fades with the effect. Combat rules, damage, cooldowns, durations and budgets are unchanged.
 - Validation: embedded game module syntax and structural checks — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed. Staging deployment pending.
+
+- Render staging deployment `dep-dcrshnlckfvc73e09t80` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=239. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

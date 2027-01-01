@@ -366,7 +366,12 @@ function createLivingVoxelPreview(classKey=selectedClass){
   if(ASHVEIL_LIVING_VOXEL_TAG)ASHVEIL_LIVING_VOXEL_TAG.textContent='ОШИБКА ЗАГРУЗКИ LIVING VOXEL · ШТАТНАЯ МОДЕЛЬ СОХРАНЕНА';
   return;
  }
- if(ASHVEIL_LIVING_VOXEL_MODEL){scene.remove(ASHVEIL_LIVING_VOXEL_MODEL);ASHVEIL_LIVING_VOXEL_MODEL=null}
+ if(ASHVEIL_LIVING_VOXEL_MODEL){
+  const previous=ASHVEIL_LIVING_VOXEL_MODEL;
+  scene.remove(previous);
+  previous.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()}});
+  ASHVEIL_LIVING_VOXEL_MODEL=null;
+ }
  const model=ASHVEIL_LIVING_VOXEL_FACTORY(T,classKey);
  model.name='ASHVEIL_LivingVoxel_'+classKey;
  model.position.copy(player.position);

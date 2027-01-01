@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.5 — Refined Face</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.6 — Pelvic Contour</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -103,15 +103,16 @@ function buildForms(){
  // Lower abdominal softness; the navel is sculpted as a shallow recess
  // in the abdominal surface, not as a raised bead or dark attached object.
  ell(0,1.075,-.004,.132,.085,.068,0);
- // Pelvic bowl and iliac flare; one continuous volume prevents paired
- // semicircular side lobes between the lower abdomen and groin.
+ // Pelvic bowl and iliac flare: a broad, continuous volume follows the
+ // garment's diagonal hip-to-crotch silhouette without paired side lobes.
  ell(0,.982,-.014,.162,.142,.069,0);
- // The lower abdomen narrows into the groin with a long, even side contour.
- // These shallow anterior forms blend into the continuous pelvic bowl.
- ell(0,1.005,.004,.121,.078,.058,0);
- ell(0,.955,.008,.104,.052,.051,0);
- // Lower abdomen blends into the pelvic bowl without a raised central pad.
- // The inguinal region is shaped by the continuous pelvis and thigh volumes below.
+ // Lower abdomen tapers gradually into the front of the pelvis.
+ ell(0,1.005,.004,.124,.078,.057,0);
+ // Subtle, shallow central transition under the bodysuit: narrow and softly
+ // blended, with no isolated protrusion or explicit anatomical detailing.
+ ell(0,.951,.006,.091,.045,.043,0);
+ // The front contour narrows smoothly between the inner thighs; the existing
+ // soft inguinal transitions define the side edges rather than hard creases.
  // Slightly restore gluteal fullness while keeping the rear projection restrained.
  ell(-.088,.922,-.047,.072,.078,.058,0);ell(.088,.922,-.047,.072,.078,.058,0);
  // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
@@ -266,7 +267,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.5 · REFINED FACE 2027-01-02';
+ stats.textContent='LIVING VOXEL 5.6 · PELVIC CONTOUR 2027-01-02';
  
 }
 function loadPhotoColorMap(){

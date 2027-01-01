@@ -832,7 +832,8 @@ function syncLivingVoxelPreviewModel(dt){
   }
   const actionSerial=isPlayer?playerActionSerial:(u.attackSerial||0);
   if(nextAction&&(model.userData.previewAction!==nextAction||model.userData.previewActionSerial!==actionSerial)){
-   model.userData.setAction?.(nextAction,strength,duration);
+   const phaseProfile=isPlayer&&nextAction.startsWith("cast-")&&skillAnimDuration>0?{windup:skillAnimWindup/skillAnimDuration,release:skillAnimRecover/skillAnimDuration}:null;
+   model.userData.setAction?.(nextAction,strength,duration,phaseProfile);
    model.userData.previewAction=nextAction;model.userData.previewActionSerial=actionSerial;
   }else if(!nextAction){
    model.userData.previewAction="";

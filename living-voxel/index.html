@@ -17,7 +17,7 @@ const rim=new THREE.DirectionalLight(0x69b8ff,1.7);rim.position.set(3,2,-4);scen
 const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.015;scene.add(floor);
 const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
-let mesh=null, base=[], kinds=[], phases=[], palette=0, mode='rest', pulseAt=-100, yaw=0, pitch=0, distance=4.7;
+let mesh=null, base=[], kinds=[], phases=[], voxelScale=.012, palette=0, mode='rest', pulseAt=-100, yaw=0, pitch=0, distance=4.7;
 const root=new THREE.Group();scene.add(root);
 const palettes=[
  {skin:[0xd6a18b,0xe5b49b,0xc98e7b],cloth:[0x263d58,0x385c7d,0x182b40],hair:[0x30221e,0x493027,0x211918],accent:[0xb88b63,0xd3aa7b]},
@@ -104,7 +104,7 @@ function makeVoxels(){
  }
  // If the shape produces an unusually high count, retain a dense, spatially even subset.
  if(pts.length>90000){const stride=pts.length/90000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
- const count=pts.length;
+ const count=pts.length;voxelScale=spacing*.92;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  const dummy=new THREE.Object3D();
  base=new Array(count);kinds=new Array(count);phases=new Array(count);
@@ -146,7 +146,7 @@ function animate(){
    if(k===0&&y>.94&&y<1.5){z+=Math.sin(t*5.5+ph)*.004*(mode==='walk'?1:.2);}
    z+=wave;
    if(mode==='pulse'){const age=t-pulseAt;if(age<1.5){const impulse=Math.sin(age*10)*Math.exp(-age*2.1);const r=Math.sqrt(x*x+(y-.95)*(y-.95));x+=x*.035*impulse;z+=Math.sign(z||1)*.025*impulse*(1-r*.3);}}
-   dummy.position.set(x,y,z);dummy.scale.setScalar(.012);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(x,y,z);dummy.scale.setScalar(voxelScale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
   mesh.instanceMatrix.needsUpdate=true;
  }

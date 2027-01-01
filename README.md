@@ -1248,3 +1248,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded module syntax — PASS; structural checks confirm the fallback now calls Living Voxel sync, continues to render, and creates a visible diagnostic panel — PASS. No real browser/WebGL/iPhone test was performed.
 - Code commit: `d826e773a07009d926b5f31c2f60b75f0db46742`. Staging deployment pending.
 - Next: verify the player and bot models animate in staging; if the diagnostic panel appears, use its exact error text to fix the original frame exception rather than masking it.
+
+
+### Stage 262 — Fix Living Voxel animation temporal-dead-zone error (2027-01-02)
+
+- User supplied the visible runtime error: `Cannot access 'isCast' before initialization`; frame-fault count increased continuously and Living Voxel sync failed on every frame.
+- Located the exact defect in `assets/3d/living-voxel/hero-system.js`: `fanWeaponAction` read `isCast` and `castType` before their later `const` declarations, triggering JavaScript's temporal dead zone whenever the animation update reached that section.
+- Moved the existing `isAttack`, `attackStyle`, `attackVariant`, `isCast` and `castType` derivations above the first use. No expressions, animation timing, poses, weapon choreography or gameplay rules changed.
+- Validation: module syntax compiled after removing ES-module export modifiers — PASS; structural check confirms a single `isCast` declaration now precedes `fanWeaponAction` — PASS. No real browser/WebGL/iPhone test was performed.
+- Code commit: `d52d7aa85f29a7ba6d759ef56f61b0827e1ed240`. Staging deployment pending.
+- Next: verify player and bot particle animations recover and that the frame-fault counter no longer increases.

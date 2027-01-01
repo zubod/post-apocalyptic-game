@@ -3323,3 +3323,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; structural checks for three batched clusters, bilateral patch placement, low flower profile and no gameplay hooks — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `971e0af3fb1eb67859cd036f190d5980344f91b6`. Staging deployment pending.
 - Next: add a few larger but still low-profile forest-edge focal details and check that all new static voxel groups remain efficiently batched.
+
+
+### Stage 273 — Living Voxel central causeway mosaics (2027-01-02)
+
+- Shifted the environment pass from the outer forest into the central map. Added six paired, broken paving islands along both sides of the main fighting axis, with staggered stone slabs, restrained old-wayfinding inlays and moss-darkened fissures.
+- The details sit in narrow flank bands around local |x| approximately 3.45–3.83, stay close to floor level, and leave the primary central combat axis clear. Their irregular gaps avoid creating a continuous rigid strip.
+- All additions are batched into three shared InstancedMesh clusters (slabs, inlays and seams). No collision, movement, pathing, camera, walls, hazards, combat, abilities, bot AI or progression logic changed. No new skills/cards/buttons; no Blender/GLB pipeline resumed.
+- Validation: embedded game module syntax — PASS; structural checks for three batched clusters, scene registration, paired central placement and low profile — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `c1ad95c42492d5ed8e559cf18633375e558bcba6`. Staging deployment pending.
+- Next: continue filling the central map with low-profile, readable landmark details while protecting the main combat lane and objective sightlines.

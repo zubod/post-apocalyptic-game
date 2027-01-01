@@ -2812,3 +2812,14 @@
 - Static syntax checks passed for the embedded game module and Living Voxel module. Runtime smoke test advanced all three class models for 240 frames at 60 Hz while exercising attack/cast/guard/dash/hit/death/victory; all particle transforms remained finite.
 - No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; this is isolated to the `?livingVoxel=1` preview.
 - Commits: `42b2e59f8a9f511837fded664a03303da4d53e31` (gait), `396a31ea4cf9d84b709c68fe44b4f622fb89b681` (movement smoothing and turn detection). Render staging deployment `dep-dcrq97qvcj2c7385h1fg` confirmed `live` on 2027-01-01. Test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=224.
+
+
+## Stage 225 — Improve foot planting, gait stability and weight transfer (2027-01-01)
+
+- Reduced the walk/run cadence again: walking now targets 1.25 gait cycles/s and running tops out at 1.95 cycles/s, with delta-time phase accumulation retained.
+- Reworked each leg into an explicit stance/swing cycle. During stance the foot follows a controlled backward path; during swing it lifts on a smooth arc. This reduces the impression that the feet skate or rapidly cycle beneath a stationary body.
+- Reduced random per-particle shimmer on leg regions, hip swing, knee oscillation and whole-limb offsets so the leg silhouette remains cohesive. Added a subtle center-of-mass shift through the lower torso to suggest weight transfer between supporting legs.
+- Removed the time-based oscillation from the stationary turning-foot adjustment. Turning in place now applies a small stable planted-foot pivot rather than repeatedly rocking both feet.
+- Validation: Living Voxel module syntax parsed; structural checks confirmed the two-phase stance/swing path, reduced leg particle drift, slower cadence, weight transfer and removal of oscillating turn sway. A 240-frame runtime smoke test for Fighter (500 particles), Archer (675) and Mage (1,030), including attack/cast/dash and movement/turning blends, produced finite transforms for all particles and retained all 12 joint landmarks.
+- No actual browser/WebGL or iPhone visual/performance test has been performed. Changes remain isolated to the `?livingVoxel=1` preview; default models and normal gameplay are unchanged.
+- Code commit: 68583d7cc3a57b4a03c8dca2e2991e9c14d8a902. Staging deployment pending.

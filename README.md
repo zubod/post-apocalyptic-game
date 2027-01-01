@@ -1301,4 +1301,4 @@ The Archer now throws the exact Living Voxel spear held in the right hand. The s
 
 ### Stage 276 — Archer spear flight visibility fix
 
-Fixed the animation update hiding the detached spear on the frame after release. The exact held spear now remains visible while travelling to the target and during its return to the hand. JavaScript syntax checks passed; visual browser/iPhone verification remains pending. Staging deployment pending. Full record: docs/ASHVEIL_CONTINUITY.md.
+Fixed the animation update hiding the detached spear on the frame after release. The exact held spear now remains visible while travelling to the target and during its return to the hand. JavaScript syntax checks passed; visual browser/iPhone verification remains pending. Staging is live: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=276 (deployment dep-dcs2fsuc6qcc73fk04fg). Full record: docs/ASHVEIL_CONTINUITY.md.

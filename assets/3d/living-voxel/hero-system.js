@@ -160,14 +160,15 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     return module;
   };
 
-  let action="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0,actionPhases=null;
+  let action="",lastAction="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0,actionPhases=null,settleTime=0;
+  const settleDuration=.18;
   const debrisPosition=new Float32Array(preset.count*3),debrisVelocity=new Float32Array(preset.count*3);
   const debrisSettled=new Uint8Array(preset.count),debrisBounces=new Uint8Array(preset.count);
   let debrisActive=false,debrisElapsed=0,respawnActive=false,respawnElapsed=0;
   const smooth01=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
   group.userData.setAction=function(name,strength=1,duration=.55,phaseProfile=null){
     const wasDead=debrisActive;
-    action=name;actionTime=duration;actionDuration=duration;actionStrength=strength;
+    action=name;lastAction=name;actionTime=duration;actionDuration=duration;actionStrength=strength;settleTime=0;
     actionPhases=phaseProfile?{windup:THREE.MathUtils.clamp(phaseProfile.windup,.06,.78),release:THREE.MathUtils.clamp(phaseProfile.release,.2,.94)}:null;
     if(name==="death"&&!wasDead){
       debrisActive=true;debrisElapsed=0;respawnActive=false;
@@ -189,10 +190,14 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   };
   group.userData.getAction=()=>actionTime>0?action:"";
   group.userData.update=function(dt,time,locomotion=0,turning=0){
+    const actionWasActive=actionTime>0;
     actionTime=Math.max(0,actionTime-dt);
+    if(actionWasActive&&actionTime===0)settleTime=settleDuration;
+    else if(actionTime===0)settleTime=Math.max(0,settleTime-Math.max(0,dt));
+    const inSettle=actionTime===0&&settleTime>0;
     const actionProgress=actionDuration>0?THREE.MathUtils.clamp(1-actionTime/actionDuration,0,1):1;
     const actionFade=actionTime>0?Math.sin(Math.PI*actionProgress):0;
-    const activeAction=actionTime>0?action:"";
+    const activeAction=actionTime>0?action:inSettle?lastAction:"";
     const windupPhase=actionPhases?.windup??.30,releasePhase=actionPhases?.release??.54;
     const anticipation=1-smooth01(actionProgress/windupPhase);
     const strike=actionPhases
@@ -204,6 +209,9 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const recovery=actionPhases
       ?smooth01((actionProgress-releasePhase)/Math.max(.12,1-releasePhase))
       :smooth01((actionProgress-.62)/.38);
+    // Keep the final recovery pose alive for a brief tail after the gameplay
+    // animation timer ends, then blend it smoothly back into the idle motion.
+    const recoveryBlend=actionTime>0?recovery:smooth01(settleTime/settleDuration);
     const isAttack=activeAction.startsWith("attack");
     const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
     const attackVariant=isAttack?Number(activeAction.split("-")[2]||0)%3:0;
@@ -358,8 +366,8 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const castLift=castLiftAmount;
         const castDrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18)*castGesture.reach:0;
         const bowDraw=isCast&&bowCast?(left?-.24:.62)*(anticipation*.9+strike*.18):0;
-        const attackRecovery=isAttack?recovery:0;
-        const castSettle=isCast?recovery:0;
+        const attackRecovery=isAttack?recoveryBlend:0;
+        const castSettle=isCast?recoveryBlend:0;
         const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+bowDraw+attackRecovery*(attackStyle==="fighter"?.075:.04)+castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018)*(left?-.48:1);
         const comboSweep=attackVariant===1?(left?-.20:.34):attackVariant===2?(left?.24:-.12):0;
         const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)*castGesture.shoulder+castDrive*.28)*(left?.62:1)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045)*(left?-.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);

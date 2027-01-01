@@ -422,7 +422,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const attackDrive=isAttack?strike*(attackStyle==="fighter"?fighterDrive:attackStyle==="archer"?archerDrive:mageDrive):0;
         const castLift=castLiftAmount;
         const castDrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18)*castGesture.reach:0;
-        const mageDrive= mageSpellCast
+        const mageCastDrive= mageSpellCast
           ?(mageOrbCast?strike*.62+followThrough*.20:mageChainCast?strike*.78+followThrough*.24:mageRiftCast?strike*.72+followThrough*.30:mageGravityCast?strike*.38+followThrough*.12:mageSigilCast?strike*.30+followThrough*.22:mageSustainCast?followThrough*.24:castDrive)
           :0;
         const bowDraw=isCast&&bowCast?(left?-.34:.78)*(anticipation*.92+strike*.12-followThrough*.10):0;

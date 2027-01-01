@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.7 — Natural Abdominal Contour</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.8 — Soft Beveled Voxels</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -20,7 +20,22 @@ const topFront=new THREE.DirectionalLight(0xffdfc8,.78);topFront.position.set(0,
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMaterial({color:0x101b28,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.025;ground.receiveShadow=true;scene.add(ground);
 const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.018;scene.add(floor);
 const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
-const cubeGeo=new THREE.BoxGeometry(1,1,1);
+// Lightly bevel every voxel: clipped edges and corners soften the silhouette
+// without turning the surface into spheres or changing voxel spacing.
+const cubeGeo=(()=>{
+ const g=new THREE.BoxGeometry(1,1,1,4,4,4), p=g.attributes.position;
+ const bevel=.105, inner=.5-bevel;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const cx=THREE.MathUtils.clamp(x,-inner,inner);
+  const cy=THREE.MathUtils.clamp(y,-inner,inner);
+  const cz=THREE.MathUtils.clamp(z,-inner,inner);
+  let dx=x-cx,dy=y-cy,dz=z-cz;
+  const len=Math.hypot(dx,dy,dz);
+  if(len>1e-8){const k=bevel/len;p.setXYZ(i,cx+dx*k,cy+dy*k,cz+dz*k);}
+ }
+ p.needsUpdate=true;g.computeVertexNormals();return g;
+})();
 let mesh=null, base=[], kinds=[], voxelScale=.0048, palette=0, yaw=0, pitch=0, distance=4.7;
 const root=new THREE.Group();scene.add(root);
 const palettes=[
@@ -277,7 +292,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.7 · NATURAL ABDOMINAL CONTOUR 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.8 · SOFT BEVELED VOXELS 2027-01-02';
  
 }
 function loadPhotoColorMap(){

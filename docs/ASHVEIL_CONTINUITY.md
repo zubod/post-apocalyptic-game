@@ -2948,3 +2948,13 @@
 - Validation: embedded game module syntax — PASS; voxel foliage and translucent barrier structure — PASS; dark-zone registration and barrier collision metadata — PASS; legacy bush/rock primitives removed from dark patches — PASS. No real browser/WebGL render, match or iPhone visual/performance test was performed.
 - Code commit: `6756786a53e8f6c47e3468aa1ad6794b91489027`; README commit: `6b5b0a2c5823d6202a054758c47f40a8274e0b32`. Staging deployment `dep-dcrrvjfb9u1s73bkpvsg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=236.
 - Next: inspect the denser vegetation and barrier transparency in the staging build, then continue with remaining environmental props while monitoring mobile draw calls.
+
+## Stage 237 — Living Voxel animation and combat-particle polish (2027-01-01)
+
+- Refined the shared hero animation with a restrained secondary particle wave layered over the existing locomotion and action poses. Arms receive a little more independent lag, while legs remain comparatively stable to avoid noisy silhouettes.
+- Added subtle head focus during attacks/casts and counter-rotation against the torso twist. This keeps the head from rotating rigidly with the chest and improves the sense of an aimed strike or cast.
+- Added a dedicated attack recovery contribution to shoulder pitch/rotation and elbow flexion, making the articulated arm settle back after the strike's follow-through.
+- Improved existing voxel skill/combat particles: each cube now has a varied tumble rate, a ground-height clamp, one damped bounce and horizontal friction. The particle effect remains InstancedMesh-based and retains the existing particle cap/lifetime. No damage, cooldown, skill, button, bot-AI or gameplay behavior changed.
+- Validation: `hero-system.js` syntax — PASS; embedded game module syntax — PASS; structural checks for secondary motion, head counter-rotation, head focus, attack recovery and one-time particle bounce — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commits: `e12385707ccd2a9ffaa6f2b993da7d4b173ac74b` (`hero-system.js`); `3723058fd75c4a88112ac1973ac9e382949d013a` (`index.html`). README commit: `69d0e467d665b5fbbf888a7854abcc70204cd3cf`. Staging deployment pending.
+- Next: continue with Living Voxel treatment of remaining gameplay-facing visual cues and improve the clarity/feedback of class-specific movement and impacts without changing ability rules.

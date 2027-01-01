@@ -2859,3 +2859,14 @@
 - Code commits: `374b3992d8337ccab4a4cd4c87a079b22a53c553`, `ce36343955b29e047101f290f84c15ca7a572566`, `de32d5d3ecae59c548f6f35b27fb5acec59e1d42`, `e4e63d5118d63c268188ecca6a69ae22f5cfbe98`, `d3f11bcb3d2df71cb78cf3569b64a9ed2c8693d4` (Living Voxel combat/death); `21bd75f43a039fa3c9e22077817e57e4ebc6a27f`, `5053015ca0fac3cad459bf2753415a1898fe7d48` (gameplay/camera/UI); README commit `088b5c6333451e947e2f45cb2a6b887acd5e4d7d`.
 - Staging: Render service `ashveil-expanded-map-preview`, deployment `dep-dcrqrldckfvc73dqrd10`, status **live** on 2027-01-01. Test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=228. This confirms publication only; no real browser/WebGL or iPhone visual acceptance is claimed.
 - Next: inspect the attack/cast silhouettes and death heap in the isolated preview, then tune any class-specific poses and spectator-camera sensitivity from actual visual feedback.
+
+
+## Stage 229 — Compact death debris and guaranteed floor settling (2027-01-01)
+
+- Corrected the death-particle simulation so its timer advances once per frame, rather than being incremented inside every particle iteration. Removed the 1.55-second physics cutoff that could freeze cubes in mid-air.
+- Reduced horizontal burst energy and redirected it slightly inward, keeping the remains clustered around the death location instead of scattering across the arena. Vertical impulse is now modest, gravity is stronger, and particles receive only a small damped bounce.
+- Added per-particle settled/bounce state. Gravity continues until each cube contacts the floor and loses its residual velocity; settled cubes are frozen individually. Physics uses bounded substeps to reduce floor tunnelling during frame drops, and the floor contact height accounts for a tumbling cube's bounding radius.
+- Preserved the existing death-location heap, spectator camera and reassembly-on-respawn behavior. No new skills, buttons, models or external assets were introduced.
+- Validation: source-level checks confirm the old airborne timeout is gone, the clock is frame-based, and each particle has persistent settled state. A focused deterministic physics simulation is required/recorded separately below; no browser/WebGL or iPhone visual test is claimed.
+- Code commit: 0035da5b7bb0a333dacd107161b546782c765059. Staging deployment pending.
+- Next: visually inspect the compact heap and continue refining the class-specific attack/cast silhouettes and particle lighting from actual preview feedback.

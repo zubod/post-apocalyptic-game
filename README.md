@@ -1009,7 +1009,7 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Rebuilt the 42 roadside/forest-edge stones as irregular Living Voxel clusters. All cubes are batched into one InstancedMesh, replacing the separate low-poly rock meshes and avoiding an increase in draw calls.
 - No gameplay, navigation, wall collision, combat, skills or map dimensions changed.
 - Validation: embedded ES module syntax — PASS; flat floor retained — PASS; decorative tile/rune loop and grid removed — PASS; roadside rocks converted and batched — PASS. No browser/WebGL or iPhone visual/performance test performed.
-- Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+- Render staging deployment `dep-dcrs3pfb9u1s73bl7iu0` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=237. Changes only on ashveil-development; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
 
 
 ### Stage 234 — Living Voxel environmental hazards

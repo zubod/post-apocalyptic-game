@@ -1,4 +1,4 @@
-name: Build ASHVEIL hero art previews # candidate-only mesh render validation
+name: Build ASHVEIL hero art previews # candidate-only mesh render validation; Stage 207 animation preview diagnostics
 
 on:
   workflow_dispatch:

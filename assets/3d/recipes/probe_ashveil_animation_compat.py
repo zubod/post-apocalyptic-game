@@ -71,12 +71,23 @@ def setup_camera_and_lights():
 def render_action_preview(target_rig, action, out_path):
     target_rig.animation_data_create()
     target_rig.animation_data.action = action
+    # Blender 4.4+ actions use slots. Assigning only the Action can leave the
+    # target armature on its rest pose when the imported slot is not selected.
+    slots = list(action.slots)
+    if slots:
+        target_rig.animation_data.action_slot = slots[0]
     start, end = [int(round(v)) for v in action.frame_range]
     frame = max(start, min(end, start + max(1, int((end - start) * 0.55))))
     bpy.context.scene.frame_set(frame)
+    bpy.context.view_layer.update()
     bpy.context.scene.render.filepath = out_path
     bpy.ops.render.render(write_still=True)
-    print("ASHVEIL_ANIMATION_PREVIEW", {"action": action.name, "frame": frame, "file": out_path}, flush=True)
+    print("ASHVEIL_ANIMATION_PREVIEW", {
+        "action": action.name,
+        "slot": target_rig.animation_data.action_slot.name if target_rig.animation_data.action_slot else None,
+        "frame": frame,
+        "file": out_path,
+    }, flush=True)
 
 
 def main(candidate_glb, archive_path, preview_dir=None):

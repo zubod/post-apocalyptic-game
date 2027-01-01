@@ -1085,3 +1085,5 @@ Stage 243 staging deployment: `dep-dcrt46e8bjmc739bl9j0` confirmed **live** on 2
 ### Stage 244 — Rooted voxel escarpments (2027-01-01)
 
 Added broken root tendrils running down the stepped rock faces and a narrow talus of small stones at their base. The additions are part of the existing single batched escarpment InstancedMesh; they add depth and a more natural rock-to-forest transition without changing collision or combat-space layout. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual/performance test was performed. Code commit: `66c9d333af0770a0a8dfada67a94d5c12ff0ceff`. Staging deployment pending.
+
+Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=244. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.

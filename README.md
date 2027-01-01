@@ -1284,9 +1284,9 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 Fighter Living Voxel choreography now distinguishes the existing Iron, Bulwark and Thundergrip defensive casts, Chain's pull-and-release motion, and the Blood, Quake, Ram and Huntdash drive/sweep actions. The update is presentation-only and preserves existing skill mechanics. Validation: module syntax and structural checks passed; no real browser/WebGL or iPhone visual test was performed. See `docs/ASHVEIL_CONTINUITY.md` for the full milestone record.
 
 
-### Latest environment milestone — Stage 272
+### Latest environment milestone — Stage 273
 
-The outer forest now has subtle soil-to-moss transitions and sparse low voxel flower pockets in muted natural tones. Three shared InstancedMesh batches keep the added details efficient; the central combat corridor and gameplay systems are unchanged. Syntax and structural checks passed; no real browser/WebGL or iPhone visual/performance test was performed. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+The central map now has six paired, broken Living Voxel causeway mosaics with staggered paving, restrained wayfinding inlays and moss-darkened seams. Three shared InstancedMesh batches keep the low-profile details efficient while preserving the main combat axis. Syntax and structural checks passed; no real browser/WebGL visual or iPhone visual/performance test was performed. Full record: `docs/ASHVEIL_CONTINUITY.md`.
 
 
 ### Latest animation milestone — Stage 268

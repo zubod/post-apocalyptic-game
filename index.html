@@ -416,6 +416,10 @@ function syncLivingVoxelPreviewModel(dt){
    nextAction="death";duration=.7;model.userData.previewWasRespawning=true;
   }else if(isPlayer&&wasRespawning){
    nextAction="respawn";duration=.85;model.userData.previewWasRespawning=false;
+  }else if(isPlayer&&matchWon){
+   nextAction="victory";duration=.9;
+  }else if(isPlayer&&shopOpen){
+   nextAction="interact";duration=.48;
   }else if((isPlayer?playerHitReact>0:(u.hitReact||0)>0)){
    const kind=isPlayer?playerHitReactKind:u.hitReactKind;
    nextAction=kind==="heavy"?"heavyHit":kind==="magic"?"magicHit":"hit";

@@ -1065,3 +1065,10 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Preserved the existing continuous ground plane and did not reintroduce a tile grid or broad paving overlay.
 - Validation: embedded module syntax — PASS; wall voxel construction — PASS; batched ground-fragment/root meshes — PASS; base floor plane retained — PASS. No real browser/WebGL, full-match or iPhone visual/performance test performed.
 - Render staging deployment `dep-dcrsqa3l550s73brvl8g` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=241. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+### Stage 242 — Curved voxel fortress walls
+
+- Replaced the remaining smooth extruded semicircular arena walls with layered Living Voxel masonry: staggered stone courses, multi-depth wall faces, projecting buttress blocks and broken coping/c crenel accents.
+- Preserved the original curved wall path, map visibility metadata and all 24-segment collision approximations; gameplay movement and path blocking are unchanged.
+- Validation: embedded game module syntax — PASS; voxel curved wall/trim clusters — PASS; staggered courses and buttresses — PASS; collision segment construction and arc map metadata — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed. Staging deployment pending.

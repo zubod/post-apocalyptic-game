@@ -1030,7 +1030,7 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Added a clearer attack recovery phase to articulated shoulder/elbow motion so strikes return more naturally instead of stopping at the follow-through.
 - Improved existing voxel combat particles: individual cubes now tumble at varied rates, receive a single damped floor bounce, clamp to the ground and lose horizontal speed through friction. This changes presentation only; skill timing, damage, cooldowns and particle budgets remain unchanged.
 - Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for secondary motion, head counter-rotation, attack recovery and per-particle bounce — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
-- Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+- Render staging deployment `dep-dcrse9vlk1mc73b5ks80` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=238. Changes only on ashveil-development; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
 
 ### Stage 238 — Voxel hit reactions and independent impact motion
 

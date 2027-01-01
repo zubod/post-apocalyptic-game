@@ -344,6 +344,10 @@ function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(mod
 let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplaySecond=-1;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});
 const ASHVEIL_MODEL_PREVIEW=new URLSearchParams(location.search).get('modelPreview')==='1';
 if(ASHVEIL_MODEL_PREVIEW){
+ const previewTag=document.createElement('div');
+ previewTag.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК · СТАТИЧНАЯ ПОЗА';
+ Object.assign(previewTag.style,{position:'fixed',top:'max(54px,calc(env(safe-area-inset-top) + 48px))',left:'50%',transform:'translateX(-50%)',zIndex:'30',padding:'7px 10px',border:'1px solid #c5a46d99',borderRadius:'8px',background:'#17151ddd',color:'#f0d7aa',fontSize:'9px',fontWeight:'800',letterSpacing:'.06em',whiteSpace:'nowrap',pointerEvents:'none',textShadow:'0 1px 3px #000'});
+ document.body.appendChild(previewTag);
  if(ASHVEIL_GLTF_LOADER){
   const previewLoader=new ASHVEIL_GLTF_LOADER();
   previewLoader.load('/assets/3d/experimental/ashveil_archer_preview.glb',gltf=>{

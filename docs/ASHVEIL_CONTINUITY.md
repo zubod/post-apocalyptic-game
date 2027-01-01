@@ -3042,3 +3042,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; deterministic outcrop generation and one-cluster batching — PASS. No browser/WebGL render, full-match test or iPhone visual/performance test was performed.
 - Code commit: f37229de829f2004b233d2c4ef7ed3181d535b68. Render staging deployment `dep-dcrtismi0phs73chtbig` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=245.
 - Next: continue shaping the arena's environmental composition with restrained Living Voxel details, preserving open sightlines and mobile performance.
+
+
+## Stage 246 — Buttressed perimeter walls (2027-01-01)
+
+- Strengthened the arena's perimeter architecture with regularly spaced projecting voxel piers, stepped plinth/cap stones and narrow recessed slit details. The rhythm gives long wall runs more depth and a clearer fortress silhouette while retaining the natural olive-stone/limestone palette.
+- Details are appended to the existing batched perimeter-wall voxel cluster. Original wall footprint, collision boundary, map dimensions, lanes, gameplay, skills and bot behavior are unchanged.
+- Validation: embedded game module syntax — PASS; wall detail generation and original arena-boundary registration — PASS. No browser/WebGL render, full-match test or iPhone visual/performance test was performed.
+- Code commit: 81f98508cc1bbb865048c6bc12d6183fba3ea2d1. Staging deployment pending.
+- Next: continue refining the landscape's visual hierarchy while keeping the main PvP routes readable.

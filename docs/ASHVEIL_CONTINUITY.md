@@ -3115,3 +3115,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax — PASS; class-branch and cast-animation integration checks — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
 - Code update on `ashveil-development`; staging deployment pending.
 - Next: refine class-specific recovery and return-to-idle transitions so gestures settle naturally after each skill.
+
+ 
+### Stage 254 — Fixed Vortex of the Brand direction and cast recovery (2027-01-02)
+
+- Fixed Fighter skill F-07 «Вихрь клейма»: the aimed world-space direction is now captured once at cast time and reused directly for every damage tick. The local-space direction used only to orient the attached visual sector is derived against the player's actual target yaw (`PI - face`), matching the rotation applied during the cast.
+- Removed the second, mismatched yaw rotation from the hit test. Forward/backward aim no longer swaps; left/right remain aligned. The sector visual and hit cone share the same world direction.
+- Continued Living Voxel animation work: added class-dependent cast recovery offsets for shoulders and elbows. Fighter settles into a grounded recovery, Archer returns from the drawn support pose, Mage eases the arms back from the open casting silhouette. These offsets follow the existing recovery phase and do not alter skill timing.
+- Existing damage, cone width, range, duration, cooldown, slow effect, controls and all other abilities remain unchanged. No new skills/cards/buttons or bot-AI changes.
+- Validation: embedded game module syntax — PASS; Living Voxel module syntax — PASS; deterministic cardinal-direction checks (forward/back/left/right) for captured world aim and local visual orientation — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
+- Code commit and staging deployment recorded below.
+- Next: verify the skill in the staging match and continue refining the class-specific recovery-to-idle transitions.

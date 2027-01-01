@@ -2780,7 +2780,7 @@
 - Connected gameplay state to Living Voxel action triggers for the player and squad bots: player attack/cast/dodge/guard/hit/death/respawn, plus bot attack/hit/death state. Death animation remains visible during the player's respawn transition.
 - Static syntax checks passed for the embedded game module and Living Voxel module. Structural checks confirm all animation states and player/bot action bridges.
 - No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; changes are limited to the isolated Living Voxel preview.
-- Code commits: `43825200d286863e1bce311c8690d64d7dad0f6a` (animation system), `1e01920a8eb72f27c8b24237b09c88c15d45fb34` and `2a927c5cd8e77b8a19a2ef1455cfb9120181fd31` (gameplay integration and death visibility). Staging deployment pending.
+- Code commits: `43825200d286863e1bce311c8690d64d7dad0f6a` (animation system), `1e01920a8eb72f27c8b24237b09c88c15d45fb34` and `2a927c5cd8e77b8a19a2ef1455cfb9120181fd31` (gameplay integration and death visibility). Staging deployment is live: deploy `dep-dcrr762vcj2c7388ju0g` on Render. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=231.
 
 - Follow-up integration: the player's match victory now triggers the `victory` pose and opening the in-game shop triggers the `interact` pose. Commit: `a0fe36edf72f0476ee7bd919aceb6dee9718220a`.
 

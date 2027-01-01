@@ -2644,3 +2644,14 @@
 - Render staging service `ashveil-expanded-map-preview` deployment `dep-dcroo87b9u1s73bac040` is LIVE for commit `b056052365c63d67d8790fa971a60559c0040f15`. Staging URL: https://ashveil-expanded-map-preview.onrender.com/?modelPreview=1 . Production and the existing default character were not changed.
 - Verification: Git tree confirms the GLB asset exists (1,890,312 bytes); Render reports deployment status `live`; the workflow's strict GLB height/skin validation passed. The hosted page could not be independently opened by the available browser checker, so actual WebGL loading, model orientation/scale in-game and iPhone touch behavior remain unverified and require user testing.
 - Next: collect visual feedback from this isolated preview, correct any orientation/scale/loading issues, then improve Archer rest pose and add/validate a bow and skeletal animation before considering any default-model replacement.
+
+
+## Stage 211 — 2027-01-01: repair experimental Archer preview loading
+
+- User reported that the preview link still showed the ordinary procedural character.
+- Replaced the GLTFLoader import with the Three.js import-map addon path, avoiding a separate CDN module URL resolution path.
+- Added a persistent high-visibility preview status label: loading, successful Archer load, or explicit loader/GLB failure. The original character is hidden only after the GLB load callback succeeds.
+- Normalized the candidate scale to compensate for the existing player root scale and aligned the candidate's bounding-box bottom to the player ground plane.
+- Updated the experimental preview code only; ordinary gameplay path and original model remain unchanged.
+- Commit: 9498d1dc2cd975b197ec6c2ebb91203837c25b4b.
+- Render staging deploy started: dep-dcrp2tfb9u1s73bbemc0. Browser/iPhone runtime validation is still pending; do not claim the GLB is visibly rendered until confirmed.

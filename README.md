@@ -1087,3 +1087,11 @@ Stage 243 staging deployment: `dep-dcrt46e8bjmc739bl9j0` confirmed **live** on 2
 Added broken root tendrils running down the stepped rock faces and a narrow talus of small stones at their base. The additions are part of the existing single batched escarpment InstancedMesh; they add depth and a more natural rock-to-forest transition without changing collision or combat-space layout. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual/performance test was performed. Code commit: `66c9d333af0770a0a8dfada67a94d5c12ff0ceff`. Staging deployment pending.
 
 Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=244. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.
+
+
+### Stage 245 — Rootstone landmarks at the forest edge (2027-01-01)
+
+- Added fourteen weathered, stepped Living Voxel outcrops along the outer forest boundary, with layered stone faces, moss shelves, short exposed roots and small talus stones. Their varied heights create a more deliberate natural skyline behind the existing escarpments.
+- All static cubes are combined into one InstancedMesh cluster. The landmarks remain on the outer margins; no central lane, collision, movement, map dimensions, combat rules, skills or bot behavior changed.
+- Validation: embedded game module syntax — PASS; deterministic outcrop generation and one-cluster batching — PASS. No browser/WebGL render, full-match test or iPhone visual/performance test was performed.
+- Code commit: f37229de829f2004b233d2c4ef7ed3181d535b68. Staging deployment pending.

@@ -237,26 +237,69 @@ function field(x,y,z){
  best=Math.max(best,cut)+h*h*blend*.25;
  return {d:best,kind};
 }
+// Region-based photo correspondence. Each landmark maps a model height to
+// the matching photo row and uses the local silhouette width to map left/right.
+const photoLandmarks=[
+ {y:1.600,v:.205,mw:.245,pw:.385,zone:"shoulders"},
+ {y:1.515,v:.255,mw:.255,pw:.395,zone:"shoulders"},
+ {y:1.465,v:.285,mw:.245,pw:.390,zone:"chest"},
+ {y:1.425,v:.315,mw:.205,pw:.365,zone:"chest"},
+ {y:1.365,v:.355,mw:.170,pw:.330,zone:"upper-chest"},
+ {y:1.305,v:.405,mw:.155,pw:.275,zone:"upper-abdomen"},
+ {y:1.250,v:.440,mw:.300,pw:.250,zone:"arms-waist"},
+ {y:1.195,v:.475,mw:.305,pw:.225,zone:"waist"},
+ {y:1.115,v:.515,mw:.325,pw:.225,zone:"navel"},
+ {y:1.005,v:.565,mw:.170,pw:.300,zone:"lower-abdomen"},
+ {y:.982,v:.585,mw:.170,pw:.355,zone:"pelvis"},
+ {y:.855,v:.650,mw:.174,pw:.365,zone:"upper-thigh"},
+ {y:.735,v:.705,mw:.166,pw:.345,zone:"thigh"},
+ {y:.565,v:.780,mw:.167,pw:.285,zone:"knee"},
+ {y:.525,v:.800,mw:.167,pw:.270,zone:"knee"},
+ {y:.455,v:.835,mw:.160,pw:.235,zone:"upper-calf"},
+ {y:.365,v:.875,mw:.170,pw:.205,zone:"calf"},
+ {y:.315,v:.910,mw:.165,pw:.185,zone:"lower-calf"},
+ {y:.105,v:.965,mw:.155,pw:.155,zone:"ankle"},
+ {y:.055,v:.985,mw:.155,pw:.145,zone:"feet"}
+];
+function photoMapAt(y){
+ const p=photoLandmarks;
+ if(y>=p[0].y)return p[0];
+ if(y<=p[p.length-1].y)return p[p.length-1];
+ for(let i=0;i<p.length-1;i++){
+  const hi=p[i],lo=p[i+1];
+  if(y<=hi.y&&y>=lo.y){
+   const t=(hi.y-y)/(hi.y-lo.y);
+   return {v:THREE.MathUtils.lerp(hi.v,lo.v,t),mw:THREE.MathUtils.lerp(hi.mw,lo.mw,t),pw:THREE.MathUtils.lerp(hi.pw,lo.pw,t),zone:t<.5?hi.zone:lo.zone};
+  }
+ }
+ return p[p.length-1];
+}
 function photoColorAt(x,y,kind,front){
  if(!photoPixels||!front||kind!==0||y>1.60)return null;
- const u=THREE.MathUtils.clamp(.5+x/.78,0,1);
- const v=THREE.MathUtils.clamp((1.91-y)/1.885,0,1);
+ const map=photoMapAt(y);
+ // Align each anatomical patch by its own width, not by one global body scale.
+ const lateral=THREE.MathUtils.clamp(x/Math.max(.06,map.mw),-1.15,1.15);
+ const u=THREE.MathUtils.clamp(.5+lateral*map.pw,0,1);
+ const v=THREE.MathUtils.clamp(map.v,0,1);
  const px=Math.round(u*(photoPixels.width-1)),py=Math.round(v*(photoPixels.height-1));
  const d=photoPixels.data,w=photoPixels.width;
  let r=0,g=0,b=0,total=0;
+ // Small weighted patch keeps voxel colors stable while retaining local landmarks.
  for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
   const xx=THREE.MathUtils.clamp(px+ox,0,w-1),yy=THREE.MathUtils.clamp(py+oy,0,photoPixels.height-1);
-  const sample=yy*w+xx, nearest=photoPixels.nearest?photoPixels.nearest[sample]:sample;
+  const sample=yy*w+xx,nearest=photoPixels.nearest?photoPixels.nearest[sample]:sample;
   if(nearest<0)continue;
   const weight=(ox===0?2:1)*(oy===0?2:1),i=nearest*4;
   r+=d[i]*weight;g+=d[i+1]*weight;b+=d[i+2]*weight;total+=weight;
  }
- if(total===0)return null;
+ if(!total)return null;
  r/=total;g/=total;b/=total;
- // Blend clothing regions into the surrounding skin palette rather than
- // reproducing conspicuous garment colors on the chest and pelvis.
- if((y>1.285&&y<1.455||y>.875&&y<1.035)&&Math.abs(x)<.145){
-  r=r*.78+201*.22;g=g*.78+157*.22;b=b*.78+136*.22;
+ // Garment edges are softened toward the neighboring body tone rather than
+ // imposing one fixed beige tint over entire chest/pelvis bands.
+ const garmentEdge=(y>1.285&&y<1.455||y>.875&&y<1.035);
+ if(garmentEdge){
+  const skin=[201,157,136],blend=.12;
+  r=r*(1-blend)+skin[0]*blend;g=g*(1-blend)+skin[1]*blend;b=b*(1-blend)+skin[2]*blend;
  }
  return new THREE.Color().setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace);
 }

@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#panel{position:fixed;z-index:3;left:10px;right:10px;top:10px;padding:10px;border:1px solid #ffffff20;border-radius:14px;background:#101a28df;backdrop-filter:blur(12px)}#title{font-weight:750;font-size:15px}#sub{font-size:11px;color:#aab8ca;margin-top:2px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #ffffff24;background:#25364a;color:#f4f7fc;padding:8px 11px;border-radius:9px;font-weight:650}button:active{background:#42617d}#stats{font-size:12px;color:#a9d9cf;margin-top:8px}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
-<div id="panel"><div id="title">LIVING VOXEL 4.3 · SLENDER ANATOMY · ORBIT CAMERA</div><div id="sub">Стройные пропорции и уточнённые анатомические переходы · свободная орбитальная камера</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
+<div id="panel"><div id="title">LIVING VOXEL 4.4 · NATURAL ANATOMY · NO OUTFIT</div><div id="sub">Цельная анатомическая форма без одежды · уточнённые пропорции · орбитальная камера</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
 const stats=document.getElementById('stats');
@@ -45,27 +45,27 @@ function buildForms(){
  ell(0,1.711,.087,.014,.038,.023,0);ell(0,1.684,.104,.022,.017,.023,0);
  // Neck transitions into trapezius and shoulder girdle.
  ell(0,1.515,-.004,.061,.105,.058,0);
- ell(0,1.485,-.035,.112,.075,.052,1);
- ell(-.172,1.475,0,.091,.092,.092,1);ell(.172,1.475,0,.091,.092,.092,1);
+ ell(0,1.485,-.035,.112,.075,.052,0);
+ ell(-.172,1.475,0,.091,.092,.092,0);ell(.172,1.475,0,.091,.092,.092,0);
  // Rib cage: broad upper thorax tapering to the lower costal margin.
- ell(0,1.425,.002,.177,.125,.095,1);
- ell(0,1.365,-.002,.166,.115,.091,1);
- ell(0,1.305,-.004,.139,.105,.080,1);
+ ell(0,1.425,.002,.177,.125,.095,0);
+ ell(0,1.365,-.002,.166,.115,.091,0);
+ ell(0,1.305,-.004,.139,.105,.080,0);
  // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
- limb(-.145,1.485,.047,0,1.465,.064,.018,.018,1);
- limb(0,1.465,.064,.145,1.485,.047,.018,.018,1);
- ell(0,1.405,.083,.022,.072,.016,1);
- ell(-.052,1.205,.064,.048,.067,.018,1);ell(.052,1.205,.064,.048,.067,.018,1);
+ limb(-.145,1.485,.047,0,1.465,.064,.018,.018,0);
+ limb(0,1.465,.064,.145,1.485,.047,.018,.018,0);
+ ell(0,1.405,.083,.022,.072,.016,0);
+ ell(-.052,1.205,.064,.048,.067,.018,0);ell(.052,1.205,.064,.048,.067,.018,0);
  // Bust volume follows the chest wall, not two detached spheres.
- ell(-.073,1.375,.055,.078,.073,.052,1);ell(.073,1.375,.055,.078,.073,.052,1);
+ ell(-.073,1.375,.055,.078,.073,.052,0);ell(.073,1.375,.055,.078,.073,.052,0);
  // Waist and abdominal wall, narrower than both rib cage and pelvis.
- ell(0,1.225,-.002,.112,.135,.071,1);
- ell(0,1.145,-.002,.119,.105,.076,1);
- ell(0,1.075,-.004,.139,.085,.084,1);
+ ell(0,1.225,-.002,.112,.135,.071,0);
+ ell(0,1.145,-.002,.119,.105,.076,0);
+ ell(0,1.075,-.004,.139,.085,.084,0);
  // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
- ell(0,.995,-.006,.177,.116,.099,1);
- ell(0,.925,-.012,.178,.091,.101,1);
- ell(-.099,.925,-.058,.091,.101,.091,1);ell(.099,.925,-.058,.091,.101,.091,1);
+ ell(0,.995,-.006,.177,.116,.099,0);
+ ell(0,.925,-.012,.178,.091,.101,0);
+ ell(-.099,.925,-.058,.091,.101,.091,0);ell(.099,.925,-.058,.091,.101,.091,0);
  // Deltoids, upper arms, elbows, forearms, wrists and palms.
  ell(-.207,1.465,0,.067,.078,.067,0);
  ell(.207,1.465,0,.067,.078,.067,0);
@@ -96,35 +96,32 @@ function buildForms(){
  // Thighs: broad proximal volume, narrowing toward the knees.
  limb(-.091,.885,-.004,-.111,.59,.002,.086,.081,0);
  ell(-.111,.585,.002,.071,.091,.071,0);
+ ell(-.111,.574,.066,.044,.052,.025,0);
  ell(-.111,.535,.009,.061,.067,.064,0);
  ell(-.111,.415,.037,.036,.087,.043,0);
  limb(-.111,.505,.009,-.119,.235,.018,.057,.058,0);
- // Calf bellies sit high and taper toward the Achilles / ankle.
+ // Kneecaps, calf bellies and Achilles tendons create a more readable leg silhouette.
  ell(-.119,.405,-.006,.058,.115,.061,0);
  limb(-.119,.345,-.002,-.124,.105,.018,.039,.043,0);
  ell(-.124,.092,.052,.041,.052,.043,0);
+ ell(-.124,.135,-.006,.034,.045,.035,0);
  ell(-.124,.055,.088,.061,.044,.112,0);
  limb(.091,.885,-.004,.111,.59,.002,.086,.081,0);
  ell(.111,.585,.002,.071,.091,.071,0);
+ ell(.111,.574,.066,.044,.052,.025,0);
  ell(.111,.535,.009,.061,.067,.064,0);
  ell(.111,.415,.037,.036,.087,.043,0);
  limb(.111,.505,.009,.119,.235,.018,.057,.058,0);
  ell(.119,.405,-.006,.058,.115,.061,0);
  limb(.119,.345,-.002,.124,.105,.018,.039,.043,0);
  ell(.124,.092,.052,.041,.052,.043,0);
+ ell(.124,.135,-.006,.034,.045,.035,0);
  ell(.124,.055,.088,.061,.044,.112,0);
- // Clothing panels follow the anatomical silhouette without flattening the waist/hips.
- ell(0,1.405,.018,.166,.145,.091,1);
- ell(0,1.285,.008,.132,.115,.079,1);
- ell(0,1.175,.006,.116,.115,.074,1);
- ell(0,1.035,.008,.158,.135,.093,1);
- ell(0,.955,.008,.178,.085,.095,1);
- // Back musculature and hair mass / locks.
- ell(0,1.405,-.061,.132,.142,.043,1);
- // Scapular masses and lumbar transition, seen clearly from the rear orbit.
- ell(-.095,1.405,-.083,.068,.108,.022,1);ell(.095,1.405,-.083,.068,.108,.022,1);
- ell(0,1.245,-.068,.092,.115,.028,1);
- ell(0,1.205,-.054,.105,.175,.035,1);
+ // Natural back anatomy: trapezius, scapulae and lumbar transition.
+ ell(0,1.405,-.061,.132,.142,.043,0);
+ ell(-.095,1.405,-.083,.068,.108,.022,0);ell(.095,1.405,-.083,.068,.108,.022,0);
+ ell(0,1.245,-.068,.092,.115,.028,0);
+ ell(0,1.205,-.054,.105,.175,.035,0);
  limb(-.065,1.79,-.063,-.092,1.555,-.05,.038,.039,2);
  limb(.065,1.79,-.063,.092,1.555,-.05,.038,.039,2);
 }

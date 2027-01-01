@@ -3410,3 +3410,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module compiled successfully with AsyncFunction after removing import lines — PASS; structural checks confirmed one shared 1.00-second base formula and removal of the three class-specific base values — PASS. No browser/WebGL, full-match or iPhone runtime test performed.
 - Recovery branch: `ashveil-pre-unified-basic-attack-cd-20270102`. Branch: `ashveil-development`. Code commit: `a1c9f63130231767e571b632fe6d6cf4b0e4b6cb`. Render staging deployment pending.
 - Next: deploy to the existing ASHVEIL staging service and test all three classes' attack cadence in a match.
+
+
+### Stage 281 — Directional and repeatable hit reactions (2027-01-02)
+
+- Living Voxel hit reactions now push the particle body away from the actual attacker rather than radially away from the model's own center. Incoming world-space direction is converted into the hero model's local space before applying the response.
+- Added independent hit-reaction serials for the player and bots. A new accepted hit now restarts the matching reaction even when it has the same animation name as the previous hit; existing hit-strength suppression remains intact.
+- The change applies across Fighter, Mage and Archer Living Voxel characters, including the player and arena bots. Existing hit durations, damage, control effects, class resistance multipliers, combat balance and VFX remain unchanged.
+- Validation: embedded game module syntax PASS; Living Voxel module syntax PASS; seven structural assertions PASS (player/bot serial increments, hit-specific action serial dispatch, world-to-local direction conversion, direction storage, directional particle displacement, removal of radial self-push). No browser/WebGL, match, visual, performance or iPhone runtime test performed.
+- Recovery branch: `ashveil-pre-directional-hit-animation-20270102`. Branch: `ashveil-development`. Commits: `770ee8cc8869b0588293b3df071b1db8bc11c425` (game hit event sequencing and direction) and `ca3079ae3abba92f6f1a77983a73ff191ea1af65` (Living Voxel directional response). Render staging deployment pending.
+- Next: continue auditing class attack and locomotion transitions, then verify the hit-response timing and direction in a real match.

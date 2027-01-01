@@ -160,8 +160,8 @@ const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function box(pa
 const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x34302c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const grid=new T.GridHelper(90,95,0x665b4c,0x49423b);grid.position.y=.02;grid.material.transparent=true;grid.material.opacity=.11;scene.add(grid);
 const stoneMat=mat(0x514a48),runeMat=new T.MeshStandardMaterial({color:0x806b58,emissive:0x241a18,emissiveIntensity:.42,roughness:.72});
-for(let row=-8;row<=8;row++)for(let col=-2;col<=2;col++){if((row+col)%3===0)continue;const x=col*3.35+((row%2)*.34),z=row*5.15,tile=new T.Mesh(new T.BoxGeometry(2.55,.09,1.7),stoneMat);tile.position.set(x,.015,z);tile.rotation.y=((row*7+col*3)%5)*.035;tile.receiveShadow=true;scene.add(tile);if((row*2+col)%7===0){const rune=new T.Mesh(new T.TorusGeometry(.34,.035,5,18),runeMat);rune.rotation.x=Math.PI/2;rune.position.set(x,.075,z);scene.add(rune)}}
-for(const side of [-1,1])for(let z=-34;z<=34;z+=17){const lamp=new T.Group();lamp.position.set(side*9.15,0,z);const stem=new T.Mesh(new T.CylinderGeometry(.09,.16,2.3,7),mat(0x50403a));stem.position.y=1.15;lamp.add(stem);const flame=new T.Mesh(new T.IcosahedronGeometry(.2,1),new T.MeshStandardMaterial({color:0xd9a66d,emissive:0x9a5429,emissiveIntensity:1.35}));flame.position.y=2.38;lamp.add(flame);const light=new T.PointLight(0xb77b50,.65,6);light.position.y=2.4;lamp.add(light);scene.add(lamp)}
+for(let row=-8;row<=8;row++)for(let col=-2;col<=2;col++){if((row+col)%3===0)continue;const x=col*3.35+((row%2)*.34),z=row*5.15;const tile=voxelBlock(scene,x,.015,z,2.55,.12,1.7,0x514a48,.3);tile.rotation.y=((row*7+col*3)%5)*.035;if((row*2+col)%7===0){const rune=voxelRing(.34,.075,20,.065,0x806b58);rune.position.set(x,0,z);scene.add(rune)}}
+for(const side of [-1,1])for(let z=-34;z<=34;z+=17){const lamp=new T.Group();lamp.position.set(side*9.15,0,z);voxelBlock(lamp,0,1.15,0,.3,2.3,.3,0x50403a,.2);voxelBlock(lamp,0,2.38,0,.48,.42,.48,0xd9a66d,.16);for(let k=0;k<4;k++){const a=k*Math.PI/2;voxelBlock(lamp,Math.cos(a)*.23,2.36,Math.sin(a)*.23,.22,.24,.22,0xffc477,.14)}const light=new T.PointLight(0xb77b50,.65,6);light.position.y=2.4;lamp.add(light);scene.add(lamp)}
 let arenaMapScale=1,arenaMapWidthScale=1,selectedArenaMap='expanded',arenaStaticRoot=null;const arenaWalls=[],arenaBarriers=[];
 function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  h*=.75;d*=.5;const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;
@@ -216,8 +216,7 @@ function updatePlayerShieldVisual(dt=0){
  const shield=Math.max(0,playerShield||0);
  let aura=player.userData.shieldAura;
  if(shield>0&&!aura){
-  aura=new T.Mesh(new T.SphereGeometry(1.18,18,14),new T.MeshBasicMaterial({color:0x79d9ff,transparent:true,opacity:.18,wireframe:true,depthWrite:false,depthTest:true}));
-  aura.position.set(0,1.02,0);aura.renderOrder=10;player.add(aura);player.userData.shieldAura=aura;
+  (()=>{const pts=[];for(let lat=1;lat<9;lat++)for(let lon=0;lon<20;lon++){const a=lat/9*Math.PI,b=lon/20*Math.PI*2,r=1.16;pts.push([Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r+1.02,Math.sin(a)*Math.sin(b)*r,.105,0,b,0,0x79d9ff])}aura=createVoxelCluster(pts,0x79d9ff);aura.material=new T.MeshBasicMaterial({color:0x79d9ff,transparent:true,opacity:.18,depthWrite:false,depthTest:true});aura.position.set(0,0,0);aura.renderOrder=10;player.add(aura);player.userData.shieldAura=aura})();
  }
  if(!aura)return;
  aura.visible=shield>0;

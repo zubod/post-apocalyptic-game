@@ -2229,19 +2229,22 @@ function clearPlayerBasicProjectiles(){for(let i=playerBasicProjectiles.length-1
 const playerProjectileDelta=new T.Vector3(),playerProjectileUp=new T.Vector3(0,1,0),playerProjectileDirection=new T.Vector3();
 function launchPlayerBasicProjectile(target,damage,onHit){
  const mage=selectedClass==='mage',archer=selectedClass==='archer',color=mage?0x83c9e8:archer?0x9aaa6c:0xd9b477;
- const holder=archer?ASHVEIL_LIVING_VOXEL_ENTITIES.get(player):null,wrist=holder?.userData?.skeleton?.rightWrist;
+ const holder=(archer||mage)?ASHVEIL_LIVING_VOXEL_ENTITIES.get(player):null,wrist=holder?.userData?.skeleton?.rightWrist;
  const origin=player.position.clone(),forwardX=Math.sin(face),forwardZ=-Math.cos(face);
- if(archer&&holder&&wrist){
+ if((archer||mage)&&holder?.userData?.basicPropPivot){
   holder.updateMatrixWorld(true);
-  origin.copy(holder.localToWorld(new T.Vector3(wrist.x+.10,wrist.y+.08,wrist.z+.13)));
+  holder.userData.basicPropPivot.getWorldPosition(origin);
  }else{
   origin.x+=forwardX*(mage?.66:.72);origin.z+=forwardZ*(mage?.66:.72);origin.y=mage?1.56:archer?1.42:1.28;
  }
  const direction=playerProjectileDirection.set(target.position.x-origin.x,(target.position.y||0)+(target===enemyTree?2.45:archer?1.18:1.08)-origin.y,target.position.z-origin.z).normalize();
- let mesh=null,isHeldSpear=false;
+ let mesh=null,isHeldSpear=false,isHeldOrb=false;
  if(archer&&holder?.userData?.throwBasicSpear){
   const spearRotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),direction);
   mesh=holder.userData.throwBasicSpear(origin,spearRotation);isHeldSpear=!!mesh;
+ }else if(mage&&holder?.userData?.throwBasicOrb){
+  const orbRotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),direction);
+  mesh=holder.userData.throwBasicOrb(origin,orbRotation);isHeldOrb=!!mesh;
  }
  if(!mesh){
   mesh=makeVoxelProjectile(color,mage?22:archer?25:14,mage?.105:archer?.078:.09,!mage);
@@ -2249,7 +2252,7 @@ function launchPlayerBasicProjectile(target,damage,onHit){
   if(mage)mesh.scale.setScalar(1.05);else{mesh.quaternion.setFromUnitVectors(playerProjectileUp,direction);if(archer)mesh.scale.set(1,1.12,1)}
   scene.add(mesh);
  }
- playerBasicProjectiles.push({mesh,target,damage,onHit,damageType:mage?DAMAGE_TYPES.MAGIC:DAMAGE_TYPES.PHYSICAL,speed:mage?16:24,life:Math.max(1.1,player.position.distanceTo(target.position)/(mage?16:24)+.45),mage,archer,isHeldSpear,holder,returning:false});
+ playerBasicProjectiles.push({mesh,target,damage,onHit,damageType:mage?DAMAGE_TYPES.MAGIC:DAMAGE_TYPES.PHYSICAL,speed:mage?16:24,life:Math.max(1.1,player.position.distanceTo(target.position)/(mage?16:24)+.45),mage,archer,isHeldSpear,isHeldOrb,holder,returning:false});
 }
 function returnHeldBasicSpear(p){
  if(!p?.isHeldSpear||p.returning)return;
@@ -2263,9 +2266,15 @@ function getHeldSpearHandPosition(p){
  }
  return player.position.clone().add(new T.Vector3(Math.sin(face)*.72,1.42,-Math.cos(face)*.72));
 }
+function finishHeldBasicOrb(p){
+ if(!p?.isHeldOrb)return;
+ p.holder?.userData?.returnBasicOrb?.();
+ const i=playerBasicProjectiles.indexOf(p);if(i>=0)playerBasicProjectiles.splice(i,1);
+}
 function removePlayerBasicProjectileAt(index){
  const p=playerBasicProjectiles[index];if(!p)return;
  if(p.isHeldSpear){p.holder?.userData?.returnBasicSpear?.();playerBasicProjectiles.splice(index,1);return}
+ if(p.isHeldOrb){p.holder?.userData?.returnBasicOrb?.();playerBasicProjectiles.splice(index,1);return}
  scene.remove(p.mesh);disposeObject3D(p.mesh);playerBasicProjectiles.splice(index,1);
 }
 function updatePlayerBasicProjectiles(dt){
@@ -2286,6 +2295,7 @@ function updatePlayerBasicProjectiles(dt){
   p.life-=dt;
   if(p.life<=0||!target||target.visible===false||target.userData?.alive===false){
    if(p.isHeldSpear){returnHeldBasicSpear(p);continue}
+   if(p.isHeldOrb){finishHeldBasicOrb(p);continue}
    removePlayerBasicProjectileAt(i);continue;
   }
   const dest=playerProjectileDelta.copy(target.position);dest.y=target===enemyTree?2.45:1.08;dest.sub(p.mesh.position);
@@ -2295,12 +2305,14 @@ function updatePlayerBasicProjectiles(dt){
   if(arenaWallBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)||barrierBlocksPath(p.mesh.position.x,p.mesh.position.z,nextX,nextZ)){
    spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);
    if(p.isHeldSpear){returnHeldBasicSpear(p);continue}
+   if(p.isHeldOrb){finishHeldBasicOrb(p);continue}
    removePlayerBasicProjectileAt(i);continue;
   }
   if(distance<=step+skillSize(.24)){
    p.mesh.position.copy(target.position);p.mesh.position.y=target===enemyTree?2.45:1.08;
    p.onHit(target,p.damage);spawnCombatImpact(p.mesh.position,p.mage?0x83c9e8:0xd9b477,false);
    if(p.isHeldSpear){returnHeldBasicSpear(p);continue}
+   if(p.isHeldOrb){finishHeldBasicOrb(p);continue}
    removePlayerBasicProjectileAt(i);continue;
   }
   p.mesh.position.addScaledVector(dest,step);

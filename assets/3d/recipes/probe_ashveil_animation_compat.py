@@ -3,13 +3,12 @@ import os
 import sys
 import zipfile
 import tempfile
+from mathutils import Vector
 
 
 def reset_scene():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
-    for datablocks in (bpy.data.actions, bpy.data.armatures, bpy.data.meshes):
-        pass
 
 
 def import_glb(path):
@@ -17,12 +16,10 @@ def import_glb(path):
     rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
     if not rigs:
         raise RuntimeError(f"No armature found in {path}")
-    rig = max(rigs, key=lambda o: len(o.data.bones))
-    return rig, set(rig.data.bones.keys())
+    return max(rigs, key=lambda o: len(o.data.bones))
 
 
 def import_fbx(path):
-    reset_scene()
     before = set(bpy.data.actions.keys())
     bpy.ops.import_scene.fbx(filepath=path, use_anim=True)
     rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
@@ -31,7 +28,58 @@ def import_fbx(path):
     return rig, actions
 
 
-def main(candidate_glb, archive_path):
+def remove_imported_source(rig, actions):
+    for obj in list(bpy.context.scene.objects):
+        if obj != rig:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    if rig:
+        bpy.data.objects.remove(rig, do_unlink=True)
+    for action in actions:
+        if action.users == 0:
+            bpy.data.actions.remove(action)
+
+
+def setup_camera_and_lights():
+    scene = bpy.context.scene
+    bpy.ops.object.camera_add(location=(3.4, -5.8, 2.45))
+    camera = bpy.context.object
+    direction = Vector((0, 0, 0.92)) - camera.location
+    camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    camera.data.lens = 52
+    scene.camera = camera
+    for name, location, energy, size in [
+        ("Key", (2.5, -3.5, 5.0), 1500, 4.0),
+        ("Fill", (-3.0, -1.0, 2.8), 900, 3.0),
+        ("Rim", (0.5, 3.0, 4.0), 1800, 3.0),
+    ]:
+        bpy.ops.object.light_add(type="AREA", location=location)
+        light = bpy.context.object
+        light.name = name
+        light.data.energy = energy
+        light.data.shape = "DISK"
+        light.data.size = size
+        light.rotation_euler = (Vector((0, 0, 0.95)) - light.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.resolution_x = 760
+    scene.render.resolution_y = 760
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = False
+    scene.world.color = (0.055, 0.055, 0.055)
+
+
+def render_action_preview(target_rig, action, out_path):
+    target_rig.animation_data_create()
+    target_rig.animation_data.action = action
+    start, end = [int(round(v)) for v in action.frame_range]
+    frame = max(start, min(end, start + max(1, int((end - start) * 0.55))))
+    bpy.context.scene.frame_set(frame)
+    bpy.context.scene.render.filepath = out_path
+    bpy.ops.render.render(write_still=True)
+    print("ASHVEIL_ANIMATION_PREVIEW", {"action": action.name, "frame": frame, "file": out_path}, flush=True)
+
+
+def main(candidate_glb, archive_path, preview_dir=None):
     with zipfile.ZipFile(archive_path) as archive:
         files = sorted(n for n in archive.namelist() if n.lower().endswith(".fbx"))
         if not files:
@@ -45,10 +93,24 @@ def main(candidate_glb, archive_path):
             extracted.append((name, fbx_path))
 
     print("ASHVEIL_ANIMATION_ARCHIVE_FBX_COUNT", len(files), flush=True)
-    target_rig, target_bones = import_glb(candidate_glb)
+    reset_scene()
+    target_rig = import_glb(candidate_glb)
+    target_bones = set(target_rig.data.bones.keys())
     print("ASHVEIL_TARGET_RIG", target_rig.name, len(target_bones), flush=True)
 
     inventory = []
+    preview_names = {
+        "FBX/Idle_with_a_sword.fbx": "01_idle_sword.png",
+        "FBX/Walk_forwards.fbx": "02_walk.png",
+        "FBX/Sword_slash.fbx": "03_sword_slash.png",
+        "FBX/Block_with_the_sword.fbx": "04_sword_block.png",
+        "FBX/Hit_knockback.fbx": "05_hit_reaction.png",
+        "FBX/Dodge_roll.fbx": "06_dodge_roll.png",
+    }
+    if preview_dir:
+        os.makedirs(preview_dir, exist_ok=True)
+        setup_camera_and_lights()
+
     for name, fbx_path in extracted:
         rig, actions = import_fbx(fbx_path)
         source_bones = set(rig.data.bones.keys()) if rig else set()
@@ -67,6 +129,15 @@ def main(candidate_glb, archive_path):
         inventory.append(result)
         print("ASHVEIL_ANIMATION_FBX", result, flush=True)
 
+        if preview_dir and name in preview_names and actions and result["target_coverage"] >= 0.98:
+            action = actions[0].copy()
+            action.name = os.path.splitext(preview_names[name])[0]
+            remove_imported_source(rig, actions)
+            render_action_preview(target_rig, action, os.path.join(preview_dir, preview_names[name]))
+            bpy.data.actions.remove(action)
+        else:
+            remove_imported_source(rig, actions)
+
     clips = [item for item in inventory if item["actions"]]
     compatible = [item for item in clips if item["target_coverage"] >= 0.98]
     print("ASHVEIL_ANIMATION_INVENTORY_SUMMARY", {
@@ -79,6 +150,6 @@ def main(candidate_glb, archive_path):
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:]
-    if len(argv) != 2:
-        raise SystemExit("usage: probe_ashveil_animation_compat.py -- <candidate.glb> <animations.zip>")
+    if len(argv) not in (2, 3):
+        raise SystemExit("usage: probe_ashveil_animation_compat.py -- <candidate.glb> <animations.zip> [preview_dir]")
     main(*argv)

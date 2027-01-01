@@ -2823,3 +2823,15 @@
 - Validation: Living Voxel module syntax parsed; structural checks confirmed the two-phase stance/swing path, reduced leg particle drift, slower cadence, weight transfer and removal of oscillating turn sway. A 240-frame runtime smoke test for Fighter (500 particles), Archer (675) and Mage (1,030), including attack/cast/dash and movement/turning blends, produced finite transforms for all particles and retained all 12 joint landmarks.
 - No actual browser/WebGL or iPhone visual/performance test has been performed. Changes remain isolated to the `?livingVoxel=1` preview; default models and normal gameplay are unchanged.
 - Code commit: 68583d7cc3a57b4a03c8dca2e2991e9c14d8a902. Staging deployment pending.
+
+
+## Stage 226 — Human gait cycle and separated leg silhouette (2027-01-01)
+
+- Researched normal human walking biomechanics: a gait cycle is approximately 60% stance and 40% swing. During loading response the knee flexes to absorb impact; through midstance the hip and knee extend; during pre-swing the knee begins folding; early swing brings the knee to its greatest flexion (roughly 60° in the reference descriptions); during terminal swing the knee extends to prepare for heel contact. Hip motion transitions from flexion at initial contact to extension during stance and flexion again during swing. The ankle rolls from controlled plantarflexion after contact through dorsiflexion in midstance, then plantarflexes for push-off and returns toward neutral in swing.
+- Replaced the generic sinusoidal leg bend with smoothed phase curves for hip, knee and ankle. The model now follows a 60/40 stance/swing cycle, including loading-response knee bend, midstance extension, toe-off, knee lift/clearance, and terminal-swing extension. The two legs remain offset by half a cycle.
+- Increased lateral separation of the left/right leg particle volumes and moved hip/knee/ankle landmarks outward. The pelvis still overlaps the upper thighs, but the lower legs now have a deliberately clearer central gap to reduce visual merging.
+- Increased visible stride amplitude in the hip arc, knee flexion and foot lift/travel while keeping secondary particle jitter restrained. Slightly increased torso weight transfer to the supporting leg.
+- Validation: module syntax parsed; a 360-frame runtime smoke test across Fighter (500 particles), Archer (675) and Mage (1,030), including movement, turning and attack/cast/dash states, produced finite transforms for all particles. All 12 anatomical landmarks remain present. Measured hip landmark separation is approximately 0.399 / 0.317 / 0.277 model units for Fighter / Archer / Mage respectively.
+- No actual browser/WebGL or iPhone visual/performance test has been performed. Changes remain isolated to the `?livingVoxel=1` preview; default models and normal gameplay are unchanged.
+- Biomechanics references: PM&R KnowledgeNow, “Biomechanics of Normal Gait” (updated 2025-03-20); VA/DoD gait analysis reference (2025 draft); “Gait Analysis Using Wearable Sensors” (PMC3304165).
+- Code commit: ef23fc891c858e4f80fe404872e0fb271efe6b6d. Staging deployment pending.

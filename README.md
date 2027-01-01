@@ -1023,3 +1023,11 @@ The first procedural blockout hero models were rejected and are not used by the 
 **Latest visual update — Stage 235:** Harmonized the arena palette around forest green, moss-stone, muted olive, warm limestone and restrained amber accents. Gameplay and collision remain unchanged.
 
 **Latest visual update — Stage 236:** Stealth-patch foliage and stones are now batched Living Voxel clusters; expanded barriers use translucent voxel panels and cube-built posts/sigils. Arena ambient lighting now has a natural sage tone. Gameplay/collision unchanged.
+
+### Stage 237 — Living Voxel animation and combat-particle polish
+
+- Refined class animations with low-amplitude secondary particle motion, more independent arm movement, head focus/stabilization and subtle counter-rotation against the torso during attacks/casts.
+- Added a clearer attack recovery phase to articulated shoulder/elbow motion so strikes return more naturally instead of stopping at the follow-through.
+- Improved existing voxel combat particles: individual cubes now tumble at varied rates, receive a single damped floor bounce, clamp to the ground and lose horizontal speed through friction. This changes presentation only; skill timing, damage, cooldowns and particle budgets remain unchanged.
+- Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for secondary motion, head counter-rotation, attack recovery and per-particle bounce — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
+- Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

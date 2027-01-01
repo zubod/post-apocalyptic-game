@@ -349,6 +349,7 @@ function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(mod
 let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplaySecond=-1;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});
 const ASHVEIL_MODEL_PREVIEW=new URLSearchParams(location.search).get('modelPreview')==='1';
 let ASHVEIL_LIVING_VOXEL_MODEL=null,ASHVEIL_LIVING_VOXEL_TAG=null;
+const ASHVEIL_LIVING_VOXEL_ENTITIES=new Map();
 function hidePlayerBodyForLivingVoxel(target){
  if(!target)return;
  const rings=target.userData.teamRing;
@@ -359,6 +360,31 @@ function restorePlayerBodyForLivingVoxel(target){
  const rings=target.userData.teamRing;
  target.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=true});
 }
+function removeLivingVoxelEntity(target){
+ const model=ASHVEIL_LIVING_VOXEL_ENTITIES.get(target);
+ if(!model)return;
+ scene.remove(model);
+ model.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()}});
+ ASHVEIL_LIVING_VOXEL_ENTITIES.delete(target);
+ if(target===player)ASHVEIL_LIVING_VOXEL_MODEL=null;
+}
+function attachLivingVoxelEntity(target,classKey,relativeScale=1){
+ if(!ASHVEIL_LIVING_VOXEL_PREVIEW||!ASHVEIL_LIVING_VOXEL_FACTORY||!target)return null;
+ removeLivingVoxelEntity(target);
+ const model=ASHVEIL_LIVING_VOXEL_FACTORY(T,classKey);
+ model.name='ASHVEIL_LivingVoxel_'+classKey;
+ model.scale.setScalar(relativeScale);
+ model.position.copy(target.position);
+ model.rotation.y=target.rotation.y+Math.PI;
+ model.userData.previewTarget=target;
+ model.userData.previewRelativeScale=relativeScale;
+ model.userData.previewLastPosition=target.position.clone();
+ scene.add(model);
+ ASHVEIL_LIVING_VOXEL_ENTITIES.set(target,model);
+ hidePlayerBodyForLivingVoxel(target);
+ if(target===player)ASHVEIL_LIVING_VOXEL_MODEL=model;
+ return model;
+}
 function createLivingVoxelPreview(classKey=selectedClass){
  if(!ASHVEIL_LIVING_VOXEL_PREVIEW)return;
  if(!ASHVEIL_LIVING_VOXEL_FACTORY){
@@ -366,33 +392,26 @@ function createLivingVoxelPreview(classKey=selectedClass){
   if(ASHVEIL_LIVING_VOXEL_TAG)ASHVEIL_LIVING_VOXEL_TAG.textContent='ОШИБКА ЗАГРУЗКИ LIVING VOXEL · ШТАТНАЯ МОДЕЛЬ СОХРАНЕНА';
   return;
  }
- if(ASHVEIL_LIVING_VOXEL_MODEL){
-  const previous=ASHVEIL_LIVING_VOXEL_MODEL;
-  scene.remove(previous);
-  previous.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()}});
-  ASHVEIL_LIVING_VOXEL_MODEL=null;
- }
- const model=ASHVEIL_LIVING_VOXEL_FACTORY(T,classKey);
- model.name='ASHVEIL_LivingVoxel_'+classKey;
- model.position.copy(player.position);
- model.rotation.y=player.rotation.y+Math.PI;
- scene.add(model);
- ASHVEIL_LIVING_VOXEL_MODEL=model;
- hidePlayerBodyForLivingVoxel(player);
- if(ASHVEIL_LIVING_VOXEL_TAG){
-  const count=model.userData.particleCount||0;
-  const height=model.userData.targetHeight||0;
+ const model=attachLivingVoxelEntity(player,classKey,1);
+ if(ASHVEIL_LIVING_VOXEL_TAG&&model){
+  const count=model.userData.particleCount||0,height=model.userData.targetHeight||0;
   ASHVEIL_LIVING_VOXEL_TAG.textContent='LIVING VOXEL · '+classKey.toUpperCase()+' · '+count+' КУБИКОВ · '+height.toFixed(2)+'м';
  }
+ console.info('ASHVEIL Living Voxel player class selected',{classKey,particles:model?.userData.particleCount});
 }
 function syncLivingVoxelPreviewModel(dt){
- if(!ASHVEIL_LIVING_VOXEL_MODEL)return;
- const model=ASHVEIL_LIVING_VOXEL_MODEL;
- model.position.copy(player.position);
- model.rotation.y=player.rotation.y+Math.PI;
- model.visible=player.visible;
- const speed=Math.min(1,Math.hypot(moveVelocityX,moveVelocityZ)/6.5);
- model.userData.update?.(dt,clock.elapsedTime,speed);
+ if(!ASHVEIL_LIVING_VOXEL_ENTITIES.size)return;
+ for(const [target,model] of ASHVEIL_LIVING_VOXEL_ENTITIES){
+  if(!target||!model)continue;
+  model.position.copy(target.position);
+  model.rotation.y=target.rotation.y+Math.PI;
+  model.visible=target.visible!==false;
+  const previous=model.userData.previewLastPosition;
+  const distance=previous?target.position.distanceTo(previous):0;
+  const speed=dt>0?Math.min(1,distance/dt/6.5):0;
+  model.userData.update?.(dt,clock.elapsedTime,speed);
+  if(previous)previous.copy(target.position);
+ }
 }
 if(ASHVEIL_LIVING_VOXEL_PREVIEW){
  ASHVEIL_LIVING_VOXEL_TAG=document.createElement('div');
@@ -468,7 +487,7 @@ function makeSquadBot(team,index,forcedClass=null){
  const keys=['fighter','mage','archer'],key=forcedClass||keys[index%keys.length],old=selectedClass;selectedClass=key;
  const model=hero(team==='ally'?(key==='fighter'?0x668c78:key==='mage'?0x648ca2:0x9b9567):(key==='fighter'?0x9b514d:key==='mage'?0x795b9b:0xa16a4d));selectedClass=old;setHeroTeam(model,team);
  model.scale.setScalar(.82*1.5);model.position.set((index-(matchTeamSize-2)/2)*2.7*arenaScaleX(),0,(team==='ally'?25.5+Math.floor(index/3)*2.2:-25.5-Math.floor(index/3)*2.2)*arenaMapScale);model.visible=true;
- const role=botRole[key],pool=abilityCatalog[key]||[],botAbilities=[pool[index%pool.length],pool[(index+3)%pool.length],pool[(index+6)%pool.length]].filter(Boolean);model.userData={...(model.userData||{}),alive:true,hp:100,maxHp:100,team,classKey:key,botAbilities,botAbilityCd:5+index*1.6,botAbilityIndex:0,botCd:.5+index*.18,attackWindup:0,attackTarget:null,attackTell:null,respawnAt:0,attackDamage:role.damage,attackRange:role.range,attackSpeed:role.cooldown,projectile:role.projectile,projectileColor:role.color||0xb78b50};addHealthBar(model,{color:team==='ally'?0x42d879:0xf05252,width:1.35,height:3.45});return model;
+ const role=botRole[key],pool=abilityCatalog[key]||[],botAbilities=[pool[index%pool.length],pool[(index+3)%pool.length],pool[(index+6)%pool.length]].filter(Boolean);model.userData={...(model.userData||{}),alive:true,hp:100,maxHp:100,team,classKey:key,botAbilities,botAbilityCd:5+index*1.6,botAbilityIndex:0,botCd:.5+index*.18,attackWindup:0,attackTarget:null,attackTell:null,respawnAt:0,attackDamage:role.damage,attackRange:role.range,attackSpeed:role.cooldown,projectile:role.projectile,projectileColor:role.color||0xb78b50};if(ASHVEIL_LIVING_VOXEL_PREVIEW)attachLivingVoxelEntity(model,key,.82);addHealthBar(model,{color:team==='ally'?0x42d879:0xf05252,width:1.35,height:3.45});return model;
 }
 function clearBotAttackTell(userData){
  if(!userData)return;
@@ -482,7 +501,7 @@ function spawnBotProjectile(bot,target){
  botProjectiles.push({mesh,target,team:u.team,source:bot,damage:u.attackDamage,damageType:resolveDamageType(bot),speed:u.classKey==='mage'?16:24,life:2.2,dir:target.position.clone().sub(origin).normalize()});
 }
 function spawnSquads(){
- for(const o of [...teamAllies,...teamEnemies]){removeHealthBar(o);scene.remove(o)}
+ for(const o of [...teamAllies,...teamEnemies]){removeLivingVoxelEntity(o);removeHealthBar(o);scene.remove(o)}
  teamAllies=[];teamEnemies=[];
  const classOrder=['fighter','mage','archer'];
  const allyRoster=matchTeamSize===3?classOrder.filter(key=>key!==selectedClass):classOrder;
@@ -870,7 +889,7 @@ const classData={
 let classConfig=classData[selectedClass];
 function selectClass(key){
  if(active||!classData[key])return;selectedClass=key;classConfig=classData[key];
- const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);if(ASHVEIL_LIVING_VOXEL_PREVIEW){hidePlayerBodyForLivingVoxel(player);createLivingVoxelPreview(key);}
+ const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);if(ASHVEIL_LIVING_VOXEL_PREVIEW)createLivingVoxelPreview(key);
  document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('active',b.dataset.class===key));
  $('classMeta').textContent=classConfig.desc+' · Пассив: '+classConfig.passiveName+' — '+classConfig.passiveDesc;$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;ui();
 }

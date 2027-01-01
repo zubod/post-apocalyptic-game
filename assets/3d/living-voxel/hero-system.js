@@ -63,7 +63,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   const weights=regions.reduce((sum,r)=>sum+r.weight,0);
   const geometry=new THREE.BoxGeometry(preset.cube,preset.cube,preset.cube);
   const material=new THREE.MeshStandardMaterial({
-    color:0xffffff, roughness:.72, metalness:.08, vertexColors:true
+    color:0xffffff, roughness:.72, metalness:.08, vertexColors:false
   });
   const mesh=new THREE.InstancedMesh(geometry,material,preset.count);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

@@ -3069,3 +3069,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; wall panel/ivy structure and shared batching — PASS; arena-boundary registration retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
 - Code commit: efd77440f348f1bf5931cd1a47db9fe6efa1bda7; README commit: 0154913f0eabefae4bc092b35932286f4908f017. Render staging deployment `dep-dcrtueegekts739vjeqg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=248.
 - Next: assess wall-face readability and the overall landscape composition in a real device render before adding further ornament.
+
+
+### Stage 249 — Combat animation sequencing and skill-pose refinement (2027-01-01)
+
+- Basic attacks now cycle through three class-specific motion variants. Fighter strikes have distinct straight, lateral and heavier rising trajectories; archer and mage attacks also vary their arm extension, shoulder rotation and recovery. The existing anatomical joint landmarks and particle body remain in use.
+- Fixed animation retriggering: repeated attacks or casts of the same skill now start a fresh pose instead of being ignored because the action name had not changed. Player and bot attack events carry sequence counters; skill casts use the same event mechanism.
+- Refined cast families for sustained/channelled, projectile, sweeping and movement skills. Mirror/ghoststep receive a forward transfer pose; bow skills retain their draw/release gesture. Existing skills, buttons, damage, cooldowns, range and balance are unchanged.
+- Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for three attack variants, class-specific trajectories, skill-family routing and same-action retriggering — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed.
+- Changes only on `ashveil-development`; no new skills/cards/buttons, no bot-AI development, and no Production/main changes. Staging publication pending.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.0 — Form Study</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.1 — Proportion Study</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -31,108 +31,89 @@ function ell(x,y,z,rx,ry,rz,kind){forms.push({type:0,x,y,z,rx,ry,rz,kind});}
 function limb(ax,ay,az,bx,by,bz,rx,rz,kind){forms.push({type:1,ax,ay,az,bx,by,bz,rx,rz,kind});}
 function buildForms(){
  forms.length=0;
- // Reference-proportioned feminine figure: use broad continuous masses and restrained landmarks,
- // avoiding hard seams or isolated anatomical bumps at this voxel scale.
- // Head and neck
- ell(0,1.744,0,.096,.150,.087,0);
- ell(0,1.838,-.018,.112,.075,.105,2);
- ell(0,1.775,-.058,.119,.110,.070,2);
- ell(0,1.586,0,.047,.093,.047,0);
- // Facial planes: brow, cheekbones, jaw, chin, nose bridge and ears.
- ell(-.049,1.728,.052,.045,.045,.041,0);ell(.049,1.728,.052,.045,.045,.041,0);
- ell(0,1.681,.055,.061,.041,.048,0);
- ell(0,1.651,.055,.052,.027,.046,0);
- ell(-.105,1.744,0,.017,.032,.022,0);ell(.105,1.744,0,.017,.032,.022,0);
- ell(0,1.711,.087,.014,.038,.023,0);ell(0,1.684,.104,.022,.017,.023,0);
- // Neck transitions into trapezius and shoulder girdle.
- ell(0,1.515,-.004,.061,.105,.058,0);
- ell(0,1.485,-.035,.112,.075,.052,0);
- ell(-.150,1.475,0,.076,.085,.078,0);ell(.150,1.475,0,.076,.085,.078,0);
- // Rib cage: broad upper thorax tapering to the lower costal margin.
- ell(0,1.425,.002,.177,.125,.095,0);
- ell(0,1.365,-.002,.166,.115,.091,0);
- ell(0,1.305,-.004,.139,.105,.080,0);
- // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
- limb(-.132,1.485,.047,0,1.465,.064,.018,.018,0);
- limb(0,1.465,.064,.132,1.485,.047,.018,.018,0);
- ell(0,1.405,.083,.022,.072,.016,0);
- ell(-.052,1.205,.064,.048,.067,.018,0);ell(.052,1.205,.064,.048,.067,.018,0);
- // Bust volume follows the chest wall, not two detached spheres.
- ell(-.071,1.375,.050,.070,.061,.041,0);ell(.071,1.375,.050,.070,.061,.041,0);
- // Waist and abdominal wall, narrower than both rib cage and pelvis.
- ell(0,1.225,-.002,.112,.135,.071,0);
- ell(0,1.145,-.002,.119,.105,.076,0);
- // Subtle navel detail, kept flush and non-protruding.
- ell(0,1.145,.074,.0065,.009,.006,3);
- ell(0,1.075,-.004,.139,.085,.084,0);
- // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
- ell(0,.995,-.006,.177,.116,.099,0);
- ell(0,.925,-.012,.178,.091,.101,0);
- // Smooth lower-abdominal/pelvic transition; no explicit genital detail.
- ell(0,.925,.067,.078,.047,.027,0);
- ell(-.099,.925,-.058,.091,.101,.091,0);ell(.099,.925,-.058,.091,.101,.091,0);
- // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
- ell(-.188,1.465,0,.058,.078,.061,0);ell(.188,1.465,0,.058,.078,.061,0);
- limb(-.195,1.438,0,-.239,1.215,.008,.046,.043,0);
- ell(-.240,1.205,.008,.043,.052,.040,0);
- limb(-.240,1.195,.008,-.301,.985,.028,.036,.035,0);
- ell(-.303,.984,.034,.030,.049,.029,0);
- ell(-.313,.927,.047,.028,.043,.023,0);
- ell(-.316,.883,.052,.030,.046,.023,0);
- limb(.195,1.438,0,.239,1.215,.008,.046,.043,0);
- ell(.240,1.205,.008,.043,.052,.040,0);
- limb(.240,1.195,.008,.301,.985,.028,.036,.035,0);
- ell(.303,.984,.034,.030,.049,.029,0);
- ell(.313,.927,.047,.028,.043,.023,0);
- ell(.316,.883,.052,.030,.046,.023,0);
- // Five tapered fingers and thumbs, individually articulated in the voxel silhouette.
- for(let s of [-1,1]){
-  const cx=s*.316;
+ // Proportions fitted to the supplied frontal reference. Overall height: 1.90 units.
+ // The camera-facing silhouette is the measurement target; depth remains a 3D estimate.
+ // Head and hair
+ ell(0,1.746,0,.094,.145,.086,0);
+ ell(0,1.842,-.018,.111,.066,.101,2);
+ ell(0,1.780,-.055,.116,.104,.071,2);
+ ell(0,1.670,.012,.074,.070,.070,0);
+ ell(-.047,1.704,.050,.041,.039,.037,0);ell(.047,1.704,.050,.041,.039,.037,0);
+ ell(0,1.663,.060,.055,.034,.045,0);
+ ell(0,1.638,.055,.047,.025,.040,0);
+ ell(-.102,1.724,0,.015,.029,.020,0);ell(.102,1.724,0,.015,.029,.020,0);
+ ell(0,1.690,.085,.011,.030,.018,0);
+ // Neck and shoulder line, positioned close beneath the jaw as in the photo.
+ ell(0,1.580,0,.045,.080,.045,0);
+ ell(0,1.565,-.015,.105,.052,.054,0);
+ ell(-.151,1.558,0,.065,.060,.066,0);ell(.151,1.558,0,.065,.060,.066,0);
+ // Upper chest and bust: continuous chest-wall volumes, gently sloping to sternum.
+ ell(0,1.490,-.002,.163,.104,.086,0);
+ ell(0,1.435,-.003,.151,.090,.083,0);
+ ell(-.066,1.466,.047,.064,.057,.043,0);ell(.066,1.466,.047,.064,.057,.043,0);
+ limb(-.125,1.555,.041,0,1.535,.058,.014,.014,0);
+ limb(0,1.535,.058,.125,1.555,.041,.014,.014,0);
+ ell(0,1.465,.076,.016,.056,.012,0);
+ // Ribcage narrows progressively into a defined but soft waist.
+ ell(0,1.385,-.004,.137,.091,.077,0);
+ ell(0,1.310,-.004,.111,.091,.070,0);
+ ell(0,1.245,-.003,.105,.080,.069,0);
+ // Abdomen and pelvis: smooth transition, no abrupt spherical bulges.
+ ell(0,1.180,-.004,.122,.083,.077,0);
+ ell(0,1.115,-.006,.157,.091,.090,0);
+ ell(0,1.065,-.010,.174,.075,.096,0);
+ ell(-.087,1.075,-.045,.085,.085,.085,0);ell(.087,1.075,-.045,.085,.085,.085,0);
+ ell(0,1.035,.056,.074,.040,.026,0);
+ // Arms: shoulders at the measured shoulder line, upper arms and forearms taper gradually.
+ for(const s of [-1,1]){
+  ell(s*.158,1.555,0,.061,.064,.060,0);
+  limb(s*.169,1.535,0,s*.207,1.325,.004,.043,.041,0);
+  ell(s*.209,1.315,.004,.040,.050,.039,0);
+  limb(s*.209,1.305,.004,s*.263,1.095,.018,.034,.033,0);
+  ell(s*.265,1.085,.020,.029,.043,.028,0);
+  limb(s*.265,1.075,.020,s*.286,.965,.031,.026,.025,0);
+  ell(s*.286,.953,.035,.026,.040,.022,0);
+  // Palm and fingers: hand length and relaxed, slightly separated fingers.
+  ell(s*.291,.914,.038,.027,.043,.020,0);
   for(let j=0;j<4;j++){
-   const ox=(j-1.5)*.014;
-   const len=[.074,.089,.092,.080][j];
-   limb(cx+ox,.858,.054,cx+ox*1.12,.858-len,.056,.0065,.007,0);
-   ell(cx+ox*1.12,.858-len,.056,.007,.010,.008,0);
+   const off=(j-1.5)*.012;
+   const len=[.061,.075,.078,.067][j];
+   limb(s*.291+off,.892,.040,s*.291+off*1.12,.892-len,.043,.0058,.006,0);
   }
-  limb(cx-s*.026,.895,.052,cx-s*.046,.846,.066,.009,.010,0);
+  limb(s*.269,.925,.039,s*.249,.875,.054,.008,.009,0);
  }
- // Pelvis, thighs and inner-thigh contour: longer upper legs and a smooth hip-to-knee taper.
- ell(-.094,.855,-.004,.080,.142,.080,0);ell(.094,.855,-.004,.080,.142,.080,0);
- limb(-.091,.855,-.004,-.110,.555,.002,.067,.064,0);
- limb(.091,.855,-.004,.110,.555,.002,.067,.064,0);
- ell(-.092,.735,.008,.074,.142,.071,0);ell(.092,.735,.008,.074,.142,.071,0);
- // Inner thigh volumes blend softly; avoid a pinched or sharply divided groin silhouette.
- ell(-.055,.765,.018,.044,.125,.046,0);ell(.055,.765,.018,.044,.125,.046,0);
- ell(-.108,.565,.008,.061,.092,.060,0);ell(.108,.565,.008,.061,.092,.060,0);
- // Kneecaps are raised to the anatomical joint line and softened into the thigh and shin.
- ell(-.112,.525,.002,.055,.067,.057,0);ell(.112,.525,.002,.055,.067,.057,0);
- ell(-.112,.525,.050,.036,.043,.020,0);ell(.112,.525,.050,.036,.043,.020,0);
- ell(-.111,.455,-.002,.049,.080,.049,0);ell(.111,.455,-.002,.049,.080,.049,0);
- // Calf bellies begin just below the knee, fuller in the upper third, then taper to ankles.
- ell(-.117,.365,-.002,.052,.125,.050,0);ell(.117,.365,-.002,.052,.125,.050,0);
- ell(-.119,.315,-.004,.047,.115,.046,0);ell(.119,.315,-.004,.047,.115,.046,0);
- limb(-.117,.365,-.002,-.124,.105,.006,.034,.034,0);
- limb(.117,.365,-.002,.124,.105,.006,.034,.034,0);
- ell(-.124,.105,-.002,.030,.052,.031,0);ell(.124,.105,-.002,.030,.052,.031,0);
- ell(-.124,.055,.050,.045,.033,.080,0);ell(.124,.055,.050,.045,.033,.080,0);
- // Feet point forward with a defined heel, instep and five small toe forms.
- for(let s of [-1,1]){
-  const cx=s*.124;
-  ell(cx,.052,.101,.043,.031,.071,0);
-  ell(cx,.047,.151,.039,.025,.039,0);
+ // Pelvis transitions into the thighs; legs begin at the hip sockets, not below the pelvis.
+ ell(-.085,1.045,-.002,.081,.090,.080,0);ell(.085,1.045,-.002,.081,.090,.080,0);
+ // Upper legs: broadest at the hip, narrowing gradually toward the joint.
+ limb(-.090,1.035,-.002,-.108,.565,0,.064,.061,0);
+ limb(.090,1.035,-.002,.108,.565,0,.064,.061,0);
+ ell(-.091,.835,.003,.068,.190,.063,0);ell(.091,.835,.003,.068,.190,.063,0);
+ ell(-.105,.650,.002,.058,.115,.055,0);ell(.105,.650,.002,.058,.115,.055,0);
+ // Knees at the photo's joint height. A single softly blended joint, not raised knobs.
+ ell(-.109,.555,.000,.049,.061,.048,0);ell(.109,.555,.000,.049,.061,.048,0);
+ ell(-.109,.548,.032,.031,.039,.020,0);ell(.109,.548,.032,.031,.039,.020,0);
+ // Calves are fullest immediately below the knee, then taper continuously to ankles.
+ limb(-.110,.535,0,-.119,.115,.002,.043,.041,0);
+ ell(-.115,.405,-.002,.047,.119,.045,0);ell(.115,.405,-.002,.047,.119,.045,0);
+ ell(-.118,.315,-.002,.039,.095,.039,0);ell(.118,.315,-.002,.039,.095,.039,0);
+ ell(-.119,.145,.002,.027,.060,.028,0);ell(.119,.145,.002,.027,.060,.028,0);
+ // Feet, heels, insteps and toes.
+ for(const s of [-1,1]){
+  const cx=s*.119;
+  ell(cx,.085,.024,.029,.042,.044,0);
+  ell(cx,.055,.080,.039,.027,.074,0);
+  ell(cx,.043,.137,.035,.019,.035,0);
   for(let j=0;j<5;j++){
-   const ox=(j-2)*.014;
-   const toeZ=.177-Math.abs(j-2)*.006;
-   ell(cx+ox,.040,toeZ,.008,.018,.019,0);
+   const off=(j-2)*.012;
+   const toeZ=.169-Math.abs(j-2)*.006;
+   ell(cx+off,.035,toeZ,.007,.014,.017,0);
   }
  }
- // Natural back anatomy: trapezius, scapulae and lumbar transition.
- ell(0,1.405,-.061,.132,.142,.043,0);
- ell(-.095,1.405,-.083,.068,.108,.022,0);ell(.095,1.405,-.083,.068,.108,.022,0);
- ell(0,1.245,-.068,.092,.115,.028,0);
- ell(0,1.205,-.054,.105,.175,.035,0);
- limb(-.065,1.79,-.063,-.092,1.555,-.05,.038,.039,2);
- limb(.065,1.79,-.063,.092,1.555,-.05,.038,.039,2);
+ // Posterior masses: restrained scapulae, lumbar curve and gluteal transition.
+ ell(0,1.455,-.060,.123,.116,.040,0);
+ ell(-.091,1.455,-.080,.058,.080,.020,0);ell(.091,1.455,-.080,.058,.080,.020,0);
+ ell(0,1.285,-.062,.087,.128,.028,0);
+ ell(0,1.135,-.060,.144,.115,.040,0);
 }
 buildForms();
 function field(x,y,z){
@@ -184,7 +165,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.0 · FORM STUDY';
+ stats.textContent='LIVING VOXEL 5.1 · PROPORTION STUDY';
  
 }
 function loadPhotoColorMap(){

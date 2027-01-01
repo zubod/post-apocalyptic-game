@@ -52,21 +52,23 @@ function buildForms(){
  ell(0,1.425,.002,.177,.125,.095,0);
  ell(0,1.365,-.002,.166,.115,.091,0);
  ell(0,1.305,-.004,.139,.105,.080,0);
- // Soft costal arcs: paired shallow rib contours beneath the pectoral region.
+ // Costal margin is indicated by a very shallow surface transition;
+ // ribs remain under the soft tissue rather than forming raised ridges.
  for(const s of [-1,1]){
-  limb(s*.075,1.405,.080,s*.119,1.375,.068,.009,.010,0);
-  limb(s*.119,1.375,.068,s*.145,1.335,.050,.009,.010,0);
-  limb(s*.070,1.335,.079,s*.112,1.315,.069,.007,.008,0);
+  limb(s*.078,1.405,.076,s*.118,1.375,.068,.0045,.006,0);
+  limb(s*.118,1.375,.068,s*.139,1.340,.052,.0045,.006,0);
+  limb(s*.073,1.337,.075,s*.108,1.320,.068,.0038,.005,0);
  }
  // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
  limb(-.132,1.485,.047,0,1.465,.064,.018,.018,0);
  limb(0,1.465,.064,.132,1.485,.047,.018,.018,0);
  ell(0,1.405,.083,.022,.072,.016,0);
  ell(-.052,1.205,.064,.048,.067,.018,0);ell(.052,1.205,.064,.048,.067,.018,0);
- // Breast anatomy: broad roots blend into the pectoral/chest wall, with
- // gentle forward projection and a natural lower-pole transition.
- ell(-.071,1.378,.050,.073,.060,.043,0);ell(.071,1.378,.050,.073,.060,.043,0);
- ell(-.071,1.357,.069,.068,.054,.047,0);ell(.071,1.357,.069,.068,.054,.047,0);
+ // Breast anatomy: broad attachment to the chest wall, a flatter upper
+ // slope and fuller lower pole; volume increased modestly and blended laterally.
+ ell(-.071,1.379,.050,.078,.062,.046,0);ell(.071,1.379,.050,.078,.062,.046,0);
+ ell(-.071,1.351,.070,.075,.058,.055,0);ell(.071,1.351,.070,.058,.055,0);
+ ell(-.071,1.326,.066,.060,.035,.047,0);ell(.071,1.326,.066,.060,.035,.047,0);
  // Soft inframammary transitions, kept subtle rather than cut-in grooves.
  limb(-.137,1.330,.084,-.070,1.315,.105,.009,.009,0);
  limb(.070,1.315,.105,.137,1.330,.084,.009,.009,0);
@@ -89,8 +91,12 @@ function buildForms(){
  // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
  ell(0,.995,-.006,.177,.116,.099,0);
  ell(0,.925,-.012,.178,.091,.101,0);
- // Smooth lower-abdominal/pelvic transition; no explicit genital detail.
- ell(0,.925,.067,.078,.047,.027,0);
+ // Lower abdomen narrows gradually into the pubic/inguinal region.
+ // Remove the isolated forward oval that created a ring-like shelf.
+ ell(0,1.005,.012,.132,.090,.073,0);
+ ell(0,.955,.018,.112,.060,.064,0);
+ // A restrained central lower-abdominal plane follows the pelvic slope.
+ ell(0,.965,.066,.052,.038,.010,0);
  ell(-.099,.925,-.058,.091,.101,.091,0);ell(.099,.925,-.058,.091,.101,.091,0);
  // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
  ell(-.188,1.465,0,.058,.078,.061,0);ell(.188,1.465,0,.058,.078,.061,0);

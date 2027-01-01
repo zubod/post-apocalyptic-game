@@ -1119,5 +1119,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Added shallow framed stone tablets at intervals along the long perimeter walls, with muted moss/limestone crests and broken hanging ivy strands.
 - All details are appended to the existing perimeter-wall point batch and rendered in its existing InstancedMesh; no extra per-panel meshes or draw calls. Original wall footprint, collision boundary, map dimensions, lanes and gameplay are unchanged.
 - Validation: embedded game module syntax — PASS; wall panel/ivy structure and shared batching — PASS; arena-boundary registration retained — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
-- Code commit: efd77440f348f1bf5931cd1a47db9fe6efa1bda7. Staging deployment pending.
+- Code commit: efd77440f348f1bf5931cd1a47db9fe6efa1bda7. Render staging deployment `dep-dcrtueegekts739vjeqg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=248.
 - Next: assess wall-face readability and the overall landscape composition in a real device render before adding further ornament.

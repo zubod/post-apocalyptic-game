@@ -3292,3 +3292,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; structural checks for the new batched meshes, side-margin placement and low profile — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `770b0ee64fbb238320e457a07d0c996a8b741dd4`. Render staging deployment pending.
 - Next: build up more distinct natural landmarks and terrain transitions in the outer forest margins, while keeping sightlines and the central lane clear.
+
+
+### Stage 270 — Fallen Living Voxel rootwood (2027-01-02)
+
+- Added eight low, partially buried fallen-rootwood landmarks along the outer forest shoulders, four per side. Each uses irregular tapered bark segments, broken root forks, small moss caps and shoots to make the forest edge feel older and more organic.
+- Rootwood and moss are batched into two shared InstancedMesh clusters. The logs stay low-profile and outside the central combat corridor; they are visual dressing only and do not add collision or alter pathing.
+- No changes to arena walls, barriers, movement, collision, plants, hazards, combat, abilities, bot AI or camera. No new skills/cards/buttons; no Blender/GLB pipeline resumed.
+- Validation: embedded game module syntax — PASS; structural checks for bilateral placement, batched meshes, low profile and absence of collision hooks — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `0730d2ed33fe30aabf84dba2310ec12489255de3`. Render staging deployment pending.
+- Next: add layered undergrowth and small plant clusters around selected forest-edge landmarks, with deliberate gaps for combat readability.

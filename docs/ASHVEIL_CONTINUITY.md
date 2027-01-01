@@ -2655,3 +2655,13 @@
 - Updated the experimental preview code only; ordinary gameplay path and original model remain unchanged.
 - Commit: 9498d1dc2cd975b197ec6c2ebb91203837c25b4b.
 - Render staging deploy started: dep-dcrp2tfb9u1s73bbemc0. Browser/iPhone runtime validation is still pending; do not claim the GLB is visibly rendered until confirmed.
+
+
+## Stage 212 — 2027-01-01: reapply preview model after class selection
+
+- User confirmed the success badge appeared but the ordinary hero remained visible.
+- Root cause found in the game flow: the preview model was attached to the initial hero, but selecting a class calls `selectClass()`, removes that hero and creates a new procedural hero. The preview badge persisted, falsely suggesting the replacement hero also had the experimental model.
+- Added a reusable `applyAshveilPreviewModel(target)` loader/attachment function and invoke it for the newly created player after class selection. The GLB is attached to the current player, and the original meshes are hidden only after the load succeeds.
+- Normal mode is unchanged. Preview mode remains isolated behind `?modelPreview=1`.
+- Commit: f193ff73e166e2a4320ae4cc4253c20a415d6472.
+- Render staging deploy started: dep-dcrp41jl550s73bgnj40. Browser/iPhone visual confirmation pending.

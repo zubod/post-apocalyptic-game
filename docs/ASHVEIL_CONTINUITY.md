@@ -2665,3 +2665,14 @@
 - Normal mode is unchanged. Preview mode remains isolated behind `?modelPreview=1`.
 - Commit: f193ff73e166e2a4320ae4cc4253c20a415d6472.
 - Render staging deploy started: dep-dcrp41jl550s73bgnj40. Browser/iPhone visual confirmation pending.
+
+
+## Stage 213 — 2027-01-01: decouple experimental Archer preview from player rig
+
+- User confirmed Stage 212 still showed the ordinary procedural hero. The previous diagnosis was incomplete: the badge could remain in the success state from an earlier asynchronous load while the currently selected player had been replaced. Re-attaching a separate GLB request to each player instance was fragile.
+- Reworked preview rendering: load the Archer GLB once as a scene-level object, not as a child of the player group. Each render frame synchronizes its world position, yaw and visibility to the current player. This removes dependency on the lifetime of the procedural player group and avoids inheriting its 1.5x scale.
+- In preview mode, hide only the current player body's meshes while preserving the team ring. Newly created class-selection player bodies are hidden immediately. If the GLB or loader fails, restore the original body and show an explicit error label.
+- Candidate remains a static-pose GLB with no embedded animation clips. The preview change does not replace normal mode or production assets.
+- Code commit: 6ad6adfd6509e67029959e2911de540b82376df4 (after an initial implementation commit 1ebf26dc76c62e041f23bddb2154df561830b933).
+- JavaScript module syntax check passed. The preview has not yet been visually verified in a browser/iPhone; Render staging deploy is pending.
+- Next: deploy this isolated staging fix, then confirm the visible model. Do not claim runtime success until observed.

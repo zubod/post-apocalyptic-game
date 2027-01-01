@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.4 — Facial Sculpt</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 5.5 — Refined Face</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -45,22 +45,29 @@ function buildForms(){
  ell(0,1.628,.060,.040,.026,.034,0);
  // Ears sit flush with the temples rather than projecting as round knobs.
  ell(-.097,1.737,.004,.012,.027,.018,0);ell(.097,1.737,.004,.012,.027,.018,0);
- // Nose: a narrow bridge, softly rounded tip and subtle alar wings.
- ell(0,1.724,.090,.010,.035,.017,0);
- ell(0,1.693,.108,.015,.012,.014,0);
- ell(-.012,1.687,.103,.008,.008,.009,0);ell(.012,1.687,.103,.008,.008,.009,0);
- // Eyes: small almond-shaped whites, warm irises and fine upper lash lines.
- ell(-.036,1.758,.080,.019,.008,.006,4);ell(.036,1.758,.080,.019,.008,.006,4);
- ell(-.036,1.758,.086,.0058,.0062,.0038,5);ell(.036,1.758,.086,.0058,.0062,.0038,5);
- ell(-.036,1.758,.089,.0028,.0042,.0022,7);ell(.036,1.758,.089,.0028,.0042,.0022,7);
- limb(-.057,1.772,.080,-.016,1.773,.081,.0048,.0048,3);
- limb(.016,1.773,.081,.057,1.772,.080,.0048,.0048,3);
+ // Nose: reduce forward projection and width; keep the bridge slim and the tip compact.
+ ell(0,1.724,.086,.0075,.031,.0105,0);
+ ell(0,1.694,.098,.0105,.0085,.009,0);
+ ell(-.0085,1.688,.094,.0055,.0055,.006,0);ell(.0085,1.688,.094,.0055,.0055,.006,0);
+ // Very soft nostril shadows, visible only at close range.
+ ell(-.0065,1.685,.098,.0028,.0022,.0018,9);ell(.0065,1.685,.098,.0028,.0022,.0018,9);
+ // Eyes: almond-shaped whites, smaller irises, defined pupils and softly arched brows.
+ ell(-.036,1.758,.078,.018,.0075,.0048,4);ell(.036,1.758,.078,.018,.0075,.0048,4);
+ ell(-.036,1.758,.0825,.0052,.0058,.0030,5);ell(.036,1.758,.0825,.0052,.0058,.0030,5);
+ ell(-.036,1.758,.085,.0025,.0038,.0018,7);ell(.036,1.758,.085,.0025,.0038,.0018,7);
+ limb(-.057,1.772,.078,-.016,1.774,.079,.0042,.0040,3);
+ limb(.016,1.774,.079,.057,1.772,.078,.0042,.0040,3);
+ // Subtle lower orbital transitions soften the eye sockets.
+ limb(-.054,1.749,.078,-.018,1.747,.079,.0025,.0025,0);
+ limb(.018,1.747,.079,.054,1.749,.078,.0025,.0025,0);
  // Upper and lower eyelids keep the eyes integrated into the face.
- limb(-.056,1.756,.082,-.016,1.753,.082,.0038,.0038,8);
- limb(.016,1.753,.082,.056,1.756,.082,.0038,.0038,8);
- // Lips: restrained cupid's bow and a fuller lower lip, aligned to the photo.
- ell(0,1.663,.091,.022,.006,.006,6);
- ell(0,1.655,.091,.018,.006,.006,6);
+ limb(-.055,1.759,.080,-.016,1.755,.081,.0032,.0032,8);
+ limb(.016,1.755,.081,.055,1.759,.080,.0032,.0032,8);
+ // Lips: clearer cupid's bow, defined mouth line and softly fuller lower lip.
+ ell(0,1.663,.087,.019,.0048,.0048,6);
+ ell(0,1.655,.087,.016,.0052,.0045,6);
+ limb(-.019,1.661,.088,0,1.660,.090,.0022,.0022,9);
+ limb(0,1.660,.090,.019,1.661,.088,.0022,.0022,9);
  // Philtrum and soft mouth-corner transitions.
  limb(-.006,1.686,.093,-.004,1.674,.095,.0028,.003,0);
  limb(.006,1.686,.093,.004,1.674,.095,.0028,.003,0);
@@ -228,7 +235,7 @@ function field(x,y,z){
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){
  // Restrained facial material accents at voxel scale; skin remains the dominant tone.
- const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a};
+ const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a};
  return new THREE.Color(colors[kind]??0xc99d88);
 }
 function makeVoxels(){
@@ -259,7 +266,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 5.4 · FACIAL SCULPT 2027-01-02';
+ stats.textContent='LIVING VOXEL 5.5 · REFINED FACE 2027-01-02';
  
 }
 function loadPhotoColorMap(){

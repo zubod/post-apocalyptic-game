@@ -1038,3 +1038,10 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Target-hit halo cubes now animate independently with per-cube bob, spin and pulse, instead of rotating as one rigid wireframe object. Existing hit timing, colors, feedback budgets and combat calculations are unchanged.
 - Validation: embedded game module syntax — PASS; all four legacy hit-reaction geometry checks — PASS; per-cube target animation metadata/oscillation/spin/instance-matrix updates — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
 - Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+### Stage 239 — Independent voxel motion in skill effects
+
+- Cubes in area impacts, beam trails, fan attacks and chain links now have independent low-amplitude bob, rotation and pulse instead of moving only as one rigid cluster.
+- Per-instance transforms are updated through InstancedMesh; the motion fades with the effect. Combat rules, damage, cooldowns, durations and budgets are unchanged.
+- Validation: embedded game module syntax and structural checks — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed. Staging deployment pending.

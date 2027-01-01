@@ -30,7 +30,7 @@ def import_fbx(path):
 
 def remove_imported_source(rig, actions, target_rig):
     for obj in list(bpy.context.scene.objects):
-        if obj != rig and obj != target_rig:
+        if obj != rig and obj != target_rig and obj.type not in {"CAMERA", "LIGHT"}:
             bpy.data.objects.remove(obj, do_unlink=True)
     if rig:
         bpy.data.objects.remove(rig, do_unlink=True)
@@ -136,7 +136,7 @@ def main(candidate_glb, archive_path, preview_dir=None):
             render_action_preview(target_rig, action, os.path.join(preview_dir, preview_names[name]))
             bpy.data.actions.remove(action)
         else:
-            remove_imported_source(rig, actions)
+            remove_imported_source(rig, actions, target_rig)
 
     clips = [item for item in inventory if item["actions"]]
     compatible = [item for item in clips if item["target_coverage"] >= 0.98]

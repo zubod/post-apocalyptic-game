@@ -236,6 +236,11 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     // Keep the final recovery pose alive for a brief tail after the gameplay
     // animation timer ends, then blend it smoothly back into the idle motion.
     const recoveryBlend=actionTime>0?recovery:smooth01(settleTime/settleDuration);
+    const isAttack=activeAction.startsWith("attack");
+    const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
+    const attackVariant=isAttack?Number(activeAction.split("-")[2]||0)%3:0;
+    const isCast=activeAction==="cast"||activeAction==="channel"||activeAction.startsWith("cast-")||activeAction.startsWith("channel-");
+    const castType=isCast?(activeAction.includes("-")?activeAction.slice(activeAction.indexOf("-")+1):"generic"):"";
     const fanWeaponAction=isCast&&castType==="fan";
     if(fanWeaponAction){
       const buildProgress=actionTime>0?smooth01(actionProgress/windupPhase):1-smooth01(settleTime/settleDuration);
@@ -250,11 +255,6 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       fanWeaponPivot.scale.set(.92,.001,.92);
     }
 
-    const isAttack=activeAction.startsWith("attack");
-    const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
-    const attackVariant=isAttack?Number(activeAction.split("-")[2]||0)%3:0;
-    const isCast=activeAction==="cast"||activeAction==="channel"||activeAction.startsWith("cast-")||activeAction.startsWith("channel-");
-    const castType=isCast?(activeAction.includes("-")?activeAction.slice(activeAction.indexOf("-")+1):"generic"):"";
     const channelCast=["storm","gravity","moon","bulwark","frost","ice","freeze","heal","mend","renew","iron"].includes(castType);
     const sweepCast=["fan","blood","quake","thundergrip","ram","chain","huntdash","retreat","rift"].includes(castType);
     const projectileCast=["fireball","pierce","net","shards","volley","ricochet","chainbolt","spark","mark","falcon"].includes(castType);

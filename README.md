@@ -1144,5 +1144,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Improved whole-body mechanics: upper torso rotation now builds progressively above the pelvis, the pelvis counter-rotates slightly, and the head counter-rotates to keep the gaze steadier. Attack weight transfer shifts through anticipation, release and follow-through; class-specific torso response distinguishes Fighter, Archer and Mage.
 - Existing abilities, skill timings, attack damage, cooldowns, movement, controls and bot AI are unchanged. No new skills, cards or buttons.
 - Validation: Living Voxel module syntax — PASS; structural checks for wrist articulation, pelvis counter-rotation, head stabilization and staged weight transfer — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
-- Code commit: f4671cc5a62e048fcd5600c0347ac1e42cc49f11. Render staging deployment pending.
+- Code commit: f4671cc5a62e048fcd5600c0347ac1e42cc49f11. Render staging deployment `dep-dcruk47b9u1s73bsg2fg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=251.
 - Next: assess the motion in the staging build and continue with class-specific cast/body language, avoiding changes to gameplay rules.

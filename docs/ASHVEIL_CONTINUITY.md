@@ -3190,4 +3190,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Main frame path, gameplay rules, abilities, damage, cooldowns, map and bot AI unchanged. No assets/history removed.
 - Validation: embedded module parsed — PASS; structural checks verify both sync calls are absent from fallback, direct renderer call is present, and render failure is surfaced — PASS. No actual browser/WebGL/iPhone test was available.
 - Branch `ashveil-development`; code commit `1e098e8a527ad053a9c49383cb28b8f3a1f0c31b`; README commit `7c8150a13e80c0c90aa43af33ff582e260420364`. Staging deployment pending.
-- Next: deploy to staging and ask user to reload. If still blank, read the surfaced renderer error text to isolate the remaining device-specific failure.
+- Render staging deployment `dep-dcs0hrjrjlhs73aqn05g` — `live`; latest README publication-status commit `4718e00059540b2e480571e0a3eb5ba14fbb9dac`.
+- Next: ask user to reload the staging build. If still blank, read the surfaced renderer error text to isolate the remaining device-specific failure.

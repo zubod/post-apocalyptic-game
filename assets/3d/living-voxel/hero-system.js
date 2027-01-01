@@ -242,10 +242,12 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const isCast=activeAction==="cast"||activeAction==="channel"||activeAction.startsWith("cast-")||activeAction.startsWith("channel-");
     const castType=isCast?(activeAction.includes("-")?activeAction.slice(activeAction.indexOf("-")+1):"generic"):"";
     const fanWeaponAction=isCast&&castType==="fan";
+    const fanSweepProgress=fanWeaponAction?THREE.MathUtils.clamp((actionProgress-windupPhase)/Math.max(.05,1-windupPhase),0,1):0;
+    const fanArmSweep=fanWeaponAction?Math.sin(fanSweepProgress*Math.PI*4):0;
     if(fanWeaponAction){
       const buildProgress=actionTime>0?smooth01(actionProgress/windupPhase):1-smooth01(settleTime/settleDuration);
-      const sweepProgress=THREE.MathUtils.clamp((actionProgress-windupPhase)/Math.max(.05,1-windupPhase),0,1);
-      const swingAngle=-1.02+Math.sin(sweepProgress*Math.PI*4)*.92;
+      // The sword is driven by a shoulder-led two-pass sweep, not by wrist rotation alone.
+      const swingAngle=-1.02+fanArmSweep*.72;
       fanWeaponPivot.visible=buildProgress>.015;
       fanWeaponPivot.position.set(skeleton.rightWrist.x+.035,skeleton.rightWrist.y+.035,skeleton.rightWrist.z);
       fanWeaponPivot.rotation.set(-.38,0,actionTime>0&&actionProgress<windupPhase?-.98+buildProgress*.24:swingAngle);
@@ -411,11 +413,11 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const bowDraw=isCast&&bowCast?(left?-.24:.62)*(anticipation*.9+strike*.18):0;
         const attackRecovery=isAttack?recoveryBlend:0;
         const castSettle=isCast?recoveryBlend:0;
-        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+bowDraw+attackRecovery*(attackStyle==="fighter"?.075:.04)+castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018)*(left?-.48:1);
+        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+bowDraw+attackRecovery*(attackStyle==="fighter"?.075:.04)+castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018)*(left?-.48:1)+(fanWeaponAction&&!left?-.20+fanArmSweep*.42:0);
         const comboSweep=attackVariant===1?(left?-.20:.34):attackVariant===2?(left?.24:-.12):0;
-        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)*castGesture.shoulder+castDrive*.28)*(left?.62:1)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045)*(left?-.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)*castGesture.shoulder+castDrive*.28)*(left?.62:1)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045)*(left?-.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?-.10+fanArmSweep*.22:0);
         const comboElbow=attackVariant===2?-.24:attackVariant===1?.12:0;
-        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift*castGesture.elbow:projectileCast?-.34*castLift*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLift*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLift*castGesture.elbow)+castSettle*(classKey==="fighter"?.12:classKey==="archer"?.075:-.045):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift*castGesture.elbow:projectileCast?-.34*castLift*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLift*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLift*castGesture.elbow)+castSettle*(classKey==="fighter"?.12:classKey==="archer"?.075:-.045):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?.94+fanArmSweep*.10:0);
         let p=rotateX(x,y,z,shoulder,shoulderPitch);
         p=rotateZ(p[0],p[1],p[2],shoulder,shoulderAngle);
         if(t>.42){

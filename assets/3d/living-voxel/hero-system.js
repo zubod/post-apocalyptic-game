@@ -162,21 +162,37 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const normalizedY=by/h,part=regionFor[i];
       const wave=Math.sin(time*(2.1+mobility*3.2)+phase+normalizedY*5.2);
       const fine=Math.sin(time*(4.4+mobility*5.4)+phase*1.7);
-      const gait=Math.sin(time*(9.2+runBlend*4.8)+phase*.18+(bx<0?0:Math.PI));
+      const gaitRate=9.2+runBlend*4.8;
+      const gait=Math.sin(time*gaitRate);
+      const gaitOpposite=-gait;
       const gaitAmp=walkBlend*(1+runBlend*.55);
-      let x=bx+wave*mobility*.018+fine*mobility*.008;
-      let y=by+wave*mobility*.014+fine*mobility*.006;
-      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.014;
+      const isLeg=part==="leftLeg"||part==="rightLeg";
+      const isArm=part==="leftArm"||part==="rightArm";
+      const isCore=part==="core"||part==="halo"||part==="head";
+      let x=bx+wave*mobility*.009+fine*mobility*.004;
+      let y=by+wave*mobility*.007+fine*mobility*.003;
+      let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007;
       // Idle breathing and a soft, continuous particle drift.
       const breath=Math.sin(time*2.15+normalizedY*2.4)*.012*h*idle;
       y+=breath*(normalizedY>.43?1:.35);
       z+=Math.sin(time*1.7+phase)*.008*h*idle;
       // Walk/run: alternating legs, counter-swinging arms and a subtle forward lean.
-      const leg=part.includes("Leg"),arm=part.includes("Arm");
-      x+=Math.sin(time*(9.2+runBlend*4.8)+normalizedY*3+phase*.12)*gaitAmp*.025*h*(bx<0?-1:1);
-      if(leg){y+=Math.max(0,gait)*gaitAmp*.052*h;z+=Math.cos(time*(9.2+runBlend*4.8)+phase*.18)*gaitAmp*.065*h*(bx<0?1:-1)}
-      if(arm)z+=Math.sin(time*(9.2+runBlend*4.8)+phase*.18+(bx<0?Math.PI:0))*gaitAmp*.052*h;
-      z-=runBlend*.025*h*(normalizedY>.35?.65:.15);
+      // Keep torso/head/halo coherent: only limb regions receive alternating gait offsets.
+      const leg=isLeg,arm=isArm;
+      if(leg){
+        const legSwing=part==="leftLeg"?gait:gaitOpposite;
+        y+=Math.max(0,legSwing)*gaitAmp*.075*h;
+        z+=legSwing*gaitAmp*.105*h;
+        x+=legSwing*gaitAmp*.012*h*(part==="leftLeg"?-1:1);
+      }else if(arm){
+        const armSwing=part==="leftArm"?gaitOpposite:gait;
+        z+=armSwing*gaitAmp*.032*h;
+        x+=armSwing*gaitAmp*.008*h*(part==="leftArm"?-1:1);
+      }
+      if(isCore){
+        y+=Math.sin(time*gaitRate*2)*gaitAmp*.009*h;
+        z-=runBlend*.018*h*(normalizedY>.35?.65:.15);
+      }
       let actionLean=0,actionLift=0,actionTwist=0,actionSpread=0;
       if(activeAction==="cast"||activeAction==="channel"||activeAction==="skill"){
         actionLean=.025;actionLift=normalizedY>.45?actionFade*.055*h:0;
@@ -221,9 +237,9 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const s=preset.cube*scales[i]*(1+wave*mobility*.035+actionSpread);
       dummy.position.set(x,y,z);
       dummy.rotation.set(
-        wave*mobility*.18+gait*gaitAmp*.19+actionLean*.7,
-        phase+time*mobility*.12+actionTwist,
-        fine*mobility*.2+gait*gaitAmp*.16+actionTwist*(bx<0?-1:1)
+        wave*mobility*.10+(leg?gait*gaitAmp*.24:arm?(part==="leftArm"?gaitOpposite:gait)*gaitAmp*.09:0)+actionLean*.7,
+        phase+time*mobility*.06+actionTwist,
+        fine*mobility*.10+(leg?gait*gaitAmp*.12:arm?(part==="leftArm"?gaitOpposite:gait)*gaitAmp*.08:0)+actionTwist*(bx<0?-1:1)
       );
       dummy.scale.set(s/preset.cube,s/preset.cube,s/preset.cube);
       dummy.updateMatrix();

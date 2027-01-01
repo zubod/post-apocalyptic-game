@@ -227,7 +227,7 @@ function field(x,y,z){
   best+=groove(segmentDistance(x,y,side*.035,.865,side*.073,.805),.014,.00055);
  }
  // A broader, deeper central recess with a firmer transition; no raised center or paired side bulges.
- best+=.0805*Math.exp(-Math.pow(Math.abs(x)/.138,4)-Math.pow(Math.abs(y-.939)/.144,4))*frontWeight;
+ best+=.2415*Math.exp(-Math.pow(Math.abs(x)/.276,4)-Math.pow(Math.abs(y-.939)/.288,4))*frontWeight;
  // A shallow, softly blended oval navel recess, lowered on the abdominal wall.
  // Smooth subtraction avoids a sharp rim or detached voxel fragments.
  const nx=x/.014, ny=(y-1.115)/.016, nz=(z-.081)/.022;

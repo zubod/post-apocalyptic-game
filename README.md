@@ -1227,4 +1227,4 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Centralized viewport resizing and listen to both window and `visualViewport` resize plus `pageshow`, improving iPhone viewport recovery after browser chrome/orientation changes.
 - No gameplay, skill, cooldown, map, or combat logic changed.
 - Validation: embedded module syntax and structural checks — PASS. No real browser/WebGL or iPhone visual test was available; the exact client-side trigger has therefore not been confirmed.
-- Code commit: `10a7d12b5dd6d1c61d02f04ab20077ce0b69586d`. Staging deployment pending.
+- Code commit: `10a7d12b5dd6d1c61d02f04ab20077ce0b69586d`. Staging deployment `dep-dcs0fq8473hc73fkvrrg` — `live`.

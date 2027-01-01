@@ -52,13 +52,9 @@ function buildForms(){
  ell(0,1.425,.002,.177,.125,.095,0);
  ell(0,1.365,-.002,.166,.115,.091,0);
  ell(0,1.305,-.004,.139,.105,.080,0);
- // Costal margin is indicated by a very shallow surface transition;
- // ribs remain under the soft tissue rather than forming raised ridges.
- for(const s of [-1,1]){
-  limb(s*.078,1.405,.076,s*.118,1.375,.068,.0045,.006,0);
-  limb(s*.118,1.375,.068,s*.139,1.340,.052,.0045,.006,0);
-  limb(s*.073,1.337,.075,s*.108,1.320,.068,.0038,.005,0);
- }
+ // Costal margin follows the reference photo: a smooth, quiet lateral
+ // transition beneath soft tissue. No raised rib bars or paired ridges.
+ // The thorax ellipsoids above define the rib cage without surface spikes.
  // Clavicles, sternum and subtle abdominal planes define the torso landmarks.
  limb(-.132,1.485,.047,0,1.465,.064,.018,.018,0);
  limb(0,1.465,.064,.132,1.485,.047,.018,.018,0);

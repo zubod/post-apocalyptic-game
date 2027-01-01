@@ -71,6 +71,15 @@
 @media(max-width:430px) and (orientation:portrait){.bottom{bottom:calc(10px + env(safe-area-inset-bottom));gap:4px}.joy{width:116px;height:116px}.stick{left:33px;top:33px}}
 /* Portrait-first touch layout: compact movement zone, top-left audio, right-edge basic attack. */
 @media(orientation:portrait) and (pointer:coarse){.joyZone{width:min(42vw,180px);height:36vh}#hit{position:fixed;right:38px;bottom:calc(68px + env(safe-area-inset-bottom));width:76px;height:76px;font-size:10px;z-index:9}}
+/* Portrait skill cluster follows the marked ascending diagonal. Order is bottom to top. */
+@media(orientation:portrait) and (pointer:coarse){
+ #skill,#skill2,#skill3,#skill4,#dash{position:fixed!important;left:auto!important;z-index:9}
+ #skill{right:34vw!important;bottom:calc(34px + env(safe-area-inset-bottom))!important}
+ #skill2{right:34vw!important;bottom:calc(142px + env(safe-area-inset-bottom))!important}
+ #skill3{right:16vw!important;bottom:calc(207px + env(safe-area-inset-bottom))!important}
+ #skill4{right:4px!important;bottom:calc(256px + env(safe-area-inset-bottom))!important}
+ #dash{right:calc(34vw + 58px)!important;bottom:calc(34px + env(safe-area-inset-bottom))!important;width:47px;height:47px}
+}
 
 #lowHpVignette{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 48%,rgba(112,18,24,.08) 68%,rgba(126,18,24,.42) 100%);transition:opacity .18s ease;mix-blend-mode:screen}
 #lowHpVignette.active{opacity:var(--low-hp-intensity,.35)}

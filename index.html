@@ -607,7 +607,7 @@ function addArenaBoundary(){
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
- const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[];
+ const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[],forestFloorPatches=[],forestBloomStems=[],forestBloomHeads=[];
  const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
  // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
  for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
@@ -716,6 +716,33 @@ function addArenaGroundCover(){
    }
   }
  }
+ // Stage 272: subtle soil-to-moss transitions and rare forest-bloom pockets.
+ // The ground patches sit between the worn track and outer understory; flowers remain low.
+ for(const side of [-1,1])for(let patch=0;patch<8;patch++){
+  const z=-39+patch*11.1+(hash(side,patch,121)-.5)*2.4;
+  const cx=side*(6.85+hash(side,patch,122)*.72);
+  for(let n=0;n<16;n++){
+   const a=hash(cx,z,n+123)*Math.PI*2,r=Math.sqrt(hash(z,n,124));
+   const px=cx+Math.cos(a)*r*(.42+hash(cx,n,125)*.2);
+   const pz=z+Math.sin(a)*r*(.72+hash(z,n,126)*.28);
+   const tint=hash(px,pz,127)>.72?0x687653:hash(px,pz,128)>.48?0x596d4d:0x4d6248;
+   forestFloorPatches.push([px,.026+hash(px,pz,129)*.012,pz,.105+hash(px,pz,130)*.075,0,hash(px,pz,131)*Math.PI,0,tint]);
+  }
+  if(patch%2===0){
+   const fx=cx+side*.48,fz=z+(hash(cx,z,132)-.5)*.8;
+   for(let bloom=0;bloom<4; bloom++){
+    const a=bloom*1.5708+hash(fx,bloom,133)*.55;
+    const bx=fx+Math.cos(a)*(.12+hash(fx,bloom,134)*.17);
+    const bz=fz+Math.sin(a)*(.16+hash(fz,bloom,135)*.2);
+    const h=.28+hash(bx,bz,136)*.2;
+    forestBloomStems.push([bx,.12+h*.48,bz,.055,0,a,0,0x617b62]);
+    const palette=[0x9ca8a0,0x9a8da9,0xc0b28a,0x7f9b9b];
+    const petal=palette[(hash(bx,bz,137)*palette.length)|0];
+    forestBloomHeads.push([bx,.12+h,bz,.105,0,a,0,petal]);
+    forestBloomHeads.push([bx+Math.cos(a)*.075,.12+h-.035,bz+Math.sin(a)*.075,.07,0,a+.8,0,petal]);
+   }
+  }
+ }
  // Stage 269: shallow, broken stone shelves add readable terrain relief along both side shoulders.
  // Their profile stays ankle-low and outside the central combat corridor; all pieces are batched.
  for(const side of [-1,1])for(let pocket=0;pocket<15;pocket++){
@@ -773,9 +800,10 @@ function addArenaGroundCover(){
  const rootButtressMesh=createVoxelCluster(rootButtresses,0x665b43),fernFanMesh=createVoxelCluster(fernFans,0x718b54);
  const fallenRootwoodMesh=createVoxelCluster(fallenRootwood,0x665342),rootwoodMossMesh=createVoxelCluster(rootwoodMoss,0x566d48);
  const understoryLeafMesh=createVoxelCluster(understoryLeaves,0x5c794c),understoryStemMesh=createVoxelCluster(understoryStems,0x665342),forestMushroomMesh=createVoxelCluster(forestMushrooms,0xc08a5d);
+ const forestFloorMesh=createVoxelCluster(forestFloorPatches,0x596d4d),forestBloomStemMesh=createVoxelCluster(forestBloomStems,0x617b62),forestBloomHeadMesh=createVoxelCluster(forestBloomHeads,0x9ca8a0);
  const terrainShelfMesh=createVoxelCluster(terrainShelves,0x626e5b),terrainMossMesh=createVoxelCluster(terrainMossSeams,0x566d48);
  const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48),trackMesh=createVoxelCluster(laneFragments,0x777b69),rootMesh=createVoxelCluster(edgeRoots,0x566d48);
- for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,fallenRootwoodMesh,rootwoodMossMesh,understoryLeafMesh,understoryStemMesh,forestMushroomMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+ for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,fallenRootwoodMesh,rootwoodMossMesh,understoryLeafMesh,understoryStemMesh,forestMushroomMesh,forestFloorMesh,forestBloomStemMesh,forestBloomHeadMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
 }
 
 addArenaBoundary();

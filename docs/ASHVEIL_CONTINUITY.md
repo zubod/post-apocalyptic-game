@@ -3271,3 +3271,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module compiled with `AsyncFunction` after removing ES-module export modifiers — PASS; structural checks for three defensive profiles, Chain, four drive skills and coordinated arm/leg/body contributions — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
 - Branch: `ashveil-development`. Living Voxel code commit: `e1801c8836f3439ba3de5fb47dfe05126f2fb60b`. Render staging deployment pending.
 - Next: continue refining skill-specific animation accents and transitions across all three classes, then ask for a focused visual check of the combined choreography.
+
+
+### Stage 268 — Class-specific hit, dodge and guard reactions (2027-01-02)
+
+- Refined existing Living Voxel reactions for all three classes. Hit reactions now vary by class and impact strength, with directional particle displacement, head recoil, limb response and lower-body bracing: Fighter absorbs more of the impulse, Archer has a sharper recoil/counterbalance, and Mage has a lighter but more visibly displaced response.
+- Dodge/dash silhouettes now differ: Fighter keeps a compact braced tuck, Archer uses a longer streamlined lean with arm counterbalance, and Mage briefly opens a looser particle silhouette. Guard/block now has class-specific arm placement and body posture rather than one generic raised-arm pose.
+- Existing action names and triggers are preserved. No changes to damage, hit detection, invulnerability, dash distance, guard rules, skill timings, movement, controls or bot AI. No new skills, cards, buttons or damage types.
+- Validation: Living Voxel module compiled with `AsyncFunction` after removing ES-module export modifiers — PASS; structural checks for class-specific hit/dodge/guard profiles, limb reactions and existing action names — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `956d5bea0e5bf972b4f1bdeb900240b87f50c4b6`. Render staging deployment pending.
+- Next: continue with smoother action-to-locomotion transitions and class-specific recovery, then return to unique existing skill accents where useful.

@@ -2967,3 +2967,12 @@
 - Validation: embedded game module syntax — PASS; checks confirm removal of the targeted SphereGeometry, OctahedronGeometry, IcosahedronGeometry and TorusGeometry hit effects — PASS; per-cube animation data, oscillation, varied spin and instance-matrix updates — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
 - Code commits: `0bcb945d2a7bf900fab662586a46b3181c123312` (voxel hit reactions); `aa368c67eadfda5cf14c02927dc6c71af129fc82` (independent cube motion). Render staging deployment `dep-dcrse9vlk1mc73b5ks80` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=238.
 - Next: continue auditing gameplay-facing effects and improve readability of attack/cast anticipation and contact without changing ability rules.
+
+
+## Stage 239 — Independent voxel motion in skill effects (2027-01-01)
+
+- Added a reusable per-instance motion layer for selected gameplay-facing skill VFX. Cubes in area impact pulses, beam trails, fan-shaped attacks and chain links now bob, rotate and pulse independently while preserving the overall effect silhouette.
+- Each effect captures its own base transforms and deterministic per-cube phase/speed values; updates are applied through InstancedMesh instance matrices. Motion fades with the existing effect lifetime. Existing skill rules, damage, range, cooldowns, duration and particle budgets remain unchanged.
+- Validation: embedded game module syntax — PASS; checks confirm independent transform capture, per-instance matrix updates and integration into four effect families — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commit: `100d2673bd3815b759919ef43fb84007a156ef74`. Staging deployment pending.
+- Next: continue refining class-specific attack and skill presentation while keeping the Living Voxel visual language consistent and preserving combat rules.

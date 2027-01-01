@@ -20,20 +20,20 @@ def import_glb(path):
 
 
 def import_fbx(path):
-    before = set(bpy.data.actions.keys())
+    before_actions = set(bpy.data.actions.keys())
+    before_objects = set(bpy.context.scene.objects)
     bpy.ops.import_scene.fbx(filepath=path, use_anim=True)
-    rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE" and o not in before_objects]
     rig = max(rigs, key=lambda o: len(o.data.bones)) if rigs else None
-    actions = [a for a in bpy.data.actions if a.name not in before]
-    return rig, actions
+    actions = [a for a in bpy.data.actions if a.name not in before_actions]
+    imported_objects = [o for o in bpy.context.scene.objects if o not in before_objects]
+    return rig, actions, imported_objects
 
 
-def remove_imported_source(rig, actions, target_rig):
-    for obj in list(bpy.context.scene.objects):
-        if obj != rig and obj != target_rig and obj.type not in {"CAMERA", "LIGHT"}:
+def remove_imported_source(rig, actions, imported_objects):
+    for obj in imported_objects:
+        if obj.name in bpy.data.objects:
             bpy.data.objects.remove(obj, do_unlink=True)
-    if rig:
-        bpy.data.objects.remove(rig, do_unlink=True)
     for action in actions:
         if action.users == 0:
             bpy.data.actions.remove(action)
@@ -112,7 +112,7 @@ def main(candidate_glb, archive_path, preview_dir=None):
         setup_camera_and_lights()
 
     for name, fbx_path in extracted:
-        rig, actions = import_fbx(fbx_path)
+        rig, actions, imported_objects = import_fbx(fbx_path)
         source_bones = set(rig.data.bones.keys()) if rig else set()
         shared = target_bones & source_bones
         result = {
@@ -132,7 +132,7 @@ def main(candidate_glb, archive_path, preview_dir=None):
         if preview_dir and name in preview_names and actions and result["target_coverage"] >= 0.98:
             action = actions[0].copy()
             action.name = os.path.splitext(preview_names[name])[0]
-            remove_imported_source(rig, actions, target_rig)
+            remove_imported_source(rig, actions, imported_objects)
             render_action_preview(target_rig, action, os.path.join(preview_dir, preview_names[name]))
             bpy.data.actions.remove(action)
         else:

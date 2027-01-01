@@ -161,14 +161,43 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   };
 
   let action="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0;
+  const debrisPosition=new Float32Array(preset.count*3),debrisVelocity=new Float32Array(preset.count*3);
+  let debrisActive=false,debrisElapsed=0,respawnActive=false,respawnElapsed=0;
+  const smooth01=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
   group.userData.setAction=function(name,strength=1,duration=.55){
+    const wasDead=debrisActive;
     action=name;actionTime=duration;actionDuration=duration;actionStrength=strength;
+    if(name==="death"&&!wasDead){
+      debrisActive=true;debrisElapsed=0;respawnActive=false;
+      for(let i=0;i<preset.count;i++){
+        const ix=i*3,px=base[ix],py=base[ix+1],pz=base[ix+2],phase=phases[i];
+        const radial=Math.hypot(px,pz)||.001,burst=.65+(phase/(Math.PI*2))*.9;
+        debrisPosition[ix]=px;debrisPosition[ix+1]=py;debrisPosition[ix+2]=pz;
+        debrisVelocity[ix]=(px/radial*.75+Math.sin(phase*1.7)*.7)*burst;
+        debrisVelocity[ix+1]=(1.15+Math.abs(Math.sin(phase))*1.55)*burst;
+        debrisVelocity[ix+2]=(pz/radial*.75+Math.cos(phase*1.3)*.7)*burst;
+      }
+    }else if(name==="respawn"){
+      debrisActive=false;respawnActive=true;respawnElapsed=0;
+    }
   };
   group.userData.getAction=()=>actionTime>0?action:"";
   group.userData.update=function(dt,time,locomotion=0,turning=0){
     actionTime=Math.max(0,actionTime-dt);
-    const actionFade=actionTime>0?Math.sin(Math.PI*(1-actionTime/actionDuration)):0;
+    const actionProgress=actionDuration>0?THREE.MathUtils.clamp(1-actionTime/actionDuration,0,1):1;
+    const actionFade=actionTime>0?Math.sin(Math.PI*actionProgress):0;
     const activeAction=actionTime>0?action:"";
+    const anticipation=1-smooth01(actionProgress/.30);
+    const strike=smooth01((actionProgress-.22)/.20)*(1-smooth01((actionProgress-.54)/.20));
+    const followThrough=smooth01((actionProgress-.40)/.20)*(1-smooth01((actionProgress-.78)/.18));
+    const recovery=smooth01((actionProgress-.62)/.38);
+    const isAttack=activeAction.startsWith("attack");
+    const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
+    const isCast=activeAction==="cast"||activeAction==="channel"||activeAction.startsWith("cast-")||activeAction.startsWith("channel-");
+    const castType=isCast?(activeAction.includes("-")?activeAction.slice(activeAction.indexOf("-")+1):"generic"):"";
+    const channelCast=["storm","gravity","moon","bulwark","frost","rift","heal","mend","renew"].includes(castType);
+    const sweepCast=["fan","blood","quake","thundergrip","ram","chain","huntdash","retreat"].includes(castType);
+    const projectileCast=["fireball","pierce","net","shards","volley","ricochet","chainbolt","spark","mark","falcon"].includes(castType);
     const stride=THREE.MathUtils.clamp(locomotion,0,1);
     const turnBlend=THREE.MathUtils.clamp(turning,0,1);
     const mobility=preset.mobility;
@@ -201,6 +230,45 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       let x=bx+wave*mobility*.009*particleMotion+fine*mobility*.004*particleMotion;
       let y=by+wave*mobility*.007*particleMotion+fine*mobility*.003*particleMotion;
       let z=bz+Math.cos(time*(2.5+mobility*3)+phase)*mobility*.007*particleMotion;
+      if(debrisActive){
+        debrisElapsed=Math.min(2.2,debrisElapsed+dt/(preset.count||1));
+        const delay=(phase/(Math.PI*2))*.13;
+        if(debrisElapsed>delay&&debrisElapsed<1.55){
+          const step=Math.min(dt,.04);
+          debrisVelocity[ix+1]-=5.8*step;
+          debrisPosition[ix]+=debrisVelocity[ix]*step;
+          debrisPosition[ix+1]+=debrisVelocity[ix+1]*step;
+          debrisPosition[ix+2]+=debrisVelocity[ix+2]*step;
+          const floorY=preset.cube*scales[i]*.5;
+          if(debrisPosition[ix+1]<floorY){
+            debrisPosition[ix+1]=floorY;
+            if(Math.abs(debrisVelocity[ix+1])>.22)debrisVelocity[ix+1]*=-.22;else debrisVelocity[ix+1]=0;
+            debrisVelocity[ix]*=.72;debrisVelocity[ix+2]*=.72;
+          }
+          debrisVelocity[ix]*=.992;debrisVelocity[ix+2]*=.992;
+        }
+        x=debrisPosition[ix];y=debrisPosition[ix+1];z=debrisPosition[ix+2];
+        dummy.position.set(x,y,z);
+        dummy.rotation.set(phase+debrisElapsed*4.8,phase*.7+debrisElapsed*3.1,phase*1.3+debrisElapsed*5.2);
+        const ds=preset.cube*scales[i];
+        dummy.scale.set(ds/preset.cube,ds/preset.cube,ds/preset.cube);
+        dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+        continue;
+      }
+      if(respawnActive){
+        respawnElapsed=Math.min(actionDuration,respawnElapsed+dt);
+        const rp=smooth01(respawnElapsed/Math.max(.01,actionDuration));
+        x=bx*(.12+.88*rp);
+        y=.035+((phase%(Math.PI*2))/(Math.PI*2))*.045*(1-rp)+by*rp;
+        z=bz*(.12+.88*rp);
+        dummy.position.set(x,y,z);
+        dummy.rotation.set(phase*(1-rp)+wave*.04,phase*.6*(1-rp),phase*1.2*(1-rp));
+        const rs=preset.cube*scales[i]*(.18+.82*rp);
+        dummy.scale.set(rs/preset.cube,rs/preset.cube,rs/preset.cube);
+        dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+        if(respawnElapsed>=actionDuration)respawnActive=false;
+        continue;
+      }
       // Joint-driven limb articulation: particles are projected onto anatomical segments.
       const rotateZ=(px,py,pz,pivot,angle)=>{const dx=px-pivot.x,dy=py-pivot.y,c=Math.cos(angle),sn=Math.sin(angle);return [pivot.x+dx*c-dy*sn,pivot.y+dx*sn+dy*c,pz]};
       const rotateX=(px,py,pz,pivot,angle)=>{const dy=py-pivot.y,dz=pz-pivot.z,c=Math.cos(angle),sn=Math.sin(angle);return [px,pivot.y+dy*c-dz*sn,pivot.z+dy*sn+dz*c]};
@@ -210,10 +278,26 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const vx=wrist.x-shoulder.x,vy=wrist.y-shoulder.y;
         const t=THREE.MathUtils.clamp(((bx-shoulder.x)*vx+(by-shoulder.y)*vy)/(vx*vx+vy*vy),0,1);
         const swing=(left?gaitOpposite:gait)*gaitAmp;
-        const shoulderAngle=swing*.34+((activeAction==="attack"||activeAction==="heavyAttack")?-.22*actionFade:0)+((activeAction==="cast"||activeAction==="skill")?.18*actionFade:0);
-        const elbowAngle=.10+swing*.12+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+((activeAction==="cast"||activeAction==="skill")?-.24*actionFade:0);
-        let p=rotateZ(x,y,z,shoulder,shoulderAngle);
-        if(t>.42){const elbowT=(t-.42)/.58;const pivot=rotateZ(elbow.x,elbow.y,0,shoulder,shoulderAngle);p=rotateZ(p[0],p[1],p[2],{x:pivot[0],y:pivot[1]},elbowAngle*elbowT)}
+        const attackPrep=isAttack?anticipation*(attackStyle==="fighter" ? .48 : .30):0;
+        const attackDrive=isAttack?strike*(attackStyle==="fighter" ? -.78 : attackStyle==="archer" ? -.42 : -.58):0;
+        const castLift=isCast?(channelCast ? .58 : projectileCast ? .24 : .08):0;
+        const castDrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18):0;
+        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*.20+castDrive)*(left?-.48:1);
+        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48):0)+(isCast?(castLift*.30+castDrive*.28)*(left?.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14):0)+(isCast?(channelCast?-.54*castLift:projectileCast?-.34*castLift-.32*strike:sweepCast?-.22*castLift-.18*strike:-.22*castLift):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        let p=rotateX(x,y,z,shoulder,shoulderPitch);
+        p=rotateZ(p[0],p[1],p[2],shoulder,shoulderAngle);
+        if(t>.42){
+          const elbowX=rotateX(elbow.x,elbow.y,0,shoulder,shoulderPitch);
+          const elbowPivot=rotateZ(elbowX[0],elbowX[1],0,shoulder,shoulderAngle);
+          const elbowT=(t-.42)/.58;
+          p=rotateX(p[0],p[1],p[2],{x:elbowPivot[0],y:elbowPivot[1],z:0},elbowAngle*elbowT);
+        }
+        if(t>.84&&(isAttack||isCast)){
+          const wristX=rotateX(wrist.x,wrist.y,0,shoulder,shoulderPitch);
+          const wristZ=rotateZ(wristX[0],wristX[1],0,shoulder,shoulderAngle);
+          p=rotateX(p[0],p[1],p[2],{x:wristZ[0],y:wristZ[1],z:0},(isAttack?strike*.22+followThrough*.12:castDrive*.16));
+        }
         x=p[0];y=p[1];z=p[2];
       }else if(isLeg){
         const left=part==="leftLeg",prefix=left?"left":"right";
@@ -268,17 +352,46 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         x+=weightShift*(normalizedY<.48?.72:.22);
         y+=Math.sin(gaitPhase*2)*gaitAmp*.006*h;
         z-=runBlend*.012*h*(normalizedY>.35?.65:.15);
+        if(isAttack){
+          const side=bx<0?-1:1;
+          z+=h*(anticipation*.025-strike*.045-followThrough*.018)*(normalizedY>.42?1:.35);
+          x+=side*h*(anticipation*.012-strike*.025)*Math.max(.15,normalizedY);
+        }
+        if(isCast){
+          z-=h*(channelCast ? .018 : projectileCast ? .025 : .012)*castLift*(normalizedY>.45?1:.25);
+          y+=h*(channelCast ? .018 : .008)*castLift*(normalizedY>.5?1:.2);
+        }
       }
       let actionLean=0,actionLift=0,actionTwist=0,actionSpread=0;
-      if(activeAction==="cast"||activeAction==="channel"||activeAction==="skill"){
-        actionLean=.025;actionLift=normalizedY>.45?actionFade*.055*h:0;
-        if(arm&&part==="rightArm"){z-=actionFade*actionStrength*.28*h;y+=actionFade*actionStrength*.09*h;x+=actionFade*.035*h}
-        if(part==="leftArm"){z-=actionFade*.12*h;y+=actionFade*.07*h}
-      }else if(activeAction==="attack"||activeAction==="heavyAttack"){
-        const power=activeAction==="heavyAttack"?1.35:1;
-        actionLean=.045*power*actionFade;actionTwist=.09*power*actionFade;
-        if(arm&&part==="rightArm"){z-=actionFade*actionStrength*.34*h*power;y+=actionFade*.035*h;x+=actionFade*.045*h*power}
-        if(leg&&part==="rightLeg")z+=actionFade*.055*h;
+      if(isCast){
+        const castPower=["storm","quake","blood","gravity"].includes(castType)?1.28:1;
+        actionLean=(channelCast ? -.025 : .035)*actionFade*castPower;
+        actionTwist=(sweepCast ? .12 : channelCast ? .035 : .055)*(anticipation*.35+strike+followThrough*.25);
+        actionLift=normalizedY>.52?(channelCast?followThrough*.10:actionFade*.035)*h:0;
+        if(arm&&part==="rightArm"){
+          z-=actionFade*actionStrength*(channelCast ? .18 : projectileCast ? .34 : .24)*h;
+          y+=actionFade*actionStrength*(channelCast ? .16 : projectileCast ? .07 : .10)*h;
+          x+=actionFade*(sweepCast ? .055 : .025)*h;
+        }
+        if(arm&&part==="leftArm"){
+          z-=actionFade*(channelCast ? .16 : sweepCast ? .08 : .10)*h;
+          y+=actionFade*(channelCast ? .12 : .045)*h;
+        }
+        if(leg&&part==="rightLeg"&&sweepCast)z+=strike*.045*h;
+      }else if(isAttack){
+        const power=attackStyle==="fighter"?1.28:attackStyle==="archer" ? .72:1;
+        actionLean=(anticipation*-.035+strike*.075-followThrough*.018)*power;
+        actionTwist=(anticipation*-.12+strike*.19+followThrough*.055)*power;
+        if(arm&&part==="rightArm"){
+          z-=h*actionStrength*(anticipation*.045+strike*.22+followThrough*.045)*power;
+          y+=h*(anticipation*.025+strike*.018)*power;
+          x+=h*(anticipation*.035-strike*.025)*power;
+        }
+        if(arm&&part==="leftArm"&&attackStyle==="archer"){
+          z+=h*(anticipation*.11-strike*.035);
+          y+=h*(anticipation*.035);
+        }
+        if(leg&&part==="rightLeg")z+=h*(anticipation*-.018+strike*.065)*power;
       }else if(activeAction==="hit"||activeAction==="heavyHit"||activeAction==="magicHit"){
         const dx=bx,dy=by-h*.55,dz=bz,len=Math.hypot(dx,dy,dz)||1;
         const power=activeAction==="heavyHit"?1.45:activeAction==="magicHit"?.82:1;

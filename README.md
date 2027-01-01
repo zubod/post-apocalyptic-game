@@ -1129,3 +1129,10 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Repeated attacks and casts of the same skill now reliably restart their animation through event sequence counters for the player and bots.
 - Improved pose routing for existing projectile, channel, sweep and movement skills; preserved current abilities, cooldowns, damage and controls.
 - JavaScript syntax and structural checks passed. No real browser/WebGL or iPhone visual/performance test performed. Work remains on `ashveil-development`; Render staging deployment `dep-dcru4aei0phs73cjh1mg` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=249.
+
+
+### Stage 250 — Skill-specific animation timing
+
+- Living Voxel character poses now use each existing skill's wind-up and recovery timings to drive anticipation, release, follow-through and recovery, rather than one generic cast timeline.
+- Retained generic basic-attack fallback, Stage 249 combo variants and animation retriggering. No new abilities or gameplay changes.
+- Syntax, structural and deterministic animation-curve checks passed. No real browser/WebGL or iPhone visual/performance test performed. Staging publication pending.

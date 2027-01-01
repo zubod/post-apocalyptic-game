@@ -21,12 +21,13 @@ def import_glb(path):
 
 def import_fbx(path):
     before_actions = set(bpy.data.actions.keys())
-    before_objects = set(bpy.context.scene.objects)
+    before_objects = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=path, use_anim=True)
-    rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE" and o not in before_objects]
+    rigs = [o for o in bpy.data.objects if o.type == "ARMATURE" and o not in before_objects]
     rig = max(rigs, key=lambda o: len(o.data.bones)) if rigs else None
     actions = [a for a in bpy.data.actions if a.name not in before_actions]
-    imported_objects = [o for o in bpy.context.scene.objects if o not in before_objects]
+    imported_objects = [o for o in bpy.data.objects if o not in before_objects]
+    print("ASHVEIL_IMPORTED_FBX_OBJECTS", [o.name for o in imported_objects], flush=True)
     return rig, actions, imported_objects
 
 

@@ -337,7 +337,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       if(classKey==="mage"){
         basicOrbMesh.visible=propVisible>.025;basicSpearMesh.visible=false;
       }else{
-        basicOrbMesh.visible=false;basicSpearMesh.visible=propVisible>.025;
+        basicOrbMesh.visible=false;basicSpearMesh.visible=basicSpearThrown||propVisible>.025;
       }
     }else basicPropPivot.visible=false;
 

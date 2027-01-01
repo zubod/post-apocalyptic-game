@@ -1,23 +1,24 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 4.0 — 50K+</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 4.5 — Solid Voxels & Shadows</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#panel{position:fixed;z-index:3;left:10px;right:10px;top:10px;padding:10px;border:1px solid #ffffff20;border-radius:14px;background:#101a28df;backdrop-filter:blur(12px)}#title{font-weight:750;font-size:15px}#sub{font-size:11px;color:#aab8ca;margin-top:2px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #ffffff24;background:#25364a;color:#f4f7fc;padding:8px 11px;border-radius:9px;font-weight:650}button:active{background:#42617d}#stats{font-size:12px;color:#a9d9cf;margin-top:8px}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
-<div id="panel"><div id="title">LIVING VOXEL 4.4 · NATURAL ANATOMY · NO OUTFIT</div><div id="sub">Цельная анатомическая форма без одежды · уточнённые пропорции · орбитальная камера</div><div class="row"><button id="rest">Покой</button><button id="walk">Шаг</button><button id="pulse">Импульс</button><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
+<div id="panel"><div id="title">LIVING VOXEL 4.5 · SOLID VOXELS · SOFT SHADOWS</div><div id="sub">Неподвижные плотно состыкованные кубики · верхний свет · тени на теле и полу</div><div class="row"><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
 const stats=document.getElementById('stats');
 if(!window.THREE){stats.textContent='Не удалось загрузить Three.js. Проверьте подключение к интернету.';return;}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d15);
 const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);camera.position.set(0,1.02,4.7);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc9e3ff,0x263040,2.0));
-const key=new THREE.DirectionalLight(0xffe6d2,2.4);key.position.set(-3,5,4);scene.add(key);
-const rim=new THREE.DirectionalLight(0x69b8ff,1.7);rim.position.set(3,2,-4);scene.add(rim);
-const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.015;scene.add(floor);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9e3ff,0x263040,.72));
+const key=new THREE.DirectionalLight(0xffe6d2,3.0);key.position.set(-2.2,5.5,2.8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-1.8;key.shadow.camera.right=1.8;key.shadow.camera.top=2.2;key.shadow.camera.bottom=-.35;key.shadow.camera.near=.1;key.shadow.camera.far=12;key.shadow.bias=-.00025;key.shadow.normalBias=.025;key.shadow.radius=4;scene.add(key);
+const rim=new THREE.DirectionalLight(0x69b8ff,.55);rim.position.set(3,2,-4);scene.add(rim);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMaterial({color:0x101b28,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.025;ground.receiveShadow=true;scene.add(ground);
+const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.018;scene.add(floor);
 const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
-let mesh=null, base=[], kinds=[], phases=[], voxelScale=.00322, palette=0, mode='rest', pulseAt=-100, yaw=0, pitch=0, distance=4.7;
+let mesh=null, base=[], kinds=[], voxelScale=.0065, palette=0, yaw=0, pitch=0, distance=4.7;
 const root=new THREE.Group();scene.add(root);
 const palettes=[
  {skin:[0xd6a18b,0xe5b49b,0xc98e7b],cloth:[0x263d58,0x385c7d,0x182b40],hair:[0x30221e,0x493027,0x211918],accent:[0xb88b63,0xd3aa7b]},
@@ -163,26 +164,23 @@ function makeVoxels(){
  }
  // If the shape produces an unusually high count, retain a dense, spatially even subset.
  if(pts.length>240000){const stride=pts.length/240000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
- const count=pts.length;voxelScale=spacing*.43;
- const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ const count=pts.length;voxelScale=spacing*1.015;
+ const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
  const dummy=new THREE.Object3D();
- base=new Array(count);kinds=new Array(count);phases=new Array(count);
+ base=new Array(count);kinds=new Array(count);
  for(let i=0;i<count;i++){
-  const q=pts[i];base[i]=[q.x,q.y,q.z];kinds[i]=q.kind;phases[i]=Math.random()*Math.PI*2;
+  const q=pts[i];base[i]=[q.x,q.y,q.z];kinds[i]=q.kind;
   dummy.position.set(q.x,q.y,q.z);dummy.scale.setScalar(voxelScale);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
   inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i));
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='Кубиков: '+count.toLocaleString('ru-RU')+' · размер кубика: '+(voxelScale*1000).toFixed(2)+' мм · сетка высокой плотности';
+ stats.textContent='Кубиков: '+count.toLocaleString('ru-RU')+' · кубики соприкасаются · геометрия зафиксирована';
  if(count<100000)stats.textContent+=' · детализация зависит от производительности устройства';
 }
 makeVoxels();
 function recolor(){if(!mesh)return;for(let i=0;i<base.length;i++)mesh.setColorAt(i,colorFor(base[i][0],base[i][1],base[i][2],kinds[i],i));mesh.instanceColor.needsUpdate=true;}
 document.getElementById('palette').onclick=()=>{palette=(palette+1)%palettes.length;recolor();};
-document.getElementById('rest').onclick=()=>mode='rest';
-document.getElementById('walk').onclick=()=>mode='walk';
-document.getElementById('pulse').onclick=()=>{mode='pulse';pulseAt=performance.now()/1000;};
 document.getElementById('camUp').onclick=()=>pitch=Math.min(1.15,pitch+.14);
 document.getElementById('camDown').onclick=()=>pitch=Math.max(-.72,pitch-.14);
 document.getElementById('reset').onclick=()=>{yaw=0;pitch=0;distance=4.7;};
@@ -193,25 +191,11 @@ renderer.domElement.addEventListener('pointerup',()=>down=false);renderer.domEle
 renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(2.4,Math.min(8,distance+e.deltaY*.004));},{passive:true});
 let touchDist=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)touchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
 renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance=Math.max(2.4,Math.min(8,distance-(d-touchDist)*.012));touchDist=d;}},{passive:true});
-const clock=new THREE.Clock(),dummy=new THREE.Object3D();
 function animate(){
- requestAnimationFrame(animate);const t=clock.getElapsedTime();
+ requestAnimationFrame(animate);
  const targetY=.94;
  camera.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,targetY+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);
  camera.lookAt(0,targetY,0);
- if(mesh){
-  for(let i=0;i<base.length;i++){
-   const b=base[i],k=kinds[i],ph=phases[i];let x=b[0],y=b[1],z=b[2];
-   const wave=Math.sin(t*2.1+ph+y*5)*.0018;
-   let gait=mode==='walk'?Math.sin(t*5.5+(x<0?0:Math.PI))*.018:0;
-   if(k===0&&y<.9){x+=gait*.42;y+=Math.abs(gait)*.12;}
-   if(k===0&&y>.94&&y<1.5){z+=Math.sin(t*5.5+ph)*.004*(mode==='walk'?1:.2);}
-   z+=wave;
-   if(mode==='pulse'){const age=t-pulseAt;if(age<1.5){const impulse=Math.sin(age*10)*Math.exp(-age*2.1);const r=Math.sqrt(x*x+(y-.95)*(y-.95));x+=x*.035*impulse;z+=Math.sign(z||1)*.025*impulse*(1-r*.3);}}
-   dummy.position.set(x,y,z);dummy.scale.setScalar(voxelScale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-  }
-  mesh.instanceMatrix.needsUpdate=true;
- }
  renderer.render(scene,camera);
 }
 animate();

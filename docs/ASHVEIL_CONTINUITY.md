@@ -2783,3 +2783,12 @@
 - Code commits: `43825200d286863e1bce311c8690d64d7dad0f6a` (animation system), `1e01920a8eb72f27c8b24237b09c88c15d45fb34` and `2a927c5cd8e77b8a19a2ef1455cfb9120181fd31` (gameplay integration and death visibility). Staging deployment pending.
 
 - Follow-up integration: the player's match victory now triggers the `victory` pose and opening the in-game shop triggers the `interact` pose. Commit: `a0fe36edf72f0476ee7bd919aceb6dee9718220a`.
+
+
+## Stage 222 — Correct Living Voxel locomotion segmentation (2027-01-01)
+
+- Fixed a gait bug that applied alternating left/right motion to every particle according to its X coordinate, visually splitting the whole body into two moving halves.
+- Primary alternating gait is now restricted to the left/right leg regions. Torso, head and halo remain coherent with only subtle vertical body bounce and reduced idle drift; arms counter-swing gently instead of translating with the torso halves.
+- Reduced global particle oscillation amplitudes to improve silhouette cohesion while preserving independent particle motion.
+- Living Voxel module syntax and focused structural checks passed. Actual browser/WebGL and iPhone appearance/performance remain unverified.
+- Commit: `188e76bb216b29282a576917372034cfff796518`. Staging deployment pending.

@@ -2791,7 +2791,7 @@
 - Primary alternating gait is now restricted to the left/right leg regions. Torso, head and halo remain coherent with only subtle vertical body bounce and reduced idle drift; arms counter-swing gently instead of translating with the torso halves.
 - Reduced global particle oscillation amplitudes to improve silhouette cohesion while preserving independent particle motion.
 - Living Voxel module syntax and focused structural checks passed. Actual browser/WebGL and iPhone appearance/performance remain unverified.
-- Commit: `188e76bb216b29282a576917372034cfff796518`. Staging deployment pending.
+- Commit: `188e76bb216b29282a576917372034cfff796518`. Staging deployment live: dep-dcrrb7h42hec73bgh9tg. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=232.
 
 
 ## Stage 223 — Add anatomical joints to Living Voxel animation (2027-01-01)

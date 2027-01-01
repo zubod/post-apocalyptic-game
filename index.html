@@ -927,7 +927,7 @@ function attachLivingVoxelEntity(target,classKey,relativeScale=1){
  removeLivingVoxelEntity(target);
  const model=ASHVEIL_LIVING_VOXEL_FACTORY(T,classKey);
  model.name='ASHVEIL_LivingVoxel_'+classKey;
- model.scale.setScalar(relativeScale);
+ model.scale.setScalar(relativeScale*1.06);
  model.position.copy(target.position);
  model.rotation.y=target.rotation.y;
  model.userData.previewTarget=target;
@@ -951,15 +951,15 @@ function createLivingVoxelPreview(classKey=selectedClass){
 }
 function updateCameraPosition(dt){
  aimCameraYaw=T.MathUtils.damp(aimCameraYaw,aimCameraYawTarget,6,dt);
- const cameraYaw=aimCameraYaw,cameraDistance=21.42;
+ const cameraYaw=aimCameraYaw,cameraDistance=19.9;
  const targetX=spectatorCameraActive?spectatorCameraX:player.position.x;
  const targetZ=spectatorCameraActive?spectatorCameraZ:player.position.z;
  if(cameraFocusX===null){cameraFocusX=targetX;cameraFocusZ=targetZ}
  const followRate=spectatorCameraActive?10:2.7;
  cameraFocusX=T.MathUtils.damp(cameraFocusX,targetX,followRate,dt);
  cameraFocusZ=T.MathUtils.damp(cameraFocusZ,targetZ,followRate,dt);
- camera.position.set(cameraFocusX+Math.sin(cameraYaw)*cameraDistance,18.63,cameraFocusZ+Math.cos(cameraYaw)*cameraDistance);
- camera.lookAt(cameraFocusX-Math.sin(cameraYaw)*2.9,.1,cameraFocusZ-Math.cos(cameraYaw)*2.9);
+ camera.position.set(cameraFocusX+Math.sin(cameraYaw)*cameraDistance,20.1,cameraFocusZ+Math.cos(cameraYaw)*cameraDistance);
+ camera.lookAt(cameraFocusX-Math.sin(cameraYaw)*2.7,.1,cameraFocusZ-Math.cos(cameraYaw)*2.7);
 }
 function syncLivingVoxelPreviewModel(dt){
  if(!ASHVEIL_LIVING_VOXEL_ENTITIES.size)return;

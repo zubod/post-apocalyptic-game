@@ -10,18 +10,18 @@ ARCHER_BODY = {
 ARCHER_HAIR = {"Hair_Woman_Long"}
 
 FIGHTER_BODY = {
-    "Ranger_Arms", "Ranger_Body", "Ranger_Belt_2", "Ranger_Legs",
+    "Ranger_Arms", "Ranger_Body", "Ranger_Belt_2", "Ranger_Legs", "Ranger_Feet",
 }
 FIGHTER_HAIR = {"Beard_Short"}
 FIGHTER_ARMOUR = {
     "Plate_Body", "Tassets", "Plate_Shoulders", "Gorget",
-    "Plate_Cuffs", "Plate_Knees", "Plate_Boots", "Great_Brow", "Storm_Crest",
+    "Plate_Cuffs", "Plate_Knees", "Great_Brow", "Storm_Crest",
 }
 FIGHTER_DECIMATION = {
     "Beard_Short": 0.25,
     "Ranger_Arms": 0.35, "Ranger_Body": 0.40, "Ranger_Belt_2": 0.70, "Ranger_Legs": 0.60,
     "Plate_Body": 0.50, "Tassets": 0.60, "Plate_Shoulders": 0.50, "Gorget": 0.50,
-    "Plate_Cuffs": 0.50, "Plate_Knees": 0.45, "Plate_Boots": 0.35,
+    "Plate_Cuffs": 0.50, "Plate_Knees": 0.45,
     "Great_Brow": 0.45, "Storm_Crest": 0.45,
 }
 

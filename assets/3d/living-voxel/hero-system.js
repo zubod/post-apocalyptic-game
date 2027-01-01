@@ -388,7 +388,6 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     gaitBlend+=(walkTarget-gaitBlend)*(1-Math.exp(-blendDt*(walkTarget>gaitBlend?10:7)));
     runBlendSmooth+=(runTarget-runBlendSmooth)*(1-Math.exp(-blendDt*8));
     const runBlend=runBlendSmooth;
-    const gaitBlend=gaitBlend;
     const idle=Math.max(0,1-gaitBlend);
     const gaitFrequency=1.25+runBlend*.70;
     gaitPhase+=blendDt*Math.PI*2*gaitFrequency*gaitBlend;

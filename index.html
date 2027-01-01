@@ -607,7 +607,7 @@ function addArenaBoundary(){
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
- const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[];
+ const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[];
  const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
  // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
  for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
@@ -648,6 +648,35 @@ function addArenaGroundCover(){
   for(let j=0;j<3;j++){
    const a=hash(x,z,j+53)*Math.PI*2,r=.12+j*.1;
    edgeRoots.push([x+Math.cos(a)*r,.035,z+Math.sin(a)*r,.11+hash(x,z,j+57)*.08,0,a,0,j===0?0x566d48:0x718456]);
+  }
+ }
+ // Stage 270: fallen ancient rootwood lies half-buried in the outer forest shoulders.
+ // Each log is a broken, tapered run of voxel segments with exposed root forks and moss.
+ for(const side of [-1,1])for(let pocket=0;pocket<4;pocket++){
+  const z=[-36,-8,8,36][pocket]+(hash(side,pocket,91)-.5)*1.1;
+  const x=side*(7.75+hash(side,pocket,92)*.48);
+  const angle=side*(.42+(hash(side,pocket,93)-.5)*.24);
+  const length=1.55+hash(side,pocket,94)*.5;
+  for(let n=0;n<12;n++){
+   const t=n/11,px=x+Math.sin(angle)*(t-.5)*length,pz=z+Math.cos(angle)*(t-.5)*length;
+   const taper=.19+(1-Math.abs(t-.5)*1.65)*.075;
+   const py=.17+Math.sin(t*Math.PI)*.12+(n%3)*.018;
+   const bark=[0x55483b,0x665342,0x766047,0x857052,0x4c493b];
+   fallenRootwood.push([px,py,pz,taper,0,angle+(n%2-.5)*.12,0,bark[(n+pocket)%bark.length]]);
+   if(n%3===0)fallenRootwood.push([px+side*.12,py+.12,pz-.08,taper*.62,0,angle+.28,0,0x594a39]);
+  }
+  // Root forks spread into the soil at each broken end; all stay close to the ground.
+  for(let fork=0;fork<3;fork++)for(let n=0;n<4;n++){
+   const t=n/3,dir=(fork-1)*.52;
+   const px=x+Math.sin(angle)*(-.55+t*.8)+side*dir*t;
+   const pz=z+Math.cos(angle)*(-.55+t*.8)+dir*t;
+   fallenRootwood.push([px,.12+t*.065,pz,.105+(1-t)*.045,0,angle+dir*.6,0,n%2?0x665342:0x55483b]);
+  }
+  // Moss caps and small shoots soften the exposed wood silhouette.
+  for(let n=0;n<7;n++){
+   const t=(n/6-.5)*length,px=x+Math.sin(angle)*t,pz=z+Math.cos(angle)*t;
+   rootwoodMoss.push([px,.31+Math.sin(n*1.7)*.035,pz,.105+(n%3)*.025,0,angle+n*.19,0,n%2?0x718456:0x566d48]);
+   if(n%2===0)rootwoodMoss.push([px+side*.13,.24,pz+.12,.075,0,angle+.8,0,0x87945d]);
   }
  }
  // Stage 269: shallow, broken stone shelves add readable terrain relief along both side shoulders.
@@ -705,9 +734,10 @@ function addArenaGroundCover(){
   }
  }
  const rootButtressMesh=createVoxelCluster(rootButtresses,0x665b43),fernFanMesh=createVoxelCluster(fernFans,0x718b54);
+ const fallenRootwoodMesh=createVoxelCluster(fallenRootwood,0x665342),rootwoodMossMesh=createVoxelCluster(rootwoodMoss,0x566d48);
  const terrainShelfMesh=createVoxelCluster(terrainShelves,0x626e5b),terrainMossMesh=createVoxelCluster(terrainMossSeams,0x566d48);
  const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48),trackMesh=createVoxelCluster(laneFragments,0x777b69),rootMesh=createVoxelCluster(edgeRoots,0x566d48);
- for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+ for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,fallenRootwoodMesh,rootwoodMossMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
 }
 
 addArenaBoundary();

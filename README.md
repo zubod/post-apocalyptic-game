@@ -1337,3 +1337,6 @@ Fighter, Mage and Archer Living Voxel arms now sit farther from the torso with m
 ### Latest mobile-controls milestone — Stage 283
 
 The follow camera is tilted farther downward. Movement now uses a floating joystick that relocates to the initial touch point within a dedicated lower-left touch zone, with clamping and pointer capture; the resting position is also raised and shifted right. The basic-attack button is larger and moved upward/left. Embedded JavaScript syntax and seven structural checks passed; no browser/WebGL or iPhone runtime test was performed. Recovery branch: `ashveil-pre-floating-joystick-camera-ui-20270102`. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+Latest ASHVEIL mobile UI milestone: Stage 284 refines portrait controls — smaller floating-joystick touch zone, sound toggle at the top-left, and basic attack fixed on the right edge with a half-button-width inset. See `docs/ASHVEIL_CONTINUITY.md` for validation and deployment status.

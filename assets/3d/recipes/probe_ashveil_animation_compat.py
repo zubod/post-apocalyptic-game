@@ -84,7 +84,7 @@ def render_action_preview(target_rig, action, out_path):
     bpy.ops.render.render(write_still=True)
     print("ASHVEIL_ANIMATION_PREVIEW", {
         "action": action.name,
-        "slot": target_rig.animation_data.action_slot.name if target_rig.animation_data.action_slot else None,
+        "slot": getattr(target_rig.animation_data.action_slot, "identifier", str(target_rig.animation_data.action_slot)) if target_rig.animation_data.action_slot else None,
         "frame": frame,
         "file": out_path,
     }, flush=True)

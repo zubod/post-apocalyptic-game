@@ -124,7 +124,7 @@ window.addEventListener('unhandledrejection',e=>{
  });
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 let T;
 try{
@@ -141,12 +141,9 @@ try{
 let ASHVEIL_GLTF_LOADER=null;
 if(new URLSearchParams(location.search).get('modelPreview')==='1'){
  try{
-  const module=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const module=await import('three/addons/loaders/GLTFLoader.js');
   ASHVEIL_GLTF_LOADER=module.GLTFLoader;
- }catch(loaderError){
-  try{const module=await import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');ASHVEIL_GLTF_LOADER=module.GLTFLoader}
-  catch(fallbackError){console.warn('ASHVEIL model preview loader unavailable',loaderError,fallbackError)}
- }
+ }catch(loaderError){console.warn('ASHVEIL model preview loader unavailable',loaderError)}
 }
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
 const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(firstRendererError){console.warn('ASHVEIL: retrying WebGL with mobile-safe settings',firstRendererError);renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default'})}renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
@@ -345,23 +342,28 @@ let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplay
 const ASHVEIL_MODEL_PREVIEW=new URLSearchParams(location.search).get('modelPreview')==='1';
 if(ASHVEIL_MODEL_PREVIEW){
  const previewTag=document.createElement('div');
- previewTag.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК · СТАТИЧНАЯ ПОЗА';
- Object.assign(previewTag.style,{position:'fixed',top:'max(54px,calc(env(safe-area-inset-top) + 48px))',left:'50%',transform:'translateX(-50%)',zIndex:'30',padding:'7px 10px',border:'1px solid #c5a46d99',borderRadius:'8px',background:'#17151ddd',color:'#f0d7aa',fontSize:'9px',fontWeight:'800',letterSpacing:'.06em',whiteSpace:'nowrap',pointerEvents:'none',textShadow:'0 1px 3px #000'});
+ previewTag.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЗАГРУЗКА...';
+ Object.assign(previewTag.style,{position:'fixed',top:'max(54px,calc(env(safe-area-inset-top) + 48px))',left:'50%',transform:'translateX(-50%)',zIndex:'9999',padding:'8px 12px',border:'1px solid #c5a46d',borderRadius:'8px',background:'#17151df2',color:'#f0d7aa',fontSize:'10px',fontWeight:'800',letterSpacing:'.04em',whiteSpace:'nowrap',pointerEvents:'none',textShadow:'0 1px 3px #000'});
  document.body.appendChild(previewTag);
+ const previewStatus=(message)=>{previewTag.textContent=message};
  if(ASHVEIL_GLTF_LOADER){
   const previewLoader=new ASHVEIL_GLTF_LOADER();
   previewLoader.load('/assets/3d/experimental/ashveil_archer_preview.glb',gltf=>{
    const candidate=gltf.scene;
    candidate.name='ASHVEIL_Experimental_Archer';
    candidate.rotation.y=Math.PI;
+   candidate.scale.setScalar(.6667);
    candidate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   const bounds=new T.Box3().setFromObject(candidate);
+   if(Number.isFinite(bounds.min.y))candidate.position.y-=bounds.min.y;
    const rings=player.userData.teamRing;
    player.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
    player.add(candidate);
    player.userData.previewModel=candidate;
+   previewStatus('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
    say('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
-  },undefined,error=>{console.warn('ASHVEIL candidate model failed to load',error);say('НЕ УДАЛОСЬ ЗАГРУЗИТЬ МОДЕЛЬ · СТАРАЯ МОДЕЛЬ СОХРАНЕНА')});
- }else{say('ЗАГРУЗЧИК 3D-МОДЕЛИ НЕДОСТУПЕН · СТАРАЯ МОДЕЛЬ СОХРАНЕНА')}
+  },undefined,error=>{console.warn('ASHVEIL candidate model failed to load',error);previewStatus('ОШИБКА ЗАГРУЗКИ GLB · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА')});
+ }else previewStatus('ОШИБКА ЗАГРУЗЧИКА GLTF · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА');
 }
 function clearPlayerPendingSkills(){
  for(let i=skillProjectiles.length-1;i>=0;i--){const p=skillProjectiles[i];scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}

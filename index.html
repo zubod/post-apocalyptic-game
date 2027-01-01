@@ -138,6 +138,16 @@ try{
   throw unpkgError;
  }
 }
+let ASHVEIL_GLTF_LOADER=null;
+if(new URLSearchParams(location.search).get('modelPreview')==='1'){
+ try{
+  const module=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  ASHVEIL_GLTF_LOADER=module.GLTFLoader;
+ }catch(loaderError){
+  try{const module=await import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');ASHVEIL_GLTF_LOADER=module.GLTFLoader}
+  catch(fallbackError){console.warn('ASHVEIL model preview loader unavailable',loaderError,fallbackError)}
+ }
+}
 const scene=new T.Scene();scene.background=new T.Color(0x17151b);scene.fog=new T.Fog(0x17151b,35,145);
 const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(firstRendererError){console.warn('ASHVEIL: retrying WebGL with mobile-safe settings',firstRendererError);renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default'})}renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new T.HemisphereLight(0xbcb8ca,0x30251e,2));const sun=new T.DirectionalLight(0xffdfb1,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
@@ -331,7 +341,25 @@ function hero(color,scale=1){
  return g
 }
 function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(model.userData.teamRing){model.userData.teamRing.fill.material.color.setHex(c);model.userData.teamRing.edge.material.color.setHex(c)}}
-let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplaySecond=-1;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});function clearPlayerPendingSkills(){
+let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplaySecond=-1;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});
+const ASHVEIL_MODEL_PREVIEW=new URLSearchParams(location.search).get('modelPreview')==='1';
+if(ASHVEIL_MODEL_PREVIEW){
+ if(ASHVEIL_GLTF_LOADER){
+  const previewLoader=new ASHVEIL_GLTF_LOADER();
+  previewLoader.load('/assets/3d/experimental/ashveil_archer_preview.glb',gltf=>{
+   const candidate=gltf.scene;
+   candidate.name='ASHVEIL_Experimental_Archer';
+   candidate.rotation.y=Math.PI;
+   candidate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   const rings=player.userData.teamRing;
+   player.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
+   player.add(candidate);
+   player.userData.previewModel=candidate;
+   say('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
+  },undefined,error=>{console.warn('ASHVEIL candidate model failed to load',error);say('НЕ УДАЛОСЬ ЗАГРУЗИТЬ МОДЕЛЬ · СТАРАЯ МОДЕЛЬ СОХРАНЕНА')});
+ }else{say('ЗАГРУЗЧИК 3D-МОДЕЛИ НЕДОСТУПЕН · СТАРАЯ МОДЕЛЬ СОХРАНЕНА')}
+}
+function clearPlayerPendingSkills(){
  for(let i=skillProjectiles.length-1;i>=0;i--){const p=skillProjectiles[i];scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}
  for(const pending of Object.values(pendingSkillPhases)){if(pending?.mesh){scene.remove(pending.mesh);disposeObject3D(pending.mesh)}}
  for(let i=skillEffects.length-1;i>=0;i--){const effect=skillEffects[i];if(typeof effect.damage!=='number')continue;for(const key of ['mesh','telegraph']){const object=effect[key];if(object){scene.remove(object);disposeObject3D(object)}}skillEffects.splice(i,1)}

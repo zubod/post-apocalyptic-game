@@ -59,7 +59,6 @@ function buildForms(){
  limb(-.132,1.485,.047,0,1.465,.064,.018,.018,0);
  limb(0,1.465,.064,.132,1.485,.047,.018,.018,0);
  ell(0,1.405,.083,.022,.072,.016,0);
- ell(-.052,1.205,.064,.048,.067,.018,0);ell(.052,1.205,.064,.048,.067,.018,0);
  // Breast anatomy: broad attachment to the chest wall, a flatter upper
  // slope and fuller lower pole; volume increased modestly and blended laterally.
  ell(-.071,1.379,.050,.078,.062,.046,0);ell(.071,1.379,.050,.078,.062,.046,0);
@@ -72,15 +71,6 @@ function buildForms(){
  // understated segmental planes and obliques integrated into the torso.
  ell(0,1.225,-.002,.112,.135,.071,0);
  ell(0,1.145,-.002,.119,.105,.076,0);
- ell(-.030,1.192,.067,.034,.078,.013,0);ell(.030,1.192,.067,.034,.078,.013,0);
- ell(0,1.192,.078,.005,.080,.004,0);
- for(const yy of [1.235,1.185,1.135]){
-  limb(-.060,yy+.006,.075,0,yy-.002,.082,.006,.006,0);
-  limb(0,yy-.002,.082,.060,yy+.006,.075,.006,.006,0);
- }
- // External oblique contours run inward from the lower ribs toward the iliac crest.
- limb(-.135,1.315,.046,-.104,1.205,.062,.012,.012,0);
- limb(.135,1.315,.046,.104,1.205,.062,.012,.012,0);
  // Lower abdominal softness; the navel is sculpted as a shallow recess
  // in the abdominal surface, not as a raised bead or dark attached object.
  ell(0,1.075,-.004,.132,.085,.068,0);
@@ -173,11 +163,13 @@ function field(x,y,z){
   }
   if(d<best){best=d;kind=f.kind;}
  }
- // A softly oval, shallow umbilical depression. Subtracting this volume from
- // the abdominal field creates a recessed center with a continuous skin rim.
- const nx=x/.012, ny=(y-1.145)/.014, nz=(z-.087)/.020;
- const navelDistance=(Math.sqrt(nx*nx+ny*ny+nz*nz)-1)*.012;
- best=Math.max(best,-navelDistance);
+ // A shallow, softly blended oval navel recess, positioned on the front abdominal
+ // surface. Smooth subtraction avoids a sharp rim or detached voxel fragments.
+ const nx=x/.014, ny=(y-1.145)/.016, nz=(z-.083)/.022;
+ const navelDistance=(Math.sqrt(nx*nx+ny*ny+nz*nz)-1)*.014;
+ const cut=-navelDistance, blend=.008;
+ const h=Math.max(blend-Math.abs(best-cut),0)/blend;
+ best=Math.max(best,cut)+h*h*blend*.25;
  return {d:best,kind};
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){

@@ -3312,3 +3312,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; structural checks for bilateral placement, shrub/mushroom generation, low profile and batched meshes — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `9439e00ea95d0dbd25adcbbaa6935694e085eee7`. Render staging deployment pending.
 - Next: enrich selected forest landmarks with a few distinctive plants and subtle ground-color transitions, keeping the lanes open.
+
+
+### Stage 272 — Living Voxel forest floor transitions and rare blooms (2027-01-02)
+
+- Added irregular, low-profile soil-to-moss transition patches along both outer forest shoulders, blending the worn stone track into the darker understory with several restrained olive, fern and earth-green tones.
+- Added sparse, small forest-bloom pockets at selected patches: short voxel stems with muted ivory, lilac, warm-stone and blue-green flower heads. The blooms remain below roughly 0.6 local units and are spaced between existing rootwood and shrub landmarks.
+- Ground pieces, stems and flower heads are each batched into one shared InstancedMesh cluster. The central combat corridor and main sightlines remain clear.
+- Decorative only: no collision, pathing, movement, camera, walls, hazards, plant harvesting, combat, abilities or bot AI changes. No new skills/cards/buttons; no Blender/GLB pipeline resumed.
+- Validation: embedded game module syntax — PASS; structural checks for three batched clusters, bilateral patch placement, low flower profile and no gameplay hooks — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `971e0af3fb1eb67859cd036f190d5980344f91b6`. Staging deployment pending.
+- Next: add a few larger but still low-profile forest-edge focal details and check that all new static voxel groups remain efficiently batched.

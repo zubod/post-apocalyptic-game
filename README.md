@@ -1261,3 +1261,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 
 
 - Stage 265: refined Mage Living Voxel spell choreography for existing orb/projectile, sigil, chain, Rift, Gravity and sustained restorative casts; syntax and structural checks passed. Staging deployment pending.
+
+- Stage 266: added class-specific basic attack choreography — Fighter bare-hand punch, Mage held/reforming voxel orb, Archer held/reforming voxel spear — with existing attack mechanics preserved. Syntax and structural checks passed; staging deployment pending.

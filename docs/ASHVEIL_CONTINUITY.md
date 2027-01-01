@@ -3170,3 +3170,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Follow-up correction: the Living Voxel action synchronizer previously capped cast animation playback at 2 seconds. Raised the cap only for `fan` to 3 seconds, so its sword assembly receives the full 0.8 seconds and the full 2-second sweep instead of compressing the choreography. Other skills retain their prior cap. Index follow-up commit: `af10e7ba4ac0094c25cd26e711418b9c0649d4ef`.
 
 - Next: build the same readable prepare → form prop/effect → release → follow-through → recovery choreography for the other existing skills, starting with Mage projectile/sigil skills and Archer bow actions, without adding abilities.
+
+
+## Stage 259 — 3D canvas visibility and WebGL recovery (2027-01-02)
+- User report: the top HUD and combat/skill buttons were visible and interactive, with cooldowns progressing, but the game world itself was not visible.
+- Updated `index.html`: the Three.js canvas is explicitly fixed to the viewport at full width/height, z-index 0, and pointer-events disabled; `#ui` now has an explicit higher stacking layer. This makes the intended render/UI layering deterministic.
+- Added `webglcontextrestored` handling. The code records the prior match-active state on context loss, restores renderer pixel ratio/size and camera projection on restoration, then resumes the prior state.
+- Added one resize routine driven by `window.resize`, `visualViewport.resize`, and `pageshow` to recover viewport dimensions on mobile browsers.
+- No gameplay/combat/skill/cooldown/map rules changed. No assets or old branches removed.
+- Validation: embedded module parsed with `AsyncFunction` — PASS; structural checks for canvas positioning, UI stacking, context restore and viewport listeners — PASS. No real browser/WebGL/iPhone test was performed, so the exact client-side cause (stacking, viewport sizing, or a lost context) remains unconfirmed.
+- Branch: `ashveil-development`. Code commit: `10a7d12b5dd6d1c61d02f04ab20077ce0b69586d`. README commit: `54f621cd0e587c5b0ce5453421ac81c16c40b417`. Staging deployment pending.
+- Next: verify staging deployment, then ask the user to reopen the test build and confirm whether the arena is visible; if still blank, use the new context/console diagnostics and investigate the exact runtime/WebGL failure before changing gameplay code.

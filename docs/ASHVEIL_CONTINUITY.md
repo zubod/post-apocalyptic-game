@@ -3023,3 +3023,11 @@
 - Next: inspect the terrain silhouette and spacing in the staging render before adding further environmental density.
 
 Stage 243 staging deployment: `dep-dcrt46e8bjmc739bl9j0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=243. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.
+
+
+## Stage 244 — Rooted voxel escarpments (2027-01-01)
+
+- Added broken, irregular voxel root tendrils descending over the Stage 243 stepped rock faces, plus a restrained talus of small stones at their base. Colors stay within the arena's moss/olive/limestone palette.
+- Root and scree cubes are appended to the existing escarpment point set and remain in its single InstancedMesh; no additional draw call is introduced. No collision, movement, map dimensions, combat rules or central lane layout changed.
+- Validation: embedded ES module syntax — PASS; root/talus generation — PASS; shared batched cluster retained — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commit: `66c9d333af0770a0a8dfada67a94d5c12ff0ceff`. Staging deployment pending.

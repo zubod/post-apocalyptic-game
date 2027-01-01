@@ -158,7 +158,7 @@ jobs:
           echo "4ecea37e2117a762c8d2be10c7e0f06d9c7c9005af0f9caa64c8ce5d424efb0e  /tmp/kinemiq-cc0-animations.zip" | sha256sum -c -
           if [ -s artifacts/candidates/ashveil_fighter_candidate.glb ]; then
             "$RUNNER_TEMP/blender/blender" --background --factory-startup --python assets/3d/recipes/probe_ashveil_animation_compat.py -- \
-              artifacts/candidates/ashveil_fighter_candidate.glb /tmp/kinemiq-cc0-animations.zip
+              artifacts/candidates/ashveil_fighter_candidate.glb /tmp/kinemiq-cc0-animations.zip artifacts/animation-previews
           else
             echo "Fighter candidate unavailable; skipping animation compatibility probe"
           fi

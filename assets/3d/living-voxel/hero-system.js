@@ -703,17 +703,42 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       }else if(activeAction==="hit"||activeAction==="heavyHit"||activeAction==="magicHit"){
         const dx=bx,dy=by-h*.55,dz=bz,len=Math.hypot(dx,dy,dz)||1;
         const power=activeAction==="heavyHit"?1.45:activeAction==="magicHit"?.82:1;
-        const push=actionFade*actionStrength*.13*h*power;
+        const classResist=classKey==="fighter"?.78:classKey==="archer"?1.08:.94;
+        const push=actionFade*actionStrength*.13*h*power*classResist;
         x+=dx/len*push;y+=dy/len*push;z+=dz/len*push;
-        actionLean=-.055*actionFade*power;actionTwist=.1*actionFade;
+        actionLean=-(classKey==="fighter"?.038:.055)*actionFade*power;
+        actionTwist=(bx<0?-1:1)*.10*actionFade*power;
+        if(isArm){
+          const right=part==="rightArm",side=right?1:-1;
+          if(classKey==="fighter"){z+=h*actionFade*(right?-.085:.035);y+=h*actionFade*(right?.035:-.012)}
+          else if(classKey==="archer"){z+=h*actionFade*(right?.10:-.065);x+=h*actionFade*side*.035}
+          else {z+=h*actionFade*(right?-.035:-.035);y+=h*actionFade*.055}
+        }
+        if(isLeg){y-=h*actionFade*(classKey==="fighter"?.018:.032);z+=h*actionFade*(part==="rightLeg"?-.018:.018)}
+        if(part==="head")y-=h*actionFade*(activeAction==="heavyHit"?.055:.025);
       }else if(activeAction==="dash"||activeAction==="dodge"){
-        actionLean=.16*actionFade;actionSpread=.045*actionFade;
-        z+=actionFade*actionStrength*.2*h;
-        if(leg)y-=actionFade*.045*h;
+        const fighter=classKey==="fighter",archer=classKey==="archer",mage=classKey==="mage";
+        actionLean=actionFade*(fighter?.115:archer?.185:.145);actionSpread=actionFade*(fighter?.018:archer?.035:.065);
+        actionTwist=actionFade*(archer?.13:mage?.075:.035);
+        z+=actionFade*actionStrength*h*(fighter?.145:archer?.205:.12);
+        if(isArm){
+          const right=part==="rightArm";
+          if(fighter){z-=actionFade*h*(right?.075:.035);y-=actionFade*h*.025}
+          else if(archer){z+=actionFade*h*(right?-.095:.065);x+=actionFade*h*(right?.035:-.035)}
+          else {z-=actionFade*h*.045;y+=actionFade*h*.035}
+        }
+        if(leg){y-=actionFade*h*(fighter?.055:archer?.038:.025);z+=actionFade*h*(part==="rightLeg"?.025:-.025)}
+        if(mage&&isCore)actionSpread+=actionFade*.025;
       }else if(activeAction==="guard"||activeAction==="block"){
-        actionLean=-.035*actionFade;
-        if(arm){z-=actionFade*.12*h;y+=actionFade*.09*h}
-        if(leg)y-=actionFade*.025*h;
+        const fighter=classKey==="fighter",archer=classKey==="archer";
+        actionLean=-(fighter?.055:archer?.018:.032)*actionFade;
+        if(arm){
+          const right=part==="rightArm";
+          if(fighter){z-=actionFade*h*(right?.18:.16);y+=actionFade*h*(right?.14:.12);x+=actionFade*h*(right?.025:-.025)}
+          else if(archer){z-=actionFade*h*(right?.14:.075);y+=actionFade*h*(right?.09:.035)}
+          else {z-=actionFade*h*.13;y+=actionFade*h*.16;x+=actionFade*h*(right?.035:-.035)}
+        }
+        if(leg)y-=actionFade*h*(fighter?.035:.02);
       }else if(activeAction==="death"){
         actionLean=.22*actionFade;actionSpread=.11*actionFade;
         y-=actionFade*actionStrength*.24*h*(.45+normalizedY);

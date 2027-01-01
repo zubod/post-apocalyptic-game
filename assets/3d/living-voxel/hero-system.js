@@ -160,14 +160,15 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     return module;
   };
 
-  let action="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0;
+  let action="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0,actionPhases=null;
   const debrisPosition=new Float32Array(preset.count*3),debrisVelocity=new Float32Array(preset.count*3);
   const debrisSettled=new Uint8Array(preset.count),debrisBounces=new Uint8Array(preset.count);
   let debrisActive=false,debrisElapsed=0,respawnActive=false,respawnElapsed=0;
   const smooth01=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
-  group.userData.setAction=function(name,strength=1,duration=.55){
+  group.userData.setAction=function(name,strength=1,duration=.55,phaseProfile=null){
     const wasDead=debrisActive;
     action=name;actionTime=duration;actionDuration=duration;actionStrength=strength;
+    actionPhases=phaseProfile?{windup:THREE.MathUtils.clamp(phaseProfile.windup,.06,.78),release:THREE.MathUtils.clamp(phaseProfile.release,.2,.94)}:null;
     if(name==="death"&&!wasDead){
       debrisActive=true;debrisElapsed=0;respawnActive=false;
       for(let i=0;i<preset.count;i++){
@@ -192,10 +193,17 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const actionProgress=actionDuration>0?THREE.MathUtils.clamp(1-actionTime/actionDuration,0,1):1;
     const actionFade=actionTime>0?Math.sin(Math.PI*actionProgress):0;
     const activeAction=actionTime>0?action:"";
-    const anticipation=1-smooth01(actionProgress/.30);
-    const strike=smooth01((actionProgress-.22)/.20)*(1-smooth01((actionProgress-.54)/.20));
-    const followThrough=smooth01((actionProgress-.40)/.20)*(1-smooth01((actionProgress-.78)/.18));
-    const recovery=smooth01((actionProgress-.62)/.38);
+    const windupPhase=actionPhases?.windup??.30,releasePhase=actionPhases?.release??.54;
+    const anticipation=1-smooth01(actionProgress/windupPhase);
+    const strike=actionPhases
+      ?smooth01((actionProgress-windupPhase*.72)/Math.max(.06,releasePhase-windupPhase*.72))*(1-smooth01((actionProgress-releasePhase)/.16))
+      :smooth01((actionProgress-.22)/.20)*(1-smooth01((actionProgress-.54)/.20));
+    const followThrough=actionPhases
+      ?smooth01((actionProgress-releasePhase)/.14)*(1-smooth01((actionProgress-(releasePhase+.22))/.16))
+      :smooth01((actionProgress-.40)/.20)*(1-smooth01((actionProgress-.78)/.18));
+    const recovery=actionPhases
+      ?smooth01((actionProgress-releasePhase)/Math.max(.12,1-releasePhase))
+      :smooth01((actionProgress-.62)/.38);
     const isAttack=activeAction.startsWith("attack");
     const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
     const attackVariant=isAttack?Number(activeAction.split("-")[2]||0)%3:0;

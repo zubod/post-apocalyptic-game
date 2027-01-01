@@ -43,16 +43,20 @@ function sampleEllipsoid(random, center, radii) {
 
 function buildRegions(h,w,d) {
   // Overlapping volumes deliberately soften anatomy and avoid crisp block-man silhouettes.
+  // Adult reference proportions: head ~= 1/8 H; pelvis/crotch near 1/2 H;
+  // thigh and lower leg each occupy roughly one quarter of total height.
+  // Shorten the torso volume instead of stretching the legs or changing total height.
   return [
-    {c:[0,h*.83,0],r:[w*.19,h*.085,d*.26],weight:0.105,part:"head"},
-    {c:[0,h*.61,0],r:[w*.34,h*.205,d*.32],weight:0.245,part:"core"},
-    {c:[0,h*.405,0],r:[w*.27,h*.125,d*.27],weight:0.095,part:"core"},
-    {c:[-w*.285,h*.625,0],r:[w*.145,h*.19,d*.19],weight:0.105,part:"leftArm"},
-    {c:[w*.285,h*.625,0],r:[w*.145,h*.19,d*.19],weight:0.105,part:"rightArm"},
-    // Separate thigh volumes intentionally leave a visible center gap; the pelvis still overlaps their upper ends.
-    {c:[-w*.195,h*.245,0],r:[w*.112,h*.205,d*.19],weight:0.105,part:"leftLeg"},
-    {c:[w*.195,h*.245,0],r:[w*.112,h*.205,d*.19],weight:0.105,part:"rightLeg"},
-    {c:[0,h*.54,0],r:[w*.49,h*.36,d*.47],weight:0.13,part:"halo"}
+    {c:[0,h*.925,0],r:[w*.19,h*.072,d*.25],weight:0.10,part:"head"},
+    {c:[0,h*.705,0],r:[w*.33,h*.125,d*.31],weight:0.21,part:"core"},
+    {c:[0,h*.565,0],r:[w*.265,h*.085,d*.27],weight:0.10,part:"core"},
+    {c:[0,h*.49,0],r:[w*.255,h*.075,d*.25],weight:0.07,part:"core"},
+    {c:[-w*.285,h*.69,0],r:[w*.145,h*.16,d*.19],weight:0.09,part:"leftArm"},
+    {c:[w*.285,h*.69,0],r:[w*.145,h*.16,d*.19],weight:0.09,part:"rightArm"},
+    // Long thigh-to-ankle envelopes; the pelvis overlaps only the upper ends.
+    {c:[-w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"leftLeg"},
+    {c:[w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"rightLeg"},
+    {c:[0,h*.59,0],r:[w*.46,h*.34,d*.44],weight:0.10,part:"halo"}
   ];
 }
 
@@ -129,20 +133,20 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   group.userData.particleDensity=classKey==="fighter"?"low":classKey==="mage"?"very-high":"medium";
   group.userData.mobility=preset.mobility;
   group.userData.voxelSockets={
-    leftShoulder:new THREE.Vector3(-w*.27,h*.66,0),
-    rightShoulder:new THREE.Vector3(w*.27,h*.66,0),
-    leftForearm:new THREE.Vector3(-w*.31,h*.48,0),
-    rightForearm:new THREE.Vector3(w*.31,h*.48,0),
-    back:new THREE.Vector3(0,h*.59,d*.38)
+    leftShoulder:new THREE.Vector3(-w*.27,h*.78,0),
+    rightShoulder:new THREE.Vector3(w*.27,h*.78,0),
+    leftForearm:new THREE.Vector3(-w*.31,h*.56,0),
+    rightForearm:new THREE.Vector3(w*.31,h*.56,0),
+    back:new THREE.Vector3(0,h*.66,d*.38)
   };
   // Anatomical landmarks are shared across classes and scaled from each class preset.
   // They are control pivots, not hard mesh boundaries: particles remain a soft, overlapping cloud.
   const skeleton={
-    leftShoulder:new THREE.Vector3(-w*.255,h*.685,0), rightShoulder:new THREE.Vector3(w*.255,h*.685,0),
-    leftElbow:new THREE.Vector3(-w*.355,h*.595,0), rightElbow:new THREE.Vector3(w*.355,h*.595,0),
-    leftWrist:new THREE.Vector3(-w*.415,h*.485,0), rightWrist:new THREE.Vector3(w*.415,h*.485,0),
-    leftHip:new THREE.Vector3(-w*.185,h*.345,0), rightHip:new THREE.Vector3(w*.185,h*.345,0),
-    leftKnee:new THREE.Vector3(-w*.205,h*.175,0), rightKnee:new THREE.Vector3(w*.205,h*.175,0),
+    leftShoulder:new THREE.Vector3(-w*.255,h*.78,0), rightShoulder:new THREE.Vector3(w*.255,h*.78,0),
+    leftElbow:new THREE.Vector3(-w*.355,h*.665,0), rightElbow:new THREE.Vector3(w*.355,h*.665,0),
+    leftWrist:new THREE.Vector3(-w*.415,h*.545,0), rightWrist:new THREE.Vector3(w*.415,h*.545,0),
+    leftHip:new THREE.Vector3(-w*.185,h*.49,0), rightHip:new THREE.Vector3(w*.185,h*.49,0),
+    leftKnee:new THREE.Vector3(-w*.205,h*.255,0), rightKnee:new THREE.Vector3(w*.205,h*.255,0),
     leftAnkle:new THREE.Vector3(-w*.215,h*.055,0), rightAnkle:new THREE.Vector3(w*.215,h*.055,0)
   };
   group.userData.skeleton=skeleton;

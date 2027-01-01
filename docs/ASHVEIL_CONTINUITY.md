@@ -2811,4 +2811,4 @@
 - Added smoothed movement speed at the player/bot sync layer and angular-velocity detection for turns. Turning is supplied separately to the model, with only a subtle planted-foot adjustment when nearly stationary.
 - Static syntax checks passed for the embedded game module and Living Voxel module. Runtime smoke test advanced all three class models for 240 frames at 60 Hz while exercising attack/cast/guard/dash/hit/death/victory; all particle transforms remained finite.
 - No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; this is isolated to the `?livingVoxel=1` preview.
-- Commits: `42b2e59f8a9f511837fded664a03303da4d53e31` (gait), `396a31ea4cf9d84b709c68fe44b4f622fb89b681` (movement smoothing and turn detection). Staging deployment pending.
+- Commits: `42b2e59f8a9f511837fded664a03303da4d53e31` (gait), `396a31ea4cf9d84b709c68fe44b4f622fb89b681` (movement smoothing and turn detection). Render staging deployment `dep-dcrq97qvcj2c7385h1fg` confirmed `live` on 2027-01-01. Test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=224.

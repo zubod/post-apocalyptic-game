@@ -3357,3 +3357,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded index.html module syntax — PASS; hero-system.js module syntax — PASS; structural checks for same-mesh detach/flight/reattach, hand-follow return target, wall/barrier/hit/miss cleanup paths and spear visibility restoration — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Code commits: 0f3ef331d9cc995512c4eedd4d43fbd9f82c91d7 (index), c73ef4c2cbe76cc3d72ddaa29d24f13d88fc57a1 (Living Voxel spear detach/return API), 81d3d826c8fe1bcfad1c07e944bbf92264155367 (visibility during recovery). Staging deployment dep-dcs2cu6gekts73aa73l0 — LIVE. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=275.
 - Next: assess the spear release/return visually in staging and then refine the other two classes' basic-attack follow-through without changing attack balance.
+
+
+## Stage 276 — Fix detached Archer spear visibility during flight (2027-01-02)
+
+- Fixed the Living Voxel animation update overriding the detached spear's visibility one frame after release. While `basicSpearThrown` is true, the shared spear InstancedMesh now remains visible even though the hand prop pivot is hidden.
+- The existing projectile update continues to move that same mesh through world space toward the target and back to the current right wrist; reattachment clears the thrown flag and restores normal held-prop visibility.
+- No changes to projectile speed, return timing, attack cooldown, damage, range, hit/wall/barrier handling, skills, buttons, bots, map or progression.
+- Validation: `hero-system.js` module syntax PASS; embedded `index.html` module syntax PASS; structural assertion confirms detached state overrides hand-prop visibility. No browser/WebGL visual test or iPhone test performed.
+- Code commit: `ad6e42bc5eacf007a90f50d7ea56b4148aa1ded9`. Staging deployment pending.
+- Next: visually verify the full throw, impact and return loop in the mobile staging build.

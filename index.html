@@ -1342,8 +1342,8 @@ function triggerBotHitReaction(enemy,kind='slash',source=null){
   u.freezeVisualUntil=Math.max(u.freezeVisualUntil||0,now+.62);
   if(matchMode==='arena'){
    trimSkillVfxBudget('hitConfirm',24,1);
-   const ice=new T.Mesh(new T.OctahedronGeometry(.34,0),new T.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.9,wireframe:true,depthWrite:false}));
-   ice.position.set(enemy.position.x,.92,enemy.position.z);ice.rotation.set(.22,.38,.16);ice.renderOrder=10;scene.add(ice);
+   const pts=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;for(let j=0;j<3;j++){const y=.25+j*.34,r=.48+(j%2)*.08;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,.11,0,a,0,0x9beaff])}}const ice=createVoxelCluster(pts,0x9beaff);
+   ice.position.set(enemy.position.x,0,enemy.position.z);ice.rotation.set(.08,.38,.04);ice.renderOrder=10;scene.add(ice);
    skillEffects.push({kind:'controlIce',mesh:ice,time:.48,max:.48,baseY:.92,baseScale:.72});
    skillImpactPulse(enemy.position.x,enemy.position.z,0x9beaff,.92,.3);
    spawnSkillParticles(enemy.position.x,.65,enemy.position.z,0xa5edff,9,.9,1.35,.42);
@@ -1353,8 +1353,8 @@ function triggerBotHitReaction(enemy,kind='slash',source=null){
   u.shockVisualUntil=now+.38;
   if(matchMode==='arena'){
    trimSkillVfxBudget('hitConfirm',24,1);
-   const spark=new T.Mesh(new T.IcosahedronGeometry(.29,0),new T.MeshBasicMaterial({color:0xffe58b,transparent:true,opacity:.96,wireframe:true,depthWrite:false}));
-   spark.position.set(enemy.position.x,.98,enemy.position.z);spark.renderOrder=10;scene.add(spark);
+   const pts=[];for(let i=0;i<12;i++){const a=i*2.399963,r=.18+(i%3)*.13,y=.42+(i%4)*.2;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,.105,0,a,0,0xffe58b]);if(i%3===0)pts.push([Math.cos(a)*r*1.35,y+.16,Math.sin(a)*r*1.35,.075,0,a,0,0xffe58b])}const spark=createVoxelCluster(pts,0xffe58b);
+   spark.position.set(enemy.position.x,0,enemy.position.z);spark.renderOrder=10;scene.add(spark);
    skillEffects.push({kind:'controlElectric',mesh:spark,time:.34,max:.34,baseY:.98,baseScale:.82});
    skillImpactPulse(enemy.position.x,enemy.position.z,0xffdf83,.72,.26);
    spawnSkillParticles(enemy.position.x,.78,enemy.position.z,0xffe58b,7,1.45,1.05,.32);
@@ -1362,8 +1362,8 @@ function triggerBotHitReaction(enemy,kind='slash',source=null){
  }
  if(kind==='heavy'&&matchMode==='arena'){
   trimSkillVfxBudget('hitConfirm',24,1);
-  const ring=new T.Mesh(new T.TorusGeometry(.38,.065,7,28),new T.MeshBasicMaterial({color:0xffc27a,transparent:true,opacity:.96,depthWrite:false}));
-  ring.rotation.x=-Math.PI/2;ring.position.set(enemy.position.x,.16,enemy.position.z);ring.renderOrder=10;scene.add(ring);
+  const pts=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;pts.push([Math.cos(a)*.42,.16,Math.sin(a)*.42,.105,0,a,0,0xffc27a])}const ring=createVoxelCluster(pts,0xffc27a);
+  ring.position.set(enemy.position.x,0,enemy.position.z);ring.renderOrder=10;scene.add(ring);
   skillEffects.push({kind:'hitConfirm',mesh:ring,time:.3,max:.3,baseScale:1,grow:2.15});
   spawnSkillParticles(enemy.position.x,.82,enemy.position.z,0xffbd70,8,1.8,1.05,.34);
  }
@@ -1565,8 +1565,8 @@ function visualTargetImpact(enemy,color=0xd9e8ff,strength=1){
   return;
  }
  trimSkillVfxBudget('targetImpact',12,1);
- const mesh=new T.Mesh(new T.SphereGeometry(.48,10,8),new T.MeshBasicMaterial({color,transparent:true,opacity:.88,wireframe:true,depthWrite:false}));
- mesh.position.set(0,.92,0);mesh.scale.set(.72,1.05,.72);mesh.renderOrder=12;enemy.add(mesh);
+ const pts=[];for(let band=0;band<3;band++){const y=.52+band*.34,r=.34+Math.sin(band/2*Math.PI)*.07,n=band===1?18:14;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(band%2)*.12;pts.push([Math.cos(a)*r,y+Math.sin(a*3+band)*.025,Math.sin(a)*r,.075,0,a,0,color])}}for(let i=0;i<8;i++){const a=i/8*Math.PI*2;pts.push([Math.cos(a)*.24,.92+Math.sin(a*2)*.14,Math.sin(a)*.24,.09,0,a,0,color])}
+ const mesh=createVoxelCluster(pts,color);mesh.position.set(0,0,0);mesh.scale.set(.92,1.05,.92);mesh.material.transparent=true;mesh.material.opacity=.9;mesh.material.depthWrite=false;mesh.renderOrder=12;enemy.add(mesh);
  const effect={kind:'targetImpact',mesh,time:.19,max:.19,baseScaleVector:mesh.scale.clone(),strength};
  u.targetImpactEffect=effect;u.targetImpactMesh=mesh;u.targetImpactAt=now;skillEffects.push(effect);
 }

@@ -51,8 +51,8 @@ function buildRegions(h,w,d) {
     {c:[0,h*.705,0],r:[w*.33,h*.125,d*.31],weight:0.21,part:"core"},
     {c:[0,h*.565,0],r:[w*.265,h*.085,d*.27],weight:0.10,part:"core"},
     {c:[0,h*.49,0],r:[w*.255,h*.075,d*.25],weight:0.07,part:"core"},
-    {c:[-w*.36,h*.69,0],r:[w*.14,h*.16,d*.19],weight:0.09,part:"rightArm"},
-    {c:[w*.36,h*.69,0],r:[w*.14,h*.16,d*.19],weight:0.09,part:"leftArm"},
+    {c:[-w*.405,h*.69,0],r:[w*.15,h*.16,d*.19],weight:0.09,part:"rightArm"},
+    {c:[w*.405,h*.69,0],r:[w*.15,h*.16,d*.19],weight:0.09,part:"leftArm"},
     // Long thigh-to-ankle envelopes; the pelvis overlaps only the upper ends.
     {c:[-w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"leftLeg"},
     {c:[w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"rightLeg"},
@@ -133,18 +133,18 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   group.userData.particleDensity=classKey==="fighter"?"low":classKey==="mage"?"very-high":"medium";
   group.userData.mobility=preset.mobility;
   group.userData.voxelSockets={
-    leftShoulder:new THREE.Vector3(-w*.27,h*.78,0),
-    rightShoulder:new THREE.Vector3(w*.27,h*.78,0),
-    leftForearm:new THREE.Vector3(-w*.31,h*.56,0),
-    rightForearm:new THREE.Vector3(w*.31,h*.56,0),
+    leftShoulder:new THREE.Vector3(-w*.32,h*.78,0),
+    rightShoulder:new THREE.Vector3(w*.32,h*.78,0),
+    leftForearm:new THREE.Vector3(-w*.39,h*.56,0),
+    rightForearm:new THREE.Vector3(w*.39,h*.56,0),
     back:new THREE.Vector3(0,h*.66,d*.38)
   };
   // Anatomical landmarks are shared across classes and scaled from each class preset.
   // They are control pivots, not hard mesh boundaries: particles remain a soft, overlapping cloud.
   const skeleton={
-    leftShoulder:new THREE.Vector3(w*.30,h*.78,0), rightShoulder:new THREE.Vector3(-w*.30,h*.78,0),
-    leftElbow:new THREE.Vector3(w*.42,h*.665,0), rightElbow:new THREE.Vector3(-w*.42,h*.665,0),
-    leftWrist:new THREE.Vector3(w*.49,h*.545,0), rightWrist:new THREE.Vector3(-w*.49,h*.545,0),
+    leftShoulder:new THREE.Vector3(w*.34,h*.78,0), rightShoulder:new THREE.Vector3(-w*.34,h*.78,0),
+    leftElbow:new THREE.Vector3(w*.47,h*.665,0), rightElbow:new THREE.Vector3(-w*.47,h*.665,0),
+    leftWrist:new THREE.Vector3(w*.56,h*.545,0), rightWrist:new THREE.Vector3(-w*.56,h*.545,0),
     leftHip:new THREE.Vector3(-w*.185,h*.49,0), rightHip:new THREE.Vector3(w*.185,h*.49,0),
     leftKnee:new THREE.Vector3(-w*.205,h*.255,0), rightKnee:new THREE.Vector3(w*.205,h*.255,0),
     leftAnkle:new THREE.Vector3(-w*.215,h*.055,0), rightAnkle:new THREE.Vector3(w*.215,h*.055,0)

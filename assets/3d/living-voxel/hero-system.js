@@ -338,6 +338,14 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const mageGravityCast=castType==="gravity";
     const mageSustainCast=["freeze","heal","mend","renew"].includes(castType);
     const mageSpellCast=classKey==="mage"&&isCast&&!bowCast&&!movementCast;
+    // Fighter-only choreography for defensive casts and committed chain/sweep actions.
+    const fighterBraceCast=classKey==="fighter"&&isCast&&["iron","bulwark","thundergrip"].includes(castType);
+    const fighterChainCast=classKey==="fighter"&&isCast&&castType==="chain";
+    const fighterDriveCast=classKey==="fighter"&&isCast&&["blood","quake","ram","huntdash"].includes(castType);
+    const fighterBracePrep=fighterBraceCast?anticipation:0;
+    const fighterBraceRelease=fighterBraceCast?(strike*.62+followThrough*.38):0;
+    const fighterDrivePrep=fighterDriveCast?anticipation:0;
+    const fighterDriveRelease=fighterDriveCast?(strike*.72+followThrough*.28):0;
     const mageGather=mageSpellCast?anticipation*(mageGravityCast?.12:mageSigilCast?.075:.045):0;
     const mageRelease=mageSpellCast?(strike*.72+followThrough*.28):0;
     const slamCast=["quake","gravity"].includes(castType);
@@ -495,13 +503,13 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const attackRecovery=isAttack?recoveryBlend:0;
         const castSettle=isCast?recoveryBlend:0;
         const readyArm=basicReady&&!left&&!isAttack&&!isCast?(classKey==="mage"?.30:.13):0;
-        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+readyArm+bowDraw+(bowCast&&!left?bowRelease*.12:0)+attackRecovery*(attackStyle==="fighter"?.075:.04)+castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018)*(left?-.48:1)+(mageSpellCast?(left?-.48:1)*(mageGather*(mageGravityCast?-.62:mageSigilCast?-.34:-.20)+mageRelease*(mageOrbCast?.42:mageChainCast?.52:mageRiftCast?.46:mageGravityCast?.30:mageSigilCast?.20:mageSustainCast?.12:.16)):0)+(fanWeaponAction&&!left?-.20+fanArmSweep*.42:0);
+        const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+readyArm+bowDraw+(bowCast&&!left?bowRelease*.12:0)+attackRecovery*(attackStyle==="fighter"?.075:.04)+castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018)*(left?-.48:1)+(mageSpellCast?(left?-.48:1)*(mageGather*(mageGravityCast?-.62:mageSigilCast?-.34:-.20)+mageRelease*(mageOrbCast?.42:mageChainCast?.52:mageRiftCast?.46:mageGravityCast?.30:mageSigilCast?.20:mageSustainCast?.12:.16)):0)+(fanWeaponAction&&!left?-.20+fanArmSweep*.42:0)+(fighterBraceCast?(left?-.48:1)*(fighterBracePrep*-.26+fighterBraceRelease*.16):0)+(fighterChainCast?(left?-.38:1)*(anticipation*-.12+strike*.30+followThrough*.12):0)+(fighterDriveCast?(left?-.44:1)*(fighterDrivePrep*.16-fighterDriveRelease*.24):0);
         const comboSweep=attackVariant===1?(left?-.20:.34):attackVariant===2?(left?.24:-.12):0;
-        const shoulderAngle=swing*.24+(bowCast?(left?-.16:.22)*(anticipation*.72+bowRelease*.28):0)+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)*castGesture.shoulder+castDrive*.28)*(left?.62:1)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045)*(left?-.62:1):0)+(mageSpellCast?(left?-.62:1)*(mageGather*(mageGravityCast?.28:mageSigilCast?.42:.18)+mageRelease*(mageRiftCast?.44:mageChainCast?.28:mageOrbCast?.20:mageSigilCast?.12:.08)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?-.10+fanArmSweep*.22:0);
+        const shoulderAngle=swing*.24+(bowCast?(left?-.16:.22)*(anticipation*.72+bowRelease*.28):0)+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)*castGesture.shoulder+castDrive*.28)*(left?.62:1)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045)*(left?-.62:1):0)+(mageSpellCast?(left?-.62:1)*(mageGather*(mageGravityCast?.28:mageSigilCast?.42:.18)+mageRelease*(mageRiftCast?.44:mageChainCast?.28:mageOrbCast?.20:mageSigilCast?.12:.08)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?-.10+fanArmSweep*.22:0)+(fighterBraceCast?(left?-.62:1)*(fighterBracePrep*.34-fighterBraceRelease*.18):0)+(fighterChainCast?(left?-.52:1)*(anticipation*-.10+strike*.26+followThrough*.16):0)+(fighterDriveCast?(left?-.58:1)*(fighterDrivePrep*.14-fighterDriveRelease*.20):0);
         const comboElbow=attackVariant===2?-.24:attackVariant===1?.12:0;
         const readyElbow=basicReady&&!left&&!isAttack&&!isCast?(classKey==="mage"?.78:.48):0;
         const fighterPunchElbow=isAttack&&attackStyle==="fighter"?(attackPrep*.82-strike*.78+followThrough*.20+attackRecovery*.18+comboElbow*strike):0;
-        const elbowAngle=.10+swing*.08+readyElbow+(bowCast?(left?-.18:.86)*anticipation+(left?.05:-.16)*bowRelease:0)+(isAttack?(attackStyle==="fighter"?fighterPunchElbow:attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift*castGesture.elbow:projectileCast?-.34*castLift*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLift*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLift*castGesture.elbow)+castSettle*(classKey==="fighter"?.12:classKey==="archer"?.075:-.045):0)+(mageSpellCast?(left?-.52:1)*(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?.94+fanArmSweep*.10:0);
+        const elbowAngle=.10+swing*.08+readyElbow+(bowCast?(left?-.18:.86)*anticipation+(left?.05:-.16)*bowRelease:0)+(isAttack?(attackStyle==="fighter"?fighterPunchElbow:attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift*castGesture.elbow:projectileCast?-.34*castLift*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLift*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLift*castGesture.elbow)+castSettle*(classKey==="fighter"?.12:classKey==="archer"?.075:-.045):0)+(mageSpellCast?(left?-.52:1)*(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?.94+fanArmSweep*.10:0)+(fighterBraceCast?(left?-.62:1)*(-fighterBracePrep*.28+fighterBraceRelease*.42):0)+(fighterChainCast?(left?-.42:1)*(anticipation*.18-strike*.24-followThrough*.10):0)+(fighterDriveCast?(left?-.46:1)*(fighterDrivePrep*.22-fighterDriveRelease*.30):0);
         let p=rotateX(x,y,z,shoulder,shoulderPitch);
         p=rotateZ(p[0],p[1],p[2],shoulder,shoulderAngle);
         if(t>.42){
@@ -597,6 +605,9 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
           actionLean+=mageGravityCast?(mageGather*.11-mageRelease*.15):mageRiftCast?(anticipation*-.055+strike*.085-followThrough*.035):mageSustainCast?-.018*actionFade:mageSigilCast?-.012*actionFade:mageOrbCast?(anticipation*-.025+mageRelease*.045):mageChainCast?(anticipation*-.018+mageRelease*.055):0;
         }
         actionTwist=(sweepCast ? .16 : channelCast ? .045 : .065)*castGesture.twist*(anticipation*.35+strike+followThrough*.25);
+        if(fighterBraceCast){actionLean+=fighterBracePrep*.035-fighterBraceRelease*.018;actionTwist+=fighterBracePrep*.035-fighterBraceRelease*.025;}
+        if(fighterChainCast){actionLean+=anticipation*-.035+strike*.065-followThrough*.025;actionTwist+=anticipation*-.12+strike*.24+followThrough*.08;}
+        if(fighterDriveCast){actionLean+=fighterDrivePrep*-.065+fighterDriveRelease*(castType==="quake"?.16:castType==="ram"?.13:.10);actionTwist+=fighterDrivePrep*-.10+fighterDriveRelease*(castType==="blood"?.30:castType==="huntdash"?.16:.20);}
         if(mageSpellCast)actionTwist+=(mageRiftCast?.19:mageGravityCast?.10:mageChainCast?.055:mageSigilCast?.075:mageOrbCast?.045:mageSustainCast?.025:0)*(anticipation*.30+mageRelease);
         actionLift=normalizedY>.52?(slamCast?(anticipation*-.055+strike*.025)*h:channelCast?followThrough*.10*h:actionFade*.035*h):0;
         if(mageSpellCast&&normalizedY>.5){
@@ -612,6 +623,30 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
           z-=actionFade*(channelCast ? .16 : sweepCast ? .08 : .10)*h;
           y+=actionFade*(channelCast ? .12 : .045)*h;
           if(bowCast){z-=anticipation*.11*h-strike*.04*h;y+=anticipation*.025*h}
+        }
+        if(classKey==="fighter"&&arm){
+          const right=part==="rightArm";
+          if(fighterBraceCast){
+            // Iron closes both forearms across the chest; Bulwark opens a broad guard;
+            // Thundergrip drives both hands forward into a compact clamp.
+            const style=castType==="bulwark"?1:castType==="thundergrip"?2:0;
+            const side=right?1:-1;
+            const gather=fighterBracePrep,release=fighterBraceRelease;
+            x+=side*h*(style===1?gather*.045-release*.025:gather*.020-release*.012);
+            z+=h*(style===1?gather*.035-release*.055:style===2?gather*.015-release*.095:gather*.055-release*.020);
+            y+=h*(style===1?gather*.045-release*.018:style===2?gather*.010-release*.035:gather*.025-release*.005);
+          }else if(fighterChainCast){
+            const side=right?1:-1;
+            x+=side*h*(anticipation*.035-strike*.020);
+            z+=h*(anticipation*.055-strike*.085-followThrough*.025);
+            y+=h*(anticipation*.025+strike*.015);
+          }else if(fighterDriveCast){
+            const side=right?1:-1;
+            const sweep=castType==="blood"?.10:castType==="quake"?.025:castType==="ram"?.045:.075;
+            x+=side*h*(fighterDrivePrep*.025-fighterDriveRelease*sweep*(right?1:-.55));
+            z+=h*(fighterDrivePrep*.045-fighterDriveRelease*(castType==="quake"?.11:.075));
+            y+=h*(fighterDrivePrep*.035-fighterDriveRelease*(castType==="quake"?.075:.025));
+          }
         }
         // Class identity is expressed through the whole casting silhouette:
         // Fighter anchors and drives, Archer draws a stable line, Mage opens both hands.
@@ -642,6 +677,11 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
           }
         }
         if(slamCast&&leg){y-=anticipation*.045*h*castGesture.brace;z+=strike*.035*h*castGesture.brace}
+        if(classKey==="fighter"&&leg){
+          if(fighterBraceCast){y-=fighterBracePrep*.035*h+fighterBraceRelease*.018*h;z+=fighterBraceRelease*.025*h;}
+          if(fighterChainCast){y-=anticipation*.018*h;z+=strike*.035*h;}
+          if(fighterDriveCast){y-=fighterDrivePrep*.025*h;z+=fighterDriveRelease*(castType==="quake"?.075:.045)*h;}
+        }
         if(movementCast){actionLean=anticipation*-.025+strike*.10;actionSpread=.018*actionFade;}
         if(leg&&part==="rightLeg"&&(sweepCast||isAttack))z+=strike*(isAttack&&attackVariant===2?.085:.045)*h;
         if(leg&&part==="leftLeg"&&isAttack)z-=strike*(attackVariant===1?.035:.012)*h;

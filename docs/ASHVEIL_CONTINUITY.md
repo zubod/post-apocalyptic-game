@@ -2904,3 +2904,15 @@
 - Validation: embedded ES module syntax — PASS; arena wall collision metadata — PASS; both base creation calls — PASS; paving/rune/lantern/shield structure — PASS; shield fade/pulse code retained — PASS. No browser/WebGL render, full-match test or iPhone performance test was performed.
 - Code commits: Stage 232 index commits 51b06dd887f8f4e472f1f120d9f4a903df6b85b8 and b0ca35996abc0fba458b10c7f34be2260c8618cf. Staging deployment pending.
 - Next: visually review the arena and shield on the staging preview; tune cube scale/density and mobile frame time based on actual feedback.
+
+
+## Stage 233 — Clean arena floor and voxel roadside rocks (2027-01-01)
+
+- Removed the central arena's scattered decorative paving tiles and rune inlays. The continuous underlying ground plane remains in place; no movement, collision or arena dimensions were changed.
+- Removed the faint editor-style GridHelper overlay so the floor reads as one clean surface.
+- Rebuilt all 42 roadside/forest-edge stones as irregular Living Voxel clusters. Their cube instances are combined into one InstancedMesh, replacing 42 separate low-poly rock meshes without increasing draw calls.
+- No new skills, buttons, cards, damage types, gameplay rules, PvE content or bot-AI changes.
+- Validation: embedded ES module syntax — PASS; continuous floor plane retained — PASS; decorative tile/rune loop removed — PASS; floor grid removed — PASS; old Dodecahedron rock meshes removed — PASS; all roadside cube points batched into one cluster — PASS. No real browser/WebGL render, full-match test or iPhone visual/performance test was performed.
+- Code commit: `d76ff01b8b62f1f7f00d68dd89b96a8cb52115c2`. README updated in `838c1007bea81304506b63f389447327f66a717e`.
+- Staging deployment pending. Production, `main`, `ashveil-moba` and the separate Render PvP service were not changed.
+- Next: continue converting remaining environment props and functional hazard visuals to the Living Voxel style, while keeping the clean arena floor and controlling draw-call/instance growth.

@@ -74,16 +74,17 @@ function buildForms(){
  // Lower abdominal softness; the navel is sculpted as a shallow recess
  // in the abdominal surface, not as a raised bead or dark attached object.
  ell(0,1.075,-.004,.132,.085,.068,0);
- // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
- ell(0,.995,-.014,.174,.112,.080,0);
- ell(0,.925,-.018,.174,.087,.082,0);
+ // Pelvic bowl and iliac flare; keep the pelvis compact and continuous.
+ ell(0,.995,-.014,.166,.106,.075,0);
+ ell(0,.925,-.018,.164,.082,.075,0);
  // Lower abdomen narrows gradually into the pubic/inguinal region.
  // Remove the isolated forward oval that created a ring-like shelf.
  ell(0,1.005,.004,.124,.082,.061,0);
  ell(0,.955,.008,.106,.056,.054,0);
  // Lower abdomen blends into the pelvic bowl without a raised central pad.
  // The inguinal region is shaped by the continuous pelvis and thigh volumes below.
- ell(-.099,.925,-.058,.091,.101,.091,0);ell(.099,.925,-.058,.091,.101,.091,0);
+ // Reduced posterior gluteal lobes: less projection and width, blended into pelvis.
+ ell(-.092,.925,-.052,.078,.084,.070,0);ell(.092,.925,-.052,.078,.084,.070,0);
  // Arms: relaxed close to the torso, with continuous deltoid, upper-arm and forearm contours.
  ell(-.188,1.465,0,.058,.078,.061,0);ell(.188,1.465,0,.058,.078,.061,0);
  limb(-.195,1.438,0,-.239,1.215,.008,.046,.043,0);
@@ -185,9 +186,14 @@ function field(x,y,z){
   best+=groove(segmentDistance(x,y,side*.020,1.165,side*.055,1.165),.010,.00042);
   // External oblique transition toward the iliac crest.
   best+=groove(segmentDistance(x,y,side*.075,1.255,side*.124,1.105),.012,.0010);
-  // Inguinal crease: a shallow V-shaped transition from lower abdomen
-  // toward the inner hip, not a hard seam or an added anatomical protrusion.
-  best+=groove(segmentDistance(x,y,side*.025,1.015,side*.118,.930),.012,.0016);
+  // Inguinal ligament contour: a shallow curved transition from the
+  // anterior iliac landmark toward the pubic region. Keep both sides soft.
+  best+=groove(segmentDistance(x,y,side*.145,.985,side*.025,.902),.014,.00135);
+  // Lower abdominal-to-thigh fold, shorter and softer than the ligament line.
+  best+=groove(segmentDistance(x,y,side*.038,.914,side*.088,.842),.012,.00085);
+  // Adductor origin transition: a subtle crease at the inner upper thigh,
+  // avoiding a sharp split or any protruding central detail.
+  best+=groove(segmentDistance(x,y,side*.035,.865,side*.073,.805),.014,.00055);
  }
  // A shallow, softly blended oval navel recess, positioned on the front abdominal
  // surface. Smooth subtraction avoids a sharp rim or detached voxel fragments.

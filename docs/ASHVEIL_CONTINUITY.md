@@ -3215,3 +3215,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module compiled with `AsyncFunction` after stripping module export modifiers — PASS; structural check verifies `isCast` is declared exactly once and before its first use — PASS. No actual browser/WebGL/iPhone test was available.
 - Branch `ashveil-development`; code commit `d52d7aa85f29a7ba6d759ef56f61b0827e1ed240`; README update committed separately. Render staging deployment pending.
 - Next: verify that player and bot Living Voxel particles animate and that the visible frame-fault count remains stable.
+
+
+## Stage 263 — Shoulder-led Vortex of the Brand sword choreography (2027-01-02)
+
+- User confirmed Stage 262 restored all Living Voxel animation. Follow-up request: make the Fighter's Vortex of the Brand sweep articulate the whole sword arm rather than only the wrist; slightly open the shoulder-to-elbow segment and bring the elbow-to-wrist segment closer to a level, forward-reaching line, with the sweeps visibly driven by arm movement. Continue the planned choreography work for existing skills.
+- In `assets/3d/living-voxel/hero-system.js`, added a shared fan-sweep phase signal used by both the sword prop and the right arm. The two broad sword passes now drive shoulder pitch and shoulder rotation as well as elbow articulation, so the wrist/weapon follows the moving arm instead of creating the motion by itself.
+- The upper arm receives a restrained extension/drive; the forearm receives a stronger forward/ground-plane alignment through elbow articulation, with a small phase-linked variation through each pass. The off-hand remains unchanged. Sword formation timing and two-pass sweep duration remain tied to the existing skill phases.
+- No changes to damage, hit area, cooldown, skill timing, movement, controls, bot AI, skill cards or abilities. No new skills/buttons, damage types or PvE work.
+- Validation: Living Voxel module syntax compiled with `AsyncFunction` — PASS; structural checks confirm the same fan sweep phase drives weapon, shoulder pitch, shoulder rotation and elbow articulation — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
+- Branch: `ashveil-development`. Living Voxel code commit: `15726be26d3a6412b6671cf448f170ff6755b5c9`. Staging deployment pending.
+- Next: refine choreography for the remaining existing skills in small groups, retaining each skill's current gameplay timings and mechanics.

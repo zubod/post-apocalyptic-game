@@ -3260,3 +3260,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for Mage orb, Archer spear, persistent ready arms, Fighter elbow-led punch, hand-origin projectile launch, existing damage types, and declaration order — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
 - Files: `assets/3d/living-voxel/hero-system.js`, `index.html`. Main code commits: `a7a8d273391f96b723d8c42bca7c1cc376a8edde`, `b04b16d78720123983228208d03b05fcc147f415`, with follow-up correctness/polish commits `560f53b5260ae7d776fac6930f41483c4460728f`, `8f4a967e6aeacca0228019d34a5101bdcb03b329`, `6386c07212f94328baa690e9e03888c9c46ce4fb`. Render staging deployment pending.
 - Next: verify class attack silhouettes in the staging build, then continue fine-tuning the timing and recovery based on observed results.
+
+
+### Stage 267 — Fighter defensive and chain/sweep skill choreography (2027-01-02)
+
+- Continued Living Voxel animation work for the Fighter's existing skill set. Iron now gathers both forearms inward into a compact chest guard before settling; Bulwark opens into a broader two-arm barrier silhouette; Thundergrip drives both hands forward into a compact clamp. Each defensive action has its own arm spacing and body brace.
+- Chain now uses a two-arm pull-and-release gesture with a torso twist and a planted lower-body response. Blood, Quake, Ram and Huntdash now have distinct committed drive profiles: broad rotational release for Blood, grounded downward impact for Quake, forward bracing for Ram, and a tighter forward-driving release for Huntdash.
+- Added shoulder, elbow, arm-particle, torso and leg contributions tied to the existing wind-up, strike and follow-through phases. This is presentation-only; existing skill definitions, animation timings, damage, cooldowns, effects, movement, controls and bot AI remain unchanged.
+- No new skills, cards, buttons, damage types or PvE content. No Blender/GLB pipeline resumed.
+- Validation: Living Voxel module compiled with `AsyncFunction` after removing ES-module export modifiers — PASS; structural checks for three defensive profiles, Chain, four drive skills and coordinated arm/leg/body contributions — PASS. No real browser/WebGL visual, full-match or iPhone test was performed.
+- Branch: `ashveil-development`. Living Voxel code commit: `e1801c8836f3439ba3de5fb47dfe05126f2fb60b`. Render staging deployment pending.
+- Next: continue refining skill-specific animation accents and transitions across all three classes, then ask for a focused visual check of the combined choreography.

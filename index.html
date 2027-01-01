@@ -163,7 +163,13 @@ const stoneMat=mat(0x514a48),runeMat=new T.MeshStandardMaterial({color:0x806b58,
 for(let row=-8;row<=8;row++)for(let col=-2;col<=2;col++){if((row+col)%3===0)continue;const x=col*3.35+((row%2)*.34),z=row*5.15,tile=new T.Mesh(new T.BoxGeometry(2.55,.09,1.7),stoneMat);tile.position.set(x,.015,z);tile.rotation.y=((row*7+col*3)%5)*.035;tile.receiveShadow=true;scene.add(tile);if((row*2+col)%7===0){const rune=new T.Mesh(new T.TorusGeometry(.34,.035,5,18),runeMat);rune.rotation.x=Math.PI/2;rune.position.set(x,.075,z);scene.add(rune)}}
 for(const side of [-1,1])for(let z=-34;z<=34;z+=17){const lamp=new T.Group();lamp.position.set(side*9.15,0,z);const stem=new T.Mesh(new T.CylinderGeometry(.09,.16,2.3,7),mat(0x50403a));stem.position.y=1.15;lamp.add(stem);const flame=new T.Mesh(new T.IcosahedronGeometry(.2,1),new T.MeshStandardMaterial({color:0xd9a66d,emissive:0x9a5429,emissiveIntensity:1.35}));flame.position.y=2.38;lamp.add(flame);const light=new T.PointLight(0xb77b50,.65,6);light.position.y=2.4;lamp.add(light);scene.add(lamp)}
 let arenaMapScale=1,arenaMapWidthScale=1,selectedArenaMap='expanded',arenaStaticRoot=null;const arenaWalls=[],arenaBarriers=[];
-function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){h*=.75;d*=.5;const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;box(group,0,h/2,0,w,h,d,0x514b50);box(group,0,h+.09,0,w+.12,.18,d+.12,0x81766d);for(const side of [-1,1]){box(group,side*(w/2-.16),h*.52,0,.2,h*.94,d+.08,0x6b625e);box(group,side*(w/2-.16),h+.22,0,.34,.22,d+.18,0x9a8974)}for(let zz=-d/2+.28;zz<d/2;zz+=.72)box(group,0,h+.2,zz,Math.min(.48,w*.22),.2,.25,0x9a8974);(arenaStaticRoot||scene).add(group);arenaWalls.push({x,z,hw:w/2,hd:d/2,rotation,mesh:group,cap:null,mapKey});return group}
+function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
+ h*=.75;d*=.5;const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;
+ voxelBlock(group,0,h/2,0,w,h,d,0x514b50,.34);voxelBlock(group,0,h+.09,0,w+.12,.18,d+.12,0x81766d,.28);
+ for(const side of [-1,1]){voxelBlock(group,side*(w/2-.16),h*.52,0,.2,h*.94,d+.08,0x6b625e,.28);voxelBlock(group,side*(w/2-.16),h+.22,0,.34,.22,d+.18,0x9a8974,.24)}
+ for(let zz=-d/2+.28;zz<d/2;zz+=.72)voxelBlock(group,0,h+.2,zz,Math.min(.48,w*.22),.2,.25,0x9a8974,.22);
+ (arenaStaticRoot||scene).add(group);arenaWalls.push({x,z,hw:w/2,hd:d/2,rotation,mesh:group,cap:null,mapKey});return group
+}
 
 function arenaScaleX(){return arenaMapScale*arenaMapWidthScale}function wallLocalPoint(x,z,w){const sx=arenaScaleX(),sz=arenaMapScale,dx=(x-w.x*sx)/sx,dz=(z-w.z*sz)/sz,c=Math.cos(w.rotation||0),sn=Math.sin(w.rotation||0);return {x:c*dx-sn*dz,z:sn*dx+c*dz}}function circleHitsWall(x,z,r,w){const p=wallLocalPoint(x,z,w),qx=T.MathUtils.clamp(p.x,-w.hw,w.hw),qz=T.MathUtils.clamp(p.z,-w.hd,w.hd),dx=p.x-qx,dz=p.z-qz,lr=r/Math.min(arenaScaleX(),arenaMapScale);return dx*dx+dz*dz<lr*lr}
 function activeArenaWall(w){return w.mapKey===selectedArenaMap}
@@ -232,22 +238,22 @@ function updatePlayerShadowVisual(){
  for(const item of player.userData.shadowVisual){item.mesh.material=hidden?item.dim:item.base;if(hidden){const list=Array.isArray(item.dim)?item.dim:[item.dim];for(const m of list){if(m.color)m.color.copy((Array.isArray(item.base)?item.base[0]:item.base).color).multiplyScalar(.28);if(m.emissive)m.emissive.multiplyScalar(.2);m.transparent=true;m.opacity=.72}}else{const list=Array.isArray(item.dim)?item.dim:[item.dim];for(let i=0;i<list.length;i++){const src=Array.isArray(item.base)?item.base[i]:item.base;if(list[i].color&&src.color)list[i].color.copy(src.color);if(list[i].emissive&&src.emissive)list[i].emissive.copy(src.emissive);list[i].transparent=src.transparent;list[i].opacity=src.opacity}}}
 }
 
-function wall(x,z,w,d,c=0x59483c,h=2.8){box(null,x,h/2,z,w,h,d,c);for(let xx=x-w/2+.5;xx<x+w/2;xx+=1.25)box(null,xx,h+.18,z,.34,.36,d+.12,0x887052)}
-function base(z,team){const g=new T.Group();scene.add(g);const ally=team==='ally',c=ally?0x66513b:0x493d59,glow=ally?0xb78a4c:0x9272c7;
- // inner courtyard and central keep
- box(g,0,.18,z,15,.36,13,ally?0x51483c:0x40394b);
- for(let x of [-7.2,7.2]){wall(x,z,1,13,c,3.2)}
- // rear wall and front wall with one 5.2m opening
- wall(0,z+(ally?6.2:-6.2),15,1,c,3.2);
- wall(-5.1,z+(ally?-6.2:6.2),4.8,1,c,3.2);
- wall(5.1,z+(ally?-6.2:6.2),4.8,1,c,3.2);
- // gate posts and gatehouse
- for(let x of [-2.7,2.7]){box(g,x,2.1,z+(ally?-6.2:6.2),.65,4.2,.8,0x29242a);let cap=box(g,x,4.3,z+(ally?-6.2:6.2),1.2,.45,1.2,glow)}
- for(let x of [-5,5]){box(g,x,4.2,z,2,2,2,c);let roof= new T.Mesh(new T.ConeGeometry(1.7,1.8,4),mat(0x28232c));roof.position.set(x,6,z);g.add(roof)}
- // keep
- box(g,0,1.8,z+(ally?2:-2),5,3.6,4,c);box(g,0,4,z+(ally?2:-2),5.7,.6,4.7,glow);
- for(let x of [-1.6,1.6]){let t=new T.Mesh(new T.ConeGeometry(.8,2,4),mat(c));t.position.set(x,5,z+(ally?2:-2));g.add(t)}
- return g}
+function wall(x,z,w,d,c=0x59483c,h=2.8){
+ voxelBlock(null,x,h/2,z,w,h,d,c,.38);for(let xx=x-w/2+.5;xx<x+w/2;xx+=1.25)voxelBlock(null,xx,h+.18,z,.34,.36,d+.12,0x887052,.28);
+}
+function base(z,team){
+ const g=new T.Group();scene.add(g);const ally=team==='ally',c=ally?0x66513b:0x493d59,glow=ally?0xb78a4c:0x9272c7;
+ voxelBlock(g,0,.18,z,15,.36,13,ally?0x51483c:0x40394b,.36);
+ for(const x of [-7.2,7.2])voxelBlock(g,x,1.6,z,1,3.2,13,c,.36);
+ voxelBlock(g,0,1.6,z+(ally?6.2:-6.2),15,3.2,1,c,.36);
+ voxelBlock(g,-5.1,1.6,z+(ally?-6.2:6.2),4.8,3.2,1,c,.36);
+ voxelBlock(g,5.1,1.6,z+(ally?-6.2:6.2),4.8,3.2,1,c,.36);
+ for(const x of [-2.7,2.7]){voxelBlock(g,x,2.1,z+(ally?-6.2:6.2),.65,4.2,.8,0x29242a,.26);voxelBlock(g,x,4.3,z+(ally?-6.2:6.2),1.2,.45,1.2,glow,.24)}
+ for(const x of [-5,5]){voxelBlock(g,x,4.2,z,2,2,2,c,.3);for(let yy=4.5;yy<6.7;yy+=.28){const width=1.7*(1-(yy-4.5)/2.2);voxelBlock(g,x,yy,z,width,.28,width,0x28232c,.22)}}
+ voxelBlock(g,0,1.8,z+(ally?2:-2),5,3.6,4,c,.34);voxelBlock(g,0,4,z+(ally?2:-2),5.7,.6,4.7,glow,.28);
+ for(const x of [-1.6,1.6])for(let yy=4.2;yy<6.2;yy+=.28){const width=.8*(1-(yy-4.2)/2);voxelBlock(g,x,yy,z+(ally?2:-2),width,.28,width,c,.22)}
+ return g
+}
 base(42,'ally');base(-42,'enemy');
 
 function createVoxelCluster(points,defaultColor=0x9b8060){
@@ -257,6 +263,16 @@ function createVoxelCluster(points,defaultColor=0x9b8060){
  for(let i=0;i<points.length;i++){const p=points[i],size=p[3]||.12;dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(p[4]||0,p[5]||0,p[6]||0);dummy.scale.set(size,size,size);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);color.setHex(p[7]??defaultColor);mesh.setColorAt(i,color)}
  mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;return mesh;
 }
+function voxelBlock(parent,x,y,z,w,h,d,color,step=.34){
+ const pts=[],nx=Math.max(1,Math.ceil(w/step)),ny=Math.max(1,Math.ceil(h/step)),nz=Math.max(1,Math.ceil(d/step)),sx=w/nx,sy=h/ny,sz=d/nz,base=new T.Color(color);
+ for(let ix=0;ix<=nx;ix++)for(let iy=0;iy<=ny;iy++)for(let iz=0;iz<=nz;iz++){
+  if(ix!==0&&ix!==nx&&iy!==0&&iy!==ny&&iz!==0&&iz!==nz)continue;
+  const variation=.84+(((ix*17+iy*11+iz*7)%9)/100),c=base.clone().multiplyScalar(variation);
+  pts.push([-w/2+ix*sx,y-h/2+iy*sy,-d/2+iz*sz,Math.min(sx,sy,sz)*.94,0,0,0,c.getHex()]);
+ }
+ const mesh=createVoxelCluster(pts,color);mesh.position.set(x,0,z);(parent||scene).add(mesh);mesh.castShadow=mesh.receiveShadow=true;return mesh;
+}
+function voxelRing(radius,y,count,size,color){const pts=[];for(let i=0;i<count;i++){const a=i/count*Math.PI*2;pts.push([Math.cos(a)*radius,y,Math.sin(a)*radius,size,0,a,0,color])}return createVoxelCluster(pts,color)}
 function makeVoxelProjectile(color=0x83c9e8,count=22,size=.12,elongated=false){
  const pts=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.08+Math.sqrt(i/count)*.28,y=(Math.random()-.5)*.24;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,size*(.72+Math.random()*.55),Math.random()*.6,Math.random()*Math.PI,Math.random()*.6,color])}
  if(elongated)for(let i=0;i<5;i++)pts.push([0,(i-2)*size*.9,0,size*.9,0,0,0,color]);

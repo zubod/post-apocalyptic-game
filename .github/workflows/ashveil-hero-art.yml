@@ -204,6 +204,8 @@ jobs:
           git add assets/3d/experimental/ashveil_archer_preview.glb
           if ! git diff --cached --quiet; then
             git commit -m "assets: publish isolated archer model preview"
+            git fetch origin ashveil-development
+            git rebase origin/ashveil-development
             git push origin HEAD:ashveil-development
           fi
 

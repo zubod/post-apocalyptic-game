@@ -136,7 +136,7 @@ def main(candidate_glb, archive_path, preview_dir=None):
             render_action_preview(target_rig, action, os.path.join(preview_dir, preview_names[name]))
             bpy.data.actions.remove(action)
         else:
-            remove_imported_source(rig, actions, target_rig)
+            remove_imported_source(rig, actions, imported_objects)
 
     clips = [item for item in inventory if item["actions"]]
     compatible = [item for item in clips if item["target_coverage"] >= 0.98]

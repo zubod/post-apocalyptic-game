@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 4.6 — Photo Reference Anatomy</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#panel{position:fixed;z-index:3;left:10px;right:10px;top:10px;padding:10px;border:1px solid #ffffff20;border-radius:14px;background:#101a28df;backdrop-filter:blur(12px)}#title{font-weight:750;font-size:15px}#sub{font-size:11px;color:#aab8ca;margin-top:2px}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #ffffff24;background:#25364a;color:#f4f7fc;padding:8px 11px;border-radius:9px;font-weight:650}button:active{background:#42617d}#stats{font-size:12px;color:#a9d9cf;margin-top:8px}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
-<div id="panel"><div id="title">LIVING VOXEL 4.6 · PHOTO-BASED PROPORTIONS</div><div id="sub">Более мелкие неподвижные кубики · пропорции и оттенки кожи по фото · без одежды</div><div class="row"><button id="palette">Палитра</button><button id="camUp">Камера выше</button><button id="camDown">Камера ниже</button><button id="reset">Сброс камеры</button></div><div id="stats">Подготовка плотной сетки…</div></div><div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
+<div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
-const stats=document.getElementById('stats');
+const stats={set textContent(value){}};
 if(!window.THREE){stats.textContent='Не удалось загрузить Three.js. Проверьте подключение к интернету.';return;}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d15);
 const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);camera.position.set(0,1.02,4.7);
@@ -180,10 +180,6 @@ function makeVoxels(){
 }
 makeVoxels();
 function recolor(){if(!mesh)return;for(let i=0;i<base.length;i++)mesh.setColorAt(i,colorFor(base[i][0],base[i][1],base[i][2],kinds[i],i));mesh.instanceColor.needsUpdate=true;}
-document.getElementById('palette').onclick=()=>{palette=(palette+1)%palettes.length;recolor();};
-document.getElementById('camUp').onclick=()=>pitch=Math.min(1.15,pitch+.14);
-document.getElementById('camDown').onclick=()=>pitch=Math.max(-.72,pitch-.14);
-document.getElementById('reset').onclick=()=>{yaw=0;pitch=0;distance=4.7;};
 let down=false,lastX=0,lastY=0,pinch=0;
 renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-.72,Math.min(1.15,pitch-(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});

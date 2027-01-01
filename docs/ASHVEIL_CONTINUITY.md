@@ -3343,3 +3343,17 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; structural checks for six paired markers, three shared clusters, scene registration and low profile — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `aaa86b423ebb368e85ee0396ef82641fbf672694`. Staging deployment pending.
 - Next: continue shaping the central environment with subtle terrain transitions and a few larger environmental focal points while keeping combat lanes and objective sightlines readable.
+
+
+## Stage 275 — Living Voxel basic attack weapon choreography and returning Archer spear (2027-01-02)
+
+- Reworked the Archer's basic projectile so it no longer creates a second, visually similar projectile. The projectile is now the exact 19-cube Living Voxel spear already visible in the Archer's right hand.
+- On attack release, the spear detaches from its hand pivot, takes the aimed world-space trajectory and flies toward the selected target. The held-hand prop is hidden while the spear is away.
+- On a confirmed hit, wall collision, barrier collision, target disappearance or projectile timeout, the spear enters a short return phase. A small impact burst is shown on wall/barrier contact; the same spear mesh travels back toward the current right-wrist position and is reattached to the hand pivot. It is not disposed/recreated, so its cube arrangement and appearance remain identical.
+- The spear return is capped and tuned for the existing Archer basic-attack cooldown: projectile speed 24 world units/s, return speed 34 units/s, a 0.075-second impact pause and a 0.58-second failsafe for the return leg. At the maximum configured Archer basic-attack range (10.5 units), the nominal outbound + return travel is about 0.75 seconds including the impact pause, below the 1.0-second minimum basic-attack cooldown. This is a timing estimate from configured values, not a measured browser frame trace.
+- Archer's held spear is not hidden by the generic attack dip once it has returned, so it is visible again even while the body animation finishes its recovery. Mage's held orb and Fighter's punch choreography remain unchanged.
+- The same return path also handles cleanup/class changes safely, restoring the held spear rather than disposing its shared InstancedMesh.
+- No damage, range, cooldown, attack target selection, barrier/wall collision rules, skills, buttons, bot AI, progression, map, or PvE systems were changed. No new skills/cards/buttons.
+- Validation: embedded index.html module syntax — PASS; hero-system.js module syntax — PASS; structural checks for same-mesh detach/flight/reattach, hand-follow return target, wall/barrier/hit/miss cleanup paths and spear visibility restoration — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Code commits: 0f3ef331d9cc995512c4eedd4d43fbd9f82c91d7 (index), c73ef4c2cbe76cc3d72ddaa29d24f13d88fc57a1 (Living Voxel spear detach/return API), 81d3d826c8fe1bcfad1c07e944bbf92264155367 (visibility during recovery). Staging deployment pending.
+- Next: assess the spear release/return visually in staging and then refine the other two classes' basic-attack follow-through without changing attack balance.

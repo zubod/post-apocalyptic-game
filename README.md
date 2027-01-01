@@ -1183,3 +1183,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax — PASS; state-transition checks for active action → recovery tail → idle, including immediate retrigger — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
 - Changes only on `ashveil-development`; no new skills/cards/buttons, no bot-AI work, and no Production/main changes. Staging deployment pending.
 - Next: continue refining class-specific attack follow-through and grounded locomotion transitions without changing combat rules.
+
+### Stage 256 — Smooth locomotion start/stop blending (2027-01-02)
+
+- Added smoothed gait activation and run-intensity blending. When the character starts or stops moving, leg articulation, foot travel, arm counter-swing and torso weight transfer now fade in/out instead of switching directly with measured movement speed.
+- Gait phase advances using the blended locomotion weight, preventing the body from freezing abruptly at a partial stride when input stops. Run cadence also eases between walk and run.
+- Presentation-only change: movement speed, acceleration, controls, collision, attack/cast timing and combat mechanics are unchanged.
+- Validation: Living Voxel module syntax — PASS; deterministic 60 Hz blend checks — PASS (start/stop settle smoothly, weights remain bounded 0–1, idle restores to zero gait). No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
+- Changes only on `ashveil-development`; no new skills/cards/buttons, no bot-AI work, and no Production/main changes. Staging deployment pending.
+- Next: refine pivot-turn body balance and class-specific locomotion accents while keeping turning-in-place distinct from walking.

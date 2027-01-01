@@ -2877,6 +2877,6 @@
 - User feedback on Stage 229: the inward collapse made the remains look like the hero sank through the floor, leaving only the uppermost cubes visible. Replaced the inward radial velocity with the original outward breakup direction.
 - Restored the original per-particle radial/tangential scatter pattern and halved its horizontal impulse; vertical launch impulse is also approximately half the original. This should produce a visibly dispersed but substantially tighter cloud than Stage 228's first breakup.
 - Kept the corrected frame-based simulation, continuous gravity, floor collision, damped single bounce and per-particle settled state from Stage 229. No timeout or airborne freeze reintroduced.
-- Validation: source syntax and deterministic physics checks are recorded for the three class particle counts; visual/browser and iPhone checks remain pending.
+- Validation: module syntax parsed successfully. Deterministic 60 Hz simulation for Fighter (500), Archer (675) and Mage (1,030) produced 0 unsettled particles in all cases; all cubes contacted the floor and stopped within 1.28 seconds. Maximum horizontal radius from the death point was approximately 1.26 model units in this test. Visual/browser and iPhone checks remain pending.
 - Code commit: 1a87055501c4d7b7ee37ef6c8b6aa4a3aca61006. Staging deployment pending.
 - Next: collect user visual feedback on the revised breakup radius, then continue refining combat animation readability and Living Voxel lighting/material response.

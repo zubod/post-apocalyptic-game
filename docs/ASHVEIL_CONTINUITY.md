@@ -2978,3 +2978,14 @@
 - Next: continue refining class-specific attack and skill presentation while keeping the Living Voxel visual language consistent and preserving combat rules.
 
 - Render staging deployment `dep-dcrshnlckfvc73e09t80` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=239. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+## Stage 240 — MLBB-inspired voxel terrain and wall refinement (2027-01-01)
+
+- Studied the Land of Dawn battlefield's visual principles: readable open lanes, layered natural stone boundaries, transitions between grass/rock/stone, and environmental clusters that enrich the terrain without cluttering combat space. Used the principles as inspiration, not as a copied map layout.
+- Rebuilt interior straight walls as batched Living Voxel masonry: staggered stone courses, deep footings, projecting buttresses, broad coping stones and restrained moss accents. The existing collision dimensions, wall transforms, map keys and path-blocking logic are unchanged.
+- Rebuilt the outer arena fortress boundary and corner bastions from one voxel cluster instead of low-poly box meshes, adding a more deliberate rhythm of parapet blocks and layered stone colors.
+- Added batched low-profile ground cover inside the arena: sparse grass tufts, embedded stones and moss patches concentrated near margins and terrain pockets. The central combat lanes remain visually open. No decorative floor-tile field or grid was reintroduced.
+- Validation: embedded game module syntax — PASS; wall collision records and collision/path functions retained — PASS; perimeter/interior wall voxel construction — PASS; three ground-detail batches — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commit: `0e86f3b08140efbf269b37b672fa26c4d5916acc`. Staging deployment pending.
+- Next: refine natural terrain transitions and map-side environmental landmarks while protecting sightlines and movement readability.

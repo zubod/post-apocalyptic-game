@@ -1010,3 +1010,12 @@ The first procedural blockout hero models were rejected and are not used by the 
 - No gameplay, navigation, wall collision, combat, skills or map dimensions changed.
 - Validation: embedded ES module syntax — PASS; flat floor retained — PASS; decorative tile/rune loop and grid removed — PASS; roadside rocks converted and batched — PASS. No browser/WebGL or iPhone visual/performance test performed.
 - Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+### Stage 234 — Living Voxel environmental hazards
+
+- Rebuilt both existing arena hazard visuals in Living Voxel style: the warning/danger footprint is now a sparse field of small cubes, the perimeter warning ring is a voxel ring, and the five surrounding crystal spires are stacked irregular cube clusters.
+- Ground, ring and crystal visuals use InstancedMesh clusters rather than flat circle/torus decals and low-poly cone meshes.
+- Preserved the existing hazard cycle, warning/live opacity and pulse, glow timing, radius, map scaling, player damage, damage reduction and messages. No hazard types or gameplay rules were added.
+- Validation: embedded ES module syntax — PASS; legacy CircleGeometry/TorusGeometry/ConeGeometry hazard visuals removed — PASS; ground opacity, ring pulse and damage calculation paths retained — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
+- Changes only on ashveil-development. Staging deployment pending; no Production, main, ashveil-moba or separate Render PvP service changes.

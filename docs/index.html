@@ -240,7 +240,7 @@ function makeVoxels(){
  }
  // If the shape produces an unusually high count, retain a dense, spatially even subset.
  if(pts.length>600000){const stride=pts.length/600000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
- const count=pts.length;voxelScale=spacing*1.025;
+ voxelScale=spacing*1.025;
  const occupied=new Set();
  const ix=q=>Math.round((q.x+.48)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.205)/spacing);
  const key=(x,y,z)=>x+','+y+','+z;

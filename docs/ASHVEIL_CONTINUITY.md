@@ -3302,3 +3302,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; structural checks for bilateral placement, batched meshes, low profile and absence of collision hooks — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `0730d2ed33fe30aabf84dba2310ec12489255de3`. Render staging deployment pending.
 - Next: add layered undergrowth and small plant clusters around selected forest-edge landmarks, with deliberate gaps for combat readability.
+
+
+### Stage 271 — Layered Living Voxel forest understory (2027-01-02)
+
+- Added scattered low shrub clusters behind the fallen rootwood along both outer forest shoulders. Each patch combines a few visible twig/stem cubes, irregular layered leaf cubes and varied forest-green tones; sparse pale-capped mushroom groups add small-scale color accents.
+- Vegetation is limited to the outer side margins (local |x| approximately 9.05–9.60), with shrub crowns kept below roughly 1.1 local units. All static pieces are batched into three shared InstancedMesh clusters.
+- Decorative only: no collision, pathing, movement, camera, walls, hazards, plant harvesting, combat, abilities or bot AI changes. No new skills/cards/buttons; no Blender/GLB pipeline resumed.
+- Validation: embedded game module syntax — PASS; structural checks for bilateral placement, shrub/mushroom generation, low profile and batched meshes — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `9439e00ea95d0dbd25adcbbaa6935694e085eee7`. Render staging deployment pending.
+- Next: enrich selected forest landmarks with a few distinctive plants and subtle ground-color transitions, keeping the lanes open.

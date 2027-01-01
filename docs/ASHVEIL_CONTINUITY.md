@@ -2991,3 +2991,13 @@
 - Next: refine natural terrain transitions and map-side environmental landmarks while protecting sightlines and movement readability.
 
 - Render staging deployment `dep-dcrsnk0m7kps73ah36eg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=240. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.
+
+
+## Stage 241 — Layered voxel masonry and worn arena floor (2027-01-01)
+
+- Refined the current Living Voxel wall language with broader coping stones, alternating crenels, more regular projecting buttresses, recessed dark lower-course accents, and sparse mineral/moss seams. No wall dimensions, transforms, map keys, collision records or path-blocking logic changed.
+- Added a broken-stone scatter along the edges of the combat lanes plus low root-like moss fragments to create a softer transition into the existing outer grass. Central combat space remains clear. New ground details are batched in two InstancedMesh clusters to limit draw-call growth.
+- Retained the continuous ground plane; no decorative tile grid or broad paving layer was reintroduced.
+- Validation: embedded game module syntax — PASS; wall voxel construction — PASS; batched lane-fragment/root clusters — PASS; base floor plane retained — PASS. No browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commit: `5fde96a711ada5a45740880a9833e3d2c1761566`. Staging deployment pending.
+- Next: assess the visual balance of wall silhouettes and ground density in a real device render, then refine only the areas that still read as empty or visually noisy.

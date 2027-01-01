@@ -409,6 +409,37 @@ function syncLivingVoxelPreviewModel(dt){
   const previous=model.userData.previewLastPosition;
   const distance=previous?target.position.distanceTo(previous):0;
   const speed=dt>0?Math.min(1,distance/dt/6.5):0;
+  const u=target.userData||{},isPlayer=target===player;
+  const wasRespawning=!!model.userData.previewWasRespawning;
+  let nextAction="",strength=1,duration=.42;
+  if((isPlayer&&playerRespawning)||(!isPlayer&&(u.alive===false||target.visible===false))){
+   nextAction="death";duration=.7;model.userData.previewWasRespawning=true;
+  }else if(isPlayer&&wasRespawning){
+   nextAction="respawn";duration=.85;model.userData.previewWasRespawning=false;
+  }else if((isPlayer?playerHitReact>0:(u.hitReact||0)>0)){
+   const kind=isPlayer?playerHitReactKind:u.hitReactKind;
+   nextAction=kind==="heavy"?"heavyHit":kind==="magic"?"magicHit":"hit";
+   strength=isPlayer?1:(u.hitReactStrength||1);
+   duration=isPlayer?.28:(u.hitReactDuration||.32);
+  }else if(isPlayer&&dodgeT>0){
+   nextAction="dodge";duration=.44;
+  }else if(isPlayer&&ironGuard>0){
+   nextAction="guard";duration=Math.min(.35,ironGuard);
+  }else if(isPlayer&&castAnim>0){
+   nextAction=(skillAnimType==="storm"||skillAnimType==="fan"||skillAnimType==="bulwark")?"channel":"cast";
+   duration=Math.max(.16,Math.min(2,castAnim));
+   strength=skillAnimType==="storm"?1.25:1;
+  }else if(isPlayer&&attackAnim>0||(u.attackAnim||0)>0){
+   nextAction="attack";duration=isPlayer?Math.max(.18,Math.min(.5,attackAnim)):.46;
+  }else if(isPlayer&&target.visible&&model.userData.previewWasRespawning===false&&wasRespawning){
+   nextAction="respawn";duration=.85;
+  }
+  if(nextAction&&model.userData.previewAction!==nextAction){
+   model.userData.setAction?.(nextAction,strength,duration);
+   model.userData.previewAction=nextAction;
+  }else if(!nextAction){
+   model.userData.previewAction="";
+  }
   model.userData.update?.(dt,clock.elapsedTime,speed);
   if(previous)previous.copy(target.position);
  }

@@ -1019,3 +1019,5 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Preserved the existing hazard cycle, warning/live opacity and pulse, glow timing, radius, map scaling, player damage, damage reduction and messages. No hazard types or gameplay rules were added.
 - Validation: embedded ES module syntax — PASS; legacy CircleGeometry/TorusGeometry/ConeGeometry hazard visuals removed — PASS; ground opacity, ring pulse and damage calculation paths retained — PASS. No real browser/WebGL, match or iPhone visual/performance test performed.
 - Changes only on ashveil-development. Staging deployment pending; no Production, main, ashveil-moba or separate Render PvP service changes.
+
+**Latest visual update — Stage 235:** Harmonized the arena palette around forest green, moss-stone, muted olive, warm limestone and restrained amber accents. Gameplay and collision remain unchanged.

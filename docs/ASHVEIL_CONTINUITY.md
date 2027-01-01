@@ -3087,3 +3087,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Preserved the generic attack animation fallback and all Stage 249 combo variants/retrigger behavior. No ability, button, damage, cooldown, range or bot-AI changes.
 - Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for phase propagation and per-skill curves — PASS; deterministic curve samples for quick projectile, heavy storm and sustained volley — PASS. No real browser/WebGL, full-match or iPhone visual/performance test performed.
 - Changes only on `ashveil-development`; Render staging deployment `dep-dcruabmi0phs73cju9t0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=250. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed. No changes to `main`, `ashveil-moba`, Production or the separate Render PvP service.
+
+
+### Stage 251 — Anatomical wrist articulation and body-weight transfer (2027-01-01)
+
+- Refined the final part of existing attack/cast gestures with a wrist snap that varies by class and action family. Fighter strikes finish with a firmer wrist release; archer bow actions retain a controlled draw/release; projectile, sweep and channel casts use distinct smaller wrist responses. The motion is applied only to particles along the distal arm segment, preserving the soft Living Voxel silhouette.
+- Improved whole-body mechanics: upper torso rotation now builds progressively above the pelvis, the pelvis counter-rotates slightly, and the head counter-rotates to keep the gaze steadier. Attack weight transfer shifts through anticipation, release and follow-through; class-specific torso response distinguishes Fighter, Archer and Mage.
+- Existing abilities, skill timings, attack damage, cooldowns, movement, controls and bot AI are unchanged. No new skills, cards or buttons.
+- Validation: Living Voxel module syntax — PASS; structural checks for wrist articulation, pelvis counter-rotation, head stabilization and staged weight transfer — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
+- Code commit: f4671cc5a62e048fcd5600c0347ac1e42cc49f11. Render staging deployment pending.
+- Next: assess the motion in the staging build and continue with class-specific cast/body language, avoiding changes to gameplay rules.

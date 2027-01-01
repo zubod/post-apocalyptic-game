@@ -2762,3 +2762,12 @@
 - Current test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=219
 - This deployment includes the InstancedMesh colour correction, per-entity Living Voxel models for player and squad bots, bot/player synchronization, and cleanup of the previous player's preview during class selection.
 - Render publication is confirmed. Actual WebGL appearance and mobile frame rate remain unverified until tested in a browser/device. Normal game mode without `livingVoxel=1` is unchanged.
+
+
+## Stage 220 — Refine Living Voxel proportions and particle scale (2027-01-01)
+
+- Updated the three isolated Living Voxel class presets: height increased by exactly 5%, width and depth (overall body thickness) by 10%, and particle cube edge increased by 25%.
+- Reduced particle counts to keep the silhouettes more readable while using larger cubes: Fighter 690 → 500, Archer 930 → 675, Mage 1,420 → 1,030. Class-specific palettes and mobility coefficients are unchanged.
+- New target heights: Fighter 3.528, Archer 3.108, Mage 2.751. New widths/depths: Fighter 1.078/0.638, Archer 0.858/0.539, Mage 0.748/0.506.
+- Source syntax check passed after editing. No browser/WebGL or iPhone visual/performance test has been performed. Default models remain unchanged; this is only the isolated `?livingVoxel=1` preview.
+- Code commit: `ce9be1bdc04451d6c128e734de9ba5c56216b2ef`. Staging deployment requested separately; record its result when confirmed.

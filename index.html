@@ -822,7 +822,7 @@ function syncLivingVoxelPreviewModel(dt){
    nextAction="guard";duration=Math.min(.35,ironGuard);
   }else if(isPlayer&&castAnim>0){
    nextAction="cast-"+(skillAnimType||"generic");
-   duration=Math.max(.16,Math.min(2,castAnim));
+   duration=Math.max(.16,Math.min(skillAnimType==='fan'?3:2,castAnim));
    strength=["storm","quake","blood","gravity"].includes(skillAnimType)?1.25:1;
   }else if((isPlayer&&attackAnim>0)||(u.attackAnim||0)>0){
    nextAction="attack-"+(isPlayer?selectedClass:(u.classKey||"fighter"))+"-"+(isPlayer?playerAttackVariant:((u.attackSerial||1)-1)%3);

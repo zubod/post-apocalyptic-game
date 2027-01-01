@@ -1135,4 +1135,4 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 
 - Living Voxel character poses now use each existing skill's wind-up and recovery timings to drive anticipation, release, follow-through and recovery, rather than one generic cast timeline.
 - Retained generic basic-attack fallback, Stage 249 combo variants and animation retriggering. No new abilities or gameplay changes.
-- Syntax, structural and deterministic animation-curve checks passed. No real browser/WebGL or iPhone visual/performance test performed. Staging publication pending.
+- Syntax, structural and deterministic animation-curve checks passed. No real browser/WebGL or iPhone visual/performance test performed. Render staging deployment `dep-dcruabmi0phs73cju9t0` confirmed live on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=250.

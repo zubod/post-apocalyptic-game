@@ -2958,3 +2958,12 @@
 - Validation: `hero-system.js` syntax — PASS; embedded game module syntax — PASS; structural checks for secondary motion, head counter-rotation, head focus, attack recovery and one-time particle bounce — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
 - Code commits: `e12385707ccd2a9ffaa6f2b993da7d4b173ac74b` (`hero-system.js`); `3723058fd75c4a88112ac1973ac9e382949d013a` (`index.html`). README commit: `69d0e467d665b5fbbf888a7854abcc70204cd3cf`. Render staging deployment `dep-dcrs3pfb9u1s73bl7iu0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=237.
 - Next: continue with Living Voxel treatment of remaining gameplay-facing visual cues and improve the clarity/feedback of class-specific movement and impacts without changing ability rules.
+
+## Stage 238 — Voxel hit reactions and independent impact motion (2027-01-01)
+
+- Replaced the remaining arena hit-feedback primitives with Living Voxel clusters: the target-impact halo is now a compact cube cage around the upper body; freeze control creates a ring of stacked ice-colored cubes; electric control creates a scattered golden spark cluster; heavy impacts create a cube-built ground ring.
+- The target-impact halo now stores each cube's local point data and updates its instance transform independently each frame. Individual cubes bob, spin at varied rates and pulse subtly, while the overall halo expands/fades on the existing hit-confirm lifetime.
+- Existing hit reaction durations/strengths, status control timing, damage calculations, effect colors, VFX budgets and gameplay remain unchanged. No new skills, buttons, cards, damage types, PvE content or bot-AI changes.
+- Validation: embedded game module syntax — PASS; checks confirm removal of the targeted SphereGeometry, OctahedronGeometry, IcosahedronGeometry and TorusGeometry hit effects — PASS; per-cube animation data, oscillation, varied spin and instance-matrix updates — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commits: `0bcb945d2a7bf900fab662586a46b3181c123312` (voxel hit reactions); `aa368c67eadfda5cf14c02927dc6c71af129fc82` (independent cube motion). Staging deployment pending.
+- Next: continue auditing gameplay-facing effects and improve readability of attack/cast anticipation and contact without changing ability rules.

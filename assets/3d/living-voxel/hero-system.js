@@ -198,11 +198,13 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const recovery=smooth01((actionProgress-.62)/.38);
     const isAttack=activeAction.startsWith("attack");
     const attackStyle=isAttack?(activeAction.split("-")[1]||"fighter"):"";
+    const attackVariant=isAttack?Number(activeAction.split("-")[2]||0)%3:0;
     const isCast=activeAction==="cast"||activeAction==="channel"||activeAction.startsWith("cast-")||activeAction.startsWith("channel-");
     const castType=isCast?(activeAction.includes("-")?activeAction.slice(activeAction.indexOf("-")+1):"generic"):"";
-    const channelCast=["storm","gravity","moon","bulwark","frost","ice","freeze","rift","heal","mend","renew"].includes(castType);
-    const sweepCast=["fan","blood","quake","thundergrip","ram","chain","huntdash","retreat"].includes(castType);
+    const channelCast=["storm","gravity","moon","bulwark","frost","ice","freeze","heal","mend","renew","iron"].includes(castType);
+    const sweepCast=["fan","blood","quake","thundergrip","ram","chain","huntdash","retreat","rift"].includes(castType);
     const projectileCast=["fireball","pierce","net","shards","volley","ricochet","chainbolt","spark","mark","falcon"].includes(castType);
+    const movementCast=["mirror","ghoststep"].includes(castType);
     const bowCast=["volley","falcon"].includes(castType);
     const slamCast=["quake","gravity"].includes(castType);
     const castLiftAmount=isCast?(channelCast ? .72 : projectileCast ? .24 : .12):0;
@@ -304,14 +306,19 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const t=THREE.MathUtils.clamp(((bx-shoulder.x)*vx+(by-shoulder.y)*vy)/(vx*vx+vy*vy),0,1);
         const swing=(left?gaitOpposite:gait)*gaitAmp;
         const attackPrep=isAttack?anticipation*(attackStyle==="fighter" ? .48 : .30):0;
-        const attackDrive=isAttack?strike*(attackStyle==="fighter" ? -.78 : attackStyle==="archer" ? -.42 : -.58):0;
+        const fighterDrive=attackVariant===1?-.68:attackVariant===2?-.92:-.78;
+        const archerDrive=attackVariant===2?-.58:-.42;
+        const mageDrive=attackVariant===1?-.72:attackVariant===2?-.46:-.58;
+        const attackDrive=isAttack?strike*(attackStyle==="fighter"?fighterDrive:attackStyle==="archer"?archerDrive:mageDrive):0;
         const castLift=castLiftAmount;
         const castDrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18):0;
         const bowDraw=isCast&&bowCast?(left?-.24:.62)*(anticipation*.9+strike*.18):0;
         const attackRecovery=isAttack?recovery:0;
         const shoulderPitch=swing*.14+(attackPrep*.22+attackDrive+castLift*(channelCast ? .48 : .20)+castDrive)*(left?-.48:1)+bowDraw+attackRecovery*(attackStyle==="fighter"?.075:.04);
-        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055):0)+(isCast?(castLift*(channelCast ? .52 : .30)+castDrive*.28)*(left?.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
-        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift:projectileCast?-.34*castLift-.32*strike:sweepCast?-.22*castLift-.18*strike:-.22*castLift):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const comboSweep=attackVariant===1?(left?-.20:.34):attackVariant===2?(left?.24:-.12):0;
+        const shoulderAngle=swing*.24+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)+castDrive*.28)*(left?.62:1):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
+        const comboElbow=attackVariant===2?-.24:attackVariant===1?.12:0;
+        const elbowAngle=.10+swing*.08+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift:projectileCast?-.34*castLift-.32*strike:sweepCast?-.22*castLift-.18*strike:-.22*castLift):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0);
         let p=rotateX(x,y,z,shoulder,shoulderPitch);
         p=rotateZ(p[0],p[1],p[2],shoulder,shoulderAngle);
         if(t>.42){
@@ -411,15 +418,18 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
           if(bowCast){z-=anticipation*.11*h-strike*.04*h;y+=anticipation*.025*h}
         }
         if(slamCast&&leg){y-=anticipation*.045*h;z+=strike*.035*h}
-        if(leg&&part==="rightLeg"&&sweepCast)z+=strike*.045*h;
+        if(movementCast){actionLean=anticipation*-.025+strike*.10;actionSpread=.018*actionFade;}
+        if(leg&&part==="rightLeg"&&(sweepCast||isAttack))z+=strike*(isAttack&&attackVariant===2?.085:.045)*h;
+        if(leg&&part==="leftLeg"&&isAttack)z-=strike*(attackVariant===1?.035:.012)*h;
       }else if(isAttack){
         const power=attackStyle==="fighter"?1.28:attackStyle==="archer" ? .72:1;
-        actionLean=(anticipation*-.035+strike*.075-followThrough*.018)*power;
-        actionTwist=(anticipation*-.12+strike*.19+followThrough*.055)*power;
+        actionLean=(anticipation*-.035+strike*(attackVariant===2?.105:.075)-followThrough*.018)*power;
+        actionTwist=(anticipation*-.12+strike*(attackVariant===1?.27:attackVariant===2?.11:.19)+followThrough*.055)*power;
         if(arm&&part==="rightArm"){
-          z-=h*actionStrength*(anticipation*.045+strike*.22+followThrough*.045)*power;
-          y+=h*(anticipation*.025+strike*.018)*power;
-          x+=h*(anticipation*.035-strike*.025)*power;
+          const comboReach=attackVariant===2?.27:attackVariant===1?.17:.22;
+          z-=h*actionStrength*(anticipation*.045+strike*comboReach+followThrough*.045)*power;
+          y+=h*(anticipation*.025+strike*(attackVariant===2?.075:.018))*power;
+          x+=h*(anticipation*.035-strike*(attackVariant===1?.085:.025))*power;
         }
         if(arm&&part==="leftArm"&&attackStyle==="archer"){
           z+=h*(anticipation*.11-strike*.035);

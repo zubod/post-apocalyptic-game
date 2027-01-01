@@ -1317,3 +1317,8 @@ Corrected anatomical right-hand mapping for Living Voxel characters, made held M
 ### Latest combat milestone — Stage 279
 
 Living Voxel arms have been moved farther from the torso for clearer silhouettes across all three classes. Valid basic attacks now turn the player toward the selected target/object and briefly lock movement for 0.30 seconds at attack start, while preserving held joystick/keyboard intent for resumption. Living Voxel module syntax, embedded game module syntax and six structural assertions passed; no real browser/WebGL or iPhone visual test was performed. Staging is live: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=279 (deployment `dep-dcs2ssf40ujc73am5iug`). Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 280 — Unified basic-attack cooldown
+
+Fighter, Mage and Archer now share a 1.00-second base basic-attack cooldown. Existing attack-speed upgrades still reduce the interval using the same multiplier, and Archer's prior minimum clamp was removed so its Quick Draw upgrade works. Embedded JavaScript syntax and structural checks passed; no browser/WebGL or iPhone runtime test was performed. Recovery branch: `ashveil-pre-unified-basic-attack-cd-20270102`. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

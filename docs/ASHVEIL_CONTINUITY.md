@@ -2731,3 +2731,15 @@
 - Isolated preview URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1 . The normal game URL without the query flag continues to use the existing standard models.
 - The available external page checker could not open the Render URL, so this is a confirmed Render deployment, not a confirmed browser/WebGL visual test. No iPhone performance or visual acceptance is claimed.
 - Next: user can inspect the three class variants using the existing class selector; collect feedback on silhouettes, colour, density, movement and scale. Then tune the particle presets and validate on mobile. Do not replace default models until approved.
+
+
+
+## Stage 217 — Fix Living Voxel colour, class switching and squad coverage (2027-01-01)
+
+- User reported the first preview showed one black model, class selection did not change it, and bots retained legacy models. Treated these as integration defects; the first preview is not accepted.
+- Corrected the particle material to use Three.js InstancedMesh `instanceColor` without enabling vertex-colour attributes on a geometry that has no vertex-colour buffer. This addresses the black/uncoloured particle material path; visual rendering still needs browser confirmation.
+- Reworked preview ownership from one player-only model to a Map keyed by each game entity. The player gets a full-size class-specific model; each squad bot gets a corresponding independent model at 0.82 relative scale. Every preview follows its target's world position, facing and visibility, and computes locomotion from per-frame movement. Legacy bodies are hidden only in Living Voxel preview, preserving team rings.
+- Added cleanup for old squad preview meshes when squads are rebuilt, and geometry/material disposal when class variants are replaced. Class selection now explicitly rebuilds the player model using the chosen key; the three existing keys are fighter, mage and archer.
+- Static checks: game module passed AsyncFunction syntax parse; Living Voxel module passed syntax parse; verified all three class keys exist, player class selection rebuild hook exists, squad bot creation and cleanup hooks exist, and all Living Voxel entities are updated each frame.
+- Not yet verified: actual browser rendering, whether the colour correction displays correctly under the game lighting, the in-game class-switch interaction, bot visual coverage after a match starts, and iPhone frame rate. No default models changed. This fix is still isolated to `?livingVoxel=1`.
+- Next: publish the corrected staging build, verify the player and all bots use their own class presets, then tune the three silhouettes and performance based on actual visual feedback.

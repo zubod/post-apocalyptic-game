@@ -268,3 +268,11 @@ Pinned source snapshot: `marginsystems/the-lost-storm@b4c23648723b07ea745545d5d6
 - Investigating a free animation source: KinemIQ's 35-animation pack is CC0 1.0, includes 66-bone humanoid FBX/GLB clips at 30 fps and permits commercial use. Useful candidate clips include locomotion, jump, roll, punches, hit reactions, death/get-up, sword slash, sword idle and block. Do not import its mannequin mesh.
 - Added a Blender diagnostic that compares candidate and animation rig bone names/coverage and lists imported actions. Run 67 (53039896501) includes the probe after Fighter assembly; at last check the runner had not progressed beyond system dependency installation. No compatibility or retargeting result is yet established.
 - Next: inspect Run 67 result. If bone mapping is compatible, create a separate retargeting test scene and preview a small representative set (idle, walk, run, sword slash, block, hit reaction) before adapting any clips to all classes. Preserve current candidate files and old runtime assets unchanged.
+
+
+### Stage 203 — CC0 clip inventory and animated Fighter preview pipeline (01.01.2027)
+
+- Run 68 (53096240896) successfully inspected all 36 FBX clips in the KinemIQ CC0 pack. Every clip had an Action; each source skeleton shared all 65 target bone names with the ASHVEIL Fighter rig (100% target coverage). This proves name-level compatibility, not correct deformation or runtime playback.
+- The probe now assigns six representative clips to the ASHVEIL Fighter rig and renders previews for sword idle, walk, sword slash, sword block, hit reaction and dodge roll. It preserves the target armature while removing each temporary imported source rig.
+- Preview pipeline commits: 213a2ae6d5f62164864be9793c4546b63b758185, workflow call d20bcdf09c3457c3835f421135fdfc2eacbee233, target-rig preservation fix 345ac76347ce6eb53b3fcdb74285d77bbc53ab7b. Run 71 (53100622811) includes the latest fix and was still running at this documentation update.
+- Do not approve/integrate candidates based on bone-name compatibility alone. Inspect the actual animated renders for deformation, weapon visibility, floor contact and silhouette. Existing runtime models remain unchanged; no deployment.

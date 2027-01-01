@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.6 — Atomic Heart Twin Mask</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.7 — Natural Abdominal Contour</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -84,13 +84,11 @@ function buildForms(){
  // Soft inframammary transitions, kept subtle rather than cut-in grooves.
  limb(-.137,1.330,.084,-.070,1.315,.105,.009,.009,0);
  limb(.070,1.315,.105,.137,1.330,.084,.009,.009,0);
- // Waist and abdominal wall: tapered linea alba, paired rectus columns,
- // understated segmental planes and obliques integrated into the torso.
- ell(0,1.225,-.002,.112,.135,.071,0);
- ell(0,1.145,-.002,.119,.105,.076,0);
- // Lower abdominal softness; the navel is sculpted as a shallow recess
- // in the abdominal surface, not as a raised bead or dark attached object.
- ell(0,1.075,-.004,.132,.085,.068,0);
+ // Waist and abdominal wall: one continuous, gently tapered abdominal
+ // volume replaces stacked overlapping ellipsoids that created a raised ring.
+ // The front remains softly rounded, with no abrupt shelf beneath the chest.
+ ell(0,1.195,-.002,.119,.205,.068,0);
+ // The navel is sculpted as a shallow recess directly into this continuous wall.
  // Pelvic bowl and iliac flare: a broad, continuous volume follows the
  // garment's diagonal hip-to-crotch silhouette without paired side lobes.
  ell(0,.982,-.014,.162,.142,.069,0);
@@ -279,7 +277,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.6 · ATOMIC HEART TWIN MASK 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.7 · NATURAL ABDOMINAL CONTOUR 2027-01-02';
  
 }
 function loadPhotoColorMap(){

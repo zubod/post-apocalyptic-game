@@ -1322,3 +1322,8 @@ Living Voxel arms have been moved farther from the torso for clearer silhouettes
 ### Stage 280 — Unified basic-attack cooldown
 
 Fighter, Mage and Archer now share a 1.00-second base basic-attack cooldown. Existing attack-speed upgrades still reduce the interval using the same multiplier, and Archer's prior minimum clamp was removed so its Quick Draw upgrade works. Embedded JavaScript syntax and structural checks passed; no browser/WebGL or iPhone runtime test was performed. Recovery branch: `ashveil-pre-unified-basic-attack-cd-20270102`. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 281 — Directional hit reactions
+
+Living Voxel hit reactions now displace the particle body away from the actual attacker, using world-to-local direction conversion. New accepted hits retrigger the correct reaction even when the animation name repeats, for both player and bots. Embedded game and Living Voxel JavaScript syntax plus seven structural checks passed; no browser/WebGL or iPhone runtime test was performed. Recovery branch: `ashveil-pre-directional-hit-animation-20270102`. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

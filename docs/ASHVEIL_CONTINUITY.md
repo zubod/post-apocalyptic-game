@@ -2802,3 +2802,13 @@
 - Validation: module syntax parsed; structural checks confirmed all 12 landmarks and arm/leg joint rotations; a lightweight runtime smoke test instantiated Fighter (500 particles), Archer (675) and Mage (1,030), exercised idle/attack/cast/guard/dash/hit/death/victory updates, and confirmed finite transforms for all particles.
 - No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; this remains isolated to the `?livingVoxel=1` preview.
 - Code commit: 52336669e1ef403c3d0da778c61009752257f366. Staging deployment `dep-dcrq5vui0phs73c7g0v0` confirmed `live` on 2027-01-01. Test URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=223. The deployed commit includes this module change and the Stage 223 journal entry.
+
+
+## Stage 224 — Smooth Living Voxel locomotion and turning (2027-01-01)
+
+- Fixed the excessively fast/jittery leg cycle: replaced the fixed 9.2–14 Hz time-based gait with a delta-time accumulated phase at 1.45 cycles/s for walking and up to 2.5 cycles/s for running. The phase advances only while locomotion is active, so turning in place no longer forces a running cycle.
+- Reduced hip swing, knee flexion, leg lift and forward/back foot travel; reduced lateral foot displacement. Walk/run blending now has a dead zone and a smoother transition into running.
+- Added smoothed movement speed at the player/bot sync layer and angular-velocity detection for turns. Turning is supplied separately to the model, with only a subtle planted-foot adjustment when nearly stationary.
+- Static syntax checks passed for the embedded game module and Living Voxel module. Runtime smoke test advanced all three class models for 240 frames at 60 Hz while exercising attack/cast/guard/dash/hit/death/victory; all particle transforms remained finite.
+- No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; this is isolated to the `?livingVoxel=1` preview.
+- Commits: `42b2e59f8a9f511837fded664a03303da4d53e31` (gait), `396a31ea4cf9d84b709c68fe44b4f622fb89b681` (movement smoothing and turn detection). Staging deployment pending.

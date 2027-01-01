@@ -2588,3 +2588,11 @@
 - The run is a technical scale/export pass only. No candidate approved or integrated; all existing in-game models remain authoritative. No runtime/gameplay changes, no Render deployment, no Production changes.
 - Commits already on ashveil-development include the unverified glTF material-factor change 883978b9f68171634b3872b95cb517c135b634bd and preview diagnostics 21bb6d97692af71988f15f392da956076a360f8d. The rerun used the earlier checkout and cannot validate these latest edits.
 - Next: obtain a fresh workflow run against current ashveil-development HEAD; inspect GLB material factors after re-import and resolve why the animated renders are pale. Then correct Fighter footwear, add/validate class-appropriate weapon props, improve Mage framing/pose, and inspect animation continuity. Keep old models untouched until every acceptance gate passes.
+
+
+## Stage 205 — Candidate footwear and material diagnostics (2027-01-01)
+- Fighter candidate assembly now keeps the CC0 ranger footwear mesh and omits the malformed pointed plate boots. This is a candidate-only visual experiment; it does not alter runtime models.
+- Animation probe now reports every re-imported skinned target material, including base-color factors, whether the base-color socket remains linked, metallic and roughness values. This is intended to isolate why the animation-pose previews appeared pale despite the assembled candidate render retaining dark/metallic palette values.
+- Validation status: source edits committed; no fresh Blender workflow run was available from the connected GitHub actions controls in this step. The previous successful run validates only the earlier commit, so neither the footwear change nor the added material diagnostics is claimed as tested.
+- Integration/deployment: none. Existing in-game models remain authoritative and unchanged.
+- Next: obtain a fresh workflow run on the current branch head; inspect the Fighter footwear preview and material report, then fix animation-preview appearance before considering any candidate for runtime use.

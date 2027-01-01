@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.7 — Startup Performance Fix</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 6.5 — Five-Layer Outer Shell</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -19,7 +19,7 @@ const topBack=new THREE.DirectionalLight(0x9fc8ff,1.05);topBack.position.set(0,4
 const topFront=new THREE.DirectionalLight(0xffdfc8,.78);topFront.position.set(0,4.2,2.4);scene.add(topFront);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMaterial({color:0x101b28,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.025;ground.receiveShadow=true;scene.add(ground);
 const floor=new THREE.GridHelper(6,40,0x294158,0x172637);floor.position.y=-.018;scene.add(floor);
-const mat=new THREE.MeshStandardMaterial({roughness:.54,metalness:.14});
+const mat=new THREE.MeshStandardMaterial({roughness:.72,metalness:.04});
 const cubeGeo=new THREE.BoxGeometry(1,1,1);
 let mesh=null, base=[], kinds=[], voxelScale=.0048, palette=0, yaw=0, pitch=0, distance=4.7;
 const root=new THREE.Group();scene.add(root);
@@ -36,29 +36,46 @@ function buildForms(){
  forms.length=0;
  // Reference-proportioned feminine figure: use broad continuous masses and restrained landmarks,
  // avoiding hard seams or isolated anatomical bumps at this voxel scale.
- // Head silhouette and the Twins-inspired full metallic faceplate.
- // The skull remains softly feminine; all human facial landmarks are removed.
+ // Head and neck: rounded cranium, gently narrowing lower face and a soft chin.
  ell(0,1.752,0,.096,.146,.087,0);
- // Golden hair cap and swept rear volume.
- ell(0,1.838,-.018,.112,.075,.105,11);
- ell(0,1.775,-.058,.119,.110,.070,11);
- // Continuous silver mask: broad forehead, smooth cheek plane and tapered jaw.
- // Overlapping volumes create a single convex plate with no eyes, nose or mouth.
- ell(0,1.752,.071,.077,.105,.034,10);
- ell(0,1.690,.078,.057,.071,.031,10);
- ell(0,1.646,.069,.035,.027,.025,10);
- // Fine raised outer rim follows the mask perimeter without dividing its face.
- ell(-.073,1.748,.057,.008,.083,.020,10);
- ell(.073,1.748,.057,.008,.083,.020,10);
- // Gold side locks and long braided sections frame the mask.
- limb(-.087,1.810,-.005,-.108,1.690,-.025,.024,.025,11);
- limb(-.108,1.690,-.025,-.103,1.565,-.035,.021,.022,11);
- limb(.087,1.810,-.005,.108,1.690,-.025,.024,.025,11);
- limb(.108,1.690,-.025,.103,1.565,-.035,.021,.022,11);
- // Small red star emblem centred high on the forehead.
- ell(0,1.827,.096,.010,.010,.005,12);
- limb(-.014,1.827,.094,.014,1.827,.094,.0028,.0028,12);
- limb(0,1.813,.094,0,1.841,.094,.0028,.0028,12);
+ ell(0,1.838,-.018,.112,.075,.105,2);
+ ell(0,1.775,-.058,.119,.110,.070,2);
+ // Forehead and temples blend into cheekbones; the jaw narrows toward the chin.
+ ell(0,1.795,.037,.071,.061,.047,0);
+ ell(-.073,1.744,.022,.027,.049,.043,0);ell(.073,1.744,.022,.027,.049,.043,0);
+ ell(-.047,1.718,.055,.036,.039,.030,0);ell(.047,1.718,.055,.036,.039,.030,0);
+ ell(0,1.675,.035,.064,.067,.053,0);
+ ell(0,1.628,.060,.040,.026,.034,0);
+ // Ears sit flush with the temples rather than projecting as round knobs.
+ ell(-.097,1.737,.004,.012,.027,.018,0);ell(.097,1.737,.004,.012,.027,.018,0);
+ // Nose: reduce forward projection and width; keep the bridge slim and the tip compact.
+ ell(0,1.724,.086,.0075,.031,.0105,0);
+ ell(0,1.694,.098,.0105,.0085,.009,0);
+ ell(-.0085,1.688,.094,.0055,.0055,.006,0);ell(.0085,1.688,.094,.0055,.0055,.006,0);
+ // Very soft nostril shadows, visible only at close range.
+ ell(-.0065,1.685,.098,.0028,.0022,.0018,9);ell(.0065,1.685,.098,.0028,.0022,.0018,9);
+ // Eyes: almond-shaped whites, smaller irises, defined pupils and softly arched brows.
+ ell(-.036,1.758,.078,.018,.0075,.0048,4);ell(.036,1.758,.078,.018,.0075,.0048,4);
+ ell(-.036,1.758,.0825,.0052,.0058,.0030,5);ell(.036,1.758,.0825,.0052,.0058,.0030,5);
+ ell(-.036,1.758,.085,.0025,.0038,.0018,7);ell(.036,1.758,.085,.0025,.0038,.0018,7);
+ limb(-.057,1.772,.078,-.016,1.774,.079,.0042,.0040,3);
+ limb(.016,1.774,.079,.057,1.772,.078,.0042,.0040,3);
+ // Subtle lower orbital transitions soften the eye sockets.
+ limb(-.054,1.749,.078,-.018,1.747,.079,.0025,.0025,0);
+ limb(.018,1.747,.079,.054,1.749,.078,.0025,.0025,0);
+ // Upper and lower eyelids keep the eyes integrated into the face.
+ limb(-.055,1.759,.080,-.016,1.755,.081,.0032,.0032,8);
+ limb(.016,1.755,.081,.055,1.759,.080,.0032,.0032,8);
+ // Lips: clearer cupid's bow, defined mouth line and softly fuller lower lip.
+ ell(0,1.663,.087,.019,.0048,.0048,6);
+ ell(0,1.655,.087,.016,.0052,.0045,6);
+ limb(-.019,1.661,.088,0,1.660,.090,.0022,.0022,9);
+ limb(0,1.660,.090,.019,1.661,.088,.0022,.0022,9);
+ // Philtrum and soft mouth-corner transitions.
+ limb(-.006,1.686,.093,-.004,1.674,.095,.0028,.003,0);
+ limb(.006,1.686,.093,.004,1.674,.095,.0028,.003,0);
+ ell(0,1.586,0,.047,.093,.047,0);
+ ell(0,1.711,.087,.014,.038,.023,0);ell(0,1.684,.104,.022,.017,.023,0);
  // Neck transitions into trapezius and shoulder girdle.
  ell(0,1.515,-.004,.061,.105,.058,0);
  ell(0,1.485,-.035,.112,.075,.052,0);
@@ -165,27 +182,9 @@ function buildForms(){
  limb(.065,1.79,-.063,.092,1.555,-.05,.038,.039,2);
 }
 buildForms();
-// Spatially index the primitive forms so each voxel sample checks only nearby shapes.
-const formCell=.08, formBuckets=new Map();
-const formKey=(x,y,z)=>Math.floor((x+1)/formCell)+','+Math.floor((y+1)/formCell)+','+Math.floor((z+1)/formCell);
-for(const f of forms){
- const pad=.014;
- const minX=(f.type===0?f.x-f.rx:Math.min(f.ax,f.bx)-f.rx)-pad;
- const maxX=(f.type===0?f.x+f.rx:Math.max(f.ax,f.bx)+f.rx)+pad;
- const minY=(f.type===0?f.y-f.ry:Math.min(f.ay,f.by)-f.rx)-pad;
- const maxY=(f.type===0?f.y+f.ry:Math.max(f.ay,f.by)+f.rx)+pad;
- const minZ=(f.type===0?f.z-f.rz:Math.min(f.az,f.bz)-f.rz)-pad;
- const maxZ=(f.type===0?f.z+f.rz:Math.max(f.az,f.bz)+f.rz)+pad;
- for(let bx=Math.floor((minX+1)/formCell);bx<=Math.floor((maxX+1)/formCell);bx++)
- for(let by=Math.floor((minY+1)/formCell);by<=Math.floor((maxY+1)/formCell);by++)
- for(let bz=Math.floor((minZ+1)/formCell);bz<=Math.floor((maxZ+1)/formCell);bz++){
-  const k=bx+','+by+','+bz;let bucket=formBuckets.get(k);
-  if(!bucket){bucket=[];formBuckets.set(k,bucket);}bucket.push(f);
- }
-}
 function field(x,y,z){
  let best=1e9, kind=0;
- for(const f of (formBuckets.get(formKey(x,y,z))||[])){
+ for(const f of forms){
   let d;
   if(f.type===0){const dx=(x-f.x)/f.rx,dy=(y-f.y)/f.ry,dz=(z-f.z)/f.rz;d=(Math.sqrt(dx*dx+dy*dy+dz*dz)-1)*Math.min(f.rx,f.ry,f.rz);}
   else{
@@ -242,22 +241,25 @@ function field(x,y,z){
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){
  // Restrained facial material accents at voxel scale; skin remains the dominant tone.
- const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a,10:0xbfc6ce,11:0xd5ad5d,12:0x9b1d2b};
+ const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a};
  return new THREE.Color(colors[kind]??0xc99d88);
 }
 function makeVoxels(){
  stats.textContent='Расчёт объёма и плотной сетки…';
- // A slightly coarser sampling grid plus the spatial form index keeps startup responsive.
- let spacing=.0048, pts=[];
- const h=spacing*.5;
- for(let y=.025;y<=1.91;y+=spacing)for(let x=-.39;x<=.39;x+=spacing)for(let z=-.23;z<=.23;z+=spacing){
-  const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
+ let spacing=.0038, pts=[];
+ for(let attempt=0;attempt<5;attempt++){
+  pts=[];
+  const h=spacing*.5;
+  for(let y=.025;y<=1.91;y+=spacing)for(let x=-.48;x<=.48;x+=spacing)for(let z=-.205;z<=.205;z+=spacing){
+   const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
+  }
+  if(pts.length>=600000)break;spacing*=.91;
  }
  // If the shape produces an unusually high count, retain a dense, spatially even subset.
  if(pts.length>600000){const stride=pts.length/600000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
- voxelScale=spacing*1.025;
+ const count=pts.length;voxelScale=spacing*1.025;
  const occupied=new Set();
- const ix=q=>Math.round((q.x+.39)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.23)/spacing);
+ const ix=q=>Math.round((q.x+.48)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.205)/spacing);
  const key=(x,y,z)=>x+','+y+','+z;
  for(const q of pts)occupied.add(key(ix(q),iy(q),iz(q)));
  // Keep only the five outer voxel layers. Start at exposed voxels and
@@ -292,7 +294,7 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 6.7 · STARTUP PERFORMANCE FIX 2027-01-02';
+ stats.textContent='LIVING VOXEL 6.5 · FIVE-LAYER OUTER SHELL 2027-01-02';
  
 }
 function loadPhotoColorMap(){

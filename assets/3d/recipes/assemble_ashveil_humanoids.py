@@ -108,19 +108,15 @@ def tint_material(mat, tint, metallic=None, roughness=None):
         return
     base = bsdf.inputs.get("Base Color")
     if base:
-        incoming = [link for link in mat.node_tree.links if link.to_socket == base]
-        if incoming:
-            source = incoming[0].from_socket
-            for link in incoming:
+        # Keep the exported GLB within glTF's supported material graph.
+        # The previous MixRGB-over-texture graph rendered correctly in Blender
+        # but exported as white in the re-imported GLB animation previews.
+        # Use a stable PBR base-color factor; normal/roughness/metallic maps
+        # and all skinned geometry remain intact.
+        for link in list(mat.node_tree.links):
+            if link.to_socket == base:
                 mat.node_tree.links.remove(link)
-            mix = nodes.new("ShaderNodeMixRGB")
-            mix.blend_type = "MULTIPLY"
-            mix.inputs["Fac"].default_value = 1.0
-            mix.inputs["Color1"].default_value = tint
-            mat.node_tree.links.new(source, mix.inputs["Color2"])
-            mat.node_tree.links.new(mix.outputs["Color"], base)
-        else:
-            base.default_value = tint
+        base.default_value = tint
     if metallic is not None:
         bsdf.inputs["Metallic"].default_value = metallic
     if roughness is not None:

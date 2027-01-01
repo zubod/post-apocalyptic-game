@@ -3031,3 +3031,5 @@ Stage 243 staging deployment: `dep-dcrt46e8bjmc739bl9j0` confirmed **live** on 2
 - Root and scree cubes are appended to the existing escarpment point set and remain in its single InstancedMesh; no additional draw call is introduced. No collision, movement, map dimensions, combat rules or central lane layout changed.
 - Validation: embedded ES module syntax — PASS; root/talus generation — PASS; shared batched cluster retained — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
 - Code commit: `66c9d333af0770a0a8dfada67a94d5c12ff0ceff`. Staging deployment pending.
+
+Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=244. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.

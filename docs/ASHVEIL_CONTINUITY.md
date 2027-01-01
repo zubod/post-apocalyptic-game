@@ -3078,3 +3078,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Refined cast families for sustained/channelled, projectile, sweeping and movement skills. Mirror/ghoststep receive a forward transfer pose; bow skills retain their draw/release gesture. Existing skills, buttons, damage, cooldowns, range and balance are unchanged.
 - Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for three attack variants, class-specific trajectories, skill-family routing and same-action retriggering — PASS. No browser/WebGL, full-match or iPhone visual/performance test performed.
 - Changes only on `ashveil-development`; no new skills/cards/buttons, no bot-AI development, and no Production/main changes. Render staging deployment `dep-dcru4aei0phs73cjh1mg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=249. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.
+
+
+### Stage 250 — Skill-specific release and recovery timing (2027-01-01)
+
+- Connected the Living Voxel hero animation curves to each existing skill's actual wind-up and recovery timings instead of using one generic cast timeline for every ability.
+- Projectile, long-charge and sustained abilities now derive anticipation, release impulse, follow-through and recovery from their own phase profile. The release moment drives the body/arm gesture while channel poses remain held until the configured recovery point.
+- Preserved the generic attack animation fallback and all Stage 249 combo variants/retrigger behavior. No ability, button, damage, cooldown, range or bot-AI changes.
+- Validation: Living Voxel module syntax — PASS; embedded game module syntax — PASS; structural checks for phase propagation and per-skill curves — PASS; deterministic curve samples for quick projectile, heavy storm and sustained volley — PASS. No real browser/WebGL, full-match or iPhone visual/performance test performed.
+- Changes only on `ashveil-development`; staging publication pending. No changes to `main`, `ashveil-moba`, Production or the separate Render PvP service.

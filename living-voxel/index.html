@@ -81,8 +81,8 @@ function buildForms(){
  // External oblique contours run inward from the lower ribs toward the iliac crest.
  limb(-.135,1.315,.046,-.104,1.205,.062,.012,.012,0);
  limb(.135,1.315,.046,.104,1.205,.062,.012,.012,0);
- // Lower abdominal softness and subtle navel detail, kept flush.
- ell(0,1.145,.074,.0065,.009,.006,3);
+ // Lower abdominal softness; the navel is sculpted as a shallow recess
+ // in the abdominal surface, not as a raised bead or dark attached object.
  ell(0,1.075,-.004,.132,.085,.068,0);
  // Pelvic bowl and iliac flare; gluteal mass is fuller posteriorly.
  ell(0,.995,-.014,.174,.112,.080,0);
@@ -173,6 +173,11 @@ function field(x,y,z){
   }
   if(d<best){best=d;kind=f.kind;}
  }
+ // A softly oval, shallow umbilical depression. Subtracting this volume from
+ // the abdominal field creates a recessed center with a continuous skin rim.
+ const nx=x/.012, ny=(y-1.145)/.014, nz=(z-.087)/.020;
+ const navelDistance=(Math.sqrt(nx*nx+ny*ny+nz*nz)-1)*.012;
+ best=Math.max(best,-navelDistance);
  return {d:best,kind};
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){

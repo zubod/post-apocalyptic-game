@@ -174,12 +174,13 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const ix=i*3,px=base[ix],py=base[ix+1],pz=base[ix+2],phase=phases[i];
         debrisPosition[ix]=px;debrisPosition[ix+1]=py;debrisPosition[ix+2]=pz;
         debrisSettled[i]=0;debrisBounces[i]=0;
-        // A short inward collapse keeps the remains close to the death point.
-        // Small phase offsets prevent the heap from looking like a perfectly
-        // synchronized column while keeping horizontal travel tightly bounded.
-        debrisVelocity[ix]=-px*.78+Math.sin(phase*1.7)*.10;
-        debrisVelocity[ix+1]=.42+Math.abs(Math.sin(phase))*.48;
-        debrisVelocity[ix+2]=-pz*.78+Math.cos(phase*1.3)*.10;
+        // Preserve the original outward breakup, but halve its horizontal
+        // impulse and lift so the body opens into a compact, readable heap.
+        const radial=Math.hypot(px,pz)||.001;
+        const burst=.65+(phase/(Math.PI*2))*.9;
+        debrisVelocity[ix]=(px/radial*.775+Math.sin(phase*1.7)*.55)*burst;
+        debrisVelocity[ix+1]=(.725+Math.abs(Math.sin(phase)))*burst;
+        debrisVelocity[ix+2]=(pz/radial*.775+Math.cos(phase*1.3)*.55)*burst;
       }
     }else if(name==="respawn"){
       debrisActive=false;respawnActive=true;respawnElapsed=0;

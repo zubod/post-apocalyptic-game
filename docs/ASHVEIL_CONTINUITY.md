@@ -3333,3 +3333,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module syntax — PASS; structural checks for three batched clusters, scene registration, paired central placement and low profile — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
 - Branch: `ashveil-development`. Code commit: `c1ad95c42492d5ed8e559cf18633375e558bcba6`. Staging deployment pending.
 - Next: continue filling the central map with low-profile, readable landmark details while protecting the main combat lane and objective sightlines.
+
+
+### Stage 274 — Living Voxel central waystone medallions (2027-01-02)
+
+- Added six small inset waystone medallions to the central arena, arranged as three paired landmarks along the flanks of the main fighting axis. Each marker uses a broken low stone ring, four restrained compass-like inlay strokes and a few moss chips to blend into the worn causeway.
+- Medallions sit around local |x| approximately 2.92–3.00 at z positions near -25, 0 and 25. Their pieces remain close to floor level and outside the primary central combat corridor; they do not form raised obstacles.
+- Rim, glyph and moss details are batched into three shared InstancedMesh clusters. No collision, movement, pathing, camera, walls, hazards, combat, abilities, bot AI or progression logic changed. No new skills/cards/buttons; no Blender/GLB pipeline resumed.
+- Validation: embedded game module syntax — PASS; structural checks for six paired markers, three shared clusters, scene registration and low profile — PASS. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Code commit: `aaa86b423ebb368e85ee0396ef82641fbf672694`. Staging deployment pending.
+- Next: continue shaping the central environment with subtle terrain transitions and a few larger environmental focal points while keeping combat lanes and objective sightlines readable.

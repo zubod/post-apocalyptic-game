@@ -3021,3 +3021,5 @@
 - Validation: embedded ES module syntax — PASS; single-cluster terrain construction — PASS; insertion under the scaled arena static root — PASS; existing collision resolver retained — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
 - Code commit: `3c16e92022f26d46e4b59b71a1a2da39300991ac`. Staging deployment pending.
 - Next: inspect the terrain silhouette and spacing in the staging render before adding further environmental density.
+
+Stage 243 staging deployment: `dep-dcrt46e8bjmc739bl9j0` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=243. Changes remain on `ashveil-development`; `main`, `ashveil-moba`, Production and the separate Render PvP service were not changed.

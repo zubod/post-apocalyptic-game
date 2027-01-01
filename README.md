@@ -1000,3 +1000,13 @@ The first procedural blockout hero models were rejected and are not used by the 
 - Validation: embedded module syntax — PASS; wall collision records and both base spawn calls — PASS; voxel floor/runes/lanterns/shield structure — PASS; shield animation/fade logic retained — PASS. No real browser/WebGL or iPhone visual/performance test performed.
 - Changes only on ashveil-development. Staging deployment pending; no Production, main or separate PvP service changes.
 - Next: visual review in the mobile preview; refine density and performance based on actual device feedback.
+
+
+### Stage 233 — Clean arena floor and voxel roadside rocks
+
+- Removed the scattered decorative stone floor tiles and rune inlays from the central arena. The continuous underlying ground plane remains, so movement space and collision are unchanged.
+- Removed the faint editor-style floor grid to leave a clean, uninterrupted surface.
+- Rebuilt the 42 roadside/forest-edge stones as irregular Living Voxel clusters. All cubes are batched into one InstancedMesh, replacing the separate low-poly rock meshes and avoiding an increase in draw calls.
+- No gameplay, navigation, wall collision, combat, skills or map dimensions changed.
+- Validation: embedded ES module syntax — PASS; flat floor retained — PASS; decorative tile/rune loop and grid removed — PASS; roadside rocks converted and batched — PASS. No browser/WebGL or iPhone visual/performance test performed.
+- Changes only on ashveil-development. Staging deployment pending; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

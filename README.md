@@ -1155,3 +1155,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: module syntax compiled — PASS; profile coverage and integration checks — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
 - Code commit: `8dd29ae94e9c51d9b6f44fb982a8918852a45570`. Staging deployment pending.
 - Next: continue improving class-specific cast silhouettes and secondary motion without changing gameplay rules.
+
+ 
+### Stage 253 — Class-specific full-body casting silhouettes (2027-01-02)
+
+- Extended existing skill gesture profiles into distinct class-wide casting body language. Fighter casts now show a more grounded, forceful release with the opposite arm bracing; Archer casts preserve a drawn support arm and a straighter release line; Mage casts open both arms with a more symmetrical, lifted energy gesture.
+- These are presentation-only per-particle offsets layered onto the existing anatomical joint articulation and skill-specific wind-up/release/recovery curves. Existing skill definitions, buttons, damage, cooldowns, range, status effects, movement, controls and bot AI are unchanged. No new skills/cards/buttons.
+- Validation: Living Voxel module syntax — PASS; class-branch and cast-animation integration checks — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
+- Code update on `ashveil-development`; staging deployment pending.
+- Next: refine class-specific recovery and return-to-idle transitions so gestures settle naturally after each skill.

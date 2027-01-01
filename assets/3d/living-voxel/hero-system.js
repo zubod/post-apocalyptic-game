@@ -160,7 +160,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     return module;
   };
 
-  let action="",lastAction="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0,actionPhases=null,settleTime=0;
+  let action="",lastAction="",actionTime=0,actionDuration=.55,actionStrength=0,gaitPhase=0,gaitBlend=0,runBlendSmooth=0,actionPhases=null,settleTime=0;
   const settleDuration=.18;
   const debrisPosition=new Float32Array(preset.count*3),debrisVelocity=new Float32Array(preset.count*3);
   const debrisSettled=new Uint8Array(preset.count),debrisBounces=new Uint8Array(preset.count);
@@ -264,11 +264,16 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     const stride=THREE.MathUtils.clamp(locomotion,0,1);
     const turnBlend=THREE.MathUtils.clamp(turning,0,1);
     const mobility=preset.mobility;
-    const runBlend=THREE.MathUtils.clamp((stride-.72)/.28,0,1);
-    const walkBlend=THREE.MathUtils.clamp((stride-.035)/.48,0,1)*(1-runBlend*.18);
-    const idle=Math.max(0,1-walkBlend);
+    const runTarget=THREE.MathUtils.clamp((stride-.72)/.28,0,1);
+    const walkTarget=THREE.MathUtils.clamp((stride-.035)/.48,0,1)*(1-runTarget*.18);
+    const blendDt=Math.max(0,Math.min(dt,.05));
+    gaitBlend+=(walkTarget-gaitBlend)*(1-Math.exp(-blendDt*(walkTarget>gaitBlend?10:7)));
+    runBlendSmooth+=(runTarget-runBlendSmooth)*(1-Math.exp(-blendDt*8));
+    const runBlend=runBlendSmooth;
+    const walkBlend=gaitBlend;
+    const idle=Math.max(0,1-gaitBlend);
     const gaitFrequency=1.25+runBlend*.70;
-    gaitPhase+=Math.max(0,Math.min(dt,.05))*Math.PI*2*gaitFrequency*walkBlend;
+    gaitPhase+=blendDt*Math.PI*2*gaitFrequency*gaitBlend;
     const cycle=((gaitPhase/(Math.PI*2))%1+1)%1;
     const sampleCurve=(keys,p)=>{for(let k=1;k<keys.length;k++){if(p<=keys[k][0]){const a=keys[k-1],b=keys[k],t=THREE.MathUtils.clamp((p-a[0])/(b[0]-a[0]),0,1),e=t*t*(3-2*t);return a[1]+(b[1]-a[1])*e}}return keys[keys.length-1][1]};
     const legCurves=[

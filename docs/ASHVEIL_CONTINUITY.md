@@ -1,6 +1,6 @@
 # ASHVEIL — журнал непрерывности разработки
 
-> Этот документ относится только к новой MOBA-подобной игре в тёмном фэнтези. Он ведётся в ветке `ashveil-moba` репозитория `zubod/post-apocalyptic-game`. Исторические файлы старой 2D survival-игры в `main` не изменять.
+> Этот документ относится только к новой MOBA-подобной игре в тёмном фэнтези. Он ведётся в рабочей ветке `ashveil-development` репозитория `zubod/post-apocalyptic-game`. Исторические файлы старой 2D survival-игры в `main` не изменять.
 
 ## 1. Назначение и правила непрерывности
 
@@ -2792,3 +2792,13 @@
 - Reduced global particle oscillation amplitudes to improve silhouette cohesion while preserving independent particle motion.
 - Living Voxel module syntax and focused structural checks passed. Actual browser/WebGL and iPhone appearance/performance remain unverified.
 - Commit: `188e76bb216b29282a576917372034cfff796518`. Staging deployment pending.
+
+
+## Stage 223 — Add anatomical joints to Living Voxel animation (2027-01-01)
+
+- Added a shared, class-scaled anatomical landmark map for 12 joints: left/right shoulders, elbows, wrists, hips, knees and ankles. The map is exposed through `group.userData.skeleton` and grouped by joint type in `group.userData.jointMap`.
+- Added particle-to-limb segment projection and pivot rotations: upper/lower arm motion now articulates around shoulder and elbow landmarks; legs articulate around hip and knee landmarks. Attack, cast, guard, dodge and locomotion contribute to joint angles rather than translating the entire limb cloud as one piece.
+- Preserved the overlapping soft-particle silhouette and the existing per-particle InstancedMesh representation. All three class presets use the same anatomical ratios scaled to their own height and width.
+- Validation: module syntax parsed; structural checks confirmed all 12 landmarks and arm/leg joint rotations; a lightweight runtime smoke test instantiated Fighter (500 particles), Archer (675) and Mage (1,030), exercised idle/attack/cast/guard/dash/hit/death/victory updates, and confirmed finite transforms for all particles.
+- No real browser/WebGL or iPhone visual/performance test has been performed. Default legacy models remain unchanged; this remains isolated to the `?livingVoxel=1` preview.
+- Code commit: 52336669e1ef403c3d0da778c61009752257f366. Staging deployment pending.

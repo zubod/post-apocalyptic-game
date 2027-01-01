@@ -302,8 +302,8 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     if(basicReady){
       const readyWalk=gaitBlend||0;
       const release=basicAttackAction?THREE.MathUtils.clamp(basicRelease,0,1):0;
-      const restore=basicAttackAction?1-smooth01(THREE.MathUtils.clamp((actionProgress-.72)/.28,0,1)):1;
-      const propVisible=THREE.MathUtils.clamp(1-release*.98,0,1)*restore;
+      const throwDip=basicAttackAction?Math.sin(Math.PI*smooth01(THREE.MathUtils.clamp((actionProgress-.16)/.68,0,1))):0;
+      const propVisible=THREE.MathUtils.clamp(1-throwDip*.97,0,1)*(activeAction==="death"||activeAction==="respawn"?0:1);
       basicPropPivot.visible=propVisible>.025;
       basicPropPivot.position.set(
         skeleton.rightWrist.x+(classKey==="mage"?.075:.10)+Math.sin(gaitPhase*.5)*readyWalk*.025,

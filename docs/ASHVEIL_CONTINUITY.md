@@ -3367,3 +3367,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: `hero-system.js` module syntax PASS; embedded `index.html` module syntax PASS; structural assertion confirms detached state overrides hand-prop visibility. No browser/WebGL visual test or iPhone test performed.
 - Code commit: `ad6e42bc5eacf007a90f50d7ea56b4148aa1ded9`. Staging deployment `dep-dcs2fsuc6qcc73fk04fg` — LIVE. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=276.
 - Next: visually verify the full throw, impact and return loop in the mobile staging build.
+
+
+## Stage 277 — Correct Living Voxel facing direction (2027-01-02)
+
+- Fixed the Living Voxel model facing opposite to its movement direction. The player movement yaw is already expressed in the model's forward-facing coordinate convention, so the extra 180-degree offset was incorrect.
+- Removed that extra `Math.PI` from both initial Living Voxel attachment and per-frame orientation synchronization. This keeps the facing direction correct from spawn and while turning/moving; movement vectors, camera, attack aiming, projectile direction and combat rules are unchanged.
+- The same shared orientation correction applies consistently to Living Voxel-controlled entities rather than introducing a player-only exception.
+- Validation: embedded `index.html` module syntax PASS; structural assertion confirms both orientation assignments use the target yaw with no extra half-turn. No real browser/WebGL visual, full-match, performance or iPhone test was performed.
+- Branch: `ashveil-development`. Index commit: `0d3f8b15bb835a36a23d09339339554059c1ad6c`. Staging deployment pending.
+- Next: verify forward/backward movement and all four turning directions in the mobile staging preview.

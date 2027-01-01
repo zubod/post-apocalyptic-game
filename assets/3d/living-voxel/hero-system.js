@@ -338,7 +338,13 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         if(t>.84&&(isAttack||isCast)){
           const wristX=rotateX(wrist.x,wrist.y,0,shoulder,shoulderPitch);
           const wristZ=rotateZ(wristX[0],wristX[1],0,shoulder,shoulderAngle);
-          p=rotateX(p[0],p[1],p[2],{x:wristZ[0],y:wristZ[1],z:0},(isAttack?strike*.22+followThrough*.12:castDrive*.16));
+          const wristPivot={x:wristZ[0],y:wristZ[1],z:0};
+          const wristSnap=isAttack
+            ?(attackStyle==="fighter" ? .34 : attackStyle==="archer" ? .22 : .27)*(strike*.72+followThrough*.28)
+            :bowCast?(left?-.10:.24)*(anticipation*.35+strike*.65)
+            :projectileCast ? .26*strike : sweepCast ? .18*followThrough : channelCast ? .08*castLift : 0;
+          p=rotateX(p[0],p[1],p[2],wristPivot,(isAttack?strike*.22+followThrough*.12:castDrive*.16));
+          p=rotateZ(p[0],p[1],p[2],wristPivot,wristSnap);
         }
         x=p[0];y=p[1];z=p[2];
       }else if(isLeg){
@@ -476,9 +482,20 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       z-=actionLean*h*(normalizedY>.4?1:.25);
       if(isCore&&(isAttack||isCast)){
         const segment=THREE.MathUtils.clamp((normalizedY-.42)/.34,0,1);
-        const yaw=part==="head"?-actionTwist*.18:actionTwist*(.38+.62*segment);
+        const classTwist=attackStyle==="fighter"?1.12:attackStyle==="archer" ? .82 : .94;
+        const upperBody=actionTwist*(.22+.78*segment)*(isAttack?classTwist:1);
+        const pelvisCounter=normalizedY<.60?-actionTwist*.19*THREE.MathUtils.clamp((.60-normalizedY)/.18,0,1):0;
+        const headCounter=part==="head"?-actionTwist*.34:0;
+        const yaw=upperBody+pelvisCounter+headCounter;
         const cy=Math.cos(yaw),sy=Math.sin(yaw),oldX=x,oldZ=z;
         x=oldX*cy+oldZ*sy;z=-oldX*sy+oldZ*cy;
+        // Transfer the centre of mass toward the braced side during wind-up,
+        // then let the chest travel past the hips during release.
+        if(part==="core"){
+          const transfer=(anticipation*.014-strike*.022+followThrough*.006)*h;
+          x+=(attackStyle==="archer"?-.35:1)*transfer*(bx<0?-1:1);
+          z+=h*(anticipation*.008-strike*.012)*(normalizedY>.55?1:.35);
+        }
         if(part==="head")y-=h*(anticipation*.004+strike*.006+followThrough*.002);
       }else if(isLeg&&isAttack){
         x+=actionTwist*by/h*(part==="leftLeg"?-.24:.24);

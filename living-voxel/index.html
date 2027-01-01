@@ -339,7 +339,7 @@ function makeTriangleMesh(){
  };
  const orientAdd=(a,b,c,insideCenter,outsideCenter)=>{
   const ax=pos[a*3],ay=pos[a*3+1],az=pos[a*3+2],bx=pos[b*3],by=pos[b*3+1],bz=pos[b*3+2],cx=pos[c*3],cy=pos[c*3+1],cz=pos[c*3+2];
-  const ux=by-ay,uy=bz-az,uz=bx-ax,vx=cz-az,vy=cx-ax,vz=cy-ay;
+  const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
   const nxv=uy*vz-uz*vy,nyv=uz*vx-ux*vz,nzv=ux*vy-uy*vx;
   const dx=outsideCenter[0]-insideCenter[0],dy=outsideCenter[1]-insideCenter[1],dz=outsideCenter[2]-insideCenter[2];
   if(nxv*dx+nyv*dy+nzv*dz<0)indices.push(a,c,b);else indices.push(a,b,c);

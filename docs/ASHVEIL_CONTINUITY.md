@@ -3097,3 +3097,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax — PASS; structural checks for wrist articulation, pelvis counter-rotation, head stabilization and staged weight transfer — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
 - Code commit: f4671cc5a62e048fcd5600c0347ac1e42cc49f11. Render staging deployment `dep-dcruk47b9u1s73bsg2fg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=251.
 - Next: assess the motion in the staging build and continue with class-specific cast/body language, avoiding changes to gameplay rules.
+
+
+## Stage 252 — Skill-specific Living Voxel cast gestures (2027-01-02)
+
+- Added presentation-only gesture profiles for existing skills: projectile releases, precision shots, bow draws, chained effects, broad sweeps, slams, defensive channels and healing gestures now have distinct arm reach, shoulder drive, elbow flexion, wrist release, torso twist and bracing emphasis.
+- Profiles are connected to the existing skill phase curve; the visual release follows the skill's configured wind-up/release/recovery timing. No skills, cards, buttons or damage types added. Damage, cooldowns, ranges, status effects, movement, controls and bot AI remain unchanged.
+- Validation: Living Voxel module syntax compiled — PASS; profile coverage and integration checks — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
+- Code commit: `8dd29ae94e9c51d9b6f44fb982a8918852a45570`. Staging deployment pending.
+- Next: continue refining class-specific cast silhouettes and secondary motion without altering combat rules.

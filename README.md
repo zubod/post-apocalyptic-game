@@ -1307,3 +1307,8 @@ Fixed the animation update hiding the detached spear on the frame after release.
 ### Stage 277 — Living Voxel facing direction
 
 Corrected the 180-degree orientation offset that made the Living Voxel model face backward relative to movement. Initial attachment and per-frame synchronization now use the same forward-facing yaw convention. Embedded JavaScript syntax and structural checks passed; no browser/WebGL or iPhone visual test was performed. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 278 — Right-hand weapons and Mage orb throw
+
+Corrected anatomical right-hand mapping for Living Voxel characters, made held Mage/Archer weapons follow the articulated wrist, and changed Mage basic attack to throw the exact held orb and materialize it back in the hand on impact (no return flight). JavaScript syntax and structural checks passed; no browser/WebGL or iPhone visual test was performed. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

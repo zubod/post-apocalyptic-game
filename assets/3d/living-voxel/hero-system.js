@@ -51,8 +51,8 @@ function buildRegions(h,w,d) {
     {c:[0,h*.705,0],r:[w*.33,h*.125,d*.31],weight:0.21,part:"core"},
     {c:[0,h*.565,0],r:[w*.265,h*.085,d*.27],weight:0.10,part:"core"},
     {c:[0,h*.49,0],r:[w*.255,h*.075,d*.25],weight:0.07,part:"core"},
-    {c:[-w*.285,h*.69,0],r:[w*.145,h*.16,d*.19],weight:0.09,part:"leftArm"},
-    {c:[w*.285,h*.69,0],r:[w*.145,h*.16,d*.19],weight:0.09,part:"rightArm"},
+    {c:[-w*.285,h*.69,0],r:[w*.145,h*.16,d*.19],weight:0.09,part:"rightArm"},
+    {c:[w*.285,h*.69,0],r:[w*.145,h*.16,d*.19],weight:0.09,part:"leftArm"},
     // Long thigh-to-ankle envelopes; the pelvis overlaps only the upper ends.
     {c:[-w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"leftLeg"},
     {c:[w*.195,h*.255,0],r:[w*.112,h*.245,d*.19],weight:0.12,part:"rightLeg"},
@@ -142,9 +142,9 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   // Anatomical landmarks are shared across classes and scaled from each class preset.
   // They are control pivots, not hard mesh boundaries: particles remain a soft, overlapping cloud.
   const skeleton={
-    leftShoulder:new THREE.Vector3(-w*.255,h*.78,0), rightShoulder:new THREE.Vector3(w*.255,h*.78,0),
-    leftElbow:new THREE.Vector3(-w*.355,h*.665,0), rightElbow:new THREE.Vector3(w*.355,h*.665,0),
-    leftWrist:new THREE.Vector3(-w*.415,h*.545,0), rightWrist:new THREE.Vector3(w*.415,h*.545,0),
+    leftShoulder:new THREE.Vector3(w*.255,h*.78,0), rightShoulder:new THREE.Vector3(-w*.255,h*.78,0),
+    leftElbow:new THREE.Vector3(w*.355,h*.665,0), rightElbow:new THREE.Vector3(-w*.355,h*.665,0),
+    leftWrist:new THREE.Vector3(w*.415,h*.545,0), rightWrist:new THREE.Vector3(-w*.415,h*.545,0),
     leftHip:new THREE.Vector3(-w*.185,h*.49,0), rightHip:new THREE.Vector3(w*.185,h*.49,0),
     leftKnee:new THREE.Vector3(-w*.205,h*.255,0), rightKnee:new THREE.Vector3(w*.205,h*.255,0),
     leftAnkle:new THREE.Vector3(-w*.215,h*.055,0), rightAnkle:new THREE.Vector3(w*.215,h*.055,0)
@@ -186,7 +186,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
   basicOrbMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   basicSpearMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const propDummy=new THREE.Object3D(),propColor=new THREE.Color();
-  let basicSpearThrown=false;
+  let basicSpearThrown=false,basicOrbThrown=false,basicOrbMaterialize=1;
   const orbPalette=[0x4d83c9,0x68c8df,0x8c7be1,0xc0e9f2];
   for(let n=0;n<22;n++){
     const a=n*2.399963,r=n===0?.025:.075+Math.sqrt(n/22)*.16;
@@ -230,6 +230,22 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     basicSpearMesh.visible=true;basicSpearThrown=false;return true;
   };
   group.userData.isBasicSpearThrown=()=>basicSpearThrown;
+  group.userData.throwBasicOrb=function(worldPosition,worldQuaternion){
+    if(classKey!=="mage"||basicOrbThrown)return null;
+    const parent=group.parent;if(!parent)return null;
+    basicPropPivot.remove(basicOrbMesh);parent.add(basicOrbMesh);
+    basicOrbMesh.position.copy(worldPosition);basicOrbMesh.quaternion.copy(worldQuaternion);
+    basicOrbMesh.scale.setScalar(1);basicOrbMesh.visible=true;basicOrbThrown=true;basicOrbMaterialize=1;
+    return basicOrbMesh;
+  };
+  group.userData.returnBasicOrb=function(){
+    if(classKey!=="mage"||!basicOrbThrown)return false;
+    if(basicOrbMesh.parent)basicOrbMesh.parent.remove(basicOrbMesh);
+    basicPropPivot.add(basicOrbMesh);basicOrbMesh.position.set(0,0,0);
+    basicOrbMesh.quaternion.identity();basicOrbMesh.scale.setScalar(.001);
+    basicOrbMesh.visible=true;basicOrbThrown=false;basicOrbMaterialize=0;return true;
+  };
+  group.userData.isBasicOrbThrown=()=>basicOrbThrown;
 
   group.userData.modules=[];
   group.userData.attachVoxelModule=function(module,socket="back"){
@@ -322,20 +338,30 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const throwDip=basicAttackAction&&classKey!=="archer"?Math.sin(Math.PI*smooth01(THREE.MathUtils.clamp((actionProgress-.16)/.68,0,1))):0;
       const propVisible=THREE.MathUtils.clamp(1-throwDip*.97,0,1)*(activeAction==="death"||activeAction==="respawn"?0:1)*(classKey==="archer"&&basicSpearThrown?0:1);
       basicPropPivot.visible=propVisible>.025;
-      basicPropPivot.position.set(
-        skeleton.rightWrist.x+(classKey==="mage"?.075:.10)+Math.sin(gaitPhase*.5)*readyWalk*.025,
-        skeleton.rightWrist.y+(classKey==="mage"?.12:.08)+Math.sin(gaitPhase*2)*readyWalk*.018,
-        skeleton.rightWrist.z+(classKey==="mage"?.20:.13)
-      );
-      basicPropPivot.rotation.set(
-        classKey==="mage"?-.24+Math.sin(gaitPhase)*readyWalk*.045: -.10+Math.sin(gaitPhase)*readyWalk*.07,
-        classKey==="mage"?.18:-.12,
-        classKey==="mage" ? -.18+Math.sin(gaitPhase*.5)*readyWalk*.035 : -.32+Math.sin(gaitPhase)*readyWalk*.06
-      );
-      const propScale=classKey==="mage"?.92+.10*Math.sin(time*3.1):.94+.035*Math.sin(time*2.2);
+      // Keep the weapon anchored to the articulated right wrist.
+      const rs=skeleton.rightShoulder,re=skeleton.rightElbow,rw=skeleton.rightWrist;
+      const armSwing=gait*gaitAmp,readyArm=basicReady&&!isAttack&&!isCast?(classKey==="mage"?.30:.13):0;
+      const prep=isAttack?anticipation*(classKey==="fighter"?.48:.30):0;
+      const drive=isAttack?strike*(classKey==="fighter"?-.78:classKey==="archer"?(attackVariant===2?-.58:-.42):(attackVariant===1?-.72:attackVariant===2?-.46:-.58)):0;
+      const cdrive=isCast?(projectileCast?strike*.48:sweepCast?strike*.66:followThrough*.18)*castGesture.reach:0;
+      const sp=armSwing*.14+prep*.22+drive+castLiftAmount*(channelCast ? .48 : .20)+cdrive+readyArm+(bowCast ? .78*(anticipation*.92+strike*.12-followThrough*.10):0)+(isAttack?recoveryBlend*(classKey==="fighter"?.075:.04):0)+(isCast?castSettle*(classKey==="fighter"?.065:classKey==="archer"?.035:-.018):0)+(mageSpellCast?(mageGather*(mageGravityCast?-.62:mageSigilCast?-.34:-.20)+mageRelease*(mageOrbCast?.42:mageChainCast?.52:mageRiftCast?.46:mageGravityCast?.30:mageSigilCast?.20:mageSustainCast?.12:.16)):0);
+      const sa=armSwing*.24+(bowCast ? .22*(anticipation*.72+bowRelease*.28):0)+(isAttack?(prep*.32+drive*.48+recoveryBlend*.055):0)+(isCast?(castLiftAmount*.30*castGesture.shoulder+cdrive*.28)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045):0)+(mageSpellCast?(mageGather*(mageGravityCast?.28:mageSigilCast?.42:.18)+mageRelease*(mageRiftCast?.44:mageChainCast?.28:mageOrbCast?.20:mageSigilCast?.12:.08)):0);
+      const ea=.10+armSwing*.08+(basicReady&&!isAttack&&!isCast?(classKey==="mage"?.78:.48):0)+(bowCast ? .86*anticipation-.16*bowRelease:0)+(isAttack?(prep*.62-strike*.58+followThrough*.14+recoveryBlend*.18):0)+(isCast?(bowCast?.72*anticipation:channelCast?-.54*castLiftAmount*castGesture.elbow:projectileCast?-.34*castLiftAmount*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLiftAmount*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLiftAmount*castGesture.elbow)+castSettle*(classKey==="mage"?-.045:classKey==="archer"?.075:.12):0)+(mageSpellCast?(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0);
+      const rx=(p,o,a)=>{const dy=p.y-o.y,dz=p.z-o.z,c=Math.cos(a),n=Math.sin(a);return new THREE.Vector3(p.x,o.y+dy*c-dz*n,o.z+dy*n+dz*c)};
+      const rz=(p,o,a)=>{const dx=p.x-o.x,dy=p.y-o.y,c=Math.cos(a),n=Math.sin(a);return new THREE.Vector3(o.x+dx*c-dy*n,o.y+dx*n+dy*c,p.z)};
+      let wristPose=rz(rx(rw,rs,sp),rs,sa),elbowPose=rz(rx(re,rs,sp),rs,sa);
+      wristPose=rx(wristPose,elbowPose,ea);
+      basicPropPivot.position.set(wristPose.x+(classKey==="mage"?.075:.10),wristPose.y+(classKey==="mage"?.12:.08),wristPose.z+(classKey==="mage"?.20:.13));
+      basicPropPivot.rotation.set(sp*.34+(classKey==="mage"?-.24:-.10),classKey==="mage"?.18:-.12,sa*.55+ea*.30+(classKey==="mage"?-.18:-.32));
+      const propScale=classKey==="mage" ? .92+.10*Math.sin(time*3.1):.94+.035*Math.sin(time*2.2);
       basicPropPivot.scale.setScalar(propScale*Math.max(.001,propVisible));
+      if(classKey==="mage"&&basicOrbMaterialize<1){
+        basicOrbMaterialize=Math.min(1,basicOrbMaterialize+Math.max(0,dt)/.22);
+        const e=basicOrbMaterialize*basicOrbMaterialize*(3-2*basicOrbMaterialize);
+        basicOrbMesh.scale.setScalar(Math.max(.001,e));
+      }
       if(classKey==="mage"){
-        basicOrbMesh.visible=propVisible>.025;basicSpearMesh.visible=false;
+        basicOrbMesh.visible=basicOrbThrown||propVisible>.025;basicSpearMesh.visible=false;
       }else{
         basicOrbMesh.visible=false;basicSpearMesh.visible=basicSpearThrown||propVisible>.025;
       }

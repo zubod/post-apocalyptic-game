@@ -209,7 +209,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     basicSpearMesh.setMatrixAt(n,propDummy.matrix);propColor.setHex(p[4]);basicSpearMesh.setColorAt(n,propColor);
   }
   for(const propMesh of [basicOrbMesh,basicSpearMesh]){propMesh.frustumCulled=false;propMesh.instanceMatrix.needsUpdate=true;if(propMesh.instanceColor)propMesh.instanceColor.needsUpdate=true;basicPropPivot.add(propMesh)}
-  basicPropPivot.add(new THREE.Group());group.add(basicPropPivot);
+  group.add(basicPropPivot);
   basicOrbMesh.visible=classKey==="mage";basicSpearMesh.visible=classKey==="archer";
   basicPropPivot.visible=classKey==="mage"||classKey==="archer";
   group.userData.basicPropPivot=basicPropPivot;
@@ -300,7 +300,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       fanWeaponPivot.scale.set(.92,.001,.92);
     }
     if(basicReady){
-      const readyWalk=walkBlend||0;
+      const readyWalk=gaitBlend||0;
       const release=basicAttackAction?THREE.MathUtils.clamp(basicRelease,0,1):0;
       const restore=basicAttackAction?1-smooth01(THREE.MathUtils.clamp((actionProgress-.72)/.28,0,1)):1;
       const propVisible=THREE.MathUtils.clamp(1-release*.98,0,1)*restore;
@@ -388,7 +388,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
     gaitBlend+=(walkTarget-gaitBlend)*(1-Math.exp(-blendDt*(walkTarget>gaitBlend?10:7)));
     runBlendSmooth+=(runTarget-runBlendSmooth)*(1-Math.exp(-blendDt*8));
     const runBlend=runBlendSmooth;
-    const walkBlend=gaitBlend;
+    const gaitBlend=gaitBlend;
     const idle=Math.max(0,1-gaitBlend);
     const gaitFrequency=1.25+runBlend*.70;
     gaitPhase+=blendDt*Math.PI*2*gaitFrequency*gaitBlend;
@@ -409,7 +409,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       const gaitRate=gaitFrequency*2*Math.PI;
       const gait=Math.sin(gaitPhase);
       const gaitOpposite=-gait;
-      const gaitAmp=walkBlend*(.72+runBlend*.28);
+      const gaitAmp=gaitBlend*(.72+runBlend*.28);
       const isLeg=part==="leftLeg"||part==="rightLeg";
       const isArm=part==="leftArm"||part==="rightArm";
       const isCore=part==="core"||part==="halo"||part==="head";
@@ -501,7 +501,8 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
         const shoulderAngle=swing*.24+(bowCast?(left?-.16:.22)*(anticipation*.72+bowRelease*.28):0)+(isAttack?(attackPrep*.32+attackDrive*.48+attackRecovery*.055+comboSweep*strike):0)+(isCast?(castLift*(channelCast ? .52 : .30)*castGesture.shoulder+castDrive*.28)*(left?.62:1)+castSettle*(classKey==="mage"?-.055:classKey==="archer"?.025:.045)*(left?-.62:1):0)+(mageSpellCast?(left?-.62:1)*(mageGather*(mageGravityCast?.28:mageSigilCast?.42:.18)+mageRelease*(mageRiftCast?.44:mageChainCast?.28:mageOrbCast?.20:mageSigilCast?.12:.08)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?-.10+fanArmSweep*.22:0);
         const comboElbow=attackVariant===2?-.24:attackVariant===1?.12:0;
         const readyElbow=basicReady&&!left&&!isAttack&&!isCast?(classKey==="mage"?.78:.48):0;
-        const elbowAngle=.10+swing*.08+readyElbow+(bowCast?(left?-.18:.86)*anticipation+(left?.05:-.16)*bowRelease:0)+(isAttack?(attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift*castGesture.elbow:projectileCast?-.34*castLift*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLift*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLift*castGesture.elbow)+castSettle*(classKey==="fighter"?.12:classKey==="archer"?.075:-.045):0)+(mageSpellCast?(left?-.52:1)*(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?.94+fanArmSweep*.10:0);
+        const fighterPunchElbow=isAttack&&attackStyle==="fighter"?(attackPrep*.82-strike*.78+followThrough*.20+attackRecovery*.18+comboElbow*strike):0;
+        const elbowAngle=.10+swing*.08+readyElbow+(bowCast?(left?-.18:.86)*anticipation+(left?.05:-.16)*bowRelease:0)+(isAttack?(attackStyle==="fighter"?fighterPunchElbow:attackPrep*.62-strike*.58+followThrough*.14+attackRecovery*.18+comboElbow*strike):0)+(isCast?(bowCast?(left?-.12:.72)*anticipation:channelCast?-.54*castLift*castGesture.elbow:projectileCast?-.34*castLift*castGesture.elbow-.32*strike*castGesture.elbow:sweepCast?-.22*castLift*castGesture.elbow-.18*strike*castGesture.elbow:-.22*castLift*castGesture.elbow)+castSettle*(classKey==="fighter"?.12:classKey==="archer"?.075:-.045):0)+(mageSpellCast?(left?-.52:1)*(mageGather*(mageGravityCast?.46:mageSigilCast?.30:.20)+mageRelease*(mageChainCast?.34:mageOrbCast?.22:mageRiftCast?.30:mageSustainCast?-.12:.12)):0)+((activeAction==="guard"||activeAction==="block")?-.48*actionFade:0)+(fanWeaponAction&&!left?.94+fanArmSweep*.10:0);
         let p=rotateX(x,y,z,shoulder,shoulderPitch);
         p=rotateZ(p[0],p[1],p[2],shoulder,shoulderAngle);
         if(t>.42){
@@ -554,7 +555,7 @@ export function createLivingVoxelHero(THREE, classKey="fighter") {
       }
       // Idle breathing and a soft, continuous particle drift.
       const breath=Math.sin(time*2.15+normalizedY*2.4)*.012*h*idle;
-      if(isLeg&&turnBlend>.01&&walkBlend<.08){const side=part==="leftLeg"?-1:1;x-=side*turnBlend*.0025*h;z+=turnBlend*.003*h;}
+      if(isLeg&&turnBlend>.01&&gaitBlend<.08){const side=part==="leftLeg"?-1:1;x-=side*turnBlend*.0025*h;z+=turnBlend*.003*h;}
       y+=breath*(normalizedY>.43?1:.35);
       z+=Math.sin(time*1.7+phase)*.008*h*idle;
       if(part==="head"){

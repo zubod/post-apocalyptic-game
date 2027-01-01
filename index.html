@@ -340,30 +340,37 @@ function hero(color,scale=1){
 function setHeroTeam(model,team){const c=team==='enemy'?0xff343d:0x38e879;if(model.userData.teamRing){model.userData.teamRing.fill.material.color.setHex(c);model.userData.teamRing.edge.material.color.setHex(c)}}
 let playerRespawnUntil=0,playerRespawnAt=0,playerRespawning=false,respawnDisplaySecond=-1;let player=hero(0x914e49);setHeroTeam(player,'ally');player.position.set(0,0,39*arenaMapScale);player.rotation.y=Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});
 const ASHVEIL_MODEL_PREVIEW=new URLSearchParams(location.search).get('modelPreview')==='1';
+let ASHVEIL_PREVIEW_TAG=null;
+function applyAshveilPreviewModel(target){
+ if(!ASHVEIL_MODEL_PREVIEW||!ASHVEIL_GLTF_LOADER||!target)return;
+ const previewLoader=new ASHVEIL_GLTF_LOADER();
+ previewLoader.load('/assets/3d/experimental/ashveil_archer_preview.glb',gltf=>{
+  if(target!==player)return;
+  const candidate=gltf.scene;
+  candidate.name='ASHVEIL_Experimental_Archer';
+  candidate.rotation.y=Math.PI;
+  candidate.scale.setScalar(.6667);
+  candidate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+  const bounds=new T.Box3().setFromObject(candidate);
+  if(Number.isFinite(bounds.min.y))candidate.position.y-=bounds.min.y;
+  const rings=target.userData.teamRing;
+  target.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
+  target.add(candidate);
+  target.userData.previewModel=candidate;
+  if(ASHVEIL_PREVIEW_TAG)ASHVEIL_PREVIEW_TAG.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК';
+  say('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
+ },undefined,error=>{
+  console.warn('ASHVEIL candidate model failed to load',error);
+  if(ASHVEIL_PREVIEW_TAG)ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗКИ GLB · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА';
+ });
+}
 if(ASHVEIL_MODEL_PREVIEW){
- const previewTag=document.createElement('div');
- previewTag.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЗАГРУЗКА...';
- Object.assign(previewTag.style,{position:'fixed',top:'max(54px,calc(env(safe-area-inset-top) + 48px))',left:'50%',transform:'translateX(-50%)',zIndex:'9999',padding:'8px 12px',border:'1px solid #c5a46d',borderRadius:'8px',background:'#17151df2',color:'#f0d7aa',fontSize:'10px',fontWeight:'800',letterSpacing:'.04em',whiteSpace:'nowrap',pointerEvents:'none',textShadow:'0 1px 3px #000'});
- document.body.appendChild(previewTag);
- const previewStatus=(message)=>{previewTag.textContent=message};
- if(ASHVEIL_GLTF_LOADER){
-  const previewLoader=new ASHVEIL_GLTF_LOADER();
-  previewLoader.load('/assets/3d/experimental/ashveil_archer_preview.glb',gltf=>{
-   const candidate=gltf.scene;
-   candidate.name='ASHVEIL_Experimental_Archer';
-   candidate.rotation.y=Math.PI;
-   candidate.scale.setScalar(.6667);
-   candidate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-   const bounds=new T.Box3().setFromObject(candidate);
-   if(Number.isFinite(bounds.min.y))candidate.position.y-=bounds.min.y;
-   const rings=player.userData.teamRing;
-   player.traverse(o=>{if(o.isMesh&&o!==rings?.fill&&o!==rings?.edge)o.visible=false});
-   player.add(candidate);
-   player.userData.previewModel=candidate;
-   previewStatus('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
-   say('ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЛУЧНИК');
-  },undefined,error=>{console.warn('ASHVEIL candidate model failed to load',error);previewStatus('ОШИБКА ЗАГРУЗКИ GLB · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА')});
- }else previewStatus('ОШИБКА ЗАГРУЗЧИКА GLTF · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА');
+ ASHVEIL_PREVIEW_TAG=document.createElement('div');
+ ASHVEIL_PREVIEW_TAG.textContent='ЭКСПЕРИМЕНТАЛЬНАЯ МОДЕЛЬ · ЗАГРУЗКА...';
+ Object.assign(ASHVEIL_PREVIEW_TAG.style,{position:'fixed',top:'max(54px,calc(env(safe-area-inset-top) + 48px))',left:'50%',transform:'translateX(-50%)',zIndex:'9999',padding:'8px 12px',border:'1px solid #c5a46d',borderRadius:'8px',background:'#17151df2',color:'#f0d7aa',fontSize:'10px',fontWeight:'800',letterSpacing:'.04em',whiteSpace:'nowrap',pointerEvents:'none',textShadow:'0 1px 3px #000'});
+ document.body.appendChild(ASHVEIL_PREVIEW_TAG);
+ if(ASHVEIL_GLTF_LOADER)applyAshveilPreviewModel(player);
+ else ASHVEIL_PREVIEW_TAG.textContent='ОШИБКА ЗАГРУЗЧИКА GLTF · ШТАТНАЯ МОДЕЛЬ ОСТАВЛЕНА';
 }
 function clearPlayerPendingSkills(){
  for(let i=skillProjectiles.length-1;i>=0;i--){const p=skillProjectiles[i];scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}
@@ -780,7 +787,7 @@ const classData={
 let classConfig=classData[selectedClass];
 function selectClass(key){
  if(active||!classData[key])return;selectedClass=key;classConfig=classData[key];
- const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;
+ const pos=player.position.clone();scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)applyAshveilPreviewModel(player);
  document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('active',b.dataset.class===key));
  $('classMeta').textContent=classConfig.desc+' · Пассив: '+classConfig.passiveName+' — '+classConfig.passiveDesc;$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;ui();
 }

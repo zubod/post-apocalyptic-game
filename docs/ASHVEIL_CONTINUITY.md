@@ -2989,3 +2989,5 @@
 - Validation: embedded game module syntax — PASS; wall collision records and collision/path functions retained — PASS; perimeter/interior wall voxel construction — PASS; three ground-detail batches — PASS. No real browser/WebGL render, full match or iPhone visual/performance test was performed.
 - Code commit: `0e86f3b08140efbf269b37b672fa26c4d5916acc`. Staging deployment pending.
 - Next: refine natural terrain transitions and map-side environmental landmarks while protecting sightlines and movement readability.
+
+- Render staging deployment `dep-dcrsnk0m7kps73ah36eg` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=240. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

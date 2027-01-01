@@ -2999,5 +2999,6 @@
 - Added a broken-stone scatter along the edges of the combat lanes plus low root-like moss fragments to create a softer transition into the existing outer grass. Central combat space remains clear. New ground details are batched in two InstancedMesh clusters to limit draw-call growth.
 - Retained the continuous ground plane; no decorative tile grid or broad paving layer was reintroduced.
 - Validation: embedded game module syntax — PASS; wall voxel construction — PASS; batched lane-fragment/root clusters — PASS; base floor plane retained — PASS. No browser/WebGL render, full match or iPhone visual/performance test was performed.
-- Code commit: `5fde96a711ada5a45740880a9833e3d2c1761566`. Staging deployment pending.
+- Code commit: `5fde96a711ada5a45740880a9833e3d2c1761566`.
 - Next: assess the visual balance of wall silhouettes and ground density in a real device render, then refine only the areas that still read as empty or visually noisy.
+- Render staging deployment `dep-dcrsqa3l550s73brvl8g` confirmed **live** on 2027-01-01. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=241. Changes only on `ashveil-development`; main, ashveil-moba, Production and the separate Render PvP service remain untouched.

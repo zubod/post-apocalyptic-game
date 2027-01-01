@@ -607,7 +607,7 @@ function addArenaBoundary(){
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
- const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[],forestFloorPatches=[],forestBloomStems=[],forestBloomHeads=[],causewaySlabs=[],causewayInlays=[],causewaySeams=[];
+ const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[],forestFloorPatches=[],forestBloomStems=[],forestBloomHeads=[],causewaySlabs=[],causewayInlays=[],causewaySeams=[],centralMedallionRims=[],centralMedallionGlyphs=[],centralMedallionMoss=[];
  const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
  // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
  for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
@@ -774,6 +774,35 @@ function addArenaGroundCover(){
    causewaySeams.push([px,.028,pz,.085+hash(px,pz,163)*.045,0,angle,0,seam%3?0x596d4d:0x718052]);
   }
  }
+ // Stage 274: small inset waystone medallions give the central arena recognizable landmarks.
+ // They sit in the narrow side shoulders of the fighting lane and remain almost flush with the floor.
+ for(const side of [-1,1])for(let index=0;index<3;index++){
+  const cx=side*(2.92+(index%2)*.08),cz=[-25,0,25][index]+(hash(side,index,171)-.5)*.8;
+  const rotation=hash(side,index,172)*Math.PI*.5;
+  // Broken ring segments read as an old circular marker without forming a raised obstacle.
+  for(let segment=0;segment<12;segment++){
+   const angle=segment/12*Math.PI*2+rotation;
+   const radius=.49+hash(cx,segment,173)*.045;
+   const px=cx+Math.cos(angle)*radius,pz=cz+Math.sin(angle)*radius;
+   const size=.105+hash(px,pz,174)*.035;
+   const tint=segment%4===0?0xa69b7d:segment%3===0?0x858875:0x687262;
+   centralMedallionRims.push([px,.045+hash(px,pz,175)*.012,pz,size,0,angle,0,tint]);
+   if(segment%3===1)centralMedallionRims.push([px-Math.cos(angle)*.1,.052,pz-Math.sin(angle)*.1,size*.48,0,angle+.35,0,0xaaa184]);
+  }
+  // Four short inset strokes form a quiet compass-like motif, not a bright gameplay marker.
+  for(let arm=0;arm<4;arm++){
+   const angle=arm*Math.PI*.5+rotation;
+   const length=arm%2?.2:.27;
+   const gx=cx+Math.cos(angle)*.17,gz=cz+Math.sin(angle)*.17;
+   centralMedallionGlyphs.push([gx,.054,gz,length*.42,0,angle,0,arm===0?0xb3a47d:0x87927c]);
+   centralMedallionGlyphs.push([cx+Math.cos(angle)*.34,.05,cz+Math.sin(angle)*.34,.075,0,angle,0,0x9b9479]);
+  }
+  // A few dark moss chips break the perfect circle and blend it into the worn causeway.
+  for(let chip=0;chip<5;chip++){
+   const angle=chip*1.2566+rotation+.2,r=.59+hash(cz,chip,176)*.09;
+   centralMedallionMoss.push([cx+Math.cos(angle)*r,.03,cz+Math.sin(angle)*r,.075+hash(cx,chip,177)*.035,0,angle,0,chip%2?0x596d4d:0x718052]);
+  }
+ }
  // Stage 269: shallow, broken stone shelves add readable terrain relief along both side shoulders.
  // Their profile stays ankle-low and outside the central combat corridor; all pieces are batched.
  for(const side of [-1,1])for(let pocket=0;pocket<15;pocket++){
@@ -834,8 +863,9 @@ function addArenaGroundCover(){
  const forestFloorMesh=createVoxelCluster(forestFloorPatches,0x596d4d),forestBloomStemMesh=createVoxelCluster(forestBloomStems,0x617b62),forestBloomHeadMesh=createVoxelCluster(forestBloomHeads,0x9ca8a0);
  const terrainShelfMesh=createVoxelCluster(terrainShelves,0x626e5b),terrainMossMesh=createVoxelCluster(terrainMossSeams,0x566d48);
  const causewaySlabMesh=createVoxelCluster(causewaySlabs,0x777d6b),causewayInlayMesh=createVoxelCluster(causewayInlays,0x9a8d69),causewaySeamMesh=createVoxelCluster(causewaySeams,0x596d4d);
+ const centralMedallionRimMesh=createVoxelCluster(centralMedallionRims,0x858875),centralMedallionGlyphMesh=createVoxelCluster(centralMedallionGlyphs,0x9b9479),centralMedallionMossMesh=createVoxelCluster(centralMedallionMoss,0x596d4d);
  const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48),trackMesh=createVoxelCluster(laneFragments,0x777b69),rootMesh=createVoxelCluster(edgeRoots,0x566d48);
- for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,causewaySlabMesh,causewayInlayMesh,causewaySeamMesh,fallenRootwoodMesh,rootwoodMossMesh,understoryLeafMesh,understoryStemMesh,forestMushroomMesh,forestFloorMesh,forestBloomStemMesh,forestBloomHeadMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+ for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh,causewaySlabMesh,causewayInlayMesh,causewaySeamMesh,centralMedallionRimMesh,centralMedallionGlyphMesh,centralMedallionMossMesh,fallenRootwoodMesh,rootwoodMossMesh,understoryLeafMesh,understoryStemMesh,forestMushroomMesh,forestFloorMesh,forestBloomStemMesh,forestBloomHeadMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
 }
 
 addArenaBoundary();

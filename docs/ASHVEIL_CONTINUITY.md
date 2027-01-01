@@ -3143,3 +3143,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: Living Voxel module syntax — PASS; deterministic 60 Hz blend checks — PASS (start/stop settle smoothly, weights remain bounded 0–1, idle restores to zero gait). No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
 - Changes only on `ashveil-development`; no new skills/cards/buttons, no bot-AI work, and no Production/main changes. Staging deployment pending.
 - Next: refine pivot-turn body balance and class-specific locomotion accents while keeping turning-in-place distinct from walking.
+
+
+### Stage 257 — Minimal top-right match HUD (2027-01-02)
+
+- Removed the left and center top information panels completely to open the arena view.
+- Kept a compact panel in the top-right corner containing only match K/D/A and hero level/XP. Replaced text labels with icons: single sword for kills, skull for deaths, crossed swords for assists; numeric values remain visible and labels are available as accessible titles.
+- Removed visible HP text/bar, gold, equipment and mode/objective information from the remaining panel. Legacy HUD data nodes are retained in a hidden container because existing gameplay/UI update code still references them; no health, damage, gold, equipment, objective, progression or match-stat logic was changed.
+- Level and XP are now shown consistently in both Arena and Expedition modes.
+- Validation: embedded game module syntax — PASS; top HUD markup replacement — PASS; hidden data-node retention for existing update code — PASS; level/XP display expression — PASS. No real browser/WebGL render, full-match or iPhone visual/performance test was performed.
+- Changes only on `ashveil-development`; no gameplay, skill, bot AI, map or Production/main changes. Code commit: `8a4f9bb38575121ec434ff1d3193822cbbd0852b`. Staging deployment pending.
+- Next: check the compact HUD's actual spacing and legibility on a phone-sized viewport, then continue the planned presentation polish.

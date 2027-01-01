@@ -607,7 +607,7 @@ function addArenaBoundary(){
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
- const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[];
+ const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[];
  const hash=(x,z,k=0)=>{const n=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
  // Sparse natural grass follows the wall margins and jungle pockets; lanes stay legible.
  for(let x=-9.25;x<=9.25;x+=.48)for(let z=-48;z<=48;z+=.72){
@@ -650,6 +650,28 @@ function addArenaGroundCover(){
    edgeRoots.push([x+Math.cos(a)*r,.035,z+Math.sin(a)*r,.11+hash(x,z,j+57)*.08,0,a,0,j===0?0x566d48:0x718456]);
   }
  }
+ // Stage 269: shallow, broken stone shelves add readable terrain relief along both side shoulders.
+ // Their profile stays ankle-low and outside the central combat corridor; all pieces are batched.
+ for(const side of [-1,1])for(let pocket=0;pocket<15;pocket++){
+  const z=-42+pocket*6+(hash(side,pocket,71)-.5)*1.25;
+  const cx=side*(5.55+hash(side,pocket,72)*.92);
+  const cz=z;
+  for(let gx=0;gx<5;gx++)for(let gz=0;gz<4;gz++){
+   const roll=hash(cx+gx,cz+gz,73);
+   if(roll<.19)continue;
+   const px=cx+(gx-2)*.24+(hash(gx,cz,74)-.5)*.11;
+   const pz=cz+(gz-1.5)*.27+(hash(px,gz,75)-.5)*.12;
+   const size=.13+hash(px,pz,76)*.13;
+   const tint=roll>.82?0x8f8b72:roll>.57?0x747c68:roll>.36?0x626e5b:0x56634f;
+   terrainShelves.push([px,.045+hash(px,pz,77)*.045,pz,size,0,(hash(px,pz,78)-.5)*.32,0,tint]);
+   if(roll>.72)terrainShelves.push([px+side*.08,.105,pz+.06,size*.58,0,side*.12,0,0x8e896f]);
+  }
+  // Fine moss seams break up the hard edges of each shelf without raising its silhouette.
+  for(let n=0;n<7;n++){
+   const a=n/6*Math.PI*2,rx=.63+hash(cx,n,79)*.12,rz=.43+hash(cz,n,80)*.1;
+   terrainMossSeams.push([cx+Math.cos(a)*rx,.035,cz+Math.sin(a)*rz,.105+hash(cx,n,81)*.055,0,a,0,n%3===0?0x718456:0x566d48]);
+  }
+ }
  // Stage 247: exposed root buttresses and fern fans make the wall-foot transition
  // read as a living forest edge. They stay low and in the outer margin, clear of lanes.
  const rootButtresses=[],fernFans=[];
@@ -683,8 +705,9 @@ function addArenaGroundCover(){
   }
  }
  const rootButtressMesh=createVoxelCluster(rootButtresses,0x665b43),fernFanMesh=createVoxelCluster(fernFans,0x718b54);
+ const terrainShelfMesh=createVoxelCluster(terrainShelves,0x626e5b),terrainMossMesh=createVoxelCluster(terrainMossSeams,0x566d48);
  const grassMesh=createVoxelCluster(grass,0x65794d),stoneMesh=createVoxelCluster(stones,0x777b69),mossMesh=createVoxelCluster(moss,0x566d48),trackMesh=createVoxelCluster(laneFragments,0x777b69),rootMesh=createVoxelCluster(edgeRoots,0x566d48);
- for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
+ for(const mesh of [grassMesh,stoneMesh,mossMesh,trackMesh,rootMesh,rootButtressMesh,fernFanMesh,terrainShelfMesh,terrainMossMesh]){mesh.castShadow=false;mesh.receiveShadow=true;arenaStaticRoot.add(mesh)}
 }
 
 addArenaBoundary();

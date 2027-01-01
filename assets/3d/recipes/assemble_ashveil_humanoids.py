@@ -432,3 +432,5 @@ if __name__ == "__main__":
     if len(argv) != 7:
         raise SystemExit("usage: assemble_ashveil_humanoids.py -- <archer|fighter> <body.glb> <head.glb> <hair.glb> <armour.glb|NONE> <out.glb> <preview_dir>")
     build(*argv)
+
+# Stage 208: retain full assembly script with constant Mix-node flattening.

@@ -568,6 +568,33 @@ function addArenaBoundary(){
    add(x+.72,1.55,z+side*.29,.29,0x9b9278);
   }
  }
+ // Stage 248: shallow heraldic recesses and hanging voxel ivy enrich the long wall faces.
+ // All pieces join the existing perimeter-wall batch; wall collision is unchanged.
+ for(const side of [-1,1]){
+  const x=side*halfX;
+  for(let z=-halfZ+10;z<halfZ-4;z+=11.6){
+   const faceX=x+side*.285;
+   // Dark inset tablet, stepped limestone frame and a restrained moss-green crest.
+   add(faceX,2.12,z,.82,0x343d38);
+   add(faceX+side*.035,2.72,z,.46,0xa09376);
+   add(faceX+side*.035,1.52,z,.46,0x9b9278);
+   add(faceX+side*.035,2.12,z-.48,.42,0x8c8a70);
+   add(faceX+side*.035,2.12,z+.48,.42,0x8c8a70);
+   add(faceX+side*.075,2.23,z,.24,0x718456);
+   add(faceX+side*.09,2.02,z,.16,0xc0a477);
+   // Broken ivy strands descend from alternating upper corners.
+   for(let strand=0;strand<2;strand++){
+    const startZ=z+(strand===0?-.58:.58),lean=strand===0?-.18:.16;
+    for(let leaf=0;leaf<5;leaf++){
+     const t=leaf/4,yy=2.92-t*1.48;
+     const zz=startZ+lean*t+Math.sin(t*Math.PI*1.5+strand)*.09;
+     const xx=faceX+side*(.08+Math.sin(t*Math.PI)*.07);
+     add(xx,yy,zz,.13,leaf%2?0x718456:0x566d48);
+     if(leaf===2||leaf===4)add(xx+side*.045,yy-.08,zz+(strand===0?.12:-.12),.105,0x87945d);
+    }
+   }
+  }
+ }
  // Layered corner bastions with inset stone bands.
  for(const x of [-halfX,halfX])for(const z of [-halfZ,halfZ]){
   for(let level=0;level<13;level++){

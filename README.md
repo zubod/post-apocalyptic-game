@@ -971,3 +971,8 @@ The first procedural blockout hero models were rejected and are not used by the 
 
 - Death cubes now collapse into a tighter heap, continue falling until every particle settles on the arena floor, and no longer freeze mid-air due to a simulation timeout.
 - Preserves the death-location spectator view and reassembles the hero on respawn. See `docs/ASHVEIL_CONTINUITY.md` for the stage log.
+
+
+### Stage 230 — Death breakup spread
+
+- Restored outward radial breakup at half the original horizontal impulse, with a similarly reduced vertical launch. Compact floor settling and persistent death heap behavior remain in place.

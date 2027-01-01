@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 7.3 — Closed Voxel Seams</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Living Voxel 7.4 — Watertight Triangle Surface</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#edf2fa;font:14px system-ui}canvas{display:block;touch-action:none}#hint{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#8e9bad;font-size:11px;pointer-events:none}
 </style></head><body>
@@ -227,7 +227,7 @@ function field(x,y,z){
   best+=groove(segmentDistance(x,y,side*.035,.865,side*.073,.805),.014,.00055);
  }
  // A broader, deeper central recess with a firmer transition; no raised center or paired side bulges.
- best+=.0805*Math.exp(-Math.pow(Math.abs(x)/.138,4)-Math.pow(Math.abs(y-.939)/.144,4))*frontWeight;
+ best+=.2415*Math.exp(-Math.pow(Math.abs(x)/.414,4)-Math.pow(Math.abs(y-.939)/.432,4))*frontWeight;
  // A shallow, softly blended oval navel recess, lowered on the abdominal wall.
  // Smooth subtraction avoids a sharp rim or detached voxel fragments.
  const nx=x/.014, ny=(y-1.115)/.016, nz=(z-.081)/.022;
@@ -311,8 +311,66 @@ function makeVoxels(){
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
- stats.textContent='LIVING VOXEL 7.3 · CLOSED VOXEL SEAMS 2027-01-02';
+ stats.textContent='LIVING VOXEL 7.4 · WATERTIGHT TRIANGLE SURFACE 2027-01-02';
  
+}
+
+function makeTriangleMesh(){
+ stats.textContent='Построение замкнутой треугольной поверхности…';
+ const step=.0105, minX=-.49,minY=.014,minZ=-.215;
+ const nx=Math.ceil(.98/step)+1,ny=Math.ceil(1.91/step)+1,nz=Math.ceil(.43/step)+1;
+ const total=nx*ny*nz, values=new Float32Array(total), kindsGrid=new Uint8Array(total);
+ const id=(x,y,z)=>(z*ny+y)*nx+x;
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+  const f=field(minX+x*step,minY+y*step,minZ+z*step),i=id(x,y,z);
+  values[i]=f.d;kindsGrid[i]=f.kind;
+ }
+ const pos=[],col=[],indices=[],edgeMap=new Map();
+ const corners=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+ const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ const edgeVertex=(a,b,ax,ay,az,bx,by,bz)=>{
+  const lo=Math.min(a,b),hi=Math.max(a,b),key=lo+':'+hi;
+  let v=edgeMap.get(key);if(v!==undefined)return v;
+  const va=values[a],vb=values[b],t=THREE.MathUtils.clamp(va/(va-vb),0,1);
+  const x=minX+(ax+(bx-ax)*t)*step,y=minY+(ay+(by-ay)*t)*step,z=minZ+(az+(bz-az)*t)*step;
+  v=pos.length/3;pos.push(x,y,z);
+  const kind=t<.5?kindsGrid[a]:kindsGrid[b];
+  const cc=colorFor(x,y,z,kind,v,false);col.push(cc.r,cc.g,cc.b);edgeMap.set(key,v);return v;
+ };
+ const orientAdd=(a,b,c,insideCenter,outsideCenter)=>{
+  const ax=pos[a*3],ay=pos[a*3+1],az=pos[a*3+2],bx=pos[b*3],by=pos[b*3+1],bz=pos[b*3+2],cx=pos[c*3],cy=pos[c*3+1],cz=pos[c*3+2];
+  const ux=by-ay,uy=bz-az,uz=bx-ax,vx=cz-az,vy=cx-ax,vz=cy-ay;
+  const nxv=uy*vz-uz*vy,nyv=uz*vx-ux*vz,nzv=ux*vy-uy*vx;
+  const dx=outsideCenter[0]-insideCenter[0],dy=outsideCenter[1]-insideCenter[1],dz=outsideCenter[2]-insideCenter[2];
+  if(nxv*dx+nyv*dy+nzv*dz<0)indices.push(a,c,b);else indices.push(a,b,c);
+ };
+ for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
+  const ci=corners.map(([dx,dy,dz])=>id(x+dx,y+dy,z+dz));
+  const cv=corners.map(([dx,dy,dz])=>[x+dx,y+dy,z+dz]);
+  for(const p of perms){
+   const tc=[0];let q=[0,0,0];
+   for(const axis of p){q=q.slice();q[axis]=1;tc.push(corners.findIndex(v=>v[0]===q[0]&&v[1]===q[1]&&v[2]===q[2]));}
+   tc.push(7);
+   const inside=[],outside=[];
+   for(const k of tc)(values[ci[k]]<0?inside:outside).push(k);
+   if(!inside.length||!outside.length)continue;
+   const ic=[0,0,0],oc=[0,0,0];
+   for(const k of inside)for(let a=0;a<3;a++)ic[a]+=cv[k][a]/inside.length;
+   for(const k of outside)for(let a=0;a<3;a++)oc[a]+=cv[k][a]/outside.length;
+   const cross=[];
+   for(const a of inside)for(const b of outside)cross.push(edgeVertex(ci[a],ci[b],...cv[a],...cv[b]));
+   if(cross.length===3)orientAdd(cross[0],cross[1],cross[2],ic,oc);
+   else if(cross.length===4){orientAdd(cross[0],cross[1],cross[2],ic,oc);orientAdd(cross[1],cross[3],cross[2],ic,oc);}
+  }
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();
+ const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.04,side:THREE.DoubleSide});
+ const surface=new THREE.Mesh(geo,material);surface.castShadow=true;surface.receiveShadow=true;
+ if(mesh)root.remove(mesh);mesh=surface;root.add(mesh);
+ stats.textContent='LIVING VOXEL 7.4 · WATERTIGHT TRIANGLE SURFACE';
 }
 function loadPhotoColorMap(){
  const img=new Image();

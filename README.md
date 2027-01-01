@@ -1327,3 +1327,8 @@ Fighter, Mage and Archer now share a 1.00-second base basic-attack cooldown. Exi
 ### Stage 281 — Directional hit reactions
 
 Living Voxel hit reactions now displace the particle body away from the actual attacker, using world-to-local direction conversion. New accepted hits retrigger the correct reaction even when the animation name repeats, for both player and bots. Embedded game and Living Voxel JavaScript syntax plus seven structural checks passed; no browser/WebGL or iPhone runtime test was performed. Recovery branch: `ashveil-pre-directional-hit-animation-20270102`. Staging deployment pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest visual milestone — Stage 282
+
+Fighter, Mage and Archer Living Voxel arms now sit farther from the torso with matching shoulder, elbow, wrist and weapon anchors. All heroes are 6% larger. The follow camera is closer and slightly more top-down while retaining smooth tracking. Syntax and eight structural checks passed; no browser/WebGL or iPhone visual test was performed. Recovery branch: `ashveil-pre-hero-camera-scale-20270102`. Full record: `docs/ASHVEIL_CONTINUITY.md`.

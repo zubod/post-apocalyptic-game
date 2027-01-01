@@ -99,6 +99,41 @@ def keep_selected_meshes(objects, keep_names, target_armature=None, skin_anchor=
         else:
             delete_objects([obj])
 
+def resolve_constant_color(socket, depth=0):
+    """Resolve constant Mix nodes to a glTF-friendly base-color factor.
+
+    Texture-driven inputs are deliberately left connected so the authored
+    albedo maps survive export. Only fully constant Mix chains are flattened.
+    """
+    if depth > 8:
+        return None
+    if not socket.is_linked:
+        value = getattr(socket, "default_value", None)
+        if value is None or len(value) < 3:
+            return None
+        return tuple(float(value[i]) for i in range(4)) if len(value) > 3 else (
+            float(value[0]), float(value[1]), float(value[2]), 1.0
+        )
+    node = socket.links[0].from_node
+    if node.type != "MIX" or getattr(node, "data_type", None) != "RGBA":
+        return None
+    if getattr(node, "blend_type", "MIX") != "MIX":
+        return None
+    color_inputs = [item for item in node.inputs if item.type == "RGBA"]
+    if len(color_inputs) < 2:
+        return None
+    a = resolve_constant_color(color_inputs[0], depth + 1)
+    b = resolve_constant_color(color_inputs[1], depth + 1)
+    if a is None or b is None:
+        return None
+    factor_socket = next((item for item in node.inputs if item.name == "Factor" and item.type == "VALUE"), None)
+    factor = float(factor_socket.default_value) if factor_socket and not factor_socket.is_linked else None
+    if factor is None:
+        return None
+    factor = max(0.0, min(1.0, factor))
+    return tuple(a[i] * (1.0 - factor) + b[i] * factor for i in range(4))
+
+
 def tint_material(mat, tint, metallic=None, roughness=None):
     if not mat.use_nodes:
         mat.use_nodes = True
@@ -107,12 +142,17 @@ def tint_material(mat, tint, metallic=None, roughness=None):
     if not bsdf:
         return
     base = bsdf.inputs.get("Base Color")
-    # Never disconnect a source colour texture to force a palette tint:
-    # that destroys the authored albedo and was the leading suspect behind
-    # the washed-out re-imported animation previews. Apply tint only to
-    # untextured materials; keep all linked glTF-compatible PBR inputs intact.
-    if base and not base.is_linked:
-        base.default_value = tint
+    if base:
+        # Blender's newer Mix node is not represented by glTF's core PBR
+        # material model. If it blends only constants, bake that result into
+        # the Principled factor; leave any texture-backed graph untouched.
+        resolved = resolve_constant_color(base)
+        if resolved is not None:
+            for link in list(base.links):
+                mat.node_tree.links.remove(link)
+            base.default_value = resolved
+        elif not base.is_linked:
+            base.default_value = tint
     for socket_name, value in (("Metallic", metallic), ("Roughness", roughness)):
         socket = bsdf.inputs.get(socket_name)
         if value is not None and socket is not None and not socket.is_linked:

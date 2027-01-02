@@ -1359,3 +1359,6 @@ Latest mobile control milestone: Stage 285 positions the four existing skills al
 
 
 Latest control update: Stage 288 reduces free camera drag and skill-aim camera rotation to ±45° (2027-01-02). See `docs/ASHVEIL_CONTINUITY.md`.
+
+
+Latest camera update: Stage 289 fixes free-drag direction, returns camera smoothly to center on release, and sets free-drag/skill-aim rotation to ±35°. See `docs/ASHVEIL_CONTINUITY.md`.

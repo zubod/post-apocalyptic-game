@@ -3519,3 +3519,15 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax — PASS; eight structural assertions — PASS (eye control markup/icon/placement, drag disabled by default, activation gated by eye state, existing ±35° limit, and center return). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test was performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `077f74d2f8723bd73b6b9b31641d5b6782777cf2`. Staging deployment pending.
 - Next: verify on iPhone that the eye button is comfortably reachable above skill 4, that camera drag only works when enabled, and that skill aiming remains unaffected.
+
+
+### Stage 291 — Eye-button hold-and-drag camera control (2027-01-02)
+
+- Removed the separate transparent camera-drag region entirely, including its markup, layout calculations and event handlers.
+- The eye icon itself is now a press-and-drag control, matching the skill-button interaction pattern: press and hold the eye, move the finger left/right to rotate the camera, then release to smoothly return to center.
+- Horizontal drag direction follows skill aiming convention; the camera rotation remains clamped to ±35°.
+- Enlarged the eye button from 46px to 56px and shifted it right by approximately half its new width (`right:-23px`), retaining its position above skill 4.
+- No changes to skill aiming, skills, damage, cooldowns, movement, bot AI, map or balance.
+- Validation: embedded JavaScript module syntax — PASS; ten structural assertions — PASS (no overlay markup/code, pointer handlers on eye button, pointer capture, release reset, ±35° clamp, 56px size, rightward offset and skill-matched drag sign). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test was performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `8daee92e6dca85608eff742c2d7c12ca1ed095f0`. Staging deployment pending.
+- Next: verify on iPhone that the eye button can be held while dragging beyond its original bounds, left/right rotation feels correct, and releasing returns smoothly to center.

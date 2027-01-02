@@ -3713,3 +3713,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Embedded ES module syntax check: PASS. No browser/WebGL or iPhone visual QA performed; user verification is pending.
 - Code commit: cb13e48b5d677c9e6639184e5a4b1e1425d6e037.
 - Staging deployment: pending.
+
+
+## Stage 312 — temporary inward shift of diagonal walls (2027-01-02)
+- Purpose: visual diagnostic requested by the user to test whether the three apparent masonry-joint overlaps relate to the spacing between opposing diagonal arena walls.
+- Changed only the X positions of the four long diagonal wall instances: -4.095/+4.095 → -3.7575/+3.7575 at both z = -18.6 and z = +18.6. Each side moves inward by 0.3375 world units, reducing the separation by 0.675 world units (the builder's effective wall thickness after its d *= 0.5 scaling).
+- Preserved wall lengths, rotations, height, thickness, geometry-generation logic, the Stage 311 lower coping fix, and all crown geometry.
+- Validation: embedded module JavaScript syntax check passed. Deployment/visual verification pending.
+- This is explicitly a temporary diagnostic layout; restore the four original X coordinates (-4.095/+4.095) after the user's comparison.
+- Staging URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=312

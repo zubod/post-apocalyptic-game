@@ -3730,3 +3730,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded module JavaScript syntax check passed.
 - Deployment: staging deploy triggered; live status to be confirmed.
 - Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=313
+
+
+## Stage 314 — Uppermost masonry course joint test (2027-01-02)
+- Kept the four diagonal walls at the restored original X positions (±4.095).
+- In `addArenaWall`, changed only the uppermost exposed masonry course on each wall face: its brick centers are shifted by half one brick pitch along the wall, creating a staggered bond relative to the course below. Lower courses, wall dimensions, rotations, foundations, coping, buttresses, and crown remain unchanged.
+- Purpose: test whether the recurring upper-course joints are caused by vertically aligned masonry courses. This is a targeted visual test, not yet confirmed as the final fix.
+- Validation: embedded module JavaScript syntax check passed. No device visual QA performed.
+- Deployment: staging deploy triggered; live status pending.
+- Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=314

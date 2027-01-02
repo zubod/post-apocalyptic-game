@@ -3508,3 +3508,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Branch: `ashveil-development`. Code commit: `b5143f38d12368435ca0a441c1d940bf11e76660`.
 - Staging deployment: pending.
 - Preview: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=289`.
+
+
+### Stage 290 — Explicit eye-button camera control (2027-01-02)
+
+- Removed always-available free camera dragging. The transparent camera drag region is non-interactive by default and becomes active only after the player toggles the new eye button.
+- Added a dedicated eye-icon button above skill 4 in the portrait mobile control layout. Its pressed state visibly indicates whether camera-drag mode is enabled; tapping it again disables the mode.
+- While camera mode is enabled, horizontal dragging in the existing open playfield region rotates the camera up to the existing ±35° limit. Releasing the drag returns the camera smoothly to center. Skill-aim camera rotation remains unchanged and independent.
+- No new skill, ability card, damage, cooldown, movement, bot AI, map or balance changes.
+- Validation: embedded JavaScript module syntax — PASS; eight structural assertions — PASS (eye control markup/icon/placement, drag disabled by default, activation gated by eye state, existing ±35° limit, and center return). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test was performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `077f74d2f8723bd73b6b9b31641d5b6782777cf2`. Staging deployment pending.
+- Next: verify on iPhone that the eye button is comfortably reachable above skill 4, that camera drag only works when enabled, and that skill aiming remains unaffected.

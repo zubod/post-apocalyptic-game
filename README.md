@@ -1488,3 +1488,7 @@ The diagonal walls' continuous upper coping row is offset by half its own spacin
 
 ### Stage 316 — diagonal buttress geometry test
 Diagonal wall buttresses are centered on masonry columns and narrowed to reduce overlap with adjacent face bricks. Non-diagonal walls are unchanged. Staging preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=316
+
+
+### Stage 317 — diagonal wall top-edge cleanup
+The isolated raised crown blocks have been removed from diagonal walls, and their upper buttress caps have been lowered to sit below the continuous coping line. The continuous coping row, side masonry, foundation, wall placement and straight-wall geometry remain unchanged. Embedded module syntax passed; browser/WebGL and iPhone visual QA are pending. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=317

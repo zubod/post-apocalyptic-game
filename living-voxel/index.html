@@ -197,10 +197,10 @@ function field(x,y,z){
   }
   if(d<best){best=d;kind=f.kind;}
  }
- // Athletic but natural abdominal definition: a lightly trained, fit silhouette,
- // not a sharply segmented bodybuilder six-pack. Shallow SDF channels define
- // the linea alba, rectus borders, two soft tendon intersections and obliques.
- // The relief stays below one voxel in most places to avoid hard grooves.
+ // Very restrained surface sculpting: the reference shows soft abdominal
+ // tone, not a sharply segmented six-pack. These shallow SDF depressions
+ // suggest the linea alba, rectus borders and oblique transitions without
+ // creating raised strips or detached voxel fragments.
  const frontWeight=Math.exp(-Math.pow((z-.066)/.020,2));
  const segmentDistance=(px,py,ax,ay,bx,by)=>{
   const vx=bx-ax,vy=by-ay;
@@ -208,17 +208,17 @@ function field(x,y,z){
   return Math.hypot(px-(ax+t*vx),py-(ay+t*vy));
  };
  const groove=(dist,width,depth)=>depth*Math.exp(-Math.pow(dist/width,2))*frontWeight;
- // A fine central linea alba, visible but not a deep split.
- best+=groove(Math.abs(x),.009,.0020)*Math.exp(-Math.pow((y-1.175)/.105,4));
- // Long, soft rectus borders create two gently defined abdominal columns.
+ // Central linea alba: faint and narrow.
+ best+=groove(Math.abs(x),.008,.0010)*Math.exp(-Math.pow((y-1.17)/.105,4));
+ // Rectus abdominis lateral borders, softened into the waist.
  for(const side of [-1,1]){
-  best+=groove(segmentDistance(x,y,side*.046,1.278,side*.043,1.105),.011,.00215);
-  // Two understated transverse intersections, slightly curved/angled rather
-  // than a regular grid; they suggest natural tendon segmentation.
-  best+=groove(segmentDistance(x,y,side*.018,1.222,side*.060,1.214),.012,.00105);
-  best+=groove(segmentDistance(x,y,side*.020,1.169,side*.055,1.163),.012,.00085);
-  // External oblique sweep: a gentle diagonal from the lower ribs to the iliac crest.
-  best+=groove(segmentDistance(x,y,side*.075,1.255,side*.124,1.105),.014,.00165);
+  best+=groove(segmentDistance(x,y,side*.046,1.275,side*.043,1.105),.009,.00115);
+  // Very faint transverse tendinous intersections; deliberately asymmetric
+  // in strength so they read as soft anatomy rather than a carved grid.
+  best+=groove(segmentDistance(x,y,side*.018,1.215,side*.060,1.215),.010,.00055);
+  best+=groove(segmentDistance(x,y,side*.020,1.165,side*.055,1.165),.010,.00042);
+  // External oblique transition toward the iliac crest.
+  best+=groove(segmentDistance(x,y,side*.075,1.255,side*.124,1.105),.012,.0010);
   // Inguinal ligament contour: a shallow curved transition from the
   // anterior iliac landmark toward the pubic region. Keep both sides soft.
   best+=groove(segmentDistance(x,y,side*.145,.985,side*.025,.902),.014,.00135);

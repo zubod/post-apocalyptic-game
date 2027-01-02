@@ -1469,3 +1469,6 @@ Restored the lower diagonal coping stones to their original 0.42 size. The separ
 - Embedded module syntax passed; browser/WebGL and iPhone visual verification remain pending.
 - Code commit: cb13e48b5d677c9e6639184e5a4b1e1425d6e037.
 - Preview after deployment: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=311
+
+
+Latest staging diagnostic: Stage 312 temporarily moves the four diagonal arena walls inward by half a wall thickness per side for a spacing comparison. This is not a permanent layout change; restore Stage 311 coordinates after the test.

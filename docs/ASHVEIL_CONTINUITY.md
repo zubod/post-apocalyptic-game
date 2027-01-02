@@ -3673,3 +3673,10 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Other voxel instances retain their previous uniform dimensions. No collision, wall silhouette, colours, frame/ivy design or gameplay systems changed.
 - ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: pending; flicker is not yet confirmed fixed.
 - Code commit: `017d489c1f2b4888cadaaf20536d6c8485968136`.
+
+
+## Stage 307 — correct side-wall face orientation (2027-01-02)
+- Corrected the coordinate axis used to place the two masonry faces on the long perimeter walls. For walls running along Z, the face pair now offsets along X (the wall normal); for walls running along X, it continues to offset along Z. Previously the long side walls incorrectly offset the two faces along their length, causing overlapping/repeated voxel rows where the inset details meet the masonry.
+- Preserved the approved Stage 302 wall design, palette, wall heights, decorative details, and collision boundaries. No other geometry or gameplay systems changed.
+- ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: pending user verification.
+- Code commit: `dc4b6aab7d39e126977724a210aab761fa1b150a`.

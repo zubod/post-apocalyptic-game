@@ -1492,3 +1492,7 @@ Diagonal wall buttresses are centered on masonry columns and narrowed to reduce 
 
 ### Stage 317 — diagonal wall top-edge cleanup
 The isolated raised crown blocks have been removed from diagonal walls, and their upper buttress caps have been lowered to sit below the continuous coping line. The continuous coping row, side masonry, foundation, wall placement and straight-wall geometry remain unchanged. Embedded module syntax passed; browser/WebGL and iPhone visual QA are pending. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=317
+
+
+### Stage 318 — raise remaining diagonal wall top stones
+Raised the remaining diagonal-wall coping stones, upper buttress caps and central shoulders by 0.10 world units as a coordinated top course. Stage 317's removed raised crown blocks remain removed. Side masonry, foundation, wall placement, collision and straight walls are unchanged. Embedded module syntax passed; browser/WebGL and iPhone visual QA are pending. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=318

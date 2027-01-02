@@ -3639,3 +3639,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - На этом этапе мерцание намеренно не исправлялось: пользователь попросил оставить стены в том виде, в котором они ещё мерцали, чтобы не менять их дизайн. Любое дальнейшее устранение мерцания должно быть строго рендерным и не менять геометрию/декор.
 - Проверка: синтаксис ES-модуля — PASS; обе функции стен побайтно совпадают с контрольным коммитом `084bdfb`. Визуальный WebGL/iPhone тест не проводился.
 - Код: commit `0ed56f656092281bf83d4ef937613b8443b513d6`, ветка `ashveil-development`. Деплой отдельного Preview выполняется отдельно; Production и `ashveil-moba` не затрагивались.
+
+
+## Stage 303 — perimeter wall flicker fix (2027-01-02)
+- Preserved the Stage 302 perimeter wall design and geometry exactly.
+- Changed only the outer boundary wall InstancedMesh to `receiveShadow=false`; `castShadow` remains enabled. This removes self-shadow reception on the dense voxel wall batch, the likely source of surface shadow acne/flicker, without changing silhouette, stone palette, battlements, piers, ivy, corner bastions, dimensions, or collision.
+- No diagonal/central arena walls or other environment objects changed.
+- ES module syntax check: PASS. Source-level change scope: one boolean in `addArenaBoundary`.
+- Browser/WebGL and iPhone visual QA: not yet performed; verify the perimeter in the staging preview.
+- Code commit: `d07624858a04ca37b0a13d16bb8fefb1f1494fc6`.
+- Publication: staging deploy requested; status pending confirmation.
+- Next: verify outer perimeter flicker is gone and visual appearance remains identical.

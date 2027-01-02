@@ -3631,3 +3631,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax PASS; five structural assertions PASS, including exact restoration of the inner-wall generator from Stage 297 and restored original outer-wall details. No browser/WebGL visual, full-match, iPhone, or performance runtime test performed; actual flicker reduction must be confirmed in the preview.
 - Branch: `ashveil-development`; no `main`, `ashveil-moba`, Production or archived project history changes. Code commit: `ae638df13ce6d8f12f77d0a0797a1bfdb085bd14`. Staging deployment pending.
 - Next: check the long side walls from moving and stationary camera angles. If flicker persists, isolate the remaining coplanar/overlapping instances without changing their visible placement or palette.
+
+
+### Этап 302 — восстановление вида стен до первой переделки (02.01.2027)
+- По просьбе пользователя найдена точная контрольная точка до первого изменения стен ради мерцания: commit `084bdfbda68692133f33c34ba0af6ec18c7b7b38` (родитель Stage 297, 02.01.2027).
+- В `index.html` восстановлены без изменений прежние реализации `addArenaWall` и `addArenaBoundary` из этой контрольной точки. Это возвращает прежний внешний вид диагональных, центральных и периметральных стен; текущие игровые системы и остальные изменения сохранены.
+- На этом этапе мерцание намеренно не исправлялось: пользователь попросил оставить стены в том виде, в котором они ещё мерцали, чтобы не менять их дизайн. Любое дальнейшее устранение мерцания должно быть строго рендерным и не менять геометрию/декор.
+- Проверка: синтаксис ES-модуля — PASS; обе функции стен побайтно совпадают с контрольным коммитом `084bdfb`. Визуальный WebGL/iPhone тест не проводился.
+- Код: commit `0ed56f656092281bf83d4ef937613b8443b513d6`, ветка `ashveil-development`. Деплой отдельного Preview выполняется отдельно; Production и `ashveil-moba` не затрагивались.

@@ -325,8 +325,8 @@ function makeSmoothSurface(){
  stats.textContent='Построение непрерывной поверхности…';
  // Extract the zero level-set of the same anatomical field using marching tetrahedra.
  // This replaces visible cubes with a welded triangle surface while retaining material zones.
- const step=.0105, minX=-.48,minY=.025,minZ=-.205;
- const nx=Math.ceil(.96/step)+1, ny=Math.ceil(1.885/step)+1, nz=Math.ceil(.410/step)+1;
+ const step=.0105, minX=-.48,minY=0,minZ=-.205;
+ const nx=Math.ceil(.96/step)+1, ny=Math.ceil(1.95/step)+1, nz=Math.ceil(.410/step)+1;
  const total=nx*ny*nz, values=new Float32Array(total), types=new Uint8Array(total);
  const index=(x,y,z)=>(y*nz+z)*nx+x;
  for(let y=0;y<ny;y++){

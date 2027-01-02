@@ -268,110 +268,57 @@ function colorFor(x,y,z,kind,index,isFrontSurface=false){
  return photoColorAt(x,y,kind,isFrontSurface)??new THREE.Color(colors[kind]??0xc99d88);
 }
 function makeVoxels(){
- stats.textContent='Определение наружных вершин вокселей и построение соединяющих плоскостей…';
+ stats.textContent='Расчёт объёма и плотной сетки…';
  let spacing=.0038, pts=[];
- // Keep the voxel occupancy grid regular. If it is too dense, rebuild at a
- // slightly wider spacing instead of deleting arbitrary points (which would
- // create holes and broken neighbour links in the shell).
- for(let attempt=0;attempt<7;attempt++){
+ for(let attempt=0;attempt<5;attempt++){
   pts=[];
   const h=spacing*.5;
   for(let y=.025;y<=1.91;y+=spacing)for(let x=-.48;x<=.48;x+=spacing)for(let z=-.205;z<=.205;z+=spacing){
    const f=field(x,y,z);if(f.d<=h*.96)pts.push({x,y,z,kind:f.kind});
   }
-  if(pts.length<=380000)break;
-  spacing*=1.12;
+  if(pts.length>=600000)break;spacing*=.91;
  }
+ // If the shape produces an unusually high count, retain a dense, spatially even subset.
+ if(pts.length>600000){const stride=pts.length/600000;pts=pts.filter((_,i)=>Math.floor(i/stride)!==Math.floor((i-1)/stride));}
  voxelScale=spacing*1.025;
+ const occupied=new Set();
  const ix=q=>Math.round((q.x+.48)/spacing), iy=q=>Math.round((q.y-.025)/spacing), iz=q=>Math.round((q.z+.205)/spacing);
- const key=(x,y,z)=>x+','+y+','+z, occupied=new Map();
- for(const q of pts)occupied.set(key(ix(q),iy(q),iz(q)),q);
- const half=voxelScale*.5, pos=[], col=[], indices=[], vertexMap=new Map();
- const vertex=(x,y,z,color)=>{
-  const k=Math.round(x*1e6)+','+Math.round(y*1e6)+','+Math.round(z*1e6);
-  let id=vertexMap.get(k);
-  if(id===undefined){id=pos.length/3;vertexMap.set(k,id);pos.push(x,y,z);col.push(color.r,color.g,color.b);}
-  return id;
- };
- // Each exposed voxel side becomes two small triangular planes.
- // Shared corner coordinates are welded into common vertices so neighbouring
- // planes form one connected surface rather than a collection of cube instances.
- const faces=[
-  {d:[1,0,0],v:[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]},
-  {d:[-1,0,0],v:[[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]]},
-  {d:[0,1,0],v:[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]},
-  {d:[0,-1,0],v:[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]]},
-  {d:[0,0,1],v:[[1,-1,1],[1,1,1],[-1,1,1],[-1,-1,1]]},
-  {d:[0,0,-1],v:[[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]}
- ];
- for(const [k,q] of occupied){
-  const x=ix(q),y=iy(q),z=iz(q);
-  for(const face of faces){
-   const [dx,dy,dz]=face.d;
-   if(occupied.has(key(x+dx,y+dy,z+dz)))continue;
-   const front=dz===1, color=colorFor(q.x,q.y,q.z,q.kind,0,front);
-   const ids=face.v.map(([a,b,c])=>vertex(q.x+a*half,q.y+b*half,q.z+c*half,color));
-   indices.push(ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]);
-  }
+ const key=(x,y,z)=>x+','+y+','+z;
+ for(const q of pts)occupied.add(key(ix(q),iy(q),iz(q)));
+ // Keep only the five outer voxel layers. Start at exposed voxels and
+ // expand inward through occupied neighbours, so hidden core cubes are omitted.
+ let shell=new Set(), frontier=new Set();
+ const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ for(const q of pts){
+  const x=ix(q),y=iy(q),z=iz(q),k=key(x,y,z);
+  if(dirs.some(([dx,dy,dz])=>!occupied.has(key(x+dx,y+dy,z+dz)))){shell.add(k);frontier.add(k);}
  }
- // Second pass over the exposed-voxel shell: split every small triangular
- // plane into four smaller planes. Edge midpoints are shared, so the mesh
- // stays watertight and the new facets remain connected to their neighbours.
- function subdividePlanes(p,c,ix){
-  const outP=p.slice(),outC=c.slice(),outI=[],midpoints=new Map();
-  const midpoint=(a,b)=>{
-   const lo=Math.min(a,b),hi=Math.max(a,b),k=lo+','+hi;
-   if(midpoints.has(k))return midpoints.get(k);
-   const id=outP.length/3;
-   for(let axis=0;axis<3;axis++)outP.push((p[a*3+axis]+p[b*3+axis])*.5);
-   for(let axis=0;axis<3;axis++)outC.push((c[a*3+axis]+c[b*3+axis])*.5);
-   midpoints.set(k,id);return id;
-  };
-  for(let i=0;i<ix.length;i+=3){
-   const a=ix[i],b=ix[i+1],d=ix[i+2];
-   const ab=midpoint(a,b),bd=midpoint(b,d),da=midpoint(d,a);
-   outI.push(a,ab,da, ab,b,bd, da,bd,d, ab,bd,da);
-  }
-  return {p:outP,c:outC,i:outI};
- }
- let refined=subdividePlanes(pos,col,indices);
- // Gentle Taubin smoothing: a positive/negative relaxation pair softens the
- // voxel stair-steps while largely preserving the original body volume.
- function smoothPlanes(p,ix){
-  const count=p.length/3, neighbours=Array.from({length:count},()=>new Set());
-  for(let i=0;i<ix.length;i+=3){
-   const a=ix[i],b=ix[i+1],d=ix[i+2];
-   neighbours[a].add(b);neighbours[a].add(d);
-   neighbours[b].add(a);neighbours[b].add(d);
-   neighbours[d].add(a);neighbours[d].add(b);
-  }
-  const relax=(source,amount)=>{
-   const next=source.slice();
-   for(let v=0;v<count;v++){
-    const ns=neighbours[v];if(!ns.size)continue;
-    let x=0,y=0,z=0;
-    for(const n of ns){x+=source[n*3];y+=source[n*3+1];z+=source[n*3+2];}
-    const inv=1/ns.size;
-    next[v*3]+= (x*inv-source[v*3])*amount;
-    next[v*3+1]+= (y*inv-source[v*3+1])*amount;
-    next[v*3+2]+= (z*inv-source[v*3+2])*amount;
+ for(let layer=1;layer<5;layer++){
+  const next=new Set();
+  for(const k of frontier){
+   const parts=k.split(',').map(Number);
+   for(const [dx,dy,dz] of dirs){
+    const nk=key(parts[0]+dx,parts[1]+dy,parts[2]+dz);
+    if(occupied.has(nk)&&!shell.has(nk)){shell.add(nk);next.add(nk);}
    }
-   return next;
-  };
-  let out=p.slice();
-  for(let pass=0;pass<3;pass++){out=relax(out,.24);out=relax(out,-.245);}
-  return out;
+  }
+  frontier=next;
  }
- refined.p=smoothPlanes(refined.p,refined.i);
- const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.Float32BufferAttribute(refined.p,3));
- geo.setAttribute('color',new THREE.Float32BufferAttribute(refined.c,3));
- geo.setIndex(refined.i);geo.computeVertexNormals();
- const surfaceMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.04});
- const surface=new THREE.Mesh(geo,surfaceMat);surface.castShadow=true;surface.receiveShadow=true;
- if(mesh){root.remove(mesh);if(mesh.geometry)mesh.geometry.dispose();}
- mesh=surface;root.add(mesh);
- stats.textContent='LIVING VOXEL · REFINED EXPOSED PLANES · '+pos.length/3+' соединённых вершин';
+ pts=pts.filter(q=>shell.has(key(ix(q),iy(q),iz(q))));
+ const count=pts.length;
+ const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
+ const dummy=new THREE.Object3D();
+ base=new Array(count);kinds=new Array(count);
+ for(let i=0;i<count;i++){
+  const q=pts[i];base[i]=[q.x,q.y,q.z];kinds[i]=q.kind;
+  dummy.position.set(q.x,q.y,q.z);dummy.scale.setScalar(voxelScale);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
+  const front=!occupied.has(ix(q)+','+iy(q)+','+(iz(q)+1));
+  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,front));
+ }
+ inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+ if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
+ stats.textContent='LIVING VOXEL 7.2 · SOLID PHOTO-COLORED VOXEL SHELL 2027-01-02';
+ 
 }
 function loadPhotoColorMap(){
  const img=new Image();

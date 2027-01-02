@@ -3580,3 +3580,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax — PASS; five structural assertions — PASS (half-button travel, symmetric left/right mapping, ±35° clamp, attack-on-press, release recenter). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `1a7fd2246476fdffa078bc3a3428a03edfcf6642`. Staging deployment pending.
 - Next: verify on iPhone that approximately half a button-width of horizontal travel reaches either camera limit comfortably.
+
+
+### Stage 297 — Wall voxel stability, health-bar visibility and mobile control sizing (2027-01-02)
+
+- Rebuilt the shared arena wall generator used by the side barriers and diagonal wall sections. Removed the closely layered face accents and overlapping parapet/shoulder courses that could produce depth-buffer shimmer. Masonry courses, coping and crenels now have explicit vertical spacing; projecting buttresses meet the wall face flush rather than overlapping it. Disabled shadow receiving on the wall cluster to avoid self-shadow shimmer while retaining cast shadows.
+- Health bars now render without depth-buffer occlusion and use a high render order, so plant health bars remain visible over terrain and landscape geometry.
+- Fixed the missing player health bar in Living Voxel mode: the fallback-body hiding routine now preserves the health-bar meshes attached to the player group instead of hiding them along with the body.
+- Slightly enlarged the portrait basic-attack button from 76px to 82px and the four existing skill buttons from 46px to 50px; skill emblems increase from 34px to 38px. Existing button anchors, diagonal skill layout, camera drag behavior and ability count are unchanged.
+- Validation: embedded JavaScript module syntax — PASS; ten structural assertions — PASS (wall course spacing, flush buttress placement, removed layered accents, no wall shadow receiving, health-bar depth/render order, player bar exclusion, attack/skill sizes and emblem size). No browser/WebGL visual, full-match, multi-touch, performance or iPhone runtime test performed; the visual flicker diagnosis is based on source geometry and z-buffer overlap analysis and still needs staging observation.
+- Changes only on `ashveil-development`; no main/Production changes. Index commits: `5bc29c40d910558e4fc28d409cd5e6775d8342f1`, `e26c91113e1c95e4c4bd2e7cecd4c159bda74cc6`. Staging deployment pending.
+- Next: inspect the side and diagonal wall crowns at several camera angles, verify plant/player health bars over the terrain, and check the enlarged controls on iPhone.

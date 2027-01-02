@@ -1559,3 +1559,8 @@ Refined only the outer boundary walls and the two barrier structures. Outer wall
 
 ### Stage 331 — Strategic darkness flank pockets
 Four optional tactical darkness pockets have been added around the central barrier flanks. Existing ten pockets remain unchanged. To disable only the new pockets and restore the previous layout, append `?darkTactics=off` to the preview URL. The code change can also be reverted by reverting commit `94952f0a198dadffb3534331f0c1a062710addfd`. Browser/WebGL and iPhone visual QA are pending.
+
+
+### Stage 332 — Local combat audio
+
+Integrated local OGG combat samples from `assets/audio/` using same-origin fetch and Web Audio decoding after the first user gesture. Sword swings/hits, bow release/impact, critical hits, fire cast/impact, ice/lightning impacts, shield blocks and healing now have sample playback hooks. Existing synthesized sounds remain as graceful fallback; no external runtime audio URLs are used. Browser and iPhone audio QA are pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

@@ -3658,3 +3658,10 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: not yet performed; user should verify whether the remaining flicker is eliminated.
 - Code commit: `bc900b53c98149821667cc09b8345ece7704277f`.
 - Staging deployment: requested separately; status to be confirmed.
+
+
+## Stage 305 — perimeter recess depth layering (2027-01-02)
+- Adjusted only the depth placement of dark perimeter recess surfaces: long-face inset tablets moved 0.18 world units inward behind their pale stone frames; dark pier slit insets moved 0.02 units outward along the wall normal.
+- Recess vertical dimensions from Stage 304 remain unchanged. No wall silhouette, palette, other wall geometry, collision or gameplay systems changed.
+- ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: pending user verification; flicker is not yet confirmed fixed.
+- Code commit: `9ad332c47bc4ff02bac567e73af3ca21c72e24c1`.

@@ -3487,3 +3487,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Code commit: `cb45fccdd7b0abb182bcd22e6c15db7c14d28ad0`.
 - Staging deployment: pending.
 - Next: verify the touch area bounds and camera drag on an actual portrait iPhone, while checking the joystick and all action buttons remain responsive.
+
+
+## Stage 288 — Camera rotation reduced to 45 degrees (2027-01-02)
+- Reduced the shared camera yaw limit from ±50° to ±45°.
+- Both free camera drag and skill-aim camera offset use the same `CAMERA_YAW_LIMIT`, so both are now constrained to ±45°; drag sensitivity scales with the new limit automatically.
+- No changes to camera follow, controls layout, skills, combat, or gameplay.
+- Validation: embedded game module syntax PASS; verified one shared 45° limit declaration drives both drag and skill aiming. No browser/WebGL, multi-touch, visual, performance, or iPhone runtime test performed.
+- Branch: `ashveil-development`. Code commit: `70b059d374d7d5217f95c3706cd14789464c213b`.
+- Staging deployment: pending.
+- Preview: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=288`.

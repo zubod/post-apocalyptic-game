@@ -1617,32 +1617,50 @@ function audioSfx(k='hit'){
   g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(peak,t+delay+.005);g.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
   src.connect(f);f.connect(g);g.connect(master);src.start(t+delay);src.stop(t+delay+duration+.02);
  };
+ // Short inharmonic partials give impacts a metallic body without using samples.
+ const ring=(freq,duration,peak,delay=0)=>{
+  tone(freq,duration,'triangle',peak,delay,freq*.985,6800);
+  tone(freq*2.71,duration*.72,'sine',peak*.42,delay+.003,freq*2.3,8200);
+  tone(freq*4.13,duration*.46,'sine',peak*.19,delay+.008,freq*3.1,9200);
+ };
+ const sub=(freq,duration,peak,delay=0)=>{
+  tone(freq,duration,'sine',peak,delay,Math.max(32,freq*.52),520);
+ };
+ const variation=.97+Math.random()*.06;
  if(k==='hit'||k==='swordHit'||k==='arrowHit'){
-  noise(.052,.042,1750,'bandpass',0,980);noise(.028,.018,4300,'highpass',.006,2400);
-  tone(138,.13,'sine',.055,0,66,720);tone(226,.105,'triangle',.034,.008,118,1800);tone(920,.075,'triangle',.014,.012,460,3400);return;
+  noise(.045,.044,1850,'bandpass',0,820);noise(.032,.022,4700,'highpass',.004,2100);
+  sub(112*variation,.16,.064);tone(218*variation,.12,'triangle',.032,.006,104,1900);
+  ring(610*variation,.105,.018,.009);return;
  }
  if(k==='heavy'||k==='critical'){
-  noise(.17,.105,520,'lowpass',0,190);noise(.075,.052,1900,'bandpass',.004,850);noise(.035,.024,4600,'highpass',.012,1900);
-  tone(72,.27,'sine',.105,0,38,420);tone(146,.19,'triangle',.062,.014,74,1150);tone(690,.17,'triangle',.03,.018,330,2600);tone(1120,.105,'sine',.016,.025,560,3600);return;
+  noise(.19,.105,470,'lowpass',0,145);noise(.085,.056,1750,'bandpass',.003,720);noise(.045,.027,4300,'highpass',.014,1650);
+  sub(59*variation,.34,.12);tone(124*variation,.23,'triangle',.068,.012,58,1050);
+  ring(385*variation,.24,.036,.018);ring(815*variation,.15,.014,.028);
+  noise(.09,.028,850,'lowpass',.052,210);return;
  }
  if(k==='swing'){
-  noise(.19,.052,2500,'bandpass',0,520);noise(.085,.022,5200,'highpass',.012,2200);tone(310,.12,'triangle',.018,0,170,1700);return;
+  noise(.16,.047,2850,'bandpass',0,620);noise(.09,.025,6100,'highpass',.008,2450);
+  tone(265*variation,.16,'triangle',.021,0,155,1900);ring(1420*variation,.095,.009,.025);return;
  }
  if(k==='arrow'){
-  noise(.075,.034,2400,'bandpass',0,850);tone(880,.085,'triangle',.028,0,440,3600);tone(440,.13,'sine',.022,.025,220,2100);return;
+  noise(.085,.036,2550,'bandpass',0,760);noise(.035,.012,6800,'highpass',.012,3200);
+  tone(920*variation,.095,'triangle',.027,0,430,3900);tone(455*variation,.15,'sine',.021,.022,210,2300);ring(1760*variation,.075,.008,.018);return;
  }
  if(k==='aim'){tone(560,.105,'sine',.021,0,780,3000);tone(840,.14,'triangle',.015,.045,1120,4200);return}
  if(k==='frost'||k==='iceImpact'){
   tone(1480,.22,'sine',.032,0,980,5200);tone(2240,.29,'triangle',.02,.025,1460,6400);tone(2940,.18,'sine',.012,.07,1700,7600);noise(.15,.024,5600,'highpass',.018,7600);tone(740,.14,'sine',.012,.04,460,2600);return;
  }
  if(k==='shield'||k==='shieldBlock'){
-  noise(.105,.068,1450,'bandpass',0,720);tone(168,.19,'sine',.072,0,82,700);tone(410,.17,'triangle',.054,.012,220,2100);tone(760,.22,'sine',.027,.028,390,4200);return;
+  noise(.12,.066,1320,'bandpass',0,610);sub(148*variation,.22,.076);
+  tone(365*variation,.2,'triangle',.052,.01,190,2300);ring(690*variation,.24,.026,.025);return;
  }
  if(k==='heal'){
   tone(523.25,.34,'sine',.034,0,680,3600);tone(659.25,.38,'sine',.027,.075,880,4200);tone(783.99,.4,'triangle',.022,.15,1040,4800);tone(1046.5,.32,'sine',.014,.24,1320,5600);noise(.16,.012,6200,'highpass',.1,8200);return;
  }
  if(k==='impact'){
-  noise(.105,.078,920,'lowpass',0,280);noise(.045,.025,2600,'bandpass',.008,1000);tone(86,.2,'sawtooth',.062,0,42,650);tone(172,.13,'triangle',.026,.018,86,1500);return;
+  noise(.12,.078,840,'lowpass',0,230);noise(.052,.03,2850,'bandpass',.006,920);
+  sub(68*variation,.25,.085);tone(136*variation,.16,'sawtooth',.042,.006,48,760);
+  ring(285*variation,.14,.018,.018);return;
  }
  if(k==='cancel'){tone(420,.105,'triangle',.02,0,260,2200);tone(290,.08,'sine',.012,.035,180,1800);return}
  if(k==='lightning'||k==='lightningImpact'){
@@ -1654,10 +1672,14 @@ function audioSfx(k='hit'){
   tone(112,.22,'sawtooth',.044,0,54,820);tone(218,.15,'triangle',.028,.028,108,1800);return;
  }
  if(k==='dash'){
-  noise(.2,.088,650,'bandpass',0,2900);noise(.12,.032,360,'lowpass',.018,620);tone(245,.16,'triangle',.032,0,520,2400);return;
+  noise(.22,.082,720,'bandpass',0,3300);noise(.14,.036,330,'lowpass',.012,760);
+  tone(210*variation,.2,'triangle',.029,0,610,2900);tone(480*variation,.13,'sine',.014,.035,900,4200);
+  noise(.07,.018,5200,'highpass',.11,2100);return;
  }
  if(k==='cast'){
-  tone(294,.26,'sine',.048,0,440,3000);tone(440,.23,'triangle',.032,.07,660,3900);tone(660,.17,'sine',.018,.15,990,4800);noise(.12,.018,3400,'highpass',.035,6100);return;
+  tone(294*variation,.28,'sine',.043,0,440,3300);tone(440*variation,.25,'triangle',.031,.065,660,4200);
+  tone(660*variation,.2,'sine',.02,.14,990,5200);ring(1180*variation,.2,.012,.09);
+  noise(.16,.02,3200,'highpass',.03,6900);return;
  }
  if(k==='magic'){
   tone(520,.32,'sine',.045,0,780,3600);tone(780,.27,'triangle',.027,.055,1170,4400);tone(1040,.22,'sine',.016,.12,1560,5400);noise(.15,.018,5100,'highpass',.06,7600);return;

@@ -1343,3 +1343,10 @@ Latest ASHVEIL mobile UI milestone: Stage 284 refines portrait controls — smal
 
 
 Latest mobile control milestone: Stage 285 positions the four existing skills along the ascending diagonal marked in the reference screenshot, bottom-to-top, with dash immediately left of skill 1. See `docs/ASHVEIL_CONTINUITY.md` for validation and deployment status.
+
+
+### Stage 286 — Camera rotation (2027-01-02)
+- Skill aiming camera arc widened to ±50°.
+- Empty-screen horizontal touch drag now rotates the camera with a hard ±50° limit and retains the selected angle after release.
+- Existing joystick and action controls remain separate; no gameplay balance changes.
+- Syntax and structural checks passed; no browser/iPhone runtime test yet.

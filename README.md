@@ -1510,3 +1510,8 @@ Disabled shadow reception on diagonal arena wall batches only while preserving t
 ### Stage 321 — central diagonal-wall crown overlap fix (2027-01-02)
 
 Removed only the topmost center-spine voxel course from diagonal walls, where it overlapped the raised central coping row. Lower center-spine blocks and all straight-wall geometry remain unchanged. Stage 320's diagonal-wall shadow-reception setting is retained. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=321. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 322 — diagonal wall inner-spine clearance (2027-01-02)
+
+Narrowed only the depth of the central spine blocks on diagonal walls (0.42 → 0.34), keeping their width and height, to prevent them from intruding into the exposed face-brick volumes. The Stage 321 top-spine omission and Stage 320 shadow setting remain. Straight walls, face masonry, wall placement and collision are unchanged. Structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=322. Full record: `docs/ASHVEIL_CONTINUITY.md`.

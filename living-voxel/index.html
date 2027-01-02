@@ -238,33 +238,27 @@ function field(x,y,z){
  return {d:best,kind};
 }
 function photoColorAt(x,y,kind,front){
- // Photo data is a frontal reference only. Never paint rear, side or hidden
- // shell voxels from the same 2D pixel column.
+ // Sample the original photo atlas directly. Do not classify pixels as skin:
+ // the reference contains skin, pale fabric and shaded regions that all need
+ // to retain their own local colour.
  if(!photoPixels||!front||kind!==0||y>1.60)return null;
  const u=THREE.MathUtils.clamp(.5+x/.78,0,1);
  const v=THREE.MathUtils.clamp((1.91-y)/1.885,0,1);
- const px=Math.round(u*(photoPixels.width-1)),py=Math.round(v*(photoPixels.height-1));
- const d=photoPixels.data,w=photoPixels.width;
- let r=0,g=0,b=0,total=0;
- // Each small body patch is sampled locally. The precomputed skin-only
- // nearest map skips black garments, background and grey/silver pixels.
- for(let oy=-2;oy<=2;oy++)for(let ox=-2;ox<=2;ox++){
-  const xx=THREE.MathUtils.clamp(px+ox,0,w-1),yy=THREE.MathUtils.clamp(py+oy,0,photoPixels.height-1);
-  const sample=yy*w+xx, nearest=photoPixels.skinNearest?photoPixels.skinNearest[sample]:-1;
-  if(nearest<0)continue;
-  const dist=photoPixels.skinDistance[sample];
-  if(dist>34)continue;
-  const weight=(ox===0?3:1)*(oy===0?3:1)/(1+dist*.12),i=nearest*4;
-  r+=d[i]*weight;g+=d[i+1]*weight;b+=d[i+2]*weight;total+=weight;
+ const px=u*(photoPixels.width-1),py=v*(photoPixels.height-1);
+ const d=photoPixels.data,w=photoPixels.width,h=photoPixels.height;
+ let rr=0,gg=0,bb=0,total=0;
+ // Weighted 3x3 local average reduces atlas pixel noise without blending
+ // distant body regions into one another.
+ for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+  const xx=THREE.MathUtils.clamp(Math.round(px)+ox,0,w-1);
+  const yy=THREE.MathUtils.clamp(Math.round(py)+oy,0,h-1);
+  const i=(yy*w+xx)*4,alpha=d[i+3]/255;
+  if(alpha<.08)continue;
+  const weight=(ox===0?2:1)*(oy===0?2:1)*alpha;
+  rr+=d[i]*weight;gg+=d[i+1]*weight;bb+=d[i+2]*weight;total+=weight;
  }
  if(total===0)return null;
- r/=total;g/=total;b/=total;
- // Small region-aware tonal correction: preserve the local photo hue while
- // avoiding abrupt jumps between neighbouring abdominal/chest/limb patches.
- const region=y>1.285?1:y>1.035?2:y>.875?3:y>.48?4:5;
- const tone=region===1?1.015:region===2?1.0:region===3?.985:1.0;
- r=Math.min(255,r*tone);g=Math.min(255,g*tone);b=Math.min(255,b*tone);
- return new THREE.Color().setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace);
+ return new THREE.Color().setRGB(rr/total/255,gg/total/255,bb/total/255,THREE.SRGBColorSpace);
 }
 function colorFor(x,y,z,kind,index,isFrontSurface=false){
  const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a,10:0xbfc6ce,11:0xd5ad5d,12:0x9b1d2b};

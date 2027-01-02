@@ -70,7 +70,7 @@
 @media(orientation:landscape) and (max-height:600px) and (pointer:coarse){#ui:after{content:'ПОВЕРНИТЕ УСТРОЙСТВО ВЕРТИКАЛЬНО';position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:#100e13f2;border:2px solid #c7a46d;color:#f0d7aa;font-size:clamp(16px,3vw,24px);font-weight:900;letter-spacing:.12em;text-align:center;pointer-events:auto}#ui .bottom,#ui .top,#ui .objective,#ui .hint{visibility:hidden}}
 @media(max-width:430px) and (orientation:portrait){.bottom{bottom:calc(10px + env(safe-area-inset-bottom));gap:4px}.joy{width:116px;height:116px}.stick{left:33px;top:33px}}
 /* Hold the eye button and drag horizontally, like a skill aiming control. */
-#cameraToggle{position:fixed;right:-23px;bottom:calc(310px + env(safe-area-inset-bottom));width:56px;height:56px;z-index:12;display:grid;place-items:center;border:2px solid #78b9d1;border-radius:50%;background:radial-gradient(#426b83,#18242c);color:#fff0ce;box-shadow:0 3px 12px #0009;pointer-events:auto;touch-action:none}
+#cameraToggle{position:fixed;right:23px;bottom:calc(310px + env(safe-area-inset-bottom));width:56px;height:56px;z-index:12;display:grid;place-items:center;border:2px solid #78b9d1;border-radius:50%;background:radial-gradient(#426b83,#18242c);color:#fff0ce;box-shadow:0 3px 12px #0009;pointer-events:auto;touch-action:none}
 #cameraToggle svg{width:33px;height:33px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #cameraToggle.aiming{border-color:#fff0b5;background:radial-gradient(#8b7447,#30261f);filter:drop-shadow(0 0 7px #f4d28c);transform:scale(1.04)}
 /* Portrait-first touch layout: compact movement zone, top-left audio, right-edge basic attack. */

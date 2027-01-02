@@ -1381,3 +1381,8 @@ Basic-attack hold-drag now scales camera rotation against the remaining horizont
 ### Latest camera-control adjustment — Stage 296
 
 Camera rotation from the basic-attack button now reaches its full ±35° limit after moving the finger horizontally by half the button's width (about 38px on the portrait layout), in either direction. The attack still fires on press and the camera smoothly recentres on release. Syntax and structural checks passed; iPhone runtime verification pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest visual and mobile UI milestone — Stage 297
+
+The arena wall generator has been rebuilt to remove overlapping voxel layers suspected of causing shimmering on side walls, diagonal sections and crenellated tops. Plant health bars now render above terrain, the player health bar is preserved in Living Voxel mode, and portrait attack/skill buttons are slightly larger. JavaScript syntax and ten structural checks passed; visual browser/iPhone verification remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

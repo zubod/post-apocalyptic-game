@@ -1476,3 +1476,7 @@ Latest staging diagnostic: Stage 312 temporarily moves the four diagonal arena w
 
 ### Stage 313 — Diagonal wall spacing restored
 The temporary Stage 312 spacing test has been reverted. The four long diagonal walls are back at their original X positions (±4.095). No other wall geometry was changed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=313
+
+
+### Stage 314 — Upper masonry joint test
+The uppermost exposed course of the four diagonal arena walls is shifted by half a brick pitch to test a staggered bond. All lower wall geometry and the restored wall positions remain unchanged. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=314

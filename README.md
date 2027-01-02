@@ -1567,7 +1567,7 @@ The rejected OGG sample integration is no longer active. ASHVEIL uses its origin
 
 ### Latest audio milestone — Stage 334
 
-Procedural combat audio now has additional inharmonic metallic partials, sub-frequency impact bodies and subtle pitch variation. Light/heavy hits, criticals, swings, arrows, shield blocks, ground impacts, dashes and spell casting were refined while retaining the original Web Audio system. No external audio files are used. The audio function syntax check passed; browser/iPhone listening QA remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+Procedural combat audio now has additional inharmonic metallic partials, sub-frequency impact bodies and subtle pitch variation. Light/heavy hits, criticals, swings, arrows, shield blocks, ground impacts, dashes and spell casting were refined while retaining the original Web Audio system. No external audio files are used. The audio function syntax check passed; browser/iPhone listening QA remains pending. Stage 335 is live on [Render staging](https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=335). Full record: `docs/ASHVEIL_CONTINUITY.md`.
 
 
 ### Latest audio milestone — Stage 335

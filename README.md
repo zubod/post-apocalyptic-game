@@ -1364,3 +1364,5 @@ Latest control update: Stage 288 reduces free camera drag and skill-aim camera r
 Latest camera update: Stage 291 removes the transparent camera region. The eye button itself now works as a hold-and-drag control (like skill buttons), with left/right drag limited to ±35° and smooth return on release. The button is 56px and shifted right by half its width above skill 4. Code and structural checks passed; iPhone runtime verification pending. See `docs/ASHVEIL_CONTINUITY.md`.
 
 - Latest mobile control correction (Stage 292): the 56px eye camera button is shifted left by half its width; see `docs/ASHVEIL_CONTINUITY.md`.
+
+- Latest mobile control update (Stage 293): camera eye button restored to 46×46px and shifted left by half its width; see `docs/ASHVEIL_CONTINUITY.md`.

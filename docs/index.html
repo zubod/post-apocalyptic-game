@@ -106,9 +106,7 @@ function buildForms(){
  // The navel is sculpted as a shallow recess directly into this continuous wall.
  // Pelvic bowl and iliac flare: a broad, continuous volume follows the
  // garment's diagonal hip-to-crotch silhouette without paired side lobes.
- // Intermediate flank volume softens the waist-to-iliac transition and prevents a shelf.
- ell(0,1.075,-.010,.136,.165,.068,0);
- ell(0,.982,-.014,.151,.142,.069,0);
+ ell(0,.982,-.014,.162,.142,.069,0);
  // Lower abdomen tapers gradually into the front of the pelvis.
  ell(0,1.005,.004,.124,.078,.057,0);
  // Subtle, shallow central transition under the bodysuit: narrow and softly
@@ -197,10 +195,10 @@ function field(x,y,z){
   }
   if(d<best){best=d;kind=f.kind;}
  }
- // Athletic but natural abdominal definition: a lightly trained, fit silhouette,
- // not a sharply segmented bodybuilder six-pack. Shallow SDF channels define
- // the linea alba, rectus borders, two soft tendon intersections and obliques.
- // The relief stays below one voxel in most places to avoid hard grooves.
+ // Very restrained surface sculpting: the reference shows soft abdominal
+ // tone, not a sharply segmented six-pack. These shallow SDF depressions
+ // suggest the linea alba, rectus borders and oblique transitions without
+ // creating raised strips or detached voxel fragments.
  const frontWeight=Math.exp(-Math.pow((z-.066)/.020,2));
  const segmentDistance=(px,py,ax,ay,bx,by)=>{
   const vx=bx-ax,vy=by-ay;
@@ -208,17 +206,17 @@ function field(x,y,z){
   return Math.hypot(px-(ax+t*vx),py-(ay+t*vy));
  };
  const groove=(dist,width,depth)=>depth*Math.exp(-Math.pow(dist/width,2))*frontWeight;
- // A fine central linea alba, visible but not a deep split.
- best+=groove(Math.abs(x),.009,.0020)*Math.exp(-Math.pow((y-1.175)/.105,4));
- // Long, soft rectus borders create two gently defined abdominal columns.
+ // Central linea alba: faint and narrow.
+ best+=groove(Math.abs(x),.008,.0010)*Math.exp(-Math.pow((y-1.17)/.105,4));
+ // Rectus abdominis lateral borders, softened into the waist.
  for(const side of [-1,1]){
-  best+=groove(segmentDistance(x,y,side*.046,1.278,side*.043,1.105),.011,.00215);
-  // Two understated transverse intersections, slightly curved/angled rather
-  // than a regular grid; they suggest natural tendon segmentation.
-  best+=groove(segmentDistance(x,y,side*.018,1.222,side*.060,1.214),.012,.00105);
-  best+=groove(segmentDistance(x,y,side*.020,1.169,side*.055,1.163),.012,.00085);
-  // External oblique sweep: a gentle diagonal from the lower ribs to the iliac crest.
-  best+=groove(segmentDistance(x,y,side*.075,1.255,side*.124,1.105),.014,.00165);
+  best+=groove(segmentDistance(x,y,side*.046,1.275,side*.043,1.105),.009,.00115);
+  // Very faint transverse tendinous intersections; deliberately asymmetric
+  // in strength so they read as soft anatomy rather than a carved grid.
+  best+=groove(segmentDistance(x,y,side*.018,1.215,side*.060,1.215),.010,.00055);
+  best+=groove(segmentDistance(x,y,side*.020,1.165,side*.055,1.165),.010,.00042);
+  // External oblique transition toward the iliac crest.
+  best+=groove(segmentDistance(x,y,side*.075,1.255,side*.124,1.105),.012,.0010);
   // Inguinal ligament contour: a shallow curved transition from the
   // anterior iliac landmark toward the pubic region. Keep both sides soft.
   best+=groove(segmentDistance(x,y,side*.145,.985,side*.025,.902),.014,.00135);
@@ -229,11 +227,7 @@ function field(x,y,z){
   best+=groove(segmentDistance(x,y,side*.035,.865,side*.073,.805),.014,.00055);
  }
  // A broader, deeper central recess with a firmer transition; no raised center or paired side bulges.
- // Enlarged central pelvic recess: 2x length and width. Depth is capped
- // below the requested 4x because the local pelvis wall is thinner; this
- // avoids opening a hole through the body or affecting the thighs.
- const recessWidth=.276, recessLength=.288, recessDepth=.095;
- best+=recessDepth*Math.exp(-Math.pow(Math.abs(x)/recessWidth,4)-Math.pow(Math.abs(y-.939)/recessLength,4))*frontWeight;
+ best+=.0805*Math.exp(-Math.pow(Math.abs(x)/.138,4)-Math.pow(Math.abs(y-.939)/.144,4))*frontWeight;
  // A shallow, softly blended oval navel recess, lowered on the abdominal wall.
  // Smooth subtraction avoids a sharp rim or detached voxel fragments.
  const nx=x/.014, ny=(y-1.115)/.016, nz=(z-.081)/.022;

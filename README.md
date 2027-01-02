@@ -1550,3 +1550,8 @@ Added sparse, thin repair/chipped-stone relief pieces to the middle courses of b
 ### Stage 329 — lower-course lichen and stone insets (2027-01-02)
 
 Added sparse dark-stone and muted green lichen-like voxel insets to the lowest visible face course, helping the wall visually meet its base. Existing palette retained; top edges, diagonal inner cap, collision and gameplay unchanged. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=329. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 330 — perimeter walls and barriers (2027-01-02)
+
+Refined only the outer boundary walls and the two barrier structures. Outer wall faces gained sparse weathered stone/lichen insets; barrier posts gained stone feet and small caps. The translucent barrier panel, collision and gameplay remain unchanged. Middle arena walls and diagonal walls were not touched. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=330. Full record: `docs/ASHVEIL_CONTINUITY.md`.

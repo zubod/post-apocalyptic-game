@@ -241,7 +241,7 @@ function photoColorAt(x,y,kind,front){
  // Sample the original photo atlas directly. Do not classify pixels as skin:
  // the reference contains skin, pale fabric and shaded regions that all need
  // to retain their own local colour.
- if(!photoPixels||!front||kind===10||kind===11||kind===12||y>1.60)return null;
+ if(!photoPixels||kind===10||kind===11||kind===12||y>1.60)return null;
  const u=THREE.MathUtils.clamp(.5+x/.78,0,1);
  const v=THREE.MathUtils.clamp((1.91-y)/1.885,0,1);
  const px=u*(photoPixels.width-1),py=v*(photoPixels.height-1);
@@ -313,7 +313,7 @@ function makeVoxels(){
   // Only the outward +Z face is photo-coloured. The voxel itself keeps its
   // neutral base material, so its sides and rear never inherit front pixels.
   const front=!occupied.has(key(gx,gy,gz+1))&&occupied.has(key(gx,gy,gz-1));
-  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,front));
+  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,true));
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);

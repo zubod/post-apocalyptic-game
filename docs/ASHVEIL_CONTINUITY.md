@@ -3476,3 +3476,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Code commits: `a339369d47d3caac563e85b65327b4246eacce93` (camera rotation) and `7753c44c3432300873d8ef25940fd2e4d2653897` (preserve free yaw on skill pointer cancellation).
 - Staging deployment: pending.
 - Next: confirm staging build and test horizontal touch drag, skill aim rotation, joystick coexistence, and action-button taps on iPhone.
+
+
+## Stage 287 — Dedicated camera touch region (2027-01-02)
+- Corrected the previous implementation: the WebGL canvas has `pointer-events:none`, so listening for pointer events on the canvas could never receive the touch. Removed that ineffective listener.
+- Added a transparent, dedicated touch overlay over the playable empty field. Its left edge tracks the right boundary of the movable joystick zone; its top edge is placed below the shop label; its bottom edge stops immediately above skill 4; its right edge reaches the screen edge. It is layered above the canvas and below the joystick/action controls.
+- Horizontal touch drag in this region captures the pointer and rotates the camera, with a hard ±50° clamp. Skill aiming retains the same limit and free camera yaw.
+- Validation: embedded game module syntax PASS; eight structural assertions PASS. No browser/WebGL, multi-touch, visual, performance, or iPhone runtime test performed.
+- Recovery point: `ashveil-pre-camera-touch-region-20270102`, created from the Stage 286 state (`5ebe40cc4004e896bb16f20b7d25a8e69f96cb10`).
+- Code commit: `cb45fccdd7b0abb182bcd22e6c15db7c14d28ad0`.
+- Staging deployment: pending.
+- Next: verify the touch area bounds and camera drag on an actual portrait iPhone, while checking the joystick and all action buttons remain responsive.

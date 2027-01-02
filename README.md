@@ -1472,3 +1472,7 @@ Restored the lower diagonal coping stones to their original 0.42 size. The separ
 
 
 Latest staging diagnostic: Stage 312 temporarily moves the four diagonal arena walls inward by half a wall thickness per side for a spacing comparison. This is not a permanent layout change; restore Stage 311 coordinates after the test.
+
+
+### Stage 313 — Diagonal wall spacing restored
+The temporary Stage 312 spacing test has been reverted. The four long diagonal walls are back at their original X positions (±4.095). No other wall geometry was changed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=313

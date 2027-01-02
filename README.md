@@ -1568,3 +1568,8 @@ The rejected OGG sample integration is no longer active. ASHVEIL uses its origin
 ### Latest audio milestone — Stage 334
 
 Procedural combat audio now has additional inharmonic metallic partials, sub-frequency impact bodies and subtle pitch variation. Light/heavy hits, criticals, swings, arrows, shield blocks, ground impacts, dashes and spell casting were refined while retaining the original Web Audio system. No external audio files are used. The audio function syntax check passed; browser/iPhone listening QA remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest audio milestone — Stage 335
+
+The fighter's basic-attack contact now has its own short procedural profile: a sharp dry transient, restrained low body and brief metallic ring. It plays only on confirmed fighter basic-attack hits; heavier hits retain the existing heavy profile. Mage, archer, enemy sounds, combat balance and controls are unchanged. The isolated audio function passed JavaScript syntax compilation; browser/iPhone listening QA remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

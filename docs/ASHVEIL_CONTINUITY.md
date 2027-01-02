@@ -3704,3 +3704,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Kept the upper crown stones at their original 0.46 size and staggered their diagonal-wall row by half its interval along the wall axis, moving those stones into the gaps between the lower shoulder positions instead of shrinking them. This is limited to diagonal walls; colors, side masonry, wall silhouette, collision and gameplay are unchanged.
 - ES module syntax check: PASS. No browser/WebGL or iPhone visual QA performed; user confirmation remains pending.
 - Code commit: e0e8efa0cbaa1425ceafba995241e0e9bc1eff6e. Staging deployment pending.
+
+
+## Stage 311 — remove overlap in restored diagonal coping row (2027-01-02)
+- User reported flicker in the lower diagonal coping row after its original 0.42 stone size was restored in Stage 310.
+- Source inspection found that the 0.42-wide instances were placed at approximately 0.34-unit intervals, so adjacent cubes overlapped by about 0.08 units. This created intersecting surfaces in the diagonal course.
+- Kept each coping stone at its original 0.42 size, but placed them at every other course position on diagonal walls (approximately 0.67-unit spacing), eliminating same-row overlap. Straight walls retain their original density and placement. No materials, colors, wall height, collision, or gameplay changed.
+- Embedded ES module syntax check: PASS. No browser/WebGL or iPhone visual QA performed; user verification is pending.
+- Code commit: cb13e48b5d677c9e6639184e5a4b1e1425d6e037.
+- Staging deployment: pending.

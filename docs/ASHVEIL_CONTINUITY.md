@@ -3540,3 +3540,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: exact CSS selector/rule replacement verified against the current branch file; source-level placement check confirms right:23px, width:56px, and unchanged vertical offset. No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `8e15acd907a38ea1c738f617eb5deec8604c77c3`. Render staging deployment pending.
 - Next: verify the eye button's leftward offset and hold-drag behavior on the portrait staging build.
+
+
+### Stage 293 — Restore compact eye-button size and left offset (2027-01-02)
+
+- Restored the camera eye button to its original 46×46px size (from 56×56px).
+- Kept the requested leftward shift at half the button width using `right:23px`; the vertical position above skill 4 and hold-and-drag camera behavior remain unchanged.
+- Validation: source rule replacement and exact CSS assertions passed (`width:46px`, `height:46px`, `right:23px`, unchanged bottom offset). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `d109a4e957569095ba34391770e7bbd6b752fb13`. Render staging deployment pending.
+- Next: verify the compact button's reachability and drag interaction on the portrait staging build.

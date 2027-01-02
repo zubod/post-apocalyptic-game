@@ -1515,3 +1515,8 @@ Removed only the topmost center-spine voxel course from diagonal walls, where it
 ### Stage 322 — diagonal wall inner-spine clearance (2027-01-02)
 
 Narrowed only the depth of the central spine blocks on diagonal walls (0.42 → 0.34), keeping their width and height, to prevent them from intruding into the exposed face-brick volumes. The Stage 321 top-spine omission and Stage 320 shadow setting remain. Straight walls, face masonry, wall placement and collision are unchanged. Structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=322. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 323 — diagonal wall side-edge overlap fix (2027-01-02)
+
+Moved only the diagonal-wall buttresses outward from the exposed face bricks (local thickness offset 0.11 → 0.33), preserving their size and leaving a small gap instead of overlapping the face-brick volumes. Straight-wall placement is unchanged. Earlier center-spine and shadow adjustments remain. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=323. Full record: `docs/ASHVEIL_CONTINUITY.md`.

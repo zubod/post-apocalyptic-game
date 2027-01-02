@@ -172,7 +172,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(100,190),mat(0x3d483b));floor.rotatio
 for(const side of [-1,1])for(let z=-34;z<=34;z+=17){const lamp=new T.Group();lamp.position.set(side*9.15,0,z);voxelBlock(lamp,0,1.15,0,.3,2.3,.3,0x526047,.2);voxelBlock(lamp,0,2.38,0,.48,.42,.48,0xc6a06a,.16);for(let k=0;k<4;k++){const a=k*Math.PI/2;voxelBlock(lamp,Math.cos(a)*.23,2.36,Math.sin(a)*.23,.22,.24,.22,0xf0c982,.14)}const light=new T.PointLight(0xc29a63,.58,6);light.position.y=2.4;lamp.add(light);scene.add(lamp)}
 let arenaMapScale=1,arenaMapWidthScale=1,selectedArenaMap='expanded',arenaStaticRoot=null;const arenaWalls=[],arenaBarriers=[];
 function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
- h*=.75;d*=.5;const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;
+ h*=.75;d*=.5;const diagonal=Math.abs(rotation)>.01,group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;
  const pts=[],step=.34,rows=Math.max(2,Math.ceil(h/step)),cols=Math.max(2,Math.ceil(w/step));
  const stone=[0x59634f,0x626c57,0x727866,0x7d806a,0x89866f,0x9a9277];
  const add=(px,py,pz,size,color)=>pts.push([px,py,pz,size,0,0,0,color]);
@@ -197,7 +197,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
   add(px,.09,-d*.42,.4,0x414d43);add(px,.09,d*.42,.4,0x414d43);
-  add(px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
+  add(px,h+.12,0,diagonal?.28:.42,ix%4===0?0xa69b7a:0x918b70);
  }
  // Recessed lower course, projecting buttresses and a stepped parapet give the wall a crafted fortress silhouette.
  const buttressEvery=Math.max(1,Math.round(2.45/step));
@@ -215,7 +215,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  const crownEvery=Math.max(1,Math.round(1.7/step));
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
-  add(px,h+.19,0,.4,ix%5===0?0xb0a17e:0x918b70);
+  if(!diagonal)add(px,h+.19,0,.4,ix%5===0?0xb0a17e:0x918b70);
   if(ix%crownEvery===0)add(px,h+.48,0,.46,ix%3===0?0xb0a17e:0x89866f);
  }
  // Sparse moss and pale mineral seams break up the masonry without turning it noisy.

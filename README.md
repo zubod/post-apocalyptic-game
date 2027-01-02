@@ -1350,3 +1350,9 @@ Latest mobile control milestone: Stage 285 positions the four existing skills al
 - Empty-screen horizontal touch drag now rotates the camera with a hard ±50° limit and retains the selected angle after release.
 - Existing joystick and action controls remain separate; no gameplay balance changes.
 - Syntax and structural checks passed; no browser/iPhone runtime test yet.
+
+
+### Stage 287 — Camera touch region (2027-01-02)
+- Replaced ineffective canvas listeners with a dedicated transparent touch region in the empty gameplay area, from the joystick-zone boundary to the right edge, below the shop label and above skill 4.
+- Horizontal drag rotates camera within ±50°. Overlay remains beneath joystick and action controls.
+- Syntax and eight structural checks passed; no iPhone runtime test yet.

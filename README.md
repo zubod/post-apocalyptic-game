@@ -1410,3 +1410,10 @@ Rebuilt the four long walls enclosing the arena using separated voxel courses af
 - Source syntax and five structural checks passed; no browser/WebGL or iPhone visual test performed.
 - Branch: `ashveil-development`; staging deploy pending.
 - Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=301`.
+
+
+## Stage 302 — restore pre-flicker-fix wall appearance (2027-01-02)
+- Restored the exact `addArenaWall` and `addArenaBoundary` implementations from commit `084bdfb`, immediately before the first wall redesign in Stage 297.
+- Diagonal, central, and perimeter wall visuals return to their Jan 2 pre-redesign appearance. Flicker is intentionally left for a later rendering-only fix; wall geometry and decoration must not be redesigned.
+- ES module syntax and exact generator restoration checks passed. No browser/WebGL or iPhone visual test performed.
+- Code commit: `0ed56f656092281bf83d4ef937613b8443b513d6`. Continuity entry: Stage 302.

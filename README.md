@@ -1457,3 +1457,8 @@ Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena peri
 ### Latest wall-crown adjustment — Stage 309 (2027-01-02)
 
 Diagonal wall top-center coping stones now have substantially wider visible gaps (0.18-unit stones on approximately 0.336-unit spacing); the periodic top shoulders are also narrowed so they no longer visually bridge adjacent stones. Both adjustments are limited to diagonal walls; non-diagonal walls and the approved wall design remain unchanged. Embedded module syntax and four structural checks passed. Browser/WebGL and iPhone visual verification remain pending. Code commit: 4b7fd110106bd0184738840932270f4b7b58e7c8.
+
+
+### Corrected diagonal wall crown — Stage 310 (2027-01-02)
+
+Restored the lower diagonal coping stones to their original 0.42 size. The separate upper crown stones remain 0.46 and are now staggered by half their interval on diagonal walls to sit between lower shoulder positions. Non-diagonal walls and all other wall details remain unchanged. Syntax check passed; visual QA pending. Code commit: e0e8efa0cbaa1425ceafba995241e0e9bc1eff6e.

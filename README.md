@@ -1525,3 +1525,8 @@ Moved only the diagonal-wall buttresses outward from the exposed face bricks (lo
 ### Stage 324 — diagonal face-brick overlap isolation (2027-01-02)
 
 Disabled the small overlapping decorative face accents on diagonal walls only. Main face bricks, their dimensions and placement are unchanged; straight walls retain the accents. This isolates another potential source of local side-edge depth conflict after Stage 323's buttress separation did not resolve the user's flicker. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=324. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 325 — diagonal wall opaque-material test (2027-01-02)
+
+Disabled the unnecessary transparent rendering mode on the diagonal arena wall's own InstancedMesh material (`transparent=false`, `opacity=1`). The shared voxel-cluster factory and all other objects remain unchanged. Geometry, shadows, decorations, collision and gameplay are untouched. This tests a rendering/material hypothesis based on the user's screenshot; the cause is not yet confirmed. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=325. Full record: `docs/ASHVEIL_CONTINUITY.md`.

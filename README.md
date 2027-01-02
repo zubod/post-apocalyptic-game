@@ -1496,3 +1496,7 @@ The isolated raised crown blocks have been removed from diagonal walls, and thei
 
 ### Stage 318 — raise remaining diagonal wall top stones
 Raised the remaining diagonal-wall coping stones, upper buttress caps and central shoulders by 0.10 world units as a coordinated top course. Stage 317's removed raised crown blocks remain removed. Side masonry, foundation, wall placement, collision and straight walls are unchanged. Embedded module syntax passed; browser/WebGL and iPhone visual QA are pending. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=318
+
+
+### Stage 319 — diagonal wall top-edge flicker cleanup
+Removed the overlapping decorative moss shoulder blocks, upper buttress cap stones and central shoulder stones from diagonal walls only. The continuous Stage 318 coping row remains at its current height; vertical buttresses, face masonry, foundation, wall placement and straight walls are unchanged. Embedded module syntax passed; iPhone visual QA is pending. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=319

@@ -1505,3 +1505,8 @@ Removed the overlapping decorative moss shoulder blocks, upper buttress cap ston
 ### Stage 320 — diagonal wall shadow-artifact test (2027-01-02)
 
 Disabled shadow reception on diagonal arena wall batches only while preserving their ability to cast shadows. This rendering-only test targets possible self-shadow flicker in the four remaining alternating marked areas; geometry, materials, colours, collision and straight walls are unchanged. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=320. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 321 — central diagonal-wall crown overlap fix (2027-01-02)
+
+Removed only the topmost center-spine voxel course from diagonal walls, where it overlapped the raised central coping row. Lower center-spine blocks and all straight-wall geometry remain unchanged. Stage 320's diagonal-wall shadow-reception setting is retained. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=321. Full record: `docs/ASHVEIL_CONTINUITY.md`.

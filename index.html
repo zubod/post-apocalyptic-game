@@ -173,33 +173,42 @@ for(const side of [-1,1])for(let z=-34;z<=34;z+=17){const lamp=new T.Group();lam
 let arenaMapScale=1,arenaMapWidthScale=1,selectedArenaMap='expanded',arenaStaticRoot=null;const arenaWalls=[],arenaBarriers=[];
 function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  h*=.75;d*=.5;const group=new T.Group();group.position.set(x,0,z);group.rotation.y=rotation;
- const pts=[],step=.34,cell=.33,cols=Math.max(2,Math.ceil(w/step)),spacing=w/cols,brick=Math.min(cell,spacing-.01),rows=Math.max(2,Math.floor(Math.max(0,h-.30)/step)+1);
- const stone=[0x555d50,0x626b59,0x707765,0x7d806c,0x898873,0x99937c],foundation=[0x454d45,0x50594d,0x596151];
+ const pts=[],step=.34,rows=Math.max(2,Math.floor(Math.max(0,h-.30)/step)+1),cols=Math.max(2,Math.ceil(w/step));
+ const stone=[0x59634f,0x626c57,0x727866,0x7d806a,0x89866f,0x9a9277];
  const add=(px,py,pz,size,color)=>pts.push([px,py,pz,size,0,0,0,color]);
- const depthLayers=d>=.64?[-.17,.17]:[0];
- for(let iy=0;iy<rows;iy++){
-  const py=.30+iy*step,stagger=(iy%2)*spacing*.5;
-  for(let ix=0;ix<cols;ix++){
-   const px=-w/2+(ix+.5)*spacing+stagger;if(px>w/2-brick*.45)continue;
-   for(let layer=0;layer<depthLayers.length;layer++){
-    const variation=(ix*13+iy*7+layer*3)%stone.length;
-    add(px,py,depthLayers[layer],brick,iy===0?foundation[(ix+layer)%foundation.length]:stone[variation]);
+ // Masonry courses use separated cubes; no layered face decals or intersecting coping slabs.
+ for(let ix=0;ix<cols;ix++){
+  const px=-w/2+(ix+.5)*w/cols;
+  for(let side of [-1,1]){
+   for(let iy=0;iy<rows;iy++){
+    const py=.30+iy*step,variation=(ix*13+iy*7+(side+1)*5)%stone.length;
+    add(px,py,side*(d*.5+.015),.28,stone[variation]);
    }
   }
-  if(iy>0)for(let ix=0;ix<cols;ix+=Math.max(1,Math.round(2.72/spacing))){
-   const px=-w/2+(ix+.5)*spacing+(iy%2)*spacing*.5;
-   if(px<=w/2-brick*.45)for(const side of [-1,1])add(px,py,side*(d*.5+.34),brick,iy%3===0?0x898873:0x747966);
+  // Narrow, projecting buttresses sit clearly in front of the masonry face.
+  if(ix%Math.max(1,Math.round(2.45/step))===0){
+   for(let side of [-1,1]){
+    for(let iy=0;iy<rows;iy++)add(px,.30+iy*step,side*(d*.5+.19),.30,iy%2?0x74775e:0x85836c);
+   }
   }
  }
- const topY=.30+rows*step;
+ // One continuous coping course; the crenels are a separate, non-overlapping upper course.
+ const lastCourseY=.30+(rows-1)*step;
+ const capY=Math.max(h+.22,lastCourseY+.34);
  for(let ix=0;ix<cols;ix++){
-  const px=-w/2+(ix+.5)*spacing;
-  add(px,topY,0,Math.min(.33,spacing-.01),ix%5===0?0xb0a17e:0x9b9479);
-  if(ix%Math.max(1,Math.round(1.7/spacing))===0)add(px,topY+step,0,.32,ix%3===0?0xb5a783:0x8e8a73);
+  const px=-w/2+(ix+.5)*w/cols;
+  add(px,capY,0,.30,ix%4===0?0xa69b7a:0x918b70);
+  if(ix%Math.max(1,Math.round(1.7/step))===0){
+   add(px,capY+.34,0,.28,ix%3===0?0xb0a17e:0x89866f);
+  }
+  if(ix%Math.max(1,Math.round(2.45/step))===0){
+   for(let side of [-1,1])add(px,capY,side*(d*.5+.19),.32,0xb0a17e);
+  }
  }
  const mesh=createVoxelCluster(pts,0x68725d);
- mesh.material.transparent=false;mesh.material.opacity=1;mesh.material.depthTest=true;mesh.material.depthWrite=true;mesh.material.needsUpdate=true;
- mesh.castShadow=true;mesh.receiveShadow=false;group.add(mesh);
+ mesh.castShadow=true;
+ mesh.receiveShadow=false;
+ group.add(mesh);
  (arenaStaticRoot||scene).add(group);arenaWalls.push({x,z,hw:w/2,hd:d/2,rotation,mesh:group,cap:null,mapKey});return group
 }
 function arenaScaleX(){return arenaMapScale*arenaMapWidthScale}function wallLocalPoint(x,z,w){const sx=arenaScaleX(),sz=arenaMapScale,dx=(x-w.x*sx)/sx,dz=(z-w.z*sz)/sz,c=Math.cos(w.rotation||0),sn=Math.sin(w.rotation||0);return {x:c*dx-sn*dz,z:sn*dx+c*dz}}function circleHitsWall(x,z,r,w){const p=wallLocalPoint(x,z,w),qx=T.MathUtils.clamp(p.x,-w.hw,w.hw),qz=T.MathUtils.clamp(p.z,-w.hd,w.hd),dx=p.x-qx,dz=p.z-qz,lr=r/Math.min(arenaScaleX(),arenaMapScale);return dx*dx+dz*dz<lr*lr}
@@ -500,44 +509,95 @@ addDarkPatch(-7.4,0,2,'expanded',darkPocketShapes.leftMid);addDarkPatch(7.4,0,2,
 // Visible perimeter: dark fortress masonry with crenellations and corner watchtowers.
 // The inner stone face sits just beyond the existing movement clamp on both maps.
 function addArenaBoundary(){
- const group=new T.Group(),pts=[],halfX=9.9,halfZ=49.9,step=.34,cell=.33,rows=10;
- const palette=[0x535c50,0x606a58,0x6d765f,0x7a8068,0x898873,0x99937a];
+ const group=new T.Group(),pts=[],wallH=3.15,thick=.45,halfX=9.9,halfZ=49.9;
+ const palette=[0x343d38,0x465147,0x566252,0x65705d,0x78806a,0x8c8a70,0xa09376];
  const add=(x,y,z,size,color)=>pts.push([x,y,z,size,0,0,0,color]);
- const addRun=(cx,cz,span,alongZ)=>{
-  const count=Math.floor(span/step),depth=[-.34,0,.34];
-  for(let j=0;j<rows;j++){
-   const stagger=(j%2)*step*.5;
-   for(let i=0;i<count;i++){
-    const p=-span/2+(i+.5)*step+stagger;if(Math.abs(p)>span/2-cell*.45)continue;
-    const shade=j===0?0x485147:palette[(i*7+j*3)%palette.length];
-    for(let k=0;k<depth.length;k++){
-     const x=cx+(alongZ?depth[k]:p),z=cz+(alongZ?p:depth[k]);add(x,.165+j*step,z,cell,shade);
+ function run(cx,cz,span,alongZ){
+  const count=Math.ceil(span/.34),rows=Math.ceil(wallH/.34);
+  for(let i=0;i<count;i++){
+   const p=-span/2+(i+.5)*span/count;
+   const x=cx+(alongZ?0:p),z=cz+(alongZ?p:0),v=(i*7)%palette.length;
+   for(let side of [-1,1]){
+    for(let j=0;j<rows;j++){
+     const y=.18+j*.34,offset=side*(thick*.5+.025);
+     add(x,y,z+(alongZ?offset:0),.34,palette[(v+j*3+(side===1?2:0))%palette.length]);
+     if(j===0&&i%3===0)add(x,y+.13,z+(alongZ?offset*1.12:0),.16,0x657a50);
     }
-    if(i%8===0)for(const side of [-1,1]){
-     const x=cx+(alongZ?side*.68:p),z=cz+(alongZ?p:side*.68);
-     for(let level=1;level<rows;level++)add(x,.165+level*step,z,cell,level%3===0?0x99937a:0x737b65);
+   }
+   if(i%2===0)add(x,wallH+.08,z,.43,i%8===0?0xa09376:0x817f69);
+   // Broken, restrained battlements rather than a continuous flat parapet.
+   if(i%8===0)add(x,wallH+.48,z,.68,0x8c8a70);
+   if(i%8===0)add(x,wallH+.83,z,.39,0xb09d78);
+  }
+ }
+ run(-halfX,0,halfZ*2,true);run(halfX,0,halfZ*2,true);
+ run(0,-halfZ,halfX*2,false);run(0,halfZ,halfX*2,false);
+ // Stage 246: projecting wall piers, stepped plinths and inset slit details.
+ // These are architectural surface details only; the original collision boundary is untouched.
+ for(const side of [-1,1]){
+  for(let z=-halfZ+5;z<halfZ;z+=5.8){
+   const x=side*halfX;
+   for(let level=0;level<10;level++){
+    const y=.22+level*.34;
+    add(x+side*.22,y,z,.48,level%3===0?0x8c8a70:0x69745a);
+    if(level===0||level===9)add(x+side*.29,y,z,.62,0xa09376);
+   }
+   add(x+side*.27,3.72,z,.72,0x9b9278);
+   add(x+side*.31,3.98,z,.48,0xb09d78);
+   // Narrow dark recess and pale sill give each pier a readable stone-face rhythm.
+   add(x+side*.255,1.92,z+.72,.22,0x343d38);
+   add(x+side*.29,1.55,z+.72,.29,0x9b9278);
+  }
+  for(let x=-halfX+5;x<halfX;x+=5.8){
+   const z=side*halfZ;
+   for(let level=0;level<10;level++){
+    const y=.22+level*.34;
+    add(x,y,z+side*.22,.48,level%3===0?0x8c8a70:0x69745a);
+    if(level===0||level===9)add(x,y,z+side*.29,.62,0xa09376);
+   }
+   add(x,3.72,z+side*.27,.72,0x9b9278);
+   add(x,3.98,z+side*.31,.48,0xb09d78);
+   add(x+.72,1.92,z+side*.255,.22,0x343d38);
+   add(x+.72,1.55,z+side*.29,.29,0x9b9278);
+  }
+ }
+ // Stage 248: shallow heraldic recesses and hanging voxel ivy enrich the long wall faces.
+ // All pieces join the existing perimeter-wall batch; wall collision is unchanged.
+ for(const side of [-1,1]){
+  const x=side*halfX;
+  for(let z=-halfZ+10;z<halfZ-4;z+=11.6){
+   const faceX=x+side*.285;
+   // Dark inset tablet, stepped limestone frame and a restrained moss-green crest.
+   add(faceX,2.12,z,.82,0x343d38);
+   add(faceX+side*.035,2.72,z,.46,0xa09376);
+   add(faceX+side*.035,1.52,z,.46,0x9b9278);
+   add(faceX+side*.035,2.12,z-.48,.42,0x8c8a70);
+   add(faceX+side*.035,2.12,z+.48,.42,0x8c8a70);
+   add(faceX+side*.075,2.23,z,.24,0x718456);
+   add(faceX+side*.09,2.02,z,.16,0xc0a477);
+   // Broken ivy strands descend from alternating upper corners.
+   for(let strand=0;strand<2;strand++){
+    const startZ=z+(strand===0?-.58:.58),lean=strand===0?-.18:.16;
+    for(let leaf=0;leaf<5;leaf++){
+     const t=leaf/4,yy=2.92-t*1.48;
+     const zz=startZ+lean*t+Math.sin(t*Math.PI*1.5+strand)*.09;
+     const xx=faceX+side*(.08+Math.sin(t*Math.PI)*.07);
+     add(xx,yy,zz,.13,leaf%2?0x718456:0x566d48);
+     if(leaf===2||leaf===4)add(xx+side*.045,yy-.08,zz+(strand===0?.12:-.12),.105,0x87945d);
     }
    }
   }
-  const capY=.165+rows*step;
-  for(let i=0;i<count;i++){
-   const p=-span/2+(i+.5)*step,x=cx+(alongZ?0:p),z=cz+(alongZ?p:0);
-   add(x,capY,z,cell,i%5===0?0xb1a27f:0x99937a);
-   if(i%5===0)add(x,capY+step,z,cell,i%10===0?0xb9a985:0x898873);
-  }
- };
- const sideSpan=halfZ*2-1.36,endSpan=halfX*2-1.36;
- for(const side of [-1,1]){addRun(side*halfX,0,sideSpan,true);addRun(0,side*halfZ,endSpan,false)}
- for(const x of [-halfX,halfX])for(const z of [-halfZ,halfZ]){
-  for(let level=0;level<14;level++)for(const ix of [-.34,0,.34])for(const iz of [-.34,0,.34]){
-   const tint=level===0?0x485147:level%4===0?0x99937a:palette[(level+Math.round((ix+iz)*10)+6)%palette.length];
-   add(x+ix,.165+level*step,z+iz,cell,tint);
-  }
-  for(const ix of [-.34,0,.34])for(const iz of [-.34,0,.34])add(x+ix,4.925,z+iz,cell,0xb5a783);
  }
- const mesh=createVoxelCluster(pts,0x566252);
- mesh.material.transparent=false;mesh.material.opacity=1;mesh.material.depthTest=true;mesh.material.depthWrite=true;mesh.material.needsUpdate=true;
- mesh.castShadow=true;mesh.receiveShadow=false;group.add(mesh);group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
+ // Layered corner bastions with inset stone bands.
+ for(const x of [-halfX,halfX])for(const z of [-halfZ,halfZ]){
+  for(let level=0;level<13;level++){
+   const y=.18+level*.34,size=level%4===0?.92:.76;
+   add(x,y,z,size,level%3===0?0x343d38:palette[(level+2)%palette.length]);
+  }
+  add(x,4.55,z,1.02,0xa09376);add(x,4.92,z,.62,0xb09d78);
+ }
+ const mesh=createVoxelCluster(pts,0x566252);mesh.castShadow=true;mesh.receiveShadow=false;group.add(mesh);
+ group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){
  const grass=[],stones=[],moss=[],laneFragments=[],edgeRoots=[],terrainShelves=[],terrainMossSeams=[],fallenRootwood=[],rootwoodMoss=[],understoryLeaves=[],understoryStems=[],forestMushrooms=[],forestFloorPatches=[],forestBloomStems=[],forestBloomHeads=[],causewaySlabs=[],causewayInlays=[],causewaySeams=[],centralMedallionRims=[],centralMedallionGlyphs=[],centralMedallionMoss=[];

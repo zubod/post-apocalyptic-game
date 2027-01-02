@@ -1480,3 +1480,7 @@ The temporary Stage 312 spacing test has been reverted. The four long diagonal w
 
 ### Stage 314 — Upper masonry joint test
 The uppermost exposed course of the four diagonal arena walls is shifted by half a brick pitch to test a staggered bond. All lower wall geometry and the restored wall positions remain unchanged. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=314
+
+
+### Stage 315 — upper coping alignment test
+The diagonal walls' continuous upper coping row is offset by half its own spacing. The Stage 314 side-face masonry offset has been reverted. Foundation, face masonry, buttresses, sparse crown stones, and wall placement remain unchanged. Render staging preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=315

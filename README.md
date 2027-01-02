@@ -1440,3 +1440,9 @@ Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena peri
 - Syntax check passed; visual verification is pending.
 - Code commit: `017d489c1f2b4888cadaaf20536d6c8485968136`.
 - Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=306`.
+
+
+### Latest staging milestone — Stage 307 (2027-01-02)
+- Corrected the long perimeter side-wall masonry face axis: the paired faces now offset across wall thickness instead of along wall length. The approved wall palette and detailing remain unchanged.
+- Syntax check passed; visual verification is pending.
+- Code commit: `dc4b6aab7d39e126977724a210aab761fa1b150a`.

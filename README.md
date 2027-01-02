@@ -1500,3 +1500,8 @@ Raised the remaining diagonal-wall coping stones, upper buttress caps and centra
 
 ### Stage 319 — diagonal wall top-edge flicker cleanup
 Removed the overlapping decorative moss shoulder blocks, upper buttress cap stones and central shoulder stones from diagonal walls only. The continuous Stage 318 coping row remains at its current height; vertical buttresses, face masonry, foundation, wall placement and straight walls are unchanged. Embedded module syntax passed; iPhone visual QA is pending. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=319
+
+
+### Stage 320 — diagonal wall shadow-artifact test (2027-01-02)
+
+Disabled shadow reception on diagonal arena wall batches only while preserving their ability to cast shadows. This rendering-only test targets possible self-shadow flicker in the four remaining alternating marked areas; geometry, materials, colours, collision and straight walls are unchanged. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=320. Full record: `docs/ASHVEIL_CONTINUITY.md`.

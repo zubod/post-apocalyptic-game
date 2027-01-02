@@ -3921,4 +3921,5 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Вызов привязан только к подтверждённому попаданию базовой атаки бойца по цели; при уроне от 30 и выше остаётся существующий тяжёлый профиль. Звуки мага, стрелка, вражеские атаки, баланс, тайминги атак и игровые системы не менялись.
 - Внешние OGG не подключались; общая Web Audio-система, громкость, компрессор и пользовательские настройки звука сохранены.
 - Проверка синтаксиса функции `audioSfx` через JavaScript compilation: PASS. Полное браузерное воспроизведение и iPhone listening QA не выполнялись.
-- Code commit: ожидается. Render staging deploy: ожидается.
+- Code commit: `7c363776ae03bafb280863754dacfc340c947596`; continuity commit: `8e8fa6daec7503f98bcb81c2a2983436bfbd9f8f`; README commit: `3304ff22979493f1fe5d4c2382989c12865d6a47`.
+- Render deploy: `dep-dcsiogf40ujc73f9u99g`, status `live`. Staging preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=335.

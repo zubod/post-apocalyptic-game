@@ -1484,3 +1484,7 @@ The uppermost exposed course of the four diagonal arena walls is shifted by half
 
 ### Stage 315 — upper coping alignment test
 The diagonal walls' continuous upper coping row is offset by half its own spacing. The Stage 314 side-face masonry offset has been reverted. Foundation, face masonry, buttresses, sparse crown stones, and wall placement remain unchanged. Render staging preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=315
+
+
+### Stage 316 — diagonal buttress geometry test
+Diagonal wall buttresses are centered on masonry columns and narrowed to reduce overlap with adjacent face bricks. Non-diagonal walls are unchanged. Staging preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=316

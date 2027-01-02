@@ -1563,3 +1563,8 @@ Four optional tactical darkness pockets have been added around the central barri
 ### Stage 333 — Refined procedural combat audio
 
 The rejected OGG sample integration is no longer active. ASHVEIL uses its original procedural Web Audio sound system, now with layered attack transients, low-mid impact bodies, metallic harmonics, weapon whooshes, arrow release, elemental hits, shield, healing, dash and UI cues. The imported OGG files remain archived under `assets/audio/` but are not loaded by the game. Stage 333 is live on [Render staging](https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=333). Mobile-browser and iPhone listening QA remain pending. See `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest audio milestone — Stage 334
+
+Procedural combat audio now has additional inharmonic metallic partials, sub-frequency impact bodies and subtle pitch variation. Light/heavy hits, criticals, swings, arrows, shield blocks, ground impacts, dashes and spell casting were refined while retaining the original Web Audio system. No external audio files are used. The audio function syntax check passed; browser/iPhone listening QA remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

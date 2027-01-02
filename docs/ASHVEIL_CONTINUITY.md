@@ -3665,3 +3665,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Recess vertical dimensions from Stage 304 remain unchanged. No wall silhouette, palette, other wall geometry, collision or gameplay systems changed.
 - ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: pending user verification; flicker is not yet confirmed fixed.
 - Code commit: `9ad332c47bc4ff02bac567e73af3ca21c72e24c1`.
+
+
+## Stage 306 — correct recess panel thickness (2027-01-02)
+- Root-cause correction after Stage 305 did not resolve flicker: recess tablets were still full cubes (0.82 world units thick), intersecting the underlying wall and surrounding frame. Merely moving their centers could not remove those overlapping volumes.
+- Added independent X/Y/Z instance scaling for perimeter voxel details. Long-wall inset tablets now retain their 0.82 × 0.83 visible face but use only 0.10 depth; narrow pier recesses use 0.08 depth, with axis orientation set for each wall direction. This keeps the intended face dimensions while removing unnecessary volume behind the face.
+- Other voxel instances retain their previous uniform dimensions. No collision, wall silhouette, colours, frame/ivy design or gameplay systems changed.
+- ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: pending; flicker is not yet confirmed fixed.
+- Code commit: `017d489c1f2b4888cadaaf20536d6c8485968136`.

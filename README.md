@@ -1366,3 +1366,8 @@ Latest camera update: Stage 291 removes the transparent camera region. The eye b
 - Latest mobile control correction (Stage 292): the 56px eye camera button is shifted left by half its width; see `docs/ASHVEIL_CONTINUITY.md`.
 
 - Latest mobile control update (Stage 293): camera eye button restored to 46×46px and shifted left by half its width; see `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest mobile control milestone — Stage 294
+
+The eye and dash buttons are removed. Holding the basic-attack button still triggers the normal attack, and horizontal dragging while held rotates the camera within ±35°; releasing smoothly returns the camera to center. Syntax and structural checks passed; iPhone runtime verification remains pending. The dash action itself remains keyboard-accessible through Shift. Full record: `docs/ASHVEIL_CONTINUITY.md`.

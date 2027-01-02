@@ -3650,3 +3650,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Code commit: `d07624858a04ca37b0a13d16bb8fefb1f1494fc6`.
 - Publication: staging deploy requested; status pending confirmation.
 - Next: verify outer perimeter flicker is gone and visual appearance remains identical.
+
+
+## Stage 304 — one-pixel recess height adjustment (2027-01-02)
+- Increased only the vertical size of the perimeter-wall recess surfaces by 0.01 world units (approximately one screen pixel at the intended viewing scale): the projecting-pier recesses on both wall orientations and the dark inset tablets on the long side faces.
+- Width and depth, wall silhouette, colours, frame/ivy details, collision, other walls and gameplay systems are unchanged. The change is applied through an optional vertical-size field in the existing voxel batch helper; all other voxels retain their previous dimensions.
+- ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: not yet performed; user should verify whether the remaining flicker is eliminated.
+- Code commit: `bc900b53c98149821667cc09b8345ece7704277f`.
+- Staging deployment: requested separately; status to be confirmed.

@@ -3560,3 +3560,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax — PASS; nine structural checks — PASS (eye and dash markup/CSS removed, attack still fires, pointer capture and move handlers attached to basic attack, shared ±35° limit retained, release reset retained). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `3bd0722aa78ce8f69ea54bdc0165d03c28c922d2`. Staging deployment pending.
 - Next: verify on iPhone that the attack fires once on press, camera follows horizontal drag in both directions, other touch controls remain usable, and release smoothly recentres the view.
+
+
+### Stage 295 — Edge-normalized basic-attack camera drag (2027-01-02)
+
+- Increased effective camera steering sensitivity for the basic-attack hold-and-drag control by normalizing horizontal finger travel against the remaining distance to the screen edge in the direction of movement.
+- Reaching either horizontal screen edge now maps to the full corresponding camera limit (±35°), regardless of the attack button's starting position near the right edge. This replaces the previous full-screen-width scaling, which could leave too little travel available on the right side.
+- Preserved drag direction, hard ±35° clamp, smooth return-to-center on release/cancel/lost capture, and the normal basic attack on press. No other controls, skills, damage, cooldowns, movement, bot AI or map changes.
+- Validation: embedded JavaScript module syntax — PASS; five structural assertions — PASS (edge-relative travel normalization, full-limit mapping, clamp retained, attack control retained, eye/dash buttons remain removed). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `1214d5384857cac33dac5043c8eeafb2ec343020`. Staging deployment pending.
+- Next: verify on iPhone that dragging from the attack button to either screen edge reaches the full camera angle without needing to lift the finger.

@@ -198,7 +198,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
   add(px,.09,-d*.42,.4,0x414d43);add(px,.09,d*.42,.4,0x414d43);
-  if(!diagonal||ix%2===0)add(diagonal?px+w/cols:px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
+  if(!diagonal||ix%2===0)add(diagonal?px+w/cols:px,diagonal?h+.22:h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
  }
  // Recessed lower course, projecting buttresses and a stepped parapet give the wall a crafted fortress silhouette.
  const buttressEvery=Math.max(1,Math.round(2.45/step));
@@ -206,10 +206,10 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
   const px=diagonal?(-w/2+(ix+.5)*w/cols):(-w/2+ix*w/cols);
   for(let side of [-1,1]){
    for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+.11),diagonal?.30:.43,iy%2?0x74775e:0x85836c);
-   add(px,diagonal?h+.12:h+.35,side*(d*.5+.11),diagonal?.30:.48,0xb0a17e);
+   add(px,diagonal?h+.22:h+.35,side*(d*.5+.11),diagonal?.30:.48,0xb0a17e);
   }
   // Broad stone shoulder and a darker inset band on the visible face.
-  add(px,h+.22,0,diagonal?.20:.52,0xa69b7a);
+  add(px,diagonal?h+.32:h+.22,0,diagonal?.20:.52,0xa69b7a);
   if(ix%2===0)for(let side of [-1,1])add(px,.48,side*(d*.5+.065),.22,0x414d43);
  }
  // Broken crenels alternate with low coping stones; avoid a perfectly flat wall top.

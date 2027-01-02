@@ -536,7 +536,7 @@ function addArenaBoundary(){
    for(let side of [-1,1]){
     for(let j=0;j<rows;j++){
      const y=.18+j*.34,offset=side*(thick*.5+.025);
-     add(x,y,z+(alongZ?offset:0),.34,palette[(v+j*3+(side===1?2:0))%palette.length]);
+     add(x+(alongZ?offset:0),y,z+(alongZ?0:offset),.34,palette[(v+j*3+(side===1?2:0))%palette.length]);
      if(j===0&&i%3===0)add(x,y+.13,z+(alongZ?offset*1.12:0),.16,0x657a50);
     }
    }

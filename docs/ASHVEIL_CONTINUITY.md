@@ -3612,3 +3612,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax PASS; six structural assertions PASS (opaque material, depth writes, old overlay layers absent, cube/spacing separation, four perimeter runs, corner joins). No browser/WebGL visual, full-match, iPhone, multi-touch or performance runtime test performed. User visual confirmation remains required.
 - Branch: `ashveil-development`; no `main`, `ashveil-moba`, Production or archived project history changes. Index commits: `e12c8656e1da8d3f635a1452b22389129d1485c2`, `cb6f0de8bf54097dc738b9f7dcbc92d68b7141af`. Staging deployment pending.
 - Next: inspect the long outer side walls and corners at several camera angles; confirm shimmer is gone and the new buttresses/coping remain visually coherent.
+
+
+### Stage 300 — Cohesive fortress wall redesign (2027-01-02)
+
+- Reworked both wall systems: the four long outer arena perimeter runs and the shorter inner/diagonal arena walls. Replaced visibly isolated voxel courses with tightly-jointed, staggered masonry (0.33-unit stones on 0.34-unit spacing), a restrained moss-grey stone palette, darker foundation courses, regularly spaced bonded buttresses, continuous coping and evenly spaced crenels.
+- Rebuilt the outer perimeter with a three-course wall thickness, adjoining vertical piers, and larger 3×3 bonded corner towers with capstones. Perimeter footprint and actor collision/clamping data remain unchanged.
+- Kept wall meshes explicitly opaque with depth test/write enabled and shadow receiving disabled. No decorative coplanar overlays were reintroduced.
+- Validation: embedded JavaScript module syntax PASS; seven structural assertions PASS. No browser/WebGL visual, full-match, iPhone, multi-touch or performance runtime test performed.
+- Branch: `ashveil-development`; no `main`, `ashveil-moba`, Production or archived project history changes. Code commit: `cbcb98e25744138deba637c06553ff1aa753025e`. Staging deployment pending.
+- Next: inspect the wall silhouette, corner joins, and surface appearance from ground-level and elevated camera angles; verify that no shimmer returns.

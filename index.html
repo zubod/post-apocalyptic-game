@@ -1834,7 +1834,7 @@ const abilityCatalog={
 const SKILL_SIZE_SCALE=1.5;function skillSize(value){return value*SKILL_SIZE_SCALE}
 for(const config of Object.values(classData))config.skillRange=skillSize(config.skillRange);
 for(const cards of Object.values(abilityCatalog))for(const card of cards){if(Number.isFinite(card.range))card.range=skillSize(card.range);if(Number.isFinite(card.radius))card.radius=skillSize(card.radius)}
-const CAMERA_YAW_LIMIT=35*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,cameraDragStartYaw=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
+const CAMERA_YAW_LIMIT=35*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
 function abilityDraft(){
  clearMoonMark();const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
@@ -2589,17 +2589,16 @@ const hitButton=$('hit');
 hitButton.onpointerdown=e=>{
  e.preventDefault();attack();
  if(e.pointerType!=='touch'||!active||choiceActive||shopOpen||aiming||cameraDragPointer!==null)return;
- cameraDragPointer=e.pointerId;cameraDragStartX=e.clientX;cameraDragStartYaw=0;
+ cameraDragPointer=e.pointerId;cameraDragStartX=e.clientX;
  hitButton.classList.add('aiming');
  hitButton.setPointerCapture(e.pointerId);
 };
 hitButton.onpointermove=e=>{
  if(e.pointerId!==cameraDragPointer)return;
- const width=Math.max(1,window.visualViewport?.width||innerWidth);
  const dx=e.clientX-cameraDragStartX;
- const travel=dx>=0?Math.max(1,width-cameraDragStartX):Math.max(1,cameraDragStartX);
- const delta=-(dx/travel)*CAMERA_YAW_LIMIT;
- cameraDragYaw=T.MathUtils.clamp(cameraDragStartYaw+delta,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);
+ const halfButton=Math.max(1,hitButton.getBoundingClientRect().width*.5);
+ const delta=-(dx/halfButton)*CAMERA_YAW_LIMIT;
+ cameraDragYaw=T.MathUtils.clamp(delta,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);
  aimCameraYawTarget=cameraDragYaw;e.preventDefault();
 };
 function endCameraDrag(e){

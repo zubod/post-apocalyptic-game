@@ -1600,7 +1600,7 @@ const ashAudioLastSfx=Object.create(null);
 function audioSfx(k='hit'){
  if(!ashAudio.started||!ashAudio.enabled||!ashAudio.ctx)return;
  const c=ashAudio.ctx,t=c.currentTime,master=ashAudio.master;
- const minGap=({hit:.055,heavy:.11,shield:.11,impact:.085,aim:.09,cancel:.09,dash:.13,fire:.12,lightning:.12,frost:.12,heal:.16,swing:.09,arrow:.09,cast:.13,magic:.12,ui:.04}[k]||.03);
+ const minGap=({hit:.055,fighterHit:.075,heavy:.11,shield:.11,impact:.085,aim:.09,cancel:.09,dash:.13,fire:.12,lightning:.12,frost:.12,heal:.16,swing:.09,arrow:.09,cast:.13,magic:.12,ui:.04}[k]||.03);
  if(t-(ashAudioLastSfx[k]??-Infinity)<minGap)return;
  ashAudioLastSfx[k]=t;
  const tone=(freq,end,type='sine',peak=.05,start=0,endFreq=freq*.48,filterFreq=2400)=>{
@@ -1631,6 +1631,12 @@ function audioSfx(k='hit'){
   noise(.045,.044,1850,'bandpass',0,820);noise(.032,.022,4700,'highpass',.004,2100);
   sub(112*variation,.16,.064);tone(218*variation,.12,'triangle',.032,.006,104,1900);
   ring(610*variation,.105,.018,.009);return;
+ }
+ if(k==='fighterHit'){
+  // A compact, dry melee contact: sharp edge first, restrained chest hit, brief iron ring.
+  noise(.034,.052,2250,'bandpass',0,980);noise(.024,.018,5100,'highpass',.003,2500);
+  sub(88*variation,.115,.043);tone(176*variation,.092,'triangle',.026,.004,86,1650);
+  ring(535*variation,.078,.011,.008);return;
  }
  if(k==='heavy'||k==='critical'){
   noise(.19,.105,470,'lowpass',0,145);noise(.085,.056,1750,'bandpass',.003,720);noise(.045,.027,4300,'highpass',.014,1650);
@@ -1893,6 +1899,7 @@ function attack(){
  if(enemyBot&&enemyBot===markedTarget&&markShots>0&&--markShots<=0)markedTarget=null;
  if(enemyBot&&markedTarget&&enemyBot!==markedTarget){markedTarget=null;markShots=0}
  const resolve=(hitTarget,hitDamage)=>{
+  if(selectedClass==='fighter')audioSfx(hitDamage>=30?'heavy':'fighterHit');
   if(hitTarget?.userData)hitTarget.userData.lastDamageType=selectedClass==='mage'?DAMAGE_TYPES.MAGIC:selectedClass==='archer'?DAMAGE_TYPES.PHYSICAL:DAMAGE_TYPES.PHYSICAL;
   if(hitTarget===enemyBot){
    hitDamage=absorbBotShield(hitTarget,hitDamage);

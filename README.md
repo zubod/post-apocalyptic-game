@@ -1535,3 +1535,8 @@ Disabled the unnecessary transparent rendering mode on the diagonal arena wall's
 ### Stage 326 — diagonal coping isolation (2027-01-02)
 
 Removed the raised coping voxels from diagonal walls only to isolate possible overlap with the upper face-brick course. Straight-wall coping remains unchanged. Stage 325's opaque wall material and earlier geometry adjustments remain. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=326. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 327 — inner cap bricks on diagonal walls (2027-01-02)
+
+Added a narrow, continuous top row of weathered stone blocks centered inside the diagonal wall thickness to close the gap revealed by Stage 326. The blocks use the existing gray-green stone / faded sandstone palette and are kept clear of the front/back face-brick edges. Straight walls and gameplay remain unchanged. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=327. Full record: `docs/ASHVEIL_CONTINUITY.md`.

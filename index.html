@@ -210,7 +210,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<=cols;ix+=buttressEvery){
   const px=diagonal?(-w/2+(ix+.5)*w/cols):(-w/2+ix*w/cols);
   for(let side of [-1,1]){
-   for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+.11),diagonal?.30:.43,iy%2?0x74775e:0x85836c);
+   for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+(diagonal?.33:.11)),diagonal?.30:.43,iy%2?0x74775e:0x85836c);
    if(!diagonal)add(px,h+.35,side*(d*.5+.11),.48,0xb0a17e);
   }
   // Broad stone shoulder and a darker inset band on the visible face.

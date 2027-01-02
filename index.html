@@ -612,7 +612,7 @@ function addArenaBoundary(){
   }
   add(x,4.55,z,1.02,0xa09376);add(x,4.92,z,.62,0xb09d78);
  }
- const mesh=createVoxelCluster(pts,0x566252);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+ const mesh=createVoxelCluster(pts,0x566252);mesh.castShadow=true;mesh.receiveShadow=false;group.add(mesh);
  group.userData.arenaBoundary=true;arenaStaticRoot.add(group);
 }
 function addArenaGroundCover(){

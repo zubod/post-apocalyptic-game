@@ -1386,3 +1386,8 @@ Camera rotation from the basic-attack button now reaches its full ±35° limit a
 ### Latest visual and mobile UI milestone — Stage 297
 
 The arena wall generator has been rebuilt to remove overlapping voxel layers suspected of causing shimmering on side walls, diagonal sections and crenellated tops. Plant health bars now render above terrain, the player health bar is preserved in Living Voxel mode, and portrait attack/skill buttons are slightly larger. JavaScript syntax and ten structural checks passed; visual browser/iPhone verification remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest side-wall and health-bar fix — Stage 298
+
+Side-wall voxel batches are now explicitly rendered as opaque geometry with depth testing/writes enabled, avoiding transparent-queue sorting for fully opaque wall cubes. Player class changes now dispose the old health bar and attach a fresh one to the replacement player; the billboard is oriented toward the camera immediately on creation. JavaScript syntax and structural checks passed. Side-wall visual confirmation and iPhone runtime testing are still pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

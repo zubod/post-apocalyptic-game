@@ -3797,3 +3797,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Embedded ES-module syntax: PASS; structural checks: PASS ({"renderFlag":true,"castShadowsPreserved":true,"singleReplacement":true}). Browser/WebGL и iPhone визуальная проверка не выполнялись.
 - Code commit: 9168d520e3882076a6f292ef99b459be300f9fbe. Render staging deploy будет запущен отдельно.
 - Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=320
+
+
+## Stage 321 — 2027-01-02 — устранение центрального пересечения верхнего ряда
+- По результату Stage 320 пользователь подтвердил, что мерцание сократилось с ширины примерно трёх кирпичей до одного: боковые участки перестали мерцать, центральный сохранился.
+- В `addArenaWall` для диагональных стен убран только самый верхний блок центрального продольного сердечника (его верхний цикл теперь заканчивается перед `rows`). Он пересекался по высоте с поднятым центральным рядом накрывных камней. Нижние блоки сердечника сохранены.
+- Для прямых стен цикл оставлен прежним (`rows+1`). Stage 320 отключение `receiveShadow` на диагональных стенах сохранено. Геометрия боковой кладки, позиции, коллизии и игровые системы не менялись.
+- Embedded ES-module syntax: PASS; structural checks: PASS ({"diagonalTopSpineRemoved":true,"straightWallSpinePreserved":true,"onlyOneReplacement":true}). Browser/WebGL и iPhone визуальная проверка не выполнялись.
+- Code commit: c7cd6567fc28a34a9f679be5c5b4dba16f59933e. Render staging deploy запускается отдельно.
+- Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=321

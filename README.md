@@ -1391,3 +1391,8 @@ The arena wall generator has been rebuilt to remove overlapping voxel layers sus
 ### Latest side-wall and health-bar fix — Stage 298
 
 Side-wall voxel batches are now explicitly rendered as opaque geometry with depth testing/writes enabled, avoiding transparent-queue sorting for fully opaque wall cubes. Player class changes now dispose the old health bar and attach a fresh one to the replacement player; the billboard is oriented toward the camera immediately on creation. JavaScript syntax and structural checks passed. Side-wall visual confirmation and iPhone runtime testing are still pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest outer-perimeter wall rebuild — Stage 299
+
+Rebuilt the four long walls enclosing the arena using separated voxel courses after identifying overlapping pier, recess, ivy and heraldic-detail cubes in the old perimeter InstancedMesh. The new perimeter uses 0.30-unit cubes at 0.34-unit spacing, separated coping/crenel courses and non-overlapping corner bastions. Arena footprint and collision behavior are preserved. JavaScript syntax and structural checks passed; visual browser/iPhone verification remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

@@ -3549,3 +3549,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: source rule replacement and exact CSS assertions passed (`width:46px`, `height:46px`, `right:23px`, unchanged bottom offset). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `d109a4e957569095ba34391770e7bbd6b752fb13`. Render staging deployment pending.
 - Next: verify the compact button's reachability and drag interaction on the portrait staging build.
+
+
+### Stage 294 — Basic attack hold-drag camera control (2027-01-02)
+
+- Removed the camera eye button and the visible dash button from the mobile HUD. The underlying dash action remains available through the existing keyboard Shift binding; no replacement button was added.
+- The basic-attack button still performs its normal attack immediately on press. While the same touch remains held, horizontal finger movement now steers the camera; dragging left/right changes the camera yaw in the corresponding direction using the existing camera-drag convention.
+- Camera steering reuses the shared ±35° hard limit and the existing smooth return-to-center behavior on pointer release, cancellation or lost pointer capture. Pointer capture is attached to the attack button so dragging continues after the finger moves beyond its visual bounds.
+- Added a pressed/aiming visual state to the basic-attack button while it is being used to steer the camera. No new controls, skills, cards, damage values, cooldowns, bot AI, map or balance changes.
+- Validation: embedded JavaScript module syntax — PASS; nine structural checks — PASS (eye and dash markup/CSS removed, attack still fires, pointer capture and move handlers attached to basic attack, shared ±35° limit retained, release reset retained). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `3bd0722aa78ce8f69ea54bdc0165d03c28c922d2`. Staging deployment pending.
+- Next: verify on iPhone that the attack fires once on press, camera follows horizontal drag in both directions, other touch controls remain usable, and release smoothly recentres the view.

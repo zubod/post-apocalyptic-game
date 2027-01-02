@@ -510,10 +510,10 @@ function addArenaArc(cx,cz,rx,rz,upper=true){
  const collisionSteps=24;for(let i=0;i<collisionSteps;i++){const a0=i/collisionSteps*Math.PI,a1=(i+1)/collisionSteps*Math.PI,am=(a0+a1)/2,x=cx+Math.cos(am)*rx,z=cz+sign*Math.sin(am)*rz,dx=-Math.sin(am)*rx,dz=sign*Math.cos(am)*rz,len=Math.hypot(dx,dz)*(a1-a0),angle=Math.atan2(-dz,dx),collider=addArenaWall(x,z,len+.12,thickness*2,height,'expanded',angle);collider.visible=false;const record=arenaWalls[arenaWalls.length-1];record.collisionOnly=true;record.mesh.visible=false}
 }
 // Restored to the original Stage 106 layout; only the arena's overall width scale remains expanded.
-addArenaWall(-3.7575,-18.6,19.5,1.35,2.8,'expanded',-1.73);
-addArenaWall(3.7575,-18.6,19.5,1.35,2.8,'expanded',-1.41);
-addArenaWall(-3.7575,18.6,19.5,1.35,2.8,'expanded',-1.41);
-addArenaWall(3.7575,18.6,19.5,1.35,2.8,'expanded',-1.73);
+addArenaWall(-4.095,-18.6,19.5,1.35,2.8,'expanded',-1.73);
+addArenaWall(4.095,-18.6,19.5,1.35,2.8,'expanded',-1.41);
+addArenaWall(-4.095,18.6,19.5,1.35,2.8,'expanded',-1.41);
+addArenaWall(4.095,18.6,19.5,1.35,2.8,'expanded',-1.73);
 // Центральные полукруглые стены удалены по запросу; центральный коридор открыт.
 for(const x of [-8.0,-4.0,4.0,8.0])addArenaWall(x,0,2.25,1.18,2.55,'expanded');
 for(const x of [-9.35,9.35])addArenaWall(x,0,1.3,1.18,2.55,'expanded');

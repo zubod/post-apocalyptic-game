@@ -3696,3 +3696,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - ES module syntax check: PASS. Four structural assertions: PASS (both diagonal dimensions changed; non-diagonal dimensions preserved). No browser/WebGL or iPhone visual QA performed; user confirmation remains pending.
 - Code commit: 4b7fd110106bd0184738840932270f4b7b58e7c8. Staging deployment pending.
 - Next: user to inspect the diagonal wall crown and confirm the gaps are now clearly visible without making the wall look too sparse.
+
+
+## Stage 310 — correct upper crown row, restore coping size (2027-01-02)
+- User clarified Stage 309 modified the wrong stones: the reduced stones were the lower coping row, while the actual overlapping stones are the separate upper crown row above them.
+- Restored the lower diagonal coping stones from 0.18 to their original 0.42 width. Kept all non-diagonal walls unchanged.
+- Kept the upper crown stones at their original 0.46 size and staggered their diagonal-wall row by half its interval along the wall axis, moving those stones into the gaps between the lower shoulder positions instead of shrinking them. This is limited to diagonal walls; colors, side masonry, wall silhouette, collision and gameplay are unchanged.
+- ES module syntax check: PASS. No browser/WebGL or iPhone visual QA performed; user confirmation remains pending.
+- Code commit: e0e8efa0cbaa1425ceafba995241e0e9bc1eff6e. Staging deployment pending.

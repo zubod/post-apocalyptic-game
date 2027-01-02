@@ -3680,3 +3680,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Preserved the approved Stage 302 wall design, palette, wall heights, decorative details, and collision boundaries. No other geometry or gameplay systems changed.
 - ES module syntax check: PASS. Browser/WebGL and iPhone visual QA: pending user verification.
 - Code commit: `dc4b6aab7d39e126977724a210aab761fa1b150a`.
+
+
+## Stage 308 — spacing on diagonal wall top course (2027-01-02)
+- Adjusted only the top-center coping row on diagonal walls built with a non-zero rotation. Reduced the individual stone width from 0.42 to 0.28 world units against an approximately 0.34-unit course spacing, creating a visible gap between adjacent stones.
+- Removed the redundant near-coincident second top-center stone row on diagonal walls; the higher crenellation accents and periodic broad buttress shoulders remain. Non-diagonal walls retain their previous top-course geometry.
+- No palette, wall silhouette, side masonry, collision, or gameplay changes.
+- ES module syntax check: PASS. Visual verification: pending user check.
+- Code commit: `96cdbb4785a22d645cca7ab6188ec4f027512f2f`.

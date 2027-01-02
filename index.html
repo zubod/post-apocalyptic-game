@@ -206,6 +206,9 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
   }
  }
  const mesh=createVoxelCluster(pts,0x68725d);
+ // Wall voxels are fully opaque. Keeping them in the transparent render queue can
+ // reorder side-facing batches against nearby terrain and create apparent shimmer.
+ mesh.material.transparent=false;mesh.material.opacity=1;mesh.material.depthTest=true;mesh.material.depthWrite=true;mesh.material.needsUpdate=true;
  mesh.castShadow=true;
  mesh.receiveShadow=false;
  group.add(mesh);
@@ -1535,7 +1538,7 @@ const classData={
 let classConfig=classData[selectedClass];
 function selectClass(key){
  if(active||!classData[key])return;selectedClass=key;classConfig=classData[key];
- const pos=player.position.clone();if(ASHVEIL_LIVING_VOXEL_PREVIEW)removeLivingVoxelEntity(player);scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);if(ASHVEIL_LIVING_VOXEL_PREVIEW)createLivingVoxelPreview(key);
+ const pos=player.position.clone();if(ASHVEIL_LIVING_VOXEL_PREVIEW)removeLivingVoxelEntity(player);removeHealthBar(player);scene.remove(player);player=hero(classConfig.color);setHeroTeam(player,'ally');player.position.copy(pos);player.rotation.y=face+Math.PI;addHealthBar(player,{color:0x42d879,width:1.575,height:3.825});if(ASHVEIL_MODEL_PREVIEW)hidePlayerBodyForPreview(player);if(ASHVEIL_LIVING_VOXEL_PREVIEW)createLivingVoxelPreview(key);
  document.querySelectorAll('.classChoice').forEach(b=>b.classList.toggle('active',b.dataset.class===key));
  $('classMeta').textContent=classConfig.desc+' · Пассив: '+classConfig.passiveName+' — '+classConfig.passiveDesc;$('classHud').textContent=classConfig.name+' · '+classConfig.passiveName;ui();
 }
@@ -1568,6 +1571,9 @@ function registerPerfectDodge(source){perfectDodges++;if(clock.elapsedTime-lastD
 function updateDashButton(){const button=$('dash');if(!button)return;const ratio=Math.max(0,Math.min(1,dcd/30));button.style.setProperty('--dash-fill',(ratio*100).toFixed(1)+'%');button.textContent=dcd>0?Math.ceil(dcd)+'с':'РЫВОК';button.disabled=!active||dcd>0||choiceActive||shopOpen;button.title=dcd>0?'Рывок восстановится через '+dcd.toFixed(1)+' с':'Рывок · неуязвимость на короткое время'}
 function addHealthBar(target,{color=0x65d28a,width=1.08,height=2.7}={}){
  const group=new T.Group();group.position.set(0,height,0);target.add(group);
+ // Face the camera immediately so the bar is visible on the first rendered frame,
+ // before the combat-overlay update loop has had a chance to run.
+ const targetWorldQ=new T.Quaternion();target.getWorldQuaternion(targetWorldQ);group.quaternion.copy(targetWorldQ.invert().multiply(camera.quaternion));
  width*=1.2;
  const back=new T.Mesh(new T.PlaneGeometry(width,.25),new T.MeshBasicMaterial({color:0x09090d,transparent:true,opacity:.96,depthTest:false,depthWrite:false,side:T.DoubleSide}));
  const fill=new T.Mesh(new T.PlaneGeometry(width-.035,.17),new T.MeshBasicMaterial({color,transparent:true,opacity:1,depthTest:false,depthWrite:false,side:T.DoubleSide}));

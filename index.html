@@ -2596,7 +2596,9 @@ hitButton.onpointerdown=e=>{
 hitButton.onpointermove=e=>{
  if(e.pointerId!==cameraDragPointer)return;
  const width=Math.max(1,window.visualViewport?.width||innerWidth);
- const delta=-(e.clientX-cameraDragStartX)*(2*CAMERA_YAW_LIMIT/width);
+ const dx=e.clientX-cameraDragStartX;
+ const travel=dx>=0?Math.max(1,width-cameraDragStartX):Math.max(1,cameraDragStartX);
+ const delta=-(dx/travel)*CAMERA_YAW_LIMIT;
  cameraDragYaw=T.MathUtils.clamp(cameraDragStartYaw+delta,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);
  aimCameraYawTarget=cameraDragYaw;e.preventDefault();
 };

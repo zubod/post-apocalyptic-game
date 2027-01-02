@@ -243,11 +243,11 @@ function photoColorAt(x,y,kind,rowBounds){
  if(!photoPixels||!rowBounds||kind===10||kind===11||kind===12||y>1.60)return null;
  const v=THREE.MathUtils.clamp((1.91-y)/1.885,0,1);
  const py=THREE.MathUtils.clamp(Math.round(v*(photoPixels.height-1)),0,photoPixels.height-1);
- let photoBounds=photoRowBounds[py];
+ let sampleY=py,photoBounds=photoRowBounds[sampleY];
  if(!photoBounds){
   for(let d=1;d<photoPixels.height;d++){
-   photoBounds=photoRowBounds[py-d]||photoRowBounds[py+d];
-   if(photoBounds)break;
+   if(py-d>=0&&photoRowBounds[py-d]){sampleY=py-d;photoBounds=photoRowBounds[sampleY];break;}
+   if(py+d<photoPixels.height&&photoRowBounds[py+d]){sampleY=py+d;photoBounds=photoRowBounds[sampleY];break;}
   }
  }
  if(!photoBounds||rowBounds.max<=rowBounds.min)return null;
@@ -259,7 +259,7 @@ function photoColorAt(x,y,kind,rowBounds){
  for(let radius=0;radius<=3;radius++){
   for(const sign of (radius===0?[0]:[-1,1])){
    const xx=THREE.MathUtils.clamp(targetX+radius*sign,0,w-1);
-   const i=(py*w+xx)*4;
+   const i=(sampleY*w+xx)*4;
    if(data[i+3]>180){
     return new THREE.Color().setRGB(data[i]/255,data[i+1]/255,data[i+2]/255,THREE.SRGBColorSpace);
    }

@@ -3914,3 +3914,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Refined light hits, heavy/critical impacts, sword swings, arrow releases, shield blocks, ground impacts, dash whooshes and the spell-cast tone stack. Existing audio controls, cooldowns and sound event names remain intact.
 - The isolated `audioSfx` function passed a JavaScript syntax compilation check. No browser audio playback or iPhone listening QA has been performed yet.
 - Code commit: `cdecaae08d1ba05f86dde67c6d5cd6369025202e`. Staging deployment pending.
+
+
+## Stage 335 — 2027-01-02 — отдельный профиль попадания базовой атаки бойца
+- Выделен отдельный процедурный SFX-сигнал `fighterHit` для попадания базовой атаки класса «Боец»: короткий сухой транзиент, умеренное низкое тело и сдержанный металлический звон. Он намеренно короче и легче тяжёлого удара, чтобы повторные попадания не превращались в гул.
+- Вызов привязан только к подтверждённому попаданию базовой атаки бойца по цели; при уроне от 30 и выше остаётся существующий тяжёлый профиль. Звуки мага, стрелка, вражеские атаки, баланс, тайминги атак и игровые системы не менялись.
+- Внешние OGG не подключались; общая Web Audio-система, громкость, компрессор и пользовательские настройки звука сохранены.
+- Проверка синтаксиса функции `audioSfx` через JavaScript compilation: PASS. Полное браузерное воспроизведение и iPhone listening QA не выполнялись.
+- Code commit: ожидается. Render staging deploy: ожидается.

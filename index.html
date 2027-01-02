@@ -225,7 +225,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
   add(px,.62,side*(d*.5+.055),.13,0x718456);
   if(ix%3===1)add(px,h-.28,side*(d*.5+.06),.12,0x9d987e);
  }
- const mesh=createVoxelCluster(pts,0x68725d);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+ const mesh=createVoxelCluster(pts,0x68725d);mesh.castShadow=true;mesh.receiveShadow=!diagonal;group.add(mesh);
  (arenaStaticRoot||scene).add(group);arenaWalls.push({x,z,hw:w/2,hd:d/2,rotation,mesh:group,cap:null,mapKey});return group
 }
 function arenaScaleX(){return arenaMapScale*arenaMapWidthScale}function wallLocalPoint(x,z,w){const sx=arenaScaleX(),sz=arenaMapScale,dx=(x-w.x*sx)/sx,dz=(z-w.z*sz)/sz,c=Math.cos(w.rotation||0),sn=Math.sin(w.rotation||0);return {x:c*dx-sn*dz,z:sn*dx+c*dz}}function circleHitsWall(x,z,r,w){const p=wallLocalPoint(x,z,w),qx=T.MathUtils.clamp(p.x,-w.hw,w.hw),qz=T.MathUtils.clamp(p.z,-w.hd,w.hd),dx=p.x-qx,dz=p.z-qz,lr=r/Math.min(arenaScaleX(),arenaMapScale);return dx*dx+dz*dz<lr*lr}

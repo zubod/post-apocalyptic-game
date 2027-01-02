@@ -1555,3 +1555,7 @@ Added sparse dark-stone and muted green lichen-like voxel insets to the lowest v
 ### Stage 330 — perimeter walls and barriers (2027-01-02)
 
 Refined only the outer boundary walls and the two barrier structures. Outer wall faces gained sparse weathered stone/lichen insets; barrier posts gained stone feet and small caps. The translucent barrier panel, collision and gameplay remain unchanged. Middle arena walls and diagonal walls were not touched. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=330. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 331 — Strategic darkness flank pockets
+Four optional tactical darkness pockets have been added around the central barrier flanks. Existing ten pockets remain unchanged. To disable only the new pockets and restore the previous layout, append `?darkTactics=off` to the preview URL. The code change can also be reverted by reverting commit `94952f0a198dadffb3534331f0c1a062710addfd`. Browser/WebGL and iPhone visual QA are pending.

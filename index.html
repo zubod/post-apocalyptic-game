@@ -197,7 +197,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
   add(px,.09,-d*.42,.4,0x414d43);add(px,.09,d*.42,.4,0x414d43);
-  add(px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
+  if(!diagonal||ix%2===0)add(px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
  }
  // Recessed lower course, projecting buttresses and a stepped parapet give the wall a crafted fortress silhouette.
  const buttressEvery=Math.max(1,Math.round(2.45/step));

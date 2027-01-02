@@ -497,8 +497,14 @@ function addExpandedBarrier(x,z,width=3.2){
  const g=new T.Group();g.position.set(x,0,z);
  const panelPoints=[];for(let px=-width/2;px<=width/2+.001;px+=.19)for(let py=.12;py<=2.62;py+=.19)panelPoints.push([px,py,0,.135,0,0,0,0x83a99a]);
  const panel=createVoxelCluster(panelPoints,0x83a99a);panel.material.transparent=true;panel.material.opacity=.27;panel.material.depthWrite=false;panel.material.emissive=new T.Color(0x314e3e);panel.material.emissiveIntensity=.75;g.add(panel);
- const postPoints=[];for(const side of [-1,1])for(let py=.12;py<=2.9;py+=.2)for(let k=0;k<4;k++){const a=k*Math.PI/2;postPoints.push([side*width/2+Math.cos(a)*.11,py,Math.sin(a)*.11,.16,0,a,0,0x718b70])}
+ const postPoints=[],stonePoints=[];
+ for(const side of [-1,1]){
+  for(let py=.12;py<=2.9;py+=.2)for(let k=0;k<4;k++){const a=k*Math.PI/2;postPoints.push([side*width/2+Math.cos(a)*.11,py,Math.sin(a)*.11,.16,0,a,0,0x718b70])}
+  stonePoints.push([side*width/2,.16,0,.42,0,0,0,0x59634f,.28,.34,.34]);
+  stonePoints.push([side*width/2,2.94,0,.30,0,0,0,0x9a9277,.12,.32,.32]);
+ }
  g.add(createVoxelCluster(postPoints,0x718b70));
+ g.add(createVoxelCluster(stonePoints,0x59634f));
  g.add(voxelRing(.24,2.9,16,.065,0xc2d7ad));
  arenaStaticRoot.add(g);arenaBarriers.push({x,z,hw:width/2,mesh:g})
 }
@@ -561,6 +567,11 @@ function addArenaBoundary(){
     for(let j=0;j<rows;j++){
      const y=.18+j*.34,offset=side*(thick*.5+.025);
      add(x+(alongZ?offset:0),y,z+(alongZ?0:offset),.34,palette[(v+j*3+(side===1?2:0))%palette.length]);
+     const seam=(i*5+j*3+(side===1?1:0))%13;
+     if(j>0&&j<rows-1&&(seam===2||seam===8)){
+      const face=side*(thick*.5+.105);
+      add(x+(alongZ?face:0)+(seam===2?-.045:.045),y+(seam===2?.025:-.035),z+(alongZ?0:face),.11,seam===2?0x8c8a70:0x657a50,.075,.12,.045);
+     }
      if(j===0&&i%3===0)add(x,y+.13,z+(alongZ?offset*1.12:0),.16,0x657a50);
     }
    }

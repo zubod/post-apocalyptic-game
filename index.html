@@ -1096,7 +1096,7 @@ function clearPlayerPendingSkills(){
  for(let i=skillProjectiles.length-1;i>=0;i--){const p=skillProjectiles[i];scene.remove(p.mesh);disposeObject3D(p.mesh);skillProjectiles.splice(i,1)}
  for(const pending of Object.values(pendingSkillPhases)){if(pending?.mesh){scene.remove(pending.mesh);disposeObject3D(pending.mesh)}}
  for(let i=skillEffects.length-1;i>=0;i--){const effect=skillEffects[i];if(typeof effect.damage!=='number')continue;for(const key of ['mesh','telegraph']){const object=effect[key];if(object){scene.remove(object);disposeObject3D(object)}}skillEffects.splice(i,1)}
- pendingSkillPhases={};clearMoonMark();aiming=false;aimPointer=null;aimPoint=null;aimLockedTarget=null;aimCameraYawTarget=0;hideAimPreview();
+ pendingSkillPhases={};clearMoonMark();aiming=false;aimPointer=null;aimPoint=null;aimLockedTarget=null;aimCameraYawTarget=cameraDragYaw;hideAimPreview();
 }
 function respawnPlayerAtBase(){
  if(playerRespawning)return;
@@ -1835,7 +1835,7 @@ const abilityCatalog={
 const SKILL_SIZE_SCALE=1.5;function skillSize(value){return value*SKILL_SIZE_SCALE}
 for(const config of Object.values(classData))config.skillRange=skillSize(config.skillRange);
 for(const cards of Object.values(abilityCatalog))for(const card of cards){if(Number.isFinite(card.range))card.range=skillSize(card.range);if(Number.isFinite(card.radius))card.radius=skillSize(card.radius)}
-let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
+const CAMERA_YAW_LIMIT=50*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,cameraDragStartYaw=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
 function abilityDraft(){
  clearMoonMark();const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
@@ -2473,7 +2473,7 @@ function skill(){
 }
 function beginSkillAim(e,slotIndex=0){
  const ability=abilitySlots[slotIndex];if(!ability||(abilityCooldowns[slotIndex]||0)>0||!active||choiceActive||shopOpen||aiming||clock.elapsedTime<castLockUntil)return;
- e.preventDefault();audioSfx('aim');aiming=true;aimCancelled=false;aimingSlot=slotIndex;aimPointer=e.pointerId;const aimButton=$(['skill','skill2','skill3','skill4'][slotIndex]);aimButton.classList.add('aiming');const rect=aimButton.getBoundingClientRect();aimOrigin={x:rect.left+rect.width/2,y:rect.top+rect.height/2};$(['skill','skill2','skill3','skill4'][slotIndex]).setPointerCapture(e.pointerId);updateSkillAim(e);
+ e.preventDefault();audioSfx('aim');aiming=true;aimCancelled=false;aimingSlot=slotIndex;aimPointer=e.pointerId;aimCameraYawBase=cameraDragYaw;const aimButton=$(['skill','skill2','skill3','skill4'][slotIndex]);aimButton.classList.add('aiming');const rect=aimButton.getBoundingClientRect();aimOrigin={x:rect.left+rect.width/2,y:rect.top+rect.height/2};$(['skill','skill2','skill3','skill4'][slotIndex]).setPointerCapture(e.pointerId);updateSkillAim(e);
 }
 let aimOrigin={x:0,y:0};
 const aimRing=new T.Mesh(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({color:0xff443d,transparent:true,opacity:.24,side:T.DoubleSide,depthWrite:false}));
@@ -2494,9 +2494,9 @@ function updateSkillAim(e){
  if(!aiming||e.pointerId!==aimPointer)return;
  const sx=e.clientX-aimOrigin.x,sy=e.clientY-aimOrigin.y,drag=Math.hypot(sx,sy);
  aimCancelled=drag>138;
- if(aimCancelled){aimCameraYawTarget=0;hideAimPreview();return}
+ if(aimCancelled){aimCameraYawTarget=cameraDragYaw;hideAimPreview();return}
  const raw=drag>7?new T.Vector3(sx,0,sy).normalize():new T.Vector3(Math.sin(face),0,-Math.cos(face));
- aimCameraYawTarget=-T.MathUtils.clamp(raw.x,-1,1)*.12;
+ aimCameraYawTarget=T.MathUtils.clamp(aimCameraYawBase-T.MathUtils.clamp(raw.x,-1,1)*CAMERA_YAW_LIMIT,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);
  const ability=abilitySlots[aimingSlot],maxRange=ability.range||6;
  const selfTypes=['iron','bulwark'];
  const autoTargetTypes=['spark','mark','chainbolt','ricochet'];
@@ -2539,13 +2539,13 @@ function updateSkillAim(e){
 function finishSkillAim(e){
  if(!aiming||e.pointerId!==aimPointer)return;
  updateSkillAim(e);const slot=aimingSlot,cancelled=aimCancelled;
- aiming=false;aimPointer=null;aimCameraYawTarget=0;$(['skill','skill2','skill3','skill4'][slot]).classList.remove('aiming');hideAimPreview();aimCancelled=false;
+ aiming=false;aimPointer=null;aimCameraYawTarget=cameraDragYaw;$(['skill','skill2','skill3','skill4'][slot]).classList.remove('aiming');hideAimPreview();aimCancelled=false;
  if(!cancelled)castAbility(slot);else audioSfx('cancel');
  aimPoint=null;aimLockedTarget=null;aimOrigin={x:0,y:0};
 }
 $('hit').onpointerdown=e=>{e.preventDefault();attack()};$('dash').onpointerdown=e=>{e.preventDefault();dash()};
 function requiresSkillAim(a){return !!a}
-function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{e.preventDefault();if(matchMode==='pve'&&index===0){skill();return}if(aiming)return;const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(pendingSkillPhases[index]){castAbility(index);return}if(requiresSkillAim(ability))beginSkillAim(e,index);else castAbility(index)};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimCameraYawTarget=0;aimPoint=null;aimLockedTarget=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview();audioSfx('cancel')}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimCameraYawTarget=0;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview();audioSfx('cancel')}}}
+function bindAbilityButton(id,index){const button=$(id);button.onpointerdown=e=>{e.preventDefault();if(matchMode==='pve'&&index===0){skill();return}if(aiming)return;const ability=abilitySlots[index];if(!ability||clock.elapsedTime<fanCastUntil)return;if(pendingSkillPhases[index]){castAbility(index);return}if(requiresSkillAim(ability))beginSkillAim(e,index);else castAbility(index)};button.onpointermove=updateSkillAim;button.onpointerup=finishSkillAim;button.onpointercancel=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimCameraYawTarget=cameraDragYaw;aimPoint=null;aimLockedTarget=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview();audioSfx('cancel')}};button.onlostpointercapture=e=>{if(e.pointerId===aimPointer){button.classList.remove('aiming');aiming=false;aimPointer=null;aimCameraYawTarget=0;aimPoint=null;aimCancelled=false;aimOrigin={x:0,y:0};hideAimPreview();audioSfx('cancel')}}}
 ['skill','skill2','skill3','skill4'].forEach((id,index)=>bindAbilityButton(id,index));
 function startMatchFromMenu(){
  if(active||choiceActive)return;
@@ -2585,6 +2585,11 @@ window.__ASHVEIL_START_MATCH=startMatchFromMenu;
 $('start').onclick=startMatchFromMenu;
 if(window.__ASHVEIL_MENU?.startRequested){window.__ASHVEIL_MENU.startRequested=false;startMatchFromMenu()}
 const joy=$('joy'),stick=$('stick'),joyZone=$('joyZone');let pid=null;function placeJoy(x,y){const r=joyZone.getBoundingClientRect(),radius=61,cx=T.MathUtils.clamp(x,r.left+radius,r.right-radius),cy=T.MathUtils.clamp(y,r.top+radius,r.bottom-radius);joy.style.left=cx+'px';joy.style.top=cy+'px';joy.style.bottom='auto';joy.style.transform='translate(-50%,-50%)'}function joymove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.min(1,39/(Math.hypot(dx,dy)||1));move.x=dx*k/39;move.y=dy*k/39;stick.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}joyZone.onpointerdown=e=>{if(pid!==null)return;e.preventDefault();pid=e.pointerId;placeJoy(e.clientX,e.clientY);joyZone.setPointerCapture(pid);joymove(e)};joyZone.onpointermove=e=>{if(e.pointerId===pid)joymove(e)};function end(e){if(e.pointerId!==pid)return;pid=null;move.x=move.y=0;stick.style.transform='translate(0,0)'}joyZone.onpointerup=end;joyZone.onpointercancel=end;joyZone.onlostpointercapture=end;
+/* Empty-screen horizontal drag rotates the camera; movement and action zones keep their own pointers. */
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!active||choiceActive||shopOpen||aiming||cameraDragPointer!==null)return;cameraDragPointer=e.pointerId;cameraDragStartX=e.clientX;cameraDragStartYaw=cameraDragYaw;renderer.domElement.setPointerCapture(e.pointerId);e.preventDefault()},{passive:false});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==cameraDragPointer)return;const width=Math.max(1,window.visualViewport?.width||innerWidth),delta=(e.clientX-cameraDragStartX)*(2*CAMERA_YAW_LIMIT/width);cameraDragYaw=T.MathUtils.clamp(cameraDragStartYaw+delta,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);aimCameraYawTarget=cameraDragYaw;e.preventDefault()},{passive:false});
+function endCameraDrag(e){if(e.pointerId!==cameraDragPointer)return;cameraDragPointer=null}
+renderer.domElement.addEventListener('pointerup',endCameraDrag);renderer.domElement.addEventListener('pointercancel',endCameraDrag);renderer.domElement.addEventListener('lostpointercapture',endCameraDrag);
 let keyboardSkillHeld=false;addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyJ')attack();if(e.code==='ShiftLeft')dash();if(e.code==='KeyK'&&!e.repeat){if(matchMode==='arena')keyboardSkillHeld=true;else skill()}if(!playerRespawning){if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1}});addEventListener('keyup',e=>{if(e.code==='KeyK'&&keyboardSkillHeld){keyboardSkillHeld=false;castAbility(0)}if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
 function blockedByGate(oldZ,newZ){const gate=39.5*arenaMapScale;if(oldZ>-gate&&newZ<=-gate&&guardians.some(g=>g.userData.alive))return true;if(oldZ<gate&&newZ>=gate&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<gate-1)return true;return false}
 function animateBotModels(dt){

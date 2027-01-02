@@ -192,7 +192,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
    for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,0,.42,iy%3?0x747a63:0x85836c);
   }
   // Broken moss seams on the top-facing shoulders.
-  if(ix%4===1)add(px,h+.06,(ix%2?1:-1)*d*.34,.16,0x657a50);
+  if(!diagonal&&ix%4===1)add(px,h+.06,(ix%2?1:-1)*d*.34,.16,0x657a50);
  }
  // Continuous stepped footing and broad coping stones.
  for(let ix=0;ix<cols;ix++){
@@ -206,10 +206,10 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
   const px=diagonal?(-w/2+(ix+.5)*w/cols):(-w/2+ix*w/cols);
   for(let side of [-1,1]){
    for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+.11),diagonal?.30:.43,iy%2?0x74775e:0x85836c);
-   add(px,diagonal?h+.22:h+.35,side*(d*.5+.11),diagonal?.30:.48,0xb0a17e);
+   if(!diagonal)add(px,h+.35,side*(d*.5+.11),.48,0xb0a17e);
   }
   // Broad stone shoulder and a darker inset band on the visible face.
-  add(px,diagonal?h+.32:h+.22,0,diagonal?.20:.52,0xa69b7a);
+  if(!diagonal)add(px,h+.22,0,.52,0xa69b7a);
   if(ix%2===0)for(let side of [-1,1])add(px,.48,side*(d*.5+.065),.22,0x414d43);
  }
  // Broken crenels alternate with low coping stones; avoid a perfectly flat wall top.

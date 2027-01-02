@@ -1396,3 +1396,10 @@ Side-wall voxel batches are now explicitly rendered as opaque geometry with dept
 ### Latest outer-perimeter wall rebuild — Stage 299
 
 Rebuilt the four long walls enclosing the arena using separated voxel courses after identifying overlapping pier, recess, ivy and heraldic-detail cubes in the old perimeter InstancedMesh. The new perimeter uses 0.30-unit cubes at 0.34-unit spacing, separated coping/crenel courses and non-overlapping corner bastions. Arena footprint and collision behavior are preserved. JavaScript syntax and structural checks passed; visual browser/iPhone verification remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest staging milestone — Stage 300 (2027-01-02)
+- Redesigned outer perimeter and inner arena walls as cohesive fortress masonry with tight staggered stone joints, foundation courses, bonded buttresses, coping, crenels and finished corner towers. Collision footprint preserved.
+- Source syntax and structural checks passed; no browser/WebGL or iPhone visual test performed.
+- Branch: `ashveil-development`; staging deploy pending.
+- Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=300`.

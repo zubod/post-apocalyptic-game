@@ -3905,4 +3905,4 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Общая громкость, компрессор, музыкальный слой, mute toggle и запуск аудио после пользовательского жеста сохранены. Изменения не затрагивают урон, кулдауны или баланс.
 - Syntax check embedded ES module: PASS; проверено отсутствие активного OGG loader и наличие новых слоёв/точки вызова атаки. Реальное прослушивание на браузере/iPhone не выполнено.
 - Попытка AI-генерации оригинального SFX через fal остановлена до запуска: подключённый аккаунт сообщает об отсутствии кредитов; списания не было. Генерация AI-сэмплов ожидает пополнения аккаунта.
-- Code commit: c4c3a1c76676d21eec36f9d0c2995351c74f346f. Render staging deploy запускается отдельно.
+- Code commit: `c4c3a1c76676d21eec36f9d0c2995351c74f346f`. Первая публикация Stage 333: deploy `dep-dcsig5gm7kps73ccvlsg`, commit `7fa1557bc0af2c7ecfb224027de3aed5e15f67e4`, Render status `live`; staging: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=333. Повторный deploy после фикса README/continuity выполняется отдельно.

@@ -273,6 +273,7 @@ function moveBotWithAvoidance(bot,dx,dz,step,target){
  if(!best)return false;const moved=moveActor(bot,Math.sin(best.a)*step,-Math.cos(best.a)*step,.72);if(moved)bot.rotation.y=best.a;return moved
 }
 const darkZones=[];
+const darkTacticsEnabled=new URLSearchParams(location.search).get('darkTactics')!=='off';
 function pointInDarkPolygon(x,z,points){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [xi,zi]=points[i],[xj,zj]=points[j];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))inside=!inside}return inside}
 function darkPolygonEdgeDistance(x,z,points){let best=Infinity;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],dx=b[0]-a[0],dz=b[1]-a[1],t=T.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);best=Math.min(best,Math.hypot(x-(a[0]+dx*t),z-(a[1]+dz*t)))}return best}
 function addDarkPatch(x,z,r=2.25,mapKey='expanded',outline=null){
@@ -288,10 +289,10 @@ function addDarkPatch(x,z,r=2.25,mapKey='expanded',outline=null){
   placed++
  }
  if(foliagePoints.length)g.add(createVoxelCluster(foliagePoints,0x263c2e));
- (arenaStaticRoot||scene).add(g);darkZones.push({x,z,r,outline,group:g,mapKey})
+ (arenaStaticRoot||scene).add(g);const zone={x,z,r,outline,group:g,mapKey};darkZones.push(zone);return zone
 }
 
-function darkZoneAt(x,z){return darkZones.findIndex(p=>{if(p.mapKey!==selectedArenaMap)return false;const lx=x/arenaScaleX()-p.x,lz=z/arenaMapScale-p.z;return p.outline?pointInDarkPolygon(lx,lz,p.outline):Math.hypot(lx,lz)<=p.r})}
+function darkZoneAt(x,z){return darkZones.findIndex(p=>{if(p.mapKey!==selectedArenaMap||(p.tactical&&!darkTacticsEnabled))return false;const lx=x/arenaScaleX()-p.x,lz=z/arenaMapScale-p.z;return p.outline?pointInDarkPolygon(lx,lz,p.outline):Math.hypot(lx,lz)<=p.r})}
 function playerHiddenFrom(enemy){
  const now=clock.elapsedTime,zone=darkZoneAt(player.position.x,player.position.z);
  if((player.userData.revealedUntil||0)>now)return false;
@@ -552,6 +553,8 @@ const darkPocketShapes={leftOuter:[[-1.98,-1.25],[-1.98,1.25],[-1.25,1.75],[-.35
 addDarkPatch(-7.7,-29,2.25,'expanded',darkPocketShapes.leftOuter);addDarkPatch(-6.6,-8.5,2.2,'expanded',darkPocketShapes.leftInner);addDarkPatch(7.7,-29,2.25,'expanded',darkPocketShapes.rightOuter);addDarkPatch(6.6,-8.5,2.2,'expanded',darkPocketShapes.rightInner);
 addDarkPatch(-7.7,29,2.25,'expanded',darkPocketShapes.leftOuter);addDarkPatch(-6.6,8.5,2.2,'expanded',darkPocketShapes.leftInner);addDarkPatch(7.7,29,2.25,'expanded',darkPocketShapes.rightOuter);addDarkPatch(6.6,8.5,2.2,'expanded',darkPocketShapes.rightInner);
 addDarkPatch(-7.4,0,2,'expanded',darkPocketShapes.leftMid);addDarkPatch(7.4,0,2,'expanded',darkPocketShapes.rightMid);
+// Stage 331: tactical flank pockets beside the central barriers. They connect the mid-side hideouts to the outer rotation routes without covering the central lane.
+for(const side of [-1,1])for(const z of [-4.25,4.25]){const zone=addDarkPatch(side*8.05,z,1.55,'expanded',side<0?darkPocketShapes.leftMid:darkPocketShapes.rightMid);zone.tactical=true;}
 // Visible perimeter: dark fortress masonry with crenellations and corner watchtowers.
 // The inner stone face sits just beyond the existing movement clamp on both maps.
 function addArenaBoundary(){
@@ -914,7 +917,7 @@ function addArenaGroundCover(){
 
 addArenaBoundary();
 addArenaGroundCover();
-function applyArenaMap(){selectedArenaMap='expanded';arenaMapScale=1.35;arenaMapWidthScale=1.575;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap&&!w.collisionOnly;for(const node of arenaStaticRoot.children)if(node.userData?.arcWall)node.visible=node.userData.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap;for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[0,-24],[-7.15,-24],[7.15,-24],[0,-18.5],[-7.15,-18.5],[7.15,-18.5],[0,-13],[-7.15,-13],[7.15,-13],[0,13],[-7.15,13],[7.15,13],[0,18.5],[-7.15,18.5],[7.15,18.5],[0,24],[-7.15,24],[7.15,24]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=spot[0],pz=spot[1];p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
+function applyArenaMap(){selectedArenaMap='expanded';arenaMapScale=1.35;arenaMapWidthScale=1.575;arenaStaticRoot.scale.set(arenaScaleX(),1,arenaMapScale);allyTree.position.set(0,0,43*arenaMapScale);enemyTree.position.set(0,0,-43*arenaMapScale);allyTree.scale.setScalar(arenaMapScale);enemyTree.scale.setScalar(arenaMapScale);for(const w of arenaWalls)w.mesh.visible=w.mapKey===selectedArenaMap&&!w.collisionOnly;for(const node of arenaStaticRoot.children)if(node.userData?.arcWall)node.visible=node.userData.mapKey===selectedArenaMap;for(const d of darkZones)d.group.visible=d.mapKey===selectedArenaMap&&(!d.tactical||darkTacticsEnabled);for(const b of arenaBarriers)b.mesh.visible=selectedArenaMap==='expanded';for(const g of [...guardians,...alliedGuards]){if(g.userData.baseMapX===undefined)g.userData.baseMapX=g.position.x;if(g.userData.baseMapZ===undefined)g.userData.baseMapZ=g.position.z;g.position.x=g.userData.baseMapX*arenaScaleX();g.position.z=g.userData.baseMapZ*arenaMapScale}player.position.set(0,0,39*arenaMapScale);const expandedPlantSpots=[[0,-24],[-7.15,-24],[7.15,-24],[0,-18.5],[-7.15,-18.5],[7.15,-18.5],[0,-13],[-7.15,-13],[7.15,-13],[0,13],[-7.15,13],[7.15,13],[0,18.5],[-7.15,18.5],[7.15,18.5],[0,24],[-7.15,24],[7.15,24]];for(let i=0;i<plants.length;i++){const p=plants[i];if(p.userData.baseMapX===undefined){p.userData.baseMapX=p.position.x;p.userData.baseMapZ=p.position.z;p.userData.baseMapScale=p.scale.x}const spot=expandedPlantSpots[i%expandedPlantSpots.length],px=spot[0],pz=spot[1];p.userData.x=px;p.userData.z=pz;p.position.set(px*arenaScaleX(),0,pz*arenaMapScale);p.scale.setScalar(p.userData.baseMapScale*arenaMapScale)}for(const h of hazards){if(h.userData.baseMapX===undefined){h.userData.baseMapX=h.position.x;h.userData.baseMapZ=h.position.z;h.userData.baseMapScale=1}h.position.set(h.userData.baseMapX*arenaScaleX(),h.position.y,h.userData.baseMapZ*arenaMapScale);h.scale.setScalar(h.userData.baseMapScale*arenaMapScale)}arenaStaticRoot.updateMatrixWorld(true)}
 
 const hpBars=[],damageSprites=[]; // Инициализируем реестр до создания героя: addHealthBar вызывается сразу при старте.
 let squadFocusMarker=null,squadFocusTarget=null;

@@ -3497,3 +3497,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Branch: `ashveil-development`. Code commit: `70b059d374d7d5217f95c3706cd14789464c213b`.
 - Staging deployment: pending.
 - Preview: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=288`.
+
+
+## Stage 289 — Correct free camera drag and return-to-center (2027-01-02)
+- Fixed horizontal drag sign: dragging right now rotates the camera right; dragging left rotates it left.
+- Reduced the shared camera yaw limit from ±45° to ±35° for both free drag and skill aiming.
+- On pointer release, cancel, or lost capture, free-drag yaw state and target are reset to zero; the existing camera yaw damping smoothly returns the view to center, matching skill-aim release behavior.
+- No changes to camera follow, controls, skills, combat, or gameplay.
+- Validation: embedded game module syntax PASS; structural checks PASS for 35° shared limit, inverted drag sign, reset on release/cancel/lost capture, and existing smooth camera damping. No browser/WebGL, multi-touch, visual, performance, or iPhone runtime test performed.
+- Branch: `ashveil-development`. Code commit: `b5143f38d12368435ca0a441c1d940bf11e76660`.
+- Staging deployment: pending.
+- Preview: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=289`.

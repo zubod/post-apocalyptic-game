@@ -6,7 +6,7 @@
 <div id="hint">Вращение и высота камеры — перетаскивание · масштаб — щипок двумя пальцами или колесо</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{
-const stats={set textContent(value){}}; let photoPixels=null;
+const stats={set textContent(value){}}; let photoPixels=null, photoRowBounds=[], modelRowBounds=[];
 if(!window.THREE){stats.textContent='Не удалось загрузить Three.js. Проверьте подключение к интернету.';return;}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d15);
 const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);camera.position.set(0,1.02,4.7);
@@ -237,32 +237,39 @@ function field(x,y,z){
  best=Math.max(best,cut)+h*h*blend*.25;
  return {d:best,kind};
 }
-function photoColorAt(x,y,kind,front){
- // Sample the original photo atlas directly. Do not classify pixels as skin:
- // the reference contains skin, pale fabric and shaded regions that all need
- // to retain their own local colour.
- if(!photoPixels||kind===10||kind===11||kind===12||y>1.60)return null;
- const u=THREE.MathUtils.clamp(.5+x/.78,0,1);
+function photoColorAt(x,y,kind,rowBounds){
+ // Match each horizontal body slice to the silhouette width in the source
+ // photo. This avoids stretching the whole photograph across every body part.
+ if(!photoPixels||!rowBounds||kind===10||kind===11||kind===12||y>1.60)return null;
  const v=THREE.MathUtils.clamp((1.91-y)/1.885,0,1);
- const px=u*(photoPixels.width-1),py=v*(photoPixels.height-1);
- const d=photoPixels.data,w=photoPixels.width,h=photoPixels.height;
- let rr=0,gg=0,bb=0,total=0;
- // Weighted 3x3 local average reduces atlas pixel noise without blending
- // distant body regions into one another.
- for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-  const xx=THREE.MathUtils.clamp(Math.round(px)+ox,0,w-1);
-  const yy=THREE.MathUtils.clamp(Math.round(py)+oy,0,h-1);
-  const i=(yy*w+xx)*4,alpha=d[i+3]/255;
-  if(alpha<.08)continue;
-  const weight=(ox===0?2:1)*(oy===0?2:1)*alpha;
-  rr+=d[i]*weight;gg+=d[i+1]*weight;bb+=d[i+2]*weight;total+=weight;
+ const py=THREE.MathUtils.clamp(Math.round(v*(photoPixels.height-1)),0,photoPixels.height-1);
+ let photoBounds=photoRowBounds[py];
+ if(!photoBounds){
+  for(let d=1;d<photoPixels.height;d++){
+   photoBounds=photoRowBounds[py-d]||photoRowBounds[py+d];
+   if(photoBounds)break;
+  }
  }
- if(total===0)return null;
- return new THREE.Color().setRGB(rr/total/255,gg/total/255,bb/total/255,THREE.SRGBColorSpace);
+ if(!photoBounds||rowBounds.max<=rowBounds.min)return null;
+ const lateral=THREE.MathUtils.clamp((x-rowBounds.min)/(rowBounds.max-rowBounds.min),0,1);
+ const targetX=Math.round(photoBounds.min+lateral*(photoBounds.max-photoBounds.min));
+ const data=photoPixels.data,w=photoPixels.width;
+ // Pick the nearest opaque source pixel; do not average skin, fabric and
+ // background together at region boundaries.
+ for(let radius=0;radius<=3;radius++){
+  for(const sign of (radius===0?[0]:[-1,1])){
+   const xx=THREE.MathUtils.clamp(targetX+radius*sign,0,w-1);
+   const i=(py*w+xx)*4;
+   if(data[i+3]>180){
+    return new THREE.Color().setRGB(data[i]/255,data[i+1]/255,data[i+2]/255,THREE.SRGBColorSpace);
+   }
+  }
+ }
+ return null;
 }
-function colorFor(x,y,z,kind,index,isFrontSurface=false){
+function colorFor(x,y,z,kind,index,rowBounds){
  const colors={2:0x493027,3:0x493027,4:0xf0d8c8,5:0x80563c,6:0xb97878,7:0x30221e,8:0x76534a,9:0x80564a,10:0xbfc6ce,11:0xd5ad5d,12:0x9b1d2b};
- return photoColorAt(x,y,kind,isFrontSurface)??new THREE.Color(colors[kind]??0xc99d88);
+ return photoColorAt(x,y,kind,rowBounds)??new THREE.Color(colors[kind]??0xc99d88);
 }
 function makeVoxels(){
  stats.textContent='Расчёт объёма и плотной сетки…';
@@ -302,6 +309,8 @@ function makeVoxels(){
   frontier=next;
  }
  pts=pts.filter(q=>shell.has(key(ix(q),iy(q),iz(q))));
+ modelRowBounds=[];
+ for(const q of pts){const row=iy(q);let b=modelRowBounds[row];if(!b)modelRowBounds[row]={min:q.x,max:q.x};else{b.min=Math.min(b.min,q.x);b.max=Math.max(b.max,q.x);}}
  const count=pts.length;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
  const dummy=new THREE.Object3D();
@@ -313,7 +322,7 @@ function makeVoxels(){
   // Only the outward +Z face is photo-coloured. The voxel itself keeps its
   // neutral base material, so its sides and rear never inherit front pixels.
   const front=!occupied.has(key(gx,gy,gz+1))&&occupied.has(key(gx,gy,gz-1));
-  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,true));
+  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,modelRowBounds[gy]));
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
@@ -329,6 +338,8 @@ function loadPhotoColorMap(){
   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
   const raw=cx.getImageData(0,0,cv.width,cv.height);
   photoPixels={data:raw.data,width:cv.width,height:cv.height};
+  photoRowBounds=[];
+  for(let y=0;y<cv.height;y++){let min=cv.width,max=-1;for(let x=0;x<cv.width;x++){if(raw.data[(y*cv.width+x)*4+3]>24){min=Math.min(min,x);max=Math.max(max,x);}}if(max>=min)photoRowBounds[y]={min,max};}
   makeVoxels();
  };
  img.onerror=()=>{photoPixels=null;makeVoxels();};

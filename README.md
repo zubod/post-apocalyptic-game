@@ -1573,3 +1573,8 @@ Procedural combat audio now has additional inharmonic metallic partials, sub-fre
 ### Latest audio milestone — Stage 335
 
 The fighter's basic-attack contact now has its own short procedural profile: a sharp dry transient, restrained low body and brief metallic ring. It plays only on confirmed fighter basic-attack hits; heavier hits retain the existing heavy profile. Mage, archer, enemy sounds, combat balance and controls are unchanged. The isolated audio function passed JavaScript syntax compilation; browser/iPhone listening QA remains pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 336 — complete SFX pass and camera-centre attenuation
+
+All existing procedural SFX profiles were reviewed and refined, including normal/fighter/heavy/critical hits, swings, arrows, aim, frost, shield, healing, ground impact, cancel, lightning, fire, dash, casting, magic and UI. Critical hits now have a distinct brighter metallic attack rather than sharing the heavy-hit profile. Combat SFX now carry a world position and fade smoothly according to their projected distance from the camera's screen centre (full level at centre, down to 18% near screen corners; 14% when behind the camera). UI sounds remain centred and unaffected. Existing event names/cooldowns and gameplay balance are unchanged. The isolated audio function passed JavaScript syntax compilation; browser/iPhone listening QA is pending. Full record: `docs/ASHVEIL_CONTINUITY.md`.

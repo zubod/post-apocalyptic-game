@@ -3906,3 +3906,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Syntax check embedded ES module: PASS; проверено отсутствие активного OGG loader и наличие новых слоёв/точки вызова атаки. Реальное прослушивание на браузере/iPhone не выполнено.
 - Попытка AI-генерации оригинального SFX через fal остановлена до запуска: подключённый аккаунт сообщает об отсутствии кредитов; списания не было. Генерация AI-сэмплов ожидает пополнения аккаунта.
 - Code commit: `c4c3a1c76676d21eec36f9d0c2995351c74f346f`. Первая публикация Stage 333: deploy `dep-dcsig5gm7kps73ccvlsg`, commit `7fa1557bc0af2c7ecfb224027de3aed5e15f67e4`, Render status `live`; staging: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=333. Повторный deploy после фикса README/continuity выполняется отдельно.
+
+
+### Stage 334 — richer procedural combat audio (2027-01-02)
+- Continued using the original Web Audio synthesis; no external samples or imported OGG files were connected.
+- Added reusable inharmonic metallic partials and a dedicated sub-frequency impact layer, with small per-trigger pitch variation to reduce repetition.
+- Refined light hits, heavy/critical impacts, sword swings, arrow releases, shield blocks, ground impacts, dash whooshes and the spell-cast tone stack. Existing audio controls, cooldowns and sound event names remain intact.
+- The isolated `audioSfx` function passed a JavaScript syntax compilation check. No browser audio playback or iPhone listening QA has been performed yet.
+- Code commit: `cdecaae08d1ba05f86dde67c6d5cd6369025202e`. Staging deployment pending.

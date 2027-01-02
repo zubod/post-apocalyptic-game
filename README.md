@@ -1356,3 +1356,6 @@ Latest mobile control milestone: Stage 285 positions the four existing skills al
 - Replaced ineffective canvas listeners with a dedicated transparent touch region in the empty gameplay area, from the joystick-zone boundary to the right edge, below the shop label and above skill 4.
 - Horizontal drag rotates camera within ±50°. Overlay remains beneath joystick and action controls.
 - Syntax and eight structural checks passed; no iPhone runtime test yet.
+
+
+Latest control update: Stage 288 reduces free camera drag and skill-aim camera rotation to ±45° (2027-01-02). See `docs/ASHVEIL_CONTINUITY.md`.

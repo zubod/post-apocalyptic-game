@@ -3788,3 +3788,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Embedded ES-module syntax check: PASS. Браузерная/WebGL и iPhone визуальная проверка не выполнялись.
 - Render staging: deploy будет запущен отдельно после обновления журнала и README.
 - Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=319
+
+
+## Stage 320 — 2027-01-02 — отключение самозатенения диагональных стен
+- По уточнению пользователя Stage 319 устранил мерцание только в нечётных из девяти отмеченных областей; в чётных областях мерцание осталось.
+- В `addArenaWall` отключено получение теней (`receiveShadow=false`) только для диагональных стен. Отбрасывание теней (`castShadow=true`) сохранено. Для прямых стен поведение не менялось.
+- Это рендерная проверка вероятного self-shadow/shadow-acne артефакта: геометрия, размеры, координаты, материалы, цвета, декор, коллизии и игровые системы не менялись.
+- Embedded ES-module syntax: PASS; structural checks: PASS ({"renderFlag":true,"castShadowsPreserved":true,"singleReplacement":true}). Browser/WebGL и iPhone визуальная проверка не выполнялись.
+- Code commit: 9168d520e3882076a6f292ef99b459be300f9fbe. Render staging deploy будет запущен отдельно.
+- Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=320

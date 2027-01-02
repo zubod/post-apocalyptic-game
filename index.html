@@ -196,6 +196,12 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
     else add(px,.22+iy*step,0,.42,color);
    }
   }
+  // A narrow, stagger-toned inner cap closes the exposed center of diagonal walls.
+  // Its depth stays inside the gap between the two face courses, avoiding their front/back edges.
+  if(diagonal){
+   const capY=.28+(rows-1)*step+.17,capColor=ix%5===0?0xa69b7a:ix%2?0x918b70:0x85836c;
+   pts.push([px,capY,0,.31,0,0,0,capColor,.31,.20,.32]);
+  }
   // Broken moss seams on the top-facing shoulders.
   if(!diagonal&&ix%4===1)add(px,h+.06,(ix%2?1:-1)*d*.34,.16,0x657a50);
  }

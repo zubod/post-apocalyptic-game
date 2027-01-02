@@ -561,7 +561,7 @@ function addArenaBoundary(){
    add(x+side*.27,3.72,z,.72,0x9b9278);
    add(x+side*.31,3.98,z,.48,0xb09d78);
    // Narrow dark recess and pale sill give each pier a readable stone-face rhythm.
-   add(x+side*.255,1.92,z+.72,.22,0x343d38,.23);
+   add(x+side*.275,1.92,z+.72,.22,0x343d38,.23);
    add(x+side*.29,1.55,z+.72,.29,0x9b9278);
   }
   for(let x=-halfX+5;x<halfX;x+=5.8){
@@ -573,7 +573,7 @@ function addArenaBoundary(){
    }
    add(x,3.72,z+side*.27,.72,0x9b9278);
    add(x,3.98,z+side*.31,.48,0xb09d78);
-   add(x+.72,1.92,z+side*.255,.22,0x343d38,.23);
+   add(x+.72,1.92,z+side*.275,.22,0x343d38,.23);
    add(x+.72,1.55,z+side*.29,.29,0x9b9278);
   }
  }
@@ -584,7 +584,7 @@ function addArenaBoundary(){
   for(let z=-halfZ+10;z<halfZ-4;z+=11.6){
    const faceX=x+side*.285;
    // Dark inset tablet, stepped limestone frame and a restrained moss-green crest.
-   add(faceX,2.12,z,.82,0x343d38,.83);
+   add(faceX-side*.18,2.12,z,.82,0x343d38,.83);
    add(faceX+side*.035,2.72,z,.46,0xa09376);
    add(faceX+side*.035,1.52,z,.46,0x9b9278);
    add(faceX+side*.035,2.12,z-.48,.42,0x8c8a70);

@@ -1403,3 +1403,10 @@ Rebuilt the four long walls enclosing the arena using separated voxel courses af
 - Source syntax and structural checks passed; no browser/WebGL or iPhone visual test performed.
 - Branch: `ashveil-development`; staging deploy pending.
 - Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=300`.
+
+
+### Latest staging milestone — Stage 301 (2027-01-02)
+- Restored original Stage 297 arena wall geometry, detailing and palette; removed Stage 300 visual redesign. Outer perimeter now casts but does not receive dynamic shadows to target side-wall shadow flicker. Geometry, collision and visible detailing preserved.
+- Source syntax and five structural checks passed; no browser/WebGL or iPhone visual test performed.
+- Branch: `ashveil-development`; staging deploy pending.
+- Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=301`.

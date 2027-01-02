@@ -3570,3 +3570,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax — PASS; five structural assertions — PASS (edge-relative travel normalization, full-limit mapping, clamp retained, attack control retained, eye/dash buttons remain removed). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `1214d5384857cac33dac5043c8eeafb2ec343020`. Staging deployment pending.
 - Next: verify on iPhone that dragging from the attack button to either screen edge reaches the full camera angle without needing to lift the finger.
+
+
+### Stage 296 — Short-travel basic-attack camera drag (2027-01-02)
+
+- Reworked camera steering distance on the existing basic-attack hold-drag control. A horizontal finger movement equal to half the rendered attack-button width (currently about 38px on the 76px portrait button) now reaches the full camera limit in that direction.
+- The mapping is symmetric from the original touch point: drag left by half a button-width reaches the full left turn; drag right by half a button-width reaches the full right turn. Further movement remains clamped at ±35°.
+- Preserved the normal attack on press, pointer capture beyond the button bounds, and smooth return to center on release/cancel/lost capture. No changes to skills, buttons, damage, cooldowns, movement, bot AI or map.
+- Validation: embedded JavaScript module syntax — PASS; five structural assertions — PASS (half-button travel, symmetric left/right mapping, ±35° clamp, attack-on-press, release recenter). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `1a7fd2246476fdffa078bc3a3428a03edfcf6642`. Staging deployment pending.
+- Next: verify on iPhone that approximately half a button-width of horizontal travel reaches either camera limit comfortably.

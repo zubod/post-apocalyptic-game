@@ -36,7 +36,7 @@ const cubeGeo=(()=>{
  }
  p.needsUpdate=true;g.computeVertexNormals();return g;
 })();
-let mesh=null, base=[], kinds=[], voxelScale=.0048, palette=0, yaw=0, pitch=0, distance=4.7;
+let mesh=null, photoMesh=null, base=[], kinds=[], voxelScale=.0048, palette=0, yaw=0, pitch=0, distance=4.7;
 const root=new THREE.Group();scene.add(root);
 const palettes=[
  {skin:[0x956b59,0xb88f79,0xc99a82,0xd8b29c,0xe5c5b0],cloth:[0x263d58,0x385c7d,0x182b40],hair:[0x30221e,0x493027,0x211918],accent:[0xb88b63,0xd3aa7b]},
@@ -310,19 +310,33 @@ function makeVoxels(){
  pts=pts.filter(q=>shell.has(key(ix(q),iy(q),iz(q))));
  const count=pts.length;
  const inst=new THREE.InstancedMesh(cubeGeo,mat,count);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);inst.castShadow=true;inst.receiveShadow=true;
- const dummy=new THREE.Object3D();
+ const dummy=new THREE.Object3D(),frontTiles=[];
  base=new Array(count);kinds=new Array(count);
  for(let i=0;i<count;i++){
   const q=pts[i];base[i]=[q.x,q.y,q.z];kinds[i]=q.kind;
   dummy.position.set(q.x,q.y,q.z);dummy.scale.setScalar(voxelScale);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
   const gx=ix(q),gy=iy(q),gz=iz(q);
-  // A front-facing voxel must have occupied volume behind it and open space
-  // in front. This excludes rear-facing and most lateral shell faces.
+  // Only the outward +Z face is photo-coloured. The voxel itself keeps its
+  // neutral base material, so its sides and rear never inherit front pixels.
   const front=!occupied.has(key(gx,gy,gz+1))&&occupied.has(key(gx,gy,gz-1));
-  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,front));
+  inst.setColorAt(i,colorFor(q.x,q.y,q.z,q.kind,i,false));
+  if(front){const photoColor=photoColorAt(q.x,q.y,q.kind,true);if(photoColor)frontTiles.push({q,color:photoColor});}
  }
  inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
  if(mesh)root.remove(mesh);mesh=inst;root.add(mesh);
+ if(photoMesh)root.remove(photoMesh);photoMesh=null;
+ if(frontTiles.length){
+  const overlay=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({roughness:.78,metalness:0}),frontTiles.length);
+  const tile=new THREE.Object3D();
+  for(let i=0;i<frontTiles.length;i++){
+   const item=frontTiles[i],q=item.q;
+   tile.position.set(q.x,q.y,q.z+voxelScale*.5+.00025);
+   tile.scale.set(voxelScale*1.015,voxelScale*1.015,1);tile.updateMatrix();
+   overlay.setMatrixAt(i,tile.matrix);overlay.setColorAt(i,item.color);
+  }
+  overlay.instanceMatrix.needsUpdate=true;if(overlay.instanceColor)overlay.instanceColor.needsUpdate=true;
+  photoMesh=overlay;root.add(photoMesh);
+ }
  stats.textContent='LIVING VOXEL 7.2 · SOLID PHOTO-COLORED VOXEL SHELL 2027-01-02';
  
 }

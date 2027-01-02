@@ -1837,7 +1837,7 @@ const abilityCatalog={
 const SKILL_SIZE_SCALE=1.5;function skillSize(value){return value*SKILL_SIZE_SCALE}
 for(const config of Object.values(classData))config.skillRange=skillSize(config.skillRange);
 for(const cards of Object.values(abilityCatalog))for(const card of cards){if(Number.isFinite(card.range))card.range=skillSize(card.range);if(Number.isFinite(card.radius))card.radius=skillSize(card.radius)}
-const CAMERA_YAW_LIMIT=50*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,cameraDragStartYaw=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
+const CAMERA_YAW_LIMIT=45*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,cameraDragStartYaw=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
 function abilityDraft(){
  clearMoonMark();const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';

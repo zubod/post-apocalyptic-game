@@ -3531,3 +3531,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax — PASS; ten structural assertions — PASS (no overlay markup/code, pointer handlers on eye button, pointer capture, release reset, ±35° clamp, 56px size, rightward offset and skill-matched drag sign). No browser/WebGL, multi-touch, visual, performance or iPhone runtime test was performed.
 - Changes only on `ashveil-development`; no main/Production changes. Code commit: `8daee92e6dca85608eff742c2d7c12ca1ed095f0`. Staging deployment pending.
 - Next: verify on iPhone that the eye button can be held while dragging beyond its original bounds, left/right rotation feels correct, and releasing returns smoothly to center.
+
+
+### Stage 292 — Corrected eye-button horizontal placement (2027-01-02)
+
+- Corrected the Stage 291 placement direction after the user's clarification: the 56px eye camera button is now shifted left by half its own width relative to its original anchor. Its CSS right offset changes from -23px (rightward) to +23px (leftward).
+- Preserved the eye-button hold-and-drag interaction, ±35° camera rotation limit, smooth return to center on release, and vertical position above skill 4. No other controls or gameplay were changed.
+- Validation: exact CSS selector/rule replacement verified against the current branch file; source-level placement check confirms right:23px, width:56px, and unchanged vertical offset. No browser/WebGL, multi-touch, visual, performance or iPhone runtime test performed.
+- Changes only on `ashveil-development`; no main/Production changes. Code commit: `8e15acd907a38ea1c738f617eb5deec8604c77c3`. Render staging deployment pending.
+- Next: verify the eye button's leftward offset and hold-drag behavior on the portrait staging build.

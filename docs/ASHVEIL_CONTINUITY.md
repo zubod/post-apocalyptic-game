@@ -3465,3 +3465,14 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded game module compiled successfully; six structural assertions PASS (four ascending positions, dash left of skill 1, portrait-only scope). No browser visual, WebGL, multi-touch or iPhone runtime test performed.
 - Recovery branch: `ashveil-pre-skill-button-layout-20270102`. Branch: `ashveil-development`. Code commit: `58e8d7d0f1c0bdbf39754bd80c1cd00c23fbd6b2`. Staging deployment pending.
 - Next: deploy and inspect the portrait layout on a touch device, including overlaps with basic attack and the safe-area inset.
+
+
+## Stage 286 — 50-degree camera aiming and empty-screen touch drag (2027-01-02)
+- Increased skill-aim camera rotation from the previous narrow offset to a clamped ±50° horizontal arc. Skill aiming now composes its directional offset with the current free-camera orientation and remains within the same hard limit.
+- Added touch-only horizontal dragging on the empty 3D canvas area. The camera follows the finger horizontally, clamps to ±50° from its neutral forward orientation, and retains the chosen yaw after release. The joystick zone and UI controls keep their existing independent pointer handling.
+- Skill release/cancel returns to the current free-camera yaw instead of forcing the camera back to zero. No movement, skill targeting, damage, cooldown, buttons, map, or bot AI changes.
+- Validation: embedded game module syntax PASS; six structural assertions PASS. No browser/WebGL, multi-touch, visual, performance, or iPhone runtime test performed.
+- Recovery point: `ashveil-pre-camera-drag-50deg-20270102` (branch creation status to be recorded if created).
+- Code commit: `a339369d47d3caac563e85b65327b4246eacce93`.
+- Staging deployment: pending.
+- Next: confirm staging build and test horizontal touch drag, skill aim rotation, joystick coexistence, and action-button taps on iPhone.

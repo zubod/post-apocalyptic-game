@@ -197,7 +197,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
   add(px,.09,-d*.42,.4,0x414d43);add(px,.09,d*.42,.4,0x414d43);
-  add(px,h+.12,0,diagonal?.18:.42,ix%4===0?0xa69b7a:0x918b70);
+  add(px,h+.12,0,.42,ix%4===0?0xa69b7a:0x918b70);
  }
  // Recessed lower course, projecting buttresses and a stepped parapet give the wall a crafted fortress silhouette.
  const buttressEvery=Math.max(1,Math.round(2.45/step));
@@ -216,7 +216,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
   if(!diagonal)add(px,h+.19,0,.4,ix%5===0?0xb0a17e:0x918b70);
-  if(ix%crownEvery===0)add(px,h+.48,0,.46,ix%3===0?0xb0a17e:0x89866f);
+  if(ix%crownEvery===0)add(px+(diagonal?crownEvery*step*.5:0),h+.48,0,.46,ix%3===0?0xb0a17e:0x89866f);
  }
  // Sparse moss and pale mineral seams break up the masonry without turning it noisy.
  for(let ix=1;ix<cols;ix+=5){

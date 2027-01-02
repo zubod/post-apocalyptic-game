@@ -1417,3 +1417,5 @@ Rebuilt the four long walls enclosing the arena using separated voxel courses af
 - Diagonal, central, and perimeter wall visuals return to their Jan 2 pre-redesign appearance. Flicker is intentionally left for a later rendering-only fix; wall geometry and decoration must not be redesigned.
 - ES module syntax and exact generator restoration checks passed. No browser/WebGL or iPhone visual test performed.
 - Code commit: `0ed56f656092281bf83d4ef937613b8443b513d6`. Continuity entry: Stage 302.
+
+Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena perimeter only by disabling shadow reception on the perimeter wall batch. Wall geometry, materials, colours, details, silhouette and shadow casting remain unchanged. See `docs/ASHVEIL_CONTINUITY.md`.

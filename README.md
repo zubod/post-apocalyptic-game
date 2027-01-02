@@ -1446,3 +1446,9 @@ Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena peri
 - Corrected the long perimeter side-wall masonry face axis: the paired faces now offset across wall thickness instead of along wall length. The approved wall palette and detailing remain unchanged.
 - Syntax check passed; visual verification is pending.
 - Code commit: `dc4b6aab7d39e126977724a210aab761fa1b150a`.
+
+
+### Latest staging milestone — Stage 308 (2027-01-02)
+- Added visible spacing between adjacent top-center coping stones on diagonal walls; preserved the higher crenellations and left non-diagonal walls unchanged.
+- Syntax check passed; visual verification is pending.
+- Code commit: `96cdbb4785a22d645cca7ab6188ec4f027512f2f`.

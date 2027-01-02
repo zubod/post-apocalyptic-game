@@ -1837,7 +1837,7 @@ const abilityCatalog={
 const SKILL_SIZE_SCALE=1.5;function skillSize(value){return value*SKILL_SIZE_SCALE}
 for(const config of Object.values(classData))config.skillRange=skillSize(config.skillRange);
 for(const cards of Object.values(abilityCatalog))for(const card of cards){if(Number.isFinite(card.range))card.range=skillSize(card.range);if(Number.isFinite(card.radius))card.radius=skillSize(card.radius)}
-const CAMERA_YAW_LIMIT=45*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,cameraDragStartYaw=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
+const CAMERA_YAW_LIMIT=35*Math.PI/180;let cameraDragYaw=0,cameraDragPointer=null,cameraDragStartX=0,cameraDragStartYaw=0,aimCameraYawBase=0;let abilitySlots=[],abilityCooldowns=[],aimingSlot=0,skillEffects=[],skillProjectiles=[],burning=[],markedTarget=null,markShots=0,playerShield=0,ironGuard=0,aimPoint=null,aiming=false,aimPointer=null,basicVfx=[],aimCameraYaw=0,aimCameraYawTarget=0;let pendingSkillPhases={};
 function abilityDraft(){
  clearMoonMark();const pool=abilityCatalog[selectedClass]||[];
  const host=$('draftCards');host.innerHTML='';
@@ -2606,8 +2606,8 @@ function layoutCameraDragZone(){
 }
 layoutCameraDragZone();addEventListener('resize',layoutCameraDragZone);window.visualViewport?.addEventListener('resize',layoutCameraDragZone);
 cameraDragZone.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!active||choiceActive||shopOpen||aiming||cameraDragPointer!==null)return;cameraDragPointer=e.pointerId;cameraDragStartX=e.clientX;cameraDragStartYaw=cameraDragYaw;cameraDragZone.setPointerCapture(e.pointerId);e.preventDefault()},{passive:false});
-cameraDragZone.addEventListener('pointermove',e=>{if(e.pointerId!==cameraDragPointer)return;const width=Math.max(1,window.visualViewport?.width||innerWidth),delta=(e.clientX-cameraDragStartX)*(2*CAMERA_YAW_LIMIT/width);cameraDragYaw=T.MathUtils.clamp(cameraDragStartYaw+delta,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);aimCameraYawTarget=cameraDragYaw;e.preventDefault()},{passive:false});
-function endCameraDrag(e){if(e.pointerId!==cameraDragPointer)return;cameraDragPointer=null}
+cameraDragZone.addEventListener('pointermove',e=>{if(e.pointerId!==cameraDragPointer)return;const width=Math.max(1,window.visualViewport?.width||innerWidth),delta=-(e.clientX-cameraDragStartX)*(2*CAMERA_YAW_LIMIT/width);cameraDragYaw=T.MathUtils.clamp(cameraDragStartYaw+delta,-CAMERA_YAW_LIMIT,CAMERA_YAW_LIMIT);aimCameraYawTarget=cameraDragYaw;e.preventDefault()},{passive:false});
+function endCameraDrag(e){if(e.pointerId!==cameraDragPointer)return;cameraDragPointer=null;cameraDragYaw=0;aimCameraYawTarget=0}
 cameraDragZone.addEventListener('pointerup',endCameraDrag);cameraDragZone.addEventListener('pointercancel',endCameraDrag);cameraDragZone.addEventListener('lostpointercapture',endCameraDrag);
 let keyboardSkillHeld=false;addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyJ')attack();if(e.code==='ShiftLeft')dash();if(e.code==='KeyK'&&!e.repeat){if(matchMode==='arena')keyboardSkillHeld=true;else skill()}if(!playerRespawning){if(e.code==='KeyW')move.y=-1;if(e.code==='KeyS')move.y=1;if(e.code==='KeyA')move.x=-1;if(e.code==='KeyD')move.x=1}});addEventListener('keyup',e=>{if(e.code==='KeyK'&&keyboardSkillHeld){keyboardSkillHeld=false;castAbility(0)}if(['KeyW','KeyS'].includes(e.code))move.y=0;if(['KeyA','KeyD'].includes(e.code))move.x=0});
 function blockedByGate(oldZ,newZ){const gate=39.5*arenaMapScale;if(oldZ>-gate&&newZ<=-gate&&guardians.some(g=>g.userData.alive))return true;if(oldZ<gate&&newZ>=gate&&alliedGuards.some(g=>g.userData.alive)&&player.position.z<gate-1)return true;return false}

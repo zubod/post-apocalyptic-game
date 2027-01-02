@@ -3722,3 +3722,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded module JavaScript syntax check passed. Deployment/visual verification pending.
 - This is explicitly a temporary diagnostic layout; restore the four original X coordinates (-4.095/+4.095) after the user's comparison.
 - Staging URL: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=312
+
+
+## Stage 313 — Revert temporary diagonal-wall spacing test (2027-01-02)
+- Restored the four long diagonal arena wall X coordinates from ±3.7575 to their original ±4.095 values, undoing the temporary Stage 312 inward shift.
+- No wall geometry, dimensions, rotations, crown, coping, or other arena systems changed.
+- Validation: embedded module JavaScript syntax check passed.
+- Deployment: staging deploy triggered; live status to be confirmed.
+- Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=313

@@ -184,7 +184,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
    for(let iy=0;iy<rows;iy++){
     const py=.28+iy*step,variation=(ix*13+iy*7+(side+1)*5)%stone.length;
     // Bond the uppermost masonry course by half a brick to avoid repeating the same vertical joints.
-    const courseX=iy===rows-1?px+(ix%2===0?w/cols*.5:-w/cols*.5):px;
+    const courseX=iy===rows-1?px+w/cols*.5:px;
     add(courseX,py,side*(d*.5+.015),.31,stone[variation]);
     if((ix+iy+(side===1?1:0))%3===0)add(px+step*.23,py+.12,side*(d*.5+.025),.13,0x85836c);
    }

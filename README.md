@@ -1545,3 +1545,8 @@ Added a narrow, continuous top row of weathered stone blocks centered inside the
 ### Stage 328 — weathered masonry face detail (2027-01-02)
 
 Added sparse, thin repair/chipped-stone relief pieces to the middle courses of both wall faces, using the existing muted gray-green and faded sandstone palette. Details stay away from top edges and brick front/back edges; wall silhouette, collision and gameplay are unchanged. Stage 327 inner cap and Stage 326 diagonal coping removal remain. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=328. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 329 — lower-course lichen and stone insets (2027-01-02)
+
+Added sparse dark-stone and muted green lichen-like voxel insets to the lowest visible face course, helping the wall visually meet its base. Existing palette retained; top edges, diagonal inner cap, collision and gameplay unchanged. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=329. Full record: `docs/ASHVEIL_CONTINUITY.md`.

@@ -1426,3 +1426,10 @@ Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena peri
 - ES module syntax check passed; no browser/WebGL or iPhone visual QA performed yet.
 - Code commit: `bc900b53c98149821667cc09b8345ece7704277f`.
 - Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=304`.
+
+
+### Latest staging milestone — Stage 305 (2027-01-02)
+- Adjusted dark perimeter recess depth layering: long-face inset tablets now sit behind their pale frames; pier slit insets receive a small outward offset. Stage 304 vertical dimensions remain intact.
+- Syntax check passed; visual verification is pending.
+- Code commit: `9ad332c47bc4ff02bac567e73af3ca21c72e24c1`.
+- Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=305`.

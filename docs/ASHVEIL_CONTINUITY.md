@@ -3739,3 +3739,13 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded module JavaScript syntax check passed. No device visual QA performed.
 - Deployment: staging deploy triggered; live status pending.
 - Preview: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=314
+
+
+## Stage 315 — 2027-01-02 — корректировка верхней кромки диагональных стен
+- После проверки Stage 314 пользователь сообщил, что смещение не помогло.
+- Установлено: Stage 314 смещал верхний ряд боковой кладки (`iy === rows-1`), а не непрерывный верхний ряд coping (`h + .12`).
+- Удалено смещение боковой кладки Stage 314; её исходные координаты восстановлены.
+- Для диагональных стен сдвинуты только камни непрерывной верхней кромки: `px + w/cols` при сохранении прежнего фильтра `ix % 2 === 0`. Это половина фактического интервала между соседними камнями этого ряда.
+- Основание, боковая кладка, buttresses, редкие crown stones, размеры и положение стен не менялись.
+- Проверка синтаксиса встроенного JavaScript: пройдена.
+- Публикация: Render staging `ashveil-expanded-map-preview`, ожидает подтверждения статуса deploy.

@@ -1530,3 +1530,8 @@ Disabled the small overlapping decorative face accents on diagonal walls only. M
 ### Stage 325 — diagonal wall opaque-material test (2027-01-02)
 
 Disabled the unnecessary transparent rendering mode on the diagonal arena wall's own InstancedMesh material (`transparent=false`, `opacity=1`). The shared voxel-cluster factory and all other objects remain unchanged. Geometry, shadows, decorations, collision and gameplay are untouched. This tests a rendering/material hypothesis based on the user's screenshot; the cause is not yet confirmed. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=325. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 326 — diagonal coping isolation (2027-01-02)
+
+Removed the raised coping voxels from diagonal walls only to isolate possible overlap with the upper face-brick course. Straight-wall coping remains unchanged. Stage 325's opaque wall material and earlier geometry adjustments remain. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=326. Full record: `docs/ASHVEIL_CONTINUITY.md`.

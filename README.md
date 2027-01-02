@@ -1462,3 +1462,10 @@ Diagonal wall top-center coping stones now have substantially wider visible gaps
 ### Corrected diagonal wall crown — Stage 310 (2027-01-02)
 
 Restored the lower diagonal coping stones to their original 0.42 size. The separate upper crown stones remain 0.46 and are now staggered by half their interval on diagonal walls to sit between lower shoulder positions. Non-diagonal walls and all other wall details remain unchanged. Syntax check passed; visual QA pending. Code commit: e0e8efa0cbaa1425ceafba995241e0e9bc1eff6e.
+
+
+### Latest diagonal coping flicker fix — Stage 311 (2027-01-02)
+- Kept the restored diagonal coping stones at their original 0.42 size while spacing them every other course position to remove same-row cube overlap. Straight walls are unchanged.
+- Embedded module syntax passed; browser/WebGL and iPhone visual verification remain pending.
+- Code commit: cb13e48b5d677c9e6639184e5a4b1e1425d6e037.
+- Preview after deployment: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=311

@@ -3622,3 +3622,12 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Validation: embedded JavaScript module syntax PASS; seven structural assertions PASS. No browser/WebGL visual, full-match, iPhone, multi-touch or performance runtime test performed.
 - Branch: `ashveil-development`; no `main`, `ashveil-moba`, Production or archived project history changes. Code commit: `cbcb98e25744138deba637c06553ff1aa753025e`. Staging deployment pending.
 - Next: inspect the wall silhouette, corner joins, and surface appearance from ground-level and elevated camera angles; verify that no shimmer returns.
+
+
+### Stage 301 — Restore original wall appearance; shadow flicker correction (2027-01-02)
+
+- Restored the original Stage 297 `addArenaWall` and `addArenaBoundary` geometry, stone palette, proportions, buttresses, battlements, heraldic recesses, ivy and corner bastions. Removed the Stage 300 visual redesign; no intended appearance changes remain.
+- Targeted rendering correction only: the outer arena perimeter mesh no longer receives dynamic scene shadows (`receiveShadow=false`). It still casts shadows. This addresses shadow acne/flicker as the likely remaining source on the long side walls while preserving the original geometry and materials. No wall dimensions, positions, collision bounds, or decorative details changed.
+- Validation: embedded JavaScript module syntax PASS; five structural assertions PASS, including exact restoration of the inner-wall generator from Stage 297 and restored original outer-wall details. No browser/WebGL visual, full-match, iPhone, or performance runtime test performed; actual flicker reduction must be confirmed in the preview.
+- Branch: `ashveil-development`; no `main`, `ashveil-moba`, Production or archived project history changes. Code commit: `ae638df13ce6d8f12f77d0a0797a1bfdb085bd14`. Staging deployment pending.
+- Next: check the long side walls from moving and stationary camera angles. If flicker persists, isolate the remaining coplanar/overlapping instances without changing their visible placement or palette.

@@ -206,7 +206,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
   const px=diagonal?(-w/2+(ix+.5)*w/cols):(-w/2+ix*w/cols);
   for(let side of [-1,1]){
    for(let iy=0;iy<rows+1;iy++)add(px,.22+iy*step,side*(d*.5+.11),diagonal?.30:.43,iy%2?0x74775e:0x85836c);
-   add(px,h+.35,side*(d*.5+.11),diagonal?.32:.48,0xb0a17e);
+   add(px,diagonal?h+.12:h+.35,side*(d*.5+.11),diagonal?.30:.48,0xb0a17e);
   }
   // Broad stone shoulder and a darker inset band on the visible face.
   add(px,h+.22,0,diagonal?.20:.52,0xa69b7a);
@@ -217,7 +217,7 @@ function addArenaWall(x,z,w,d,h=2.35,mapKey='expanded',rotation=0){
  for(let ix=0;ix<cols;ix++){
   const px=-w/2+(ix+.5)*w/cols;
   if(!diagonal)add(px,h+.19,0,.4,ix%5===0?0xb0a17e:0x918b70);
-  if(ix%crownEvery===0)add(px+(diagonal?crownEvery*step*.5:0),h+.48,0,.46,ix%3===0?0xb0a17e:0x89866f);
+  if(!diagonal&&ix%crownEvery===0)add(px,h+.48,0,.46,ix%3===0?0xb0a17e:0x89866f);
  }
  // Sparse moss and pale mineral seams break up the masonry without turning it noisy.
  for(let ix=1;ix<cols;ix+=5){

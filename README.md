@@ -1419,3 +1419,10 @@ Rebuilt the four long walls enclosing the arena using separated voxel courses af
 - Code commit: `0ed56f656092281bf83d4ef937613b8443b513d6`. Continuity entry: Stage 302.
 
 Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena perimeter only by disabling shadow reception on the perimeter wall batch. Wall geometry, materials, colours, details, silhouette and shadow casting remain unchanged. See `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Latest staging milestone — Stage 304 (2027-01-02)
+- Raised the vertical dimension of the perimeter recesses by 0.01 world units (approximately one pixel at the intended view scale), including the projecting-pier recesses and long side-wall inset tablets. Other dimensions and wall design remain unchanged.
+- ES module syntax check passed; no browser/WebGL or iPhone visual QA performed yet.
+- Code commit: `bc900b53c98149821667cc09b8345ece7704277f`.
+- Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=304`.

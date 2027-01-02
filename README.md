@@ -1540,3 +1540,8 @@ Removed the raised coping voxels from diagonal walls only to isolate possible ov
 ### Stage 327 — inner cap bricks on diagonal walls (2027-01-02)
 
 Added a narrow, continuous top row of weathered stone blocks centered inside the diagonal wall thickness to close the gap revealed by Stage 326. The blocks use the existing gray-green stone / faded sandstone palette and are kept clear of the front/back face-brick edges. Straight walls and gameplay remain unchanged. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=327. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 328 — weathered masonry face detail (2027-01-02)
+
+Added sparse, thin repair/chipped-stone relief pieces to the middle courses of both wall faces, using the existing muted gray-green and faded sandstone palette. Details stay away from top edges and brick front/back edges; wall silhouette, collision and gameplay are unchanged. Stage 327 inner cap and Stage 326 diagonal coping removal remain. Embedded module syntax passed; no browser/WebGL or iPhone visual QA performed. Preview after live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=328. Full record: `docs/ASHVEIL_CONTINUITY.md`.

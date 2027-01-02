@@ -1361,4 +1361,4 @@ Latest mobile control milestone: Stage 285 positions the four existing skills al
 Latest control update: Stage 288 reduces free camera drag and skill-aim camera rotation to ±45° (2027-01-02). See `docs/ASHVEIL_CONTINUITY.md`.
 
 
-Latest camera update: Stage 290 removes always-on free camera dragging and adds an eye-icon toggle above skill 4; dragging in the playfield rotates the camera only while the toggle is enabled. Releasing returns the camera to center; skill-aim rotation remains independent. Code and structural checks passed; iPhone runtime verification pending. See `docs/ASHVEIL_CONTINUITY.md`.
+Latest camera update: Stage 291 removes the transparent camera region. The eye button itself now works as a hold-and-drag control (like skill buttons), with left/right drag limited to ±35° and smooth return on release. The button is 56px and shifted right by half its width above skill 4. Code and structural checks passed; iPhone runtime verification pending. See `docs/ASHVEIL_CONTINUITY.md`.

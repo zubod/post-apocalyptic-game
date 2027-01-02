@@ -1520,3 +1520,8 @@ Narrowed only the depth of the central spine blocks on diagonal walls (0.42 → 
 ### Stage 323 — diagonal wall side-edge overlap fix (2027-01-02)
 
 Moved only the diagonal-wall buttresses outward from the exposed face bricks (local thickness offset 0.11 → 0.33), preserving their size and leaving a small gap instead of overlapping the face-brick volumes. Straight-wall placement is unchanged. Earlier center-spine and shadow adjustments remain. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=323. Full record: `docs/ASHVEIL_CONTINUITY.md`.
+
+
+### Stage 324 — diagonal face-brick overlap isolation (2027-01-02)
+
+Disabled the small overlapping decorative face accents on diagonal walls only. Main face bricks, their dimensions and placement are unchanged; straight walls retain the accents. This isolates another potential source of local side-edge depth conflict after Stage 323's buttress separation did not resolve the user's flicker. Embedded module syntax and structural checks passed; no browser/WebGL or iPhone visual QA performed. Preview after confirmed live deploy: https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=324. Full record: `docs/ASHVEIL_CONTINUITY.md`.

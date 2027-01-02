@@ -1433,3 +1433,10 @@ Stage 303 (2027-01-02): fixed likely self-shadow flicker on the outer arena peri
 - Syntax check passed; visual verification is pending.
 - Code commit: `9ad332c47bc4ff02bac567e73af3ca21c72e24c1`.
 - Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=305`.
+
+
+### Latest staging milestone — Stage 306 (2027-01-02)
+- Corrected the recess geometry itself: inset panels and pier slits now use shallow, axis-oriented boxes instead of full cubes, retaining their visible face dimensions while reducing intersections with the wall and frame.
+- Syntax check passed; visual verification is pending.
+- Code commit: `017d489c1f2b4888cadaaf20536d6c8485968136`.
+- Preview after deployment: `https://ashveil-expanded-map-preview.onrender.com/?livingVoxel=1&v=306`.

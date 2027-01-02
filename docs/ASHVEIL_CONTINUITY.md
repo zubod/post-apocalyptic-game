@@ -3472,7 +3472,7 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - Added touch-only horizontal dragging on the empty 3D canvas area. The camera follows the finger horizontally, clamps to ±50° from its neutral forward orientation, and retains the chosen yaw after release. The joystick zone and UI controls keep their existing independent pointer handling.
 - Skill release/cancel returns to the current free-camera yaw instead of forcing the camera back to zero. No movement, skill targeting, damage, cooldown, buttons, map, or bot AI changes.
 - Validation: embedded game module syntax PASS; six structural assertions PASS. No browser/WebGL, multi-touch, visual, performance, or iPhone runtime test performed.
-- Recovery point: `ashveil-pre-camera-drag-50deg-20270102` (branch creation status to be recorded if created).
-- Code commit: `a339369d47d3caac563e85b65327b4246eacce93`.
+- Recovery point: `ashveil-pre-camera-drag-50deg-20270102`, created from the Stage 285 state (`35de90a9cb42d891cb55b1582b1fa1565a7865e0`).
+- Code commits: `a339369d47d3caac563e85b65327b4246eacce93` (camera rotation) and `7753c44c3432300873d8ef25940fd2e4d2653897` (preserve free yaw on skill pointer cancellation).
 - Staging deployment: pending.
 - Next: confirm staging build and test horizontal touch drag, skill aim rotation, joystick coexistence, and action-button taps on iPhone.

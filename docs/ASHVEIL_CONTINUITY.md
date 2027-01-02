@@ -3688,3 +3688,11 @@ Stage 244 staging deployment: `dep-dcrtblmi0phs73ch8290` confirmed **live** on 2
 - No palette, wall silhouette, side masonry, collision, or gameplay changes.
 - ES module syntax check: PASS. Visual verification: pending user check.
 - Code commit: `96cdbb4785a22d645cca7ab6188ec4f027512f2f`.
+
+
+## Stage 309 — clearly separated diagonal crown stones (2027-01-02)
+- User reported that the Stage 308 spacing was not visually apparent. Source review showed the diagonal coping cubes were still 0.28 units wide against roughly 0.336-unit centre spacing, leaving only a narrow 0.056-unit gap; periodic broad top shoulders also overlapped the coping course vertically and visually merged the stones.
+- Increased the actual visible separation: diagonal top-center coping cubes are now 0.18 units wide, leaving approximately 0.156 units between adjacent centres. Periodic diagonal top shoulders are narrowed from 0.52 to 0.20 units so they no longer visually bridge the course. Both changes apply only when wall rotation is non-zero; non-diagonal walls retain their previous dimensions. Crenellations, wall side masonry, palette, silhouette, collision and gameplay remain unchanged.
+- ES module syntax check: PASS. Four structural assertions: PASS (both diagonal dimensions changed; non-diagonal dimensions preserved). No browser/WebGL or iPhone visual QA performed; user confirmation remains pending.
+- Code commit: 4b7fd110106bd0184738840932270f4b7b58e7c8. Staging deployment pending.
+- Next: user to inspect the diagonal wall crown and confirm the gaps are now clearly visible without making the wall look too sparse.
